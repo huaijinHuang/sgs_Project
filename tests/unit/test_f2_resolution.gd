@@ -26,6 +26,9 @@ func run(ctx: RefCounted) -> void:
 	_test_same_seed_golden_path_replay(ctx)
 	_test_different_seed_differs(ctx)
 	_test_step_once_matches_advance(ctx)
+	_test_phase_end_recorded_once(ctx)
+	_test_frame_parent_ids_are_valid(ctx)
+	_test_observation_does_not_leak_candidates(ctx)
 
 
 ## T1：濒死救援中再次出现濒死，新濒死先完整结算，再回到原询问（A 2.12 / 附录 T1）。
@@ -145,19 +148,35 @@ func _test_frame_cursor_survives_insertion(ctx: RefCounted) -> void:
 	var cursors_inside: Array = Fixture.frame_cursors(session)
 	var phase_inside: Dictionary = cursors_inside[1]
 	ctx.eq(str(phase_inside.get("kind", "")), "PHASE", "父帧类型不应变化")
-	ctx.eq(int(phase_inside.get("step_name", "")), "PLAY_RESOLVE_ACTION",
-		"父帧停留在「消费答复」步骤（游标由请求作废回调重置为重新询问）")
-	# 处理完插入结算后，父帧应重新生成候选并可继续询问。
+	# B 第 6 章第 3 条：插入结算时「原帧的步骤与游标保持不变」。
+	ctx.eq(int(phase_inside.get("step_cursor", -1)), phase_cursor_before,
+		"插入结算期间父帧游标必须保持不变（%d）" % phase_cursor_before)
+	ctx.eq(str(phase_inside.get("step_name", "")), str(top_before.get("step_name", "")),
+		"插入结算期间父帧步骤名必须保持不变")
+	ctx.eq(str(phase_inside.get("step_name", "")), "PLAY_RESOLVE_ACTION",
+		"父帧应停在「消费答复」步骤（询问被越过，由 needs_reask 原地重新发布）")
+	# 处理完插入结算后，父帧应重新生成候选并可继续询问，游标仍在同一位置。
 	Fixture.drive_rescue(session, -1)
 	session.advance()
 	var cursors_after: Array = Fixture.frame_cursors(session)
 	ctx.eq(cursors_after.size(), 2, "插入结算结束后应回到原有的两层帧")
 	if cursors_after.size() >= 2:
-		ctx.eq(int(cursors_after[1].get("step_cursor", -1)), 2,
-			"恢复后父帧应重新停在「消费答复」步骤（已重新生成候选）")
+		ctx.eq(int(cursors_after[1].get("step_cursor", -1)), phase_cursor_before,
+			"恢复后父帧游标仍应停在插入前的位置")
+		ctx.eq(str(cursors_after[1].get("step_name", "")), "PLAY_RESOLVE_ACTION",
+			"恢复后父帧步骤名应保持不变")
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null and str(request.context.get("phase", "")) == "PLAY",
 		"恢复后应重新出现在出牌阶段的询问")
+	ctx.check(request != null and int(request.frame_id) == int(top_before.get("frame_id", -1)),
+		"恢复后的询问应来自同一个出牌阶段帧")
+	# 恢复后的候选必须按当前手牌重新生成（而不是沿用陈旧候选）。
+	if request != null:
+		var expected_actions: Array = session.kernel.action_validator().play_phase_actions(
+			int(request.seat_id)
+		)
+		ctx.eq(request.card_candidates.size(), expected_actions.size() - 1,
+			"恢复后的候选张数应等于当前合法「使用牌」动作数（结束出牌阶段不计入候选牌）")
 	ctx.end_test()
 
 
@@ -470,3 +489,164 @@ func _golden_path_sequence(seed_value: int) -> RefCounted:
 	Fixture.drive_rescue(session, 5)
 	session.advance()
 	return session
+
+
+## 每个阶段的「阶段结束」时机只记录一次（A 2.5；修复审计 H-3：FINISH 曾重复记录）。
+func _test_phase_end_recorded_once(ctx: RefCounted) -> void:
+	ctx.begin_test("每个阶段的阶段结束时机恰好记录一次（A 2.5）")
+	var session: RefCounted = Fixture.new_session(9406, 5, &"classic_identity_5", {
+		"deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "阶段时机用例"):
+		ctx.end_test()
+		return
+	ctx.check(Fixture.advance_to_play(session), "应能推进到出牌阶段")
+	ctx.check(session.submit_decision(1, Fixture.pass_answer(session)).accepted, "结束出牌阶段应被接受")
+	session.advance()
+	# 走完需要答复的请求，直到第一个回合结束。
+	var guard := 0
+	while guard < 40 and session.state.turn.turn_number < 2:
+		guard += 1
+		var request: RefCounted = session.pending_request()
+		if request == null:
+			session.advance()
+			continue
+		if request.kind_token() == "CHOOSE_CARDS":
+			var candidates: Array = request.card_candidates
+			var needed: int = maxi(int(request.min_count), 0)
+			var take: Array = []
+			for index in range(mini(needed, candidates.size())):
+				take.append(candidates[index])
+			if take.is_empty():
+				session.submit_decision(int(request.seat_id), Fixture.cards_answer(session, []))
+			else:
+				session.submit_decision(int(request.seat_id), Fixture.cards_answer(session, take))
+		else:
+			session.submit_decision(int(request.seat_id), Fixture.pass_answer(session))
+		session.advance()
+	# 只统计第一个回合的阶段结束时机（后续回合也会产生同阶段的事件）。
+	var target_turn := 1
+	var counts := {}
+	for record in session.journal.by_type(&"PHASE_ENDED"):
+		if int(record.get("turn_number", -1)) != target_turn:
+			continue
+		var phase_value := int(record.get("phase", -1))
+		counts[phase_value] = int(counts.get(phase_value, 0)) + 1
+	ctx.eq(counts.size(), 6, "单个回合应记录 6 个不同的阶段结束时机，实际 %d（%s）" % [
+		counts.size(), str(counts),
+	])
+	for phase_value in counts.keys():
+		ctx.eq(int(counts[phase_value]), 1,
+			"阶段 %d 的阶段结束时机在同一回合内应恰好记录 1 次（实际 %d）" % [
+				int(phase_value), int(counts[phase_value]),
+			])
+	ctx.end_test()
+
+
+## 栈内每一帧的父帧 ID 都必须指向仍然存在的帧（B 第 4 章：所有引用可校验）。
+func _test_frame_parent_ids_are_valid(ctx: RefCounted) -> void:
+	ctx.begin_test("结算栈内每帧的父帧 ID 都指向仍存在的帧（B 第 4 章）")
+	var session: RefCounted = Fixture.new_session(9407, 5, &"classic_identity_5", {
+		"deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "父帧有效性用例"):
+		ctx.end_test()
+		return
+	var guard := 0
+	while guard < 60:
+		guard += 1
+		var request: RefCounted = session.pending_request()
+		if request == null:
+			var step: RefCounted = session.advance()
+			if step.status == "FINISHED":
+				break
+			request = session.pending_request()
+			if request == null:
+				break
+		if request.kind_token() == "CHOOSE_CARDS":
+			var candidates: Array = request.card_candidates
+			var needed: int = maxi(int(request.min_count), 0)
+			var take: Array = []
+			for index in range(mini(needed, candidates.size())):
+				take.append(candidates[index])
+			if take.is_empty():
+				session.submit_decision(int(request.seat_id), Fixture.cards_answer(session, []))
+			else:
+				session.submit_decision(int(request.seat_id), Fixture.cards_answer(session, take))
+		else:
+			session.submit_decision(int(request.seat_id), Fixture.pass_answer(session))
+		session.advance()
+		# 每次推进后校验帧栈的父帧引用。
+		var cursors: Array = Fixture.frame_cursors(session)
+		var ids := {}
+		for cursor in cursors:
+			ids[int((cursor as Dictionary).get("frame_id", -1))] = true
+		for cursor in cursors:
+			var record: Dictionary = cursor
+			var parent_id: int = int(record.get("parent_frame_id", -1))
+			if parent_id < 0:
+				continue
+			ctx.check(ids.has(parent_id),
+				"帧 %d 的父帧 %d 必须仍在栈内（栈内帧 ID=%s）" % [
+					int(record.get("frame_id", -1)), parent_id, str(ids.keys()),
+				])
+	ctx.check(session.state.turn.turn_number >= 2, "应至少推进两个回合以覆盖回合交接")
+	var turn_starts: Array = session.journal.by_type(&"TURN_STARTED")
+	ctx.check(turn_starts.size() >= 2, "应至少记录 2 个回合开始")
+	ctx.end_test()
+
+
+## 观察者投影不得泄露他人手牌的候选（B v1.0 第 4 章；修复审计 H-4）。
+func _test_observation_does_not_leak_candidates(ctx: RefCounted) -> void:
+	ctx.begin_test("观察者投影不得泄露他人手牌候选（B 第 4 章）")
+	var shan_ids := Fixture.deck_card_ids_by_definition(9408, &"shan")
+	var session: RefCounted = Fixture.new_session(9408, 5, &"classic_identity_5", {
+		"deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "观察者投影用例"):
+		ctx.end_test()
+		return
+	ctx.check(Fixture.force_move_to_hand(session, 2, [shan_ids[0]]),
+		"测试置景：给席位 2 一张闪")
+	ctx.check(Fixture.advance_to_play(session), "应能推进到出牌阶段")
+	var play_request: RefCounted = session.pending_request()
+	ctx.check(play_request != null, "应有出牌阶段询问")
+	if play_request == null or play_request.card_candidates.is_empty():
+		ctx.end_test()
+		return
+	ctx.check(session.submit_decision(1, Fixture.use_card_answer(
+		session, play_request.card_candidates[0], [2]
+	)).accepted, "使用手牌应被接受")
+	session.advance()
+	var request: RefCounted = session.pending_request()
+	ctx.check(request != null and int(request.seat_id) == 2, "应产生席位 2 的闪响应询问")
+	if request == null:
+		ctx.end_test()
+		return
+	var own_candidates: Array = request.card_candidates
+	ctx.eq(own_candidates.size(), 1, "席位 2 自己的候选应包含其手牌中的闪")
+	# 席位 2 自己的投影：可以看到候选。
+	var own_view: Dictionary = session.observation_for(2)
+	var own_pending: Dictionary = own_view.get("pending_request", {})
+	ctx.eq(str(own_pending.get("card_candidates", [])), str(own_candidates),
+		"接收者本人应能看到自己的合法候选")
+	# 其他观察者（含手牌为空的席位 3）：不得看到候选内容。
+	for observer in [1, 3, 5]:
+		var view: Dictionary = session.observation_for(int(observer))
+		var pending: Dictionary = view.get("pending_request", {})
+		ctx.eq(str(pending.get("card_candidates", [])), str([]),
+			"观察者 %d 不得看到席位 2 的候选牌" % int(observer))
+		ctx.eq(str(pending.get("actions", [])), str([]),
+			"观察者 %d 不得看到席位 2 的候选动作" % int(observer))
+		ctx.eq(str(pending.get("context", {})), str({}),
+			"观察者 %d 不得看到席位 2 的询问上下文" % int(observer))
+		ctx.eq(int(pending.get("card_candidate_count", -1)), 1,
+			"观察者 %d 只能看到候选张数这一公开事实" % int(observer))
+	# 观察者自己的手牌只出现在 own_hand_card_ids，不出现在他人投影的详情里。
+	var observer_view: Dictionary = session.observation_for(3)
+	var players_public: Array = observer_view.get("players", [])
+	for entry in players_public:
+		var record: Dictionary = entry
+		ctx.check(not record.has("hand_card_ids"),
+			"公开投影不得包含任何席位的手牌明细")
+	ctx.end_test()

@@ -112,12 +112,16 @@ func _step_ask_action() -> RefCounted:
 		"slash_limit": 1,
 	}
 	host.publish_request(self, choice)
+	local["reask_required"] = false
 	step_cursor = 2
 	return StepResultScript.make_input(choice)
 
 
 ## 消费 CHOOSE_ACTION 答复；返回本步骤结果，并由本方法设置后续游标。
 func _apply_decision() -> RefCounted:
+	# 询问可能已被插入结算越过（见 on_request_overtaken）：重新发布候选，游标保持在「消费答复」。
+	if needs_reask():
+		return _step_ask_action()
 	var decision: Dictionary = local.get("decision", {})
 	var action_name := str(decision.get("action_kind", ""))
 	if action_name == "" and bool(decision.get("pass", false)):
@@ -154,11 +158,16 @@ func handle_decision(decision: Dictionary) -> RefCounted:
 	return StepResultScript.make_ok()
 
 
-## 出牌询问被结算越过（例如回合内插入的濒死结算）：回到「重新发布候选」的步骤，
-## 并丢弃已作废的答复，避免把陈旧选择当成有效动作。
+## 出牌询问被结算越过（例如回合内插入的濒死结算）：标记需要重新发布候选，
+## 由「消费答复」步骤在不改变游标的前提下重新询问（保持父帧步骤与游标不变，B 第 6 章第 3 条）。
 func on_request_overtaken() -> void:
 	local.erase("decision")
-	step_cursor = 1
+	local["reask_required"] = true
+
+
+## 是否应重新发布当前询问（越过标记未消费）。
+func needs_reask() -> bool:
+	return bool(local.get("reask_required", false))
 
 
 func _card_candidates_of(actions: Array) -> Array:

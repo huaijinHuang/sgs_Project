@@ -206,6 +206,7 @@ func _step_ask() -> RefCounted:
 	host.publish_request(self, request)
 	local["current_ask_seq"] = int(request.seq)
 	local["asked_request_seq"] = int(request.seq)
+	local["reask_required"] = false
 	_note_asked(rescuer_seat_id)
 	step_cursor = STEP_RESOLVE
 	return StepResultScript.make_input(request)
@@ -213,14 +214,17 @@ func _step_ask() -> RefCounted:
 
 ## step 3：消费答复。
 func _step_resolve() -> RefCounted:
-	# 本帧的询问可能已被插入结算越过：越过回调会把游标退回 step 2 重新询问，
-	# 因此「游标停在 step 3」而 local["decision"] 属于更早的询问，就意味着这是一份陈旧答复。
+	# 询问可能已被插入结算越过：越过时标记 reask_required，本步骤在不改变游标的前提下
+	# 重新发布询问（保持父帧步骤与游标不变，B 第 6 章第 3 条）。
+	# 若把越过的空答复当成「放弃救援」，会错误推进询问游标，甚至漏问救援者。
+	if needs_reask():
+		return _step_ask()
+	# 陈旧答复防御：答复所属的询问序号与当前询问不一致时，重新询问。
 	var decision: Dictionary = local.get("decision", {})
 	var decision_seq: int = int(local.get("decision_request_seq", -1))
 	var asked_seq: int = int(local.get("asked_request_seq", -2))
 	if decision_seq >= 0 and decision_seq != asked_seq:
-		step_cursor = STEP_ASK
-		return StepResultScript.make_ok()
+		return _step_ask()
 	var card_ids: Array = decision.get("card_ids", [])
 	if card_ids.is_empty():
 		# 空选择：放弃救援，或已无法继续合法救援（A 2.9 第 3 条）。
@@ -294,6 +298,8 @@ func _step_resolve() -> RefCounted:
 func _step_recheck() -> RefCounted:
 	if _dying_health() > 0:
 		var target: RefCounted = host.store.player(dying_seat_id())
+		if target == null:
+			return StepResultScript.make_error(&"NO_TARGET", "濒死角色席位不存在")
 		target.dying = false
 		target.set_flag(F2Enums.StateFlag.DYING, false)
 		host.log_event(EventJournalScript.EVENT_DYING_RESCUED, {
@@ -308,7 +314,6 @@ func _step_recheck() -> RefCounted:
 	# 未脱离：继续询问同一救援者（A 2.9 第 3 条）。
 	step_cursor = STEP_SAME_RESCUER
 	return StepResultScript.make_ok()
-
 
 ## step 6：询问名单走完仍未救回 → 阵亡（A 2.9 第 4 条）。
 ## 判死前必须确认名单内每一位存活角色都已经就当前体力被询问过：
@@ -360,12 +365,17 @@ func _dying_health() -> int:
 
 
 ## 救援询问被规则越过（例如本帧等待救援答复时又插入了新的伤害结算）：
-## 必须回到「重新发布询问」的步骤，让规则再次询问当前救援者。
-## 若停留在「消费答复」步骤，缺失的答复会被当成「放弃救援」而错误推进询问游标，
-## 当该救援者恰好是名单最后一位时还会被误判阵亡。
+## 标记「需要重新询问」，由「消费答复」步骤在保持游标不变的前提下重新发布询问。
+## 关键点：本帧的步骤游标在插入结算期间保持不变（B 第 6 章第 3 条），
+## 若在此处改写 step_cursor，父帧的游标就不再是插入前的位置。
 func on_request_overtaken() -> void:
 	local.erase("decision")
-	step_cursor = STEP_ASK
+	local["reask_required"] = true
+
+
+## 是否应重新发布当前询问（越过标记未消费）。
+func needs_reask() -> bool:
+	return bool(local.get("reask_required", false))
 
 
 ## 进入某位救援者的询问：记录本轮已询问的席位（用于防止跳过未询问者直接判死）。

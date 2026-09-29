@@ -73,6 +73,16 @@ func step() -> RefCounted:
 			return _step_ask()
 		STEP_RESOLVE:
 			return _step_resolve()
+		STEP_DONE:
+			# 阶段结束时时机：弃牌阶段由本帧负责记录（A 2.5：每个阶段恰好一次阶段结束时时机）。
+			host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
+				"seat_id": discard_seat_id(),
+				"phase_index": int(local.get("phase_index", F2Enums.Phase.DISCARD)),
+				"phase": F2Enums.Phase.DISCARD,
+			})
+			done = true
+			result_code = &"discarded"
+			return StepResultScript.make_ok()
 		_:
 			done = true
 			return StepResultScript.make_ok()
@@ -81,11 +91,15 @@ func step() -> RefCounted:
 ## step 0：弃牌阶段开始时记录阶段时机，并计算手牌上限与需要弃置的张数。
 func _step_compute() -> RefCounted:
 	var seat_id := discard_seat_id()
-	host.log_event(EventJournalScript.EVENT_PHASE_STARTED, {
-		"seat_id": seat_id,
-		"phase_index": int(local.get("phase_index", F2Enums.Phase.DISCARD)),
-		"phase": F2Enums.Phase.DISCARD,
-	})
+	# 只有在首次进入本步骤（阶段开始时）才记录阶段开始时机；
+	# _step_resolve 在弃置后仍超限时会回到本步骤重新计算，那时不应重复记录。
+	if not bool(local.get("phase_started_logged", false)):
+		local["phase_started_logged"] = true
+		host.log_event(EventJournalScript.EVENT_PHASE_STARTED, {
+			"seat_id": seat_id,
+			"phase_index": int(local.get("phase_index", F2Enums.Phase.DISCARD)),
+			"phase": F2Enums.Phase.DISCARD,
+		})
 	var player: RefCounted = host.store.player(seat_id)
 	if player == null or not player.alive:
 		step_cursor = STEP_DONE

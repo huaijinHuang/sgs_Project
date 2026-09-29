@@ -150,20 +150,16 @@ func _step_phase(player: RefCounted) -> RefCounted:
 
 ## step 2：回合结束。
 func _step_end(player: RefCounted) -> RefCounted:
-	host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
-		"seat_id": turn_seat_id(),
-		"phase_index": PHASE_SEQUENCE.size() - 1,
-		"phase": F2Enums.Phase.FINISH,
-	})
+	# 注意：结束阶段的「阶段结束」时机由该阶段自己的 PhaseFrame 记录（每个阶段恰好一次）；
+	# 本步骤只负责记录回合结束，不再重复记录 PHASE_ENDED。
 	host.state.turn.enter_phase(-1, -1)
 	host.log_event(EventJournalScript.EVENT_TURN_ENDED, {
 		"seat_id": turn_seat_id(),
 		"turn_number": int(host.state.turn.turn_number),
 	})
-	# 回合结束：本帧的子帧此时都已弹栈完成。调用 host.begin_next_turn 原子地
-	# 清空本回合遗留的栈并安排下一名存活角色；否则「本帧弹栈」与「压入下一回合」
-	# 的顺序会依赖调用时机，留下已结束的回合帧（A 2.5：回合结束后轮到下一名存活角色）。
-	host.begin_next_turn(turn_seat_id())
+	# 回合结束：把「开始下一回合」登记为待执行动作，由推进循环在本帧被移除之后调用，
+	# 避免新回合帧在旧回合帧仍是栈顶时被压入（那样新帧的父帧会指向一个即将消失的帧）。
+	host.pending_next_turn_from_seat = turn_seat_id()
 	done = true
 	result_code = &"turn_finished"
 	return StepResultScript.make_ok()

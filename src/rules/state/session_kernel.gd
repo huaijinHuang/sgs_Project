@@ -49,6 +49,10 @@ var victory_strategy: RefCounted
 var stack: RefCounted
 ## 是否已结束。
 var finished: bool = false
+## 待执行的回合交接来源席位（-1 表示无）。
+## 回合帧在结束步骤里登记，由推进循环在移除该回合帧之后再启动下一回合，
+## 保证新回合帧的父帧不会指向已经消失的旧帧（B 第 4 章：父帧 ID 必须可校验）。
+var pending_next_turn_from_seat: int = -1
 
 ## 动作校验服务（延迟构造）。
 var _action_validator: RefCounted = null
@@ -478,6 +482,11 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 				"result_code": String(popped.result_code),
 				"depth_after": stack.resolution_depth(),
 			})
+			# 回合交接在旧回合帧确实被移除之后执行：这样新回合帧的父帧会是仍然存在的帧。
+			if pending_next_turn_from_seat >= 0:
+				var from_seat: int = pending_next_turn_from_seat
+				pending_next_turn_from_seat = -1
+				begin_next_turn(from_seat)
 	# 防御性收尾：循环只会在上述分支内返回；此处的返回保证函数在所有路径上都有返回值。
 	result.status = AdvanceResultScript.STATUS_BUDGET_YIELD
 	result.message = "步数预算耗尽，仅让出执行，不产生胜负"
@@ -1147,7 +1156,7 @@ func get_observation(observer_seat_id: int) -> Dictionary:
 		"own_hand_card_ids": Array(own_hand),
 		"main_deck_count": zones.cards_in(ZoneIds.MAIN_DECK).size(),
 		"discard_pile_count": zones.cards_in(ZoneIds.DISCARD_PILE).size(),
-		"pending_request": state.pending_request.to_dict() if state.pending_request != null else {},
+		"pending_request": state.pending_request.to_dict(observer_seat_id) if state.pending_request != null else {},
 		"victory": state.victory.to_dict() if state.victory != null else {},
 	}
 	return observation

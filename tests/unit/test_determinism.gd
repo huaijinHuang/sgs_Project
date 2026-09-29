@@ -2,6 +2,10 @@
 ##
 ## 覆盖：A v1.6 7.3 的 DT-04（同种子加同输入序列必须得到完全一致的状态与日志，
 ##       列为回归测试项）、附录 E 的 R-02（同一对局跑两遍比对日志）在 F1 范围内的子集。
+##
+## 运行期错误的口径：引擎的 SCRIPT ERROR 写在 stderr，GDScript 内部无法读取自身 stderr，
+## 因此由外层检查脚本 tools/checks/run_headless_check.ps1 统一扫描 stdout+stderr，
+## 出现 SCRIPT ERROR / Parse Error 即判失败（见 F2 审计 H-1 的处理记录）。
 extends RefCounted
 
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")

@@ -56,26 +56,45 @@ func kind_token() -> String:
 
 
 ## 序列化（键排序，保证确定性输出；A v1.6 7.3 DT-03）。
-func to_dict() -> Dictionary:
-	return {
+## p_for_observer_seat_id 传入观察者席位时，只返回该观察者有权查看的内容：
+## 候选动作、候选牌与候选目标属于「接收者本人可见」，不得泄露给其他观察者
+## （B v1.0 第 4 章：候选不得泄露本不允许查看的手牌、身份或牌堆顺序）。
+## -1 表示权威视角（快照/调试/测试），返回完整内容。
+func to_dict(p_for_observer_seat_id: int = -1) -> Dictionary:
+	var owner_visible: bool = p_for_observer_seat_id < 0 \
+		or p_for_observer_seat_id == seat_id
+	var result := {
 		"request_id": String(request_id),
 		"seq": seq,
 		"seat_id": seat_id,
 		"frame_id": frame_id,
 		"kind": kind,
 		"kind_token": kind_token(),
-		"actions": actions.duplicate(true),
-		"card_candidates": Array(card_candidates),
+		"can_pass": can_pass,
+		"revision": revision,
+		"candidates_visible": owner_visible,
+		"action_count": actions.size(),
+		"card_candidate_count": card_candidates.size(),
+		"target_candidate_count": target_candidates.size(),
 		"min_count": min_count,
 		"max_count": max_count,
-		"target_candidates": Array(target_candidates),
 		"min_targets": min_targets,
 		"max_targets": max_targets,
-		"options": Array(options),
-		"can_pass": can_pass,
-		"context": context.duplicate(true),
-		"revision": revision,
 	}
+	if owner_visible:
+		result["actions"] = actions.duplicate(true)
+		result["card_candidates"] = Array(card_candidates)
+		result["target_candidates"] = Array(target_candidates)
+		result["options"] = Array(options)
+		result["context"] = context.duplicate(true)
+	else:
+		# 其他观察者只能看到「有人正在被询问」这一事实与其种类。
+		result["actions"] = []
+		result["card_candidates"] = []
+		result["target_candidates"] = []
+		result["options"] = []
+		result["context"] = {}
+	return result
 
 
 ## 简短文本（供日志与证据输出）。

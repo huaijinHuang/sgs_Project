@@ -14,6 +14,10 @@ var results: Array = []
 var assertion_count: int = 0
 ## 失败断言总数。
 var failed_assertion_count: int = 0
+## 运行期错误计数（引擎 SCRIPT ERROR / 解析错误 / 运行期异常）。
+## 运行期错误不会让断言失败计数增加，却会让用例静默跳过后面的断言，
+## 因此必须单独统计并纳入 all_passed()（F2 审计 H-1）。
+var runtime_error_count: int = 0
 
 var _current_failures: PackedStringArray = PackedStringArray()
 var _current_assertions: int = 0
@@ -152,12 +156,14 @@ func failed_test_count() -> int:
 
 
 ## 是否全部通过。
-## 必须同时满足：至少跑过一个用例与一条断言、没有失败断言、没有未结束的用例。
-## 只检查失败断言是不够的：运行期异常会跳过 end_test()，那个用例根本不会进入 results。
+## 必须同时满足：至少跑过一个用例与一条断言、没有失败断言、没有未结束的用例、
+## 且没有运行期错误（运行期错误会造成断言静默跳过，只查失败断言会漏判）。
 func all_passed() -> bool:
 	if results.is_empty() or assertion_count == 0:
 		return false
 	if has_open_case():
+		return false
+	if runtime_error_count != 0:
 		return false
 	for suite_key in _case_started.keys():
 		if open_case_count(String(suite_key)) != 0:
@@ -184,6 +190,7 @@ func summary_lines() -> PackedStringArray:
 	lines.append("通过用例：%d，失败用例：%d，失败断言：%d" % [
 		passed_test_count(), failed_test_count(), failed_assertion_count,
 	])
+	lines.append("运行期错误：%d" % runtime_error_count)
 	if has_open_case():
 		lines.append("警告：存在未结束的用例：%s（该用例在运行期异常中止）" % _open_case)
 	for suite_key in _case_started.keys():
@@ -206,6 +213,7 @@ func to_markdown(title: String, spec_reference: String, command: String) -> Stri
 		test_count(), passed_test_count(), failed_test_count(),
 	])
 	lines.append("- 断言数：%d（失败 %d）" % [assertion_count, failed_assertion_count])
+	lines.append("- 运行期错误：%d（引擎 SCRIPT ERROR；任一存在即视为失败）" % runtime_error_count)
 	lines.append("")
 	lines.append("| 套件 | 用例 | 断言 | 结果 |")
 	lines.append("|---|---|---|---|")

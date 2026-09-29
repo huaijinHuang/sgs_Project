@@ -129,6 +129,12 @@ func on_request_overtaken() -> void:
 	pass
 
 
+## 本帧是否应重新发布当前询问（请求被越过但尚未重新发布时由帧自行实现）。
+## 默认否；「消费答复」步骤的帧必须覆写它，否则会把作废的答复当成有效答案。
+func needs_reask() -> bool:
+	return false
+
+
 ## 新建一个请求并登记到权威状态（唯一入口；保证 request_seq 递增与令牌一致）。
 func make_request(p_kind: int) -> RefCounted:
 	var request: RefCounted = ChoiceRequestScript.new()
