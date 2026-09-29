@@ -164,7 +164,10 @@ def parse_script(path: Path) -> ScriptInfo:
 
 def check_file(info: ScriptInfo, scripts: dict[str, ScriptInfo]) -> list[str]:
     problems: list[str] = []
-    text = strip_comments_and_strings(info.path.read_text(encoding="utf-8"))
+    # raw 用于读取括号内容（保留字符串与逗号），text 用于定位调用（已抹平注释与字符串内容）。
+    # 两者长度与偏移一一对应，因此定位到 text 的下标可以直接用于 raw。
+    raw = info.path.read_text(encoding="utf-8")
+    text = strip_comments_and_strings(raw)
 
     for local_name, target in info.preloads.items():
         target_info = scripts.get(target)
@@ -195,7 +198,7 @@ def check_file(info: ScriptInfo, scripts: dict[str, ScriptInfo]) -> list[str]:
                 name = chain[0]
                 if is_call:
                     if name in target_info.functions:
-                        arguments = split_top_level(read_balanced(text, call_offset))
+                        arguments = split_top_level(read_balanced(raw, call_offset))
                         count = len(arguments)
                         minimum, maximum = target_info.functions[name]
                         if not (minimum <= count <= maximum):

@@ -25,7 +25,7 @@ func _initialize() -> void:
 	print("规则依据：%s" % VersionDeclaration.RULESET_VERSION)
 	print("")
 
-	var errors := PackedStringArray()
+	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(true, errors)
 	if not errors.is_empty():
 		print("内容加载错误：")

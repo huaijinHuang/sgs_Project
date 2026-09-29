@@ -38,7 +38,21 @@ func _initialize() -> void:
 	var context: RefCounted = TestContextScript.new()
 	for suite_script in SUITES:
 		var suite: RefCounted = suite_script.new()
+		# 套件名与 tests/unit 下的文件名一致（各套件在 run() 里用 begin_suite 声明同名）。
+		var suite_label: String = String(suite_script.resource_path).get_file().get_basename()
+		var finished_before: int = context.finished_case_count(suite_label)
 		suite.run(context)
+		var finished_after: int = context.finished_case_count(suite_label)
+		if finished_after == finished_before:
+			context.record_harness_failure(
+				suite_label, "套件没有产生任何用例（整体可能在运行期异常中止）"
+			)
+		var open_count: int = context.open_case_count(suite_label)
+		if open_count != 0:
+			context.record_harness_failure(
+				suite_label,
+				"有 %d 个用例未正常结束（运行期异常中止，未进入用例统计）" % open_count
+			)
 
 	for line in context.summary_lines():
 		print(line)

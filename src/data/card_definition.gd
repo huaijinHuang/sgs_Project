@@ -38,7 +38,10 @@ var parse_errors: PackedStringArray = PackedStringArray()
 
 
 ## 从 JSON 字典填充本实例；记号非法时记录到 parse_errors，不抛异常、不做部分生效判定。
+## 重复调用会先清空解析结果与标签，避免残留上一次调用的错误（parse_errors 只描述本次数据）。
 func load_from_dict(data: Dictionary, test_only: bool = false) -> void:
+	parse_errors = PackedStringArray()
+	tags = PackedStringArray()
 	is_test_only = test_only
 	definition_id = StringName(str(data.get("definition_id", "")))
 	text_key = StringName(str(data.get("text_key", "")))
@@ -124,9 +127,10 @@ func is_delayed_trick() -> bool:
 		and trick_timing == CardEnums.TrickTiming.DELAYED
 
 
-## 是否声明了有效装备位。
+## 是否声明了有效装备位（解析失败的 -1 不算有效）。
 func has_equip_slot() -> bool:
-	return equip_slot != CardEnums.EquipSlot.NOT_APPLICABLE
+	return equip_slot >= CardEnums.EquipSlot.WEAPON \
+		and equip_slot <= CardEnums.EquipSlot.MOUNT_MINUS
 
 
 ## 序列化（用于报告与排查）。

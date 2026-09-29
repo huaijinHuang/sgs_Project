@@ -213,6 +213,10 @@ func _test_definition_contract_fails(ctx: RefCounted) -> void:
 	var content := Fixture.load_content(true)
 	var catalog: RefCounted = content["catalog"]
 	var sha: RefCounted = catalog.definition(&"sha")
+	if sha == null:
+		ctx.check(false, "定义表中找不到 sha，无法进行 D7 篡改测试")
+		ctx.end_test()
+		return
 	var original_destination: int = sha.default_destination
 	sha.default_destination = CardEnums.ZoneKind.TREASURE
 	var report := ContentValidatorScript.validate_definitions(catalog)
@@ -221,6 +225,10 @@ func _test_definition_contract_fails(ctx: RefCounted) -> void:
 	sha.default_destination = original_destination
 
 	var treasure_definition: RefCounted = catalog.definition(&"test_baowu_jia")
+	if treasure_definition == null:
+		ctx.check(false, "定义表中找不到 test_baowu_jia，无法进行 D5 篡改测试")
+		ctx.end_test()
+		return
 	var original_slot: int = treasure_definition.equip_slot
 	treasure_definition.equip_slot = CardEnums.EquipSlot.WEAPON
 	var slot_report := ContentValidatorScript.validate_definitions(catalog)

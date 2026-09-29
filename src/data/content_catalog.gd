@@ -166,13 +166,16 @@ func definition_ids() -> Array:
 	return result
 
 
-## 显示名 -> 定义 ID。显示名重复时记入 load_errors。
+## 显示名 -> 定义 ID。显示名重复时必须报错并让该名字不可解析（不留下 &"" 这类假键）。
 func display_name_index() -> Dictionary:
 	var index := {}
 	for key in definitions.keys():
 		var name_text := display_name(key)
 		if index.has(name_text):
-			index[name_text] = &""
+			load_errors.append("文案显示名重复：%s（定义 %s 与 %s）" % [
+				name_text, String(index[name_text]), String(key),
+			])
+			index.erase(name_text)
 		else:
 			index[name_text] = key
 	return index

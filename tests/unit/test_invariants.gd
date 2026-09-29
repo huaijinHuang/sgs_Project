@@ -40,6 +40,9 @@ func _test_initial_invariants(ctx: RefCounted) -> void:
 func _test_invariants_after_moves(ctx: RefCounted) -> void:
 	ctx.begin_test("多次合法移动后不变量仍成立")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "多次合法移动后不变量仍成立"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	ctx.expect_ok(
 		session.zones.move_cards(
@@ -74,6 +77,9 @@ func _test_invariants_after_moves(ctx: RefCounted) -> void:
 func _test_conservation(ctx: RefCounted) -> void:
 	ctx.begin_test("任何变更后牌张守恒")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "任何变更后牌张守恒"):
+		ctx.end_test()
+		return
 	var total: int = session.state.cards.size()
 	ctx.eq(session.zones.total_cards_in_zones(), total, "初始守恒")
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
@@ -108,6 +114,9 @@ func _test_conservation(ctx: RefCounted) -> void:
 func _test_failed_move_keeps_signature(ctx: RefCounted) -> void:
 	ctx.begin_test("被拒请求不改变状态签名")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "被拒请求不改变状态签名"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var signature_before: String = session.state_signature()
 	var revision_before: int = session.state.revision

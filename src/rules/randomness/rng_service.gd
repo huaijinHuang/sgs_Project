@@ -49,9 +49,13 @@ func snapshot() -> Dictionary:
 	return {"seed": _seed, "state": _rng.state, "calls": _calls}
 
 
-## 由快照恢复；字段缺失或类型不符时返回 false，调用方必须明确拒绝（B 第 8 章：不静默套用）。
+## 由快照恢复；字段缺失**或类型不符**时返回 false，调用方必须明确拒绝
+## （B 第 8 章：版本不符或快照不完整要明确报错，不能静默套用）。
 func restore(data: Dictionary) -> bool:
 	if not data.has("seed") or not data.has("state") or not data.has("calls"):
+		return false
+	if typeof(data["seed"]) != TYPE_INT or typeof(data["state"]) != TYPE_INT \
+			or typeof(data["calls"]) != TYPE_INT:
 		return false
 	_seed = int(data["seed"])
 	_calls = int(data["calls"])

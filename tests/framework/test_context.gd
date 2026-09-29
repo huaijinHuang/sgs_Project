@@ -17,23 +17,37 @@ var failed_assertion_count: int = 0
 
 var _current_failures: PackedStringArray = PackedStringArray()
 var _current_assertions: int = 0
+## 每个套件已开始 / 已结束的用例数。两者不等即表示有用例在运行期异常中止，
+## 该用例不会进入 results，因此必须单独检测，否则会出现「有用例没跑完却报全部通过」。
+var _case_started: Dictionary = {}
+var _case_finished: Dictionary = {}
+## 当前是否有用例尚未 end_test()。
+var _open_case: String = ""
 
 
 ## 开始一个套件。
 func begin_suite(name: String) -> void:
 	suite_name = name
 	test_name = ""
+	if not _case_started.has(name):
+		_case_started[name] = 0
+	if not _case_finished.has(name):
+		_case_finished[name] = 0
 
 
 ## 开始一个用例。
 func begin_test(name: String) -> void:
 	test_name = name
+	_open_case = name
+	_case_started[suite_name] = int(_case_started.get(suite_name, 0)) + 1
 	_current_failures = PackedStringArray()
 	_current_assertions = 0
 
 
 ## 结束当前用例并归档。
 func end_test() -> void:
+	_case_finished[suite_name] = int(_case_finished.get(suite_name, 0)) + 1
+	_open_case = ""
 	results.append({
 		"suite": suite_name,
 		"test": test_name,
@@ -41,6 +55,34 @@ func end_test() -> void:
 		"failures": _current_failures.duplicate(),
 	})
 	test_name = ""
+
+
+## 某个套件里开始但未结束的用例数（正常为 0）。
+func open_case_count(suite_name_text: String) -> int:
+	return int(_case_started.get(suite_name_text, 0)) - int(_case_finished.get(suite_name_text, 0))
+
+
+## 某个套件已归档的用例数。
+func finished_case_count(suite_name_text: String) -> int:
+	return int(_case_finished.get(suite_name_text, 0))
+
+
+## 当前是否存在未结束的用例。
+func has_open_case() -> bool:
+	return _open_case != ""
+
+
+## 由运行器登记一条框架级失败（用例中止、套件没有产生任何用例等）。
+func record_harness_failure(suite_name_text: String, message: String) -> void:
+	var failures := PackedStringArray()
+	failures.append(message)
+	results.append({
+		"suite": suite_name_text,
+		"test": "（运行器检查）",
+		"assertions": 0,
+		"failures": failures,
+	})
+	failed_assertion_count += 1
 
 
 ## 断言为真。
@@ -110,7 +152,16 @@ func failed_test_count() -> int:
 
 
 ## 是否全部通过。
+## 必须同时满足：至少跑过一个用例与一条断言、没有失败断言、没有未结束的用例。
+## 只检查失败断言是不够的：运行期异常会跳过 end_test()，那个用例根本不会进入 results。
 func all_passed() -> bool:
+	if results.is_empty() or assertion_count == 0:
+		return false
+	if has_open_case():
+		return false
+	for suite_key in _case_started.keys():
+		if open_case_count(String(suite_key)) != 0:
+			return false
 	return failed_assertion_count == 0
 
 
@@ -133,6 +184,12 @@ func summary_lines() -> PackedStringArray:
 	lines.append("通过用例：%d，失败用例：%d，失败断言：%d" % [
 		passed_test_count(), failed_test_count(), failed_assertion_count,
 	])
+	if has_open_case():
+		lines.append("警告：存在未结束的用例：%s（该用例在运行期异常中止）" % _open_case)
+	for suite_key in _case_started.keys():
+		var open_count := open_case_count(String(suite_key))
+		if open_count != 0:
+			lines.append("警告：套件 %s 有 %d 个用例未正常结束" % [String(suite_key), open_count])
 	return lines
 
 

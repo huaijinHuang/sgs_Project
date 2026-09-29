@@ -160,6 +160,9 @@ func _plan_is_consistent(plan: RefCounted) -> bool:
 		if seen.has(card_id):
 			push_error("被顶替牌与待移入牌重复：%d" % card_id)
 			return false
+		if card(card_id) == null:
+			push_error("被顶替牌 %d 不是已登记的实体牌" % card_id)
+			return false
 		if not target.has_card(card_id):
 			push_error("被顶替牌 %d 不在目标区域" % card_id)
 			return false

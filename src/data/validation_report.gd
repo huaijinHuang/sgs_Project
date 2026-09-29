@@ -45,9 +45,9 @@ func add_check_with_details(
 	})
 
 
-## 是否全部通过。
+## 是否全部通过。没有任何校验项时不算通过（避免空报告被当成绿灯）。
 func passed() -> bool:
-	return fail_count() == 0
+	return checks.size() > 0 and fail_count() == 0
 
 
 ## 通过项数量。

@@ -20,8 +20,12 @@ func _test_same_seed_same_signature(ctx: RefCounted) -> void:
 	ctx.begin_test("同种子同操作序列得到相同状态与随机状态（DT-04）")
 	var first := _run_sequence(20260929)
 	var second := _run_sequence(20260929)
-	ctx.check(first.ready, "第一个会话应建立成功：%s" % first.setup_error)
-	ctx.check(second.ready, "第二个会话应建立成功：%s" % second.setup_error)
+	if not Fixture.require_ready(first, ctx, "第一个会话"):
+		ctx.end_test()
+		return
+	if not Fixture.require_ready(second, ctx, "第二个会话"):
+		ctx.end_test()
+		return
 	ctx.eq(first.rng.get_seed(), second.rng.get_seed(), "种子应一致")
 	ctx.eq(first.rng.get_state(), second.rng.get_state(), "结束时随机状态应一致")
 	ctx.eq(first.rng.get_call_count(), second.rng.get_call_count(), "随机调用次数应一致")
@@ -39,6 +43,12 @@ func _test_same_seed_same_journal(ctx: RefCounted) -> void:
 	ctx.begin_test("同种子两次运行的事件日志逐行一致（R-02 子集）")
 	var first := _run_sequence(555)
 	var second := _run_sequence(555)
+	if not Fixture.require_ready(first, ctx, "第一个会话"):
+		ctx.end_test()
+		return
+	if not Fixture.require_ready(second, ctx, "第二个会话"):
+		ctx.end_test()
+		return
 	var first_lines: PackedStringArray = first.journal.to_lines()
 	var second_lines: PackedStringArray = second.journal.to_lines()
 	ctx.eq(first_lines.size(), second_lines.size(), "事件条数应一致")
@@ -57,6 +67,12 @@ func _test_different_seed_differs(ctx: RefCounted) -> void:
 	ctx.begin_test("不同种子产生不同的洗牌顺序")
 	var first := _run_sequence(1)
 	var second := _run_sequence(2)
+	if not Fixture.require_ready(first, ctx, "第一个会话"):
+		ctx.end_test()
+		return
+	if not Fixture.require_ready(second, ctx, "第二个会话"):
+		ctx.end_test()
+		return
 	var first_deck: Array = first.zones.cards_in(ZoneIds.MAIN_DECK)
 	var second_deck: Array = second.zones.cards_in(ZoneIds.MAIN_DECK)
 	ctx.eq(first_deck.size(), second_deck.size(), "两个会话的主牌堆张数应一致")

@@ -54,10 +54,11 @@ var seat_count: int = 0
 
 ## 正式入口：加载正式内容并建立会话；含测试定义或校验失败时拒绝开局。
 func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT) -> bool:
-	var errors := PackedStringArray()
+	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(false, errors)
 	if not errors.is_empty():
-		setup_error = "内容加载失败：%s" % "；".join(errors)
+		ready = false
+		setup_error = "内容加载失败：%s" % "；".join(PackedStringArray(errors))
 		return false
 	return create_session(
 		content["catalog"], content["deck_instances"], content["expectation"],
@@ -67,10 +68,11 @@ func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_CO
 
 ## 测试入口：额外加载显式标记的测试宝物数据，并在会话上写明测试标识。
 func create_default_test_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT) -> bool:
-	var errors := PackedStringArray()
+	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(true, errors)
 	if not errors.is_empty():
-		setup_error = "内容加载失败：%s" % "；".join(errors)
+		ready = false
+		setup_error = "内容加载失败：%s" % "；".join(PackedStringArray(errors))
 		return false
 	return create_test_session(
 		content["catalog"], content["deck_instances"], content["test_instances"],
@@ -88,7 +90,9 @@ func create_session(
 	p_seat_count: int = DEFAULT_SEAT_COUNT
 ) -> bool:
 	if catalog.contains_test_definitions():
-		setup_error = "正式入口拒绝测试内容：%s" % ", ".join(catalog.test_definition_ids())
+		setup_error = "正式入口拒绝测试内容：%s" % ", ".join(
+			PackedStringArray(catalog.test_definition_ids())
+		)
 		ready = false
 		return false
 	return _build(catalog, p_deck_instances, [], expectation, seed_value, p_seat_count, false)
@@ -111,8 +115,10 @@ func create_test_session(
 
 
 ## 装配主体。
+## 注意：参数一律使用 p_ 前缀，避免遮蔽同名成员（成员 catalog 曾因 `catalog = catalog`
+## 的自赋值而始终为 null，见 F1 实施记录「评审修复」）。
 func _build(
-	catalog: RefCounted,
+	p_catalog: RefCounted,
 	p_deck_instances: Array,
 	p_test_instances: Array,
 	expectation: Dictionary,
@@ -122,6 +128,7 @@ func _build(
 ) -> bool:
 	ready = false
 	setup_error = ""
+	catalog = p_catalog
 	if p_seat_count < 1:
 		setup_error = "席位数量必须大于 0：%d" % p_seat_count
 		return false
@@ -135,12 +142,12 @@ func _build(
 		VersionDeclaration.SPEC_GAP_VERSION,
 		VersionDeclaration.ARCHITECTURE_AUDIT,
 	]
-	var definition_report := ContentValidatorScript.validate_definitions(catalog)
+	var definition_report := ContentValidatorScript.validate_definitions(p_catalog)
 	combined.checks.append_array(definition_report.checks)
-	var deck_report := ContentValidatorScript.validate_base_deck(catalog, p_deck_instances, expectation)
+	var deck_report := ContentValidatorScript.validate_base_deck(p_catalog, p_deck_instances, expectation)
 	combined.checks.append_array(deck_report.checks)
 	if not p_test_instances.is_empty():
-		var treasure_report := ContentValidatorScript.validate_test_treasures(catalog, p_test_instances)
+		var treasure_report := ContentValidatorScript.validate_test_treasures(p_catalog, p_test_instances)
 		combined.checks.append_array(treasure_report.checks)
 	content_report = combined
 	if not combined.passed():
@@ -177,6 +184,20 @@ func _build(
 	if not store.place_initial_cards(p_deck_instances, ZoneIds.MAIN_DECK):
 		setup_error = "基础牌库初始放置失败"
 		return false
+
+	# ---- 开局洗牌：主牌堆「洗混后使用」（A 2.1 游戏组成、A 3.0.2 第 6 条），
+	#      必须使用统一随机源（A 3.0.4 DK-03），并按 DK-04 写入日志。----
+	var main_deck: RefCounted = store.zone(ZoneIds.MAIN_DECK)
+	var shuffled_deck: Array[int] = rng.shuffled_ints(main_deck.card_ids_copy())
+	main_deck.card_ids.assign(shuffled_deck)
+	journal.append(EventJournalScript.EVENT_SHUFFLE, {
+		"discard_before": 0,
+		"deck_after": main_deck.size(),
+		"moved": shuffled_deck.size(),
+		"skipped": false,
+		"reason": "opening_shuffle",
+	})
+
 	if not p_test_instances.is_empty():
 		# 宝物牌的典型来源是场外牌堆（A v1.6 3.6.1）：测试宝物先独立成区，不混入基础牌堆。
 		if store.create_out_of_game_zone(TEST_OUT_OF_GAME_SOURCE) == null:
@@ -188,7 +209,6 @@ func _build(
 
 	deck_instances = p_deck_instances
 	test_instances = p_test_instances
-	catalog = catalog
 	state.revision = 1
 	journal.append(EventJournalScript.EVENT_SESSION_CREATED, {
 		"session_id": String(state.session_id),

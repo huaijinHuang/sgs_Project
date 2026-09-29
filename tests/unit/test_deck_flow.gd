@@ -13,6 +13,7 @@ const Fixture = preload("res://tests/fixtures/f1_fixture.gd")
 func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_deck_flow")
 	_test_initial_piles(ctx)
+	_test_opening_shuffle(ctx)
 	_test_draw_order(ctx)
 	_test_reshuffle_when_deck_exhausted(ctx)
 	_test_both_piles_empty(ctx)
@@ -33,10 +34,42 @@ func _test_initial_piles(ctx: RefCounted) -> void:
 	ctx.end_test()
 
 
+## 开局洗牌：主牌堆「洗混后使用」，必须经统一随机源并写日志（A 2.1 / 3.0.2 第 6 条 / DK-03 / DK-04）。
+func _test_opening_shuffle(ctx: RefCounted) -> void:
+	ctx.begin_test("开局洗牌经 RngService 并写日志（DK-03 / DK-04）")
+	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "开局洗牌经 RngService 并写日志（DK-03 / DK-04）"):
+		ctx.end_test()
+		return
+	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
+	ctx.eq(deck_ids.size(), 160, "开局主牌堆应为 160 张")
+	# 160 张的 Fisher–Yates 需要 159 次取随机；调用次数大于 0 说明确实经 RngService 洗过牌。
+	ctx.check(session.rng.get_call_count() > 0, "开局洗牌必须经 RngService 消耗随机数")
+	var shuffle_events: Array = session.journal.by_type(EventJournalScript.EVENT_SHUFFLE)
+	ctx.check(shuffle_events.size() > 0, "开局洗牌必须写入日志")
+	if not shuffle_events.is_empty():
+		var event: Dictionary = shuffle_events[0]
+		ctx.eq(int(event.get("deck_after", -1)), 160, "开局洗牌后主牌堆应为 160 张")
+		ctx.eq(int(event.get("discard_before", -1)), 0, "开局时弃牌堆应为 0 张")
+		ctx.check(bool(event.get("skipped", true)) == false, "开局洗牌不应记成跳过")
+	# 洗牌后顺序不应等于牌表录入顺序（录入顺序即 instance_id 1..160）。
+	var file_order: Array = []
+	for index in range(1, 161):
+		file_order.append(index)
+	ctx.check(deck_ids != file_order, "开局洗牌后主牌堆顺序不应等于牌表录入顺序")
+	# 牌张守恒不受洗牌影响。
+	ctx.eq(session.zones.total_cards_in_zones(), 165, "洗牌后牌张总数应守恒")
+	ctx.check(session.zones.collect_invariant_violations().is_empty(), "洗牌后不变量应成立")
+	ctx.end_test()
+
+
 ## 摸牌从主牌堆顶取，顺序确定。
 func _test_draw_order(ctx: RefCounted) -> void:
 	ctx.begin_test("摸牌从主牌堆顶依次取牌")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "摸牌从主牌堆顶依次取牌"):
+		ctx.end_test()
+		return
 	var expected: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var first_two: Array = [expected[0], expected[1]]
 	var draw := session.zones.draw_cards(1, 2, &"draw_phase")
@@ -57,6 +90,9 @@ func _test_draw_order(ctx: RefCounted) -> void:
 func _test_reshuffle_when_deck_exhausted(ctx: RefCounted) -> void:
 	ctx.begin_test("主牌堆耗尽时弃牌堆重洗入主牌堆（U-06 / T8）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "主牌堆耗尽时弃牌堆重洗入主牌堆（U-06 / T8）"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	ctx.expect_ok(
 		session.zones.move_cards(
@@ -84,6 +120,9 @@ func _test_reshuffle_when_deck_exhausted(ctx: RefCounted) -> void:
 func _test_both_piles_empty(ctx: RefCounted) -> void:
 	ctx.begin_test("两堆皆空时摸牌不产生牌且不报错（U-07 / DK-06）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "两堆皆空时摸牌不产生牌且不报错（U-07 / DK-06）"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	ctx.expect_ok(
 		session.zones.move_cards(
@@ -110,6 +149,9 @@ func _test_both_piles_empty(ctx: RefCounted) -> void:
 func _test_cross_boundary_draw(ctx: RefCounted) -> void:
 	ctx.begin_test("跨越牌堆耗尽边界摸牌")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "跨越牌堆耗尽边界摸牌"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var top_card: int = deck_ids[0]
 	var to_discard: Array = []
@@ -141,6 +183,9 @@ func _test_cross_boundary_draw(ctx: RefCounted) -> void:
 func _test_shuffle_event_fields(ctx: RefCounted) -> void:
 	ctx.begin_test("洗牌事件记录洗牌前后的张数（DK-04）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "洗牌事件记录洗牌前后的张数（DK-04）"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	ctx.expect_ok(
 		session.zones.move_cards(

@@ -27,8 +27,9 @@ var source_set: StringName = &""
 var parse_errors: PackedStringArray = PackedStringArray()
 
 
-## 从 JSON 字典填充。
+## 从 JSON 字典填充；重复调用会先清空解析结果，避免残留上一次调用的错误。
 func load_from_dict(data: Dictionary) -> void:
+	parse_errors = PackedStringArray()
 	instance_id = int(data.get("instance_id", -1))
 	definition_id = StringName(str(data.get("definition_id", "")))
 	source_set = StringName(str(data.get("source_set", "")))

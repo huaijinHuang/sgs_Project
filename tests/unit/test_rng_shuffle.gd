@@ -4,9 +4,7 @@
 ##       B v1.0 第 3 章 RngService、第 8 章；附录 E 的 U-05。
 extends RefCounted
 
-const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const RngServiceScript = preload("res://src/rules/randomness/rng_service.gd")
-const Fixture = preload("res://tests/fixtures/f1_fixture.gd")
 
 ## 允许持有随机数发生器的唯一文件。
 const RNG_SERVICE_PATH := "res://src/rules/randomness/rng_service.gd"
@@ -110,6 +108,7 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 		{"pattern": "\\brandf\\(", "description": "全局 randf()"},
 		{"pattern": "\\brandomize\\(", "description": "randomize()"},
 		{"pattern": "\\.shuffle\\(", "description": "Array.shuffle（走全局随机）"},
+		{"pattern": "\\bRandomNumberGenerator\\b", "description": "自建随机数发生器（应只由 RngService 持有）"},
 		{"pattern": "\\bTime\\.", "description": "系统时钟 Time"},
 		{"pattern": "\\bOS\\.get_ticks", "description": "OS 计时"},
 	]
@@ -117,7 +116,8 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 	for file_path in files:
 		if String(file_path) == RNG_SERVICE_PATH:
 			continue
-		var text := _read_text(String(file_path))
+		# 先去掉注释与字符串，避免注释里提到 Time. 或 Array.shuffle( 造成误报。
+		var text := _strip_comments_and_strings(_read_text(String(file_path)))
 		for rule in forbidden:
 			var regex := RegEx.new()
 			regex.compile(str(rule["pattern"]))
@@ -152,3 +152,35 @@ func _read_text(path: String) -> String:
 	var text := file.get_as_text()
 	file.close()
 	return text
+
+
+## 把注释与字符串内容替换为空白（保留换行），使源码扫描只看真正的代码。
+func _strip_comments_and_strings(text: String) -> String:
+	var parts := PackedStringArray()
+	var index := 0
+	var quote := ""
+	while index < text.length():
+		var character := text[index]
+		if quote != "":
+			if character == "\\" and index + 1 < text.length():
+				parts.append("  ")
+				index += 2
+				continue
+			if character == quote:
+				quote = ""
+			parts.append("\n" if character == "\n" else " ")
+			index += 1
+			continue
+		if character == "\"" or character == "'":
+			quote = character
+			parts.append(" ")
+			index += 1
+			continue
+		if character == "#":
+			while index < text.length() and text[index] != "\n":
+				parts.append(" ")
+				index += 1
+			continue
+		parts.append(character)
+		index += 1
+	return "".join(parts)

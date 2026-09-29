@@ -4,6 +4,10 @@
 ##       A v1.6 7.6（启动时必须执行牌表校验）、TC-04（数据与逻辑分离）。
 ##
 ## 测试内容必须显式带 test_only 标记，且只经测试入口加载（GAP-008 / P-003）。
+##
+## 出参约定：错误列表一律用 Array（引用类型）作为出参，调用方与本文件共享同一个对象，
+## 因此加载期错误能被调用方看到。不要改用 PackedStringArray：它是值类型，
+## 在被调函数内的 append 不会回传给调用方（见 F1 实施记录「评审修复」）。
 extends RefCounted
 
 const CardEnums = preload("res://src/data/card_enums.gd")
@@ -22,7 +26,7 @@ const EXPECTATION_PATH := "res://tests/fixtures/deck_expectation_from_a.json"
 
 
 ## 读取 JSON 对象；失败时把原因写入 errors 并返回空字典。
-static func read_json_object(path: String, errors: PackedStringArray) -> Dictionary:
+static func read_json_object(path: String, errors: Array) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		errors.append("文件不存在：%s" % path)
 		return {}
@@ -50,7 +54,7 @@ static func load_definitions_into(
 	catalog: RefCounted,
 	path: String,
 	test_only: bool,
-	errors: PackedStringArray
+	errors: Array
 ) -> void:
 	var data := read_json_object(path, errors)
 	if data.is_empty():
@@ -74,7 +78,7 @@ static func load_definitions_into(
 static func load_texts_into(
 	catalog: RefCounted,
 	path: String,
-	errors: PackedStringArray
+	errors: Array
 ) -> void:
 	var data := read_json_object(path, errors)
 	if data.is_empty():
@@ -89,7 +93,7 @@ static func load_texts_into(
 
 
 ## 读取一批实体牌（不校验数量与花色，校验交给 ContentValidator）。
-static func load_card_instances(path: String, errors: PackedStringArray) -> Array:
+static func load_card_instances(path: String, errors: Array) -> Array:
 	var data := read_json_object(path, errors)
 	if data.is_empty():
 		return []
@@ -111,7 +115,7 @@ static func load_card_instances(path: String, errors: PackedStringArray) -> Arra
 
 
 ## 加载正式基础内容（不含任何测试定义）。
-static func load_base_catalog(errors: PackedStringArray) -> RefCounted:
+static func load_base_catalog(errors: Array) -> RefCounted:
 	var catalog: RefCounted = ContentCatalogScript.new()
 	catalog.catalog_id = &"base_definitions_160"
 	load_definitions_into(catalog, BASE_DEFINITIONS_PATH, false, errors)
@@ -123,7 +127,7 @@ static func load_base_catalog(errors: PackedStringArray) -> RefCounted:
 static func apply_test_fixture(
 	catalog: RefCounted,
 	path: String,
-	errors: PackedStringArray
+	errors: Array
 ) -> Array:
 	var data := read_json_object(path, errors)
 	if data.is_empty():
@@ -137,7 +141,7 @@ static func apply_test_fixture(
 
 
 ## 读取牌表期望值（A 3.2–3.5 与 3.7 的独立录入）。
-static func load_expectation(errors: PackedStringArray) -> Dictionary:
+static func load_expectation(errors: Array) -> Dictionary:
 	return read_json_object(EXPECTATION_PATH, errors)
 
 
@@ -145,7 +149,7 @@ static func load_expectation(errors: PackedStringArray) -> Dictionary:
 ## include_test_fixture 为 true 时额外加载测试宝物数据（只允许测试入口使用）。
 static func load_f1_content(
 	include_test_fixture: bool,
-	errors: PackedStringArray
+	errors: Array
 ) -> Dictionary:
 	var catalog := load_base_catalog(errors)
 	var deck_instances := load_card_instances(BASE_DECK_PATH, errors)

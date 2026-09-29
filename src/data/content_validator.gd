@@ -138,10 +138,30 @@ static func validate_base_deck(
 	report.title = "基础牌堆牌表校验（160 张）"
 	report.spec_reference = "%s / %s / %s / %s" % [SPEC_DECK, SPEC_COUNTS, SPEC_GRID, SPEC_EX]
 
-	var totals: Dictionary = expectation.get("totals", {})
-	var per_definition_expected: Dictionary = expectation.get("per_definition_counts", {})
-	var per_definition_suit_expected: Dictionary = expectation.get("per_definition_suit_counts", {})
-	var ex_faces_expected: Array = expectation.get("ex_faces", [])
+	# 期望值来自 JSON，只保证根节点是对象；逐项做类型检查，避免用错类型的期望值把运行打断。
+	var totals_value: Variant = expectation.get("totals", null)
+	var counts_value: Variant = expectation.get("per_definition_counts", null)
+	var counts_by_suit_value: Variant = expectation.get("per_definition_suit_counts", null)
+	var ex_faces_value: Variant = expectation.get("ex_faces", null)
+	var expectation_problems: PackedStringArray = PackedStringArray()
+	if typeof(totals_value) != TYPE_DICTIONARY:
+		expectation_problems.append("期望值缺少 totals 对象")
+	if typeof(counts_value) != TYPE_DICTIONARY:
+		expectation_problems.append("期望值缺少 per_definition_counts 对象")
+	if typeof(counts_by_suit_value) != TYPE_DICTIONARY:
+		expectation_problems.append("期望值缺少 per_definition_suit_counts 对象")
+	if typeof(ex_faces_value) != TYPE_ARRAY:
+		expectation_problems.append("期望值缺少 ex_faces 数组")
+	if not expectation_problems.is_empty():
+		report.add_check_with_details(
+			"C0", SPEC_DECK, "期望值文件结构完整（totals / per_definition_counts / per_definition_suit_counts / ex_faces）",
+			"0 条结构问题", "%d 条结构问题" % expectation_problems.size(), false, expectation_problems
+		)
+		return report
+	var totals: Dictionary = totals_value
+	var per_definition_expected: Dictionary = counts_value
+	var per_definition_suit_expected: Dictionary = counts_by_suit_value
+	var ex_faces_expected: Array = ex_faces_value
 
 	# ---- 统计实际数据 ----
 	var id_seen := {}
@@ -201,11 +221,14 @@ static func validate_base_deck(
 
 		var key := String(definition_id)
 		by_definition[key] = int(by_definition.get(key, 0)) + 1
-		if not by_definition_suit.has(key):
-			by_definition_suit[key] = {}
-		var suit_counts: Dictionary = by_definition_suit[key]
-		var suit_key: String = CardEnums.suit_label(instance.suit)
-		suit_counts[suit_key] = int(suit_counts.get(suit_key, 0)) + 1
+		if instance.has_suit():
+			# 花色分布只统计实际有花色的牌；无花色的牌（宝物）不产生「无花色」桶，
+			# 否则 C15 会报出期望值里并不存在的多余差异。
+			if not by_definition_suit.has(key):
+				by_definition_suit[key] = {}
+			var suit_counts: Dictionary = by_definition_suit[key]
+			var suit_key: String = CardEnums.suit_label(instance.suit)
+			suit_counts[suit_key] = int(suit_counts.get(suit_key, 0)) + 1
 
 		var face := _face_key(key, instance.suit, instance.rank)
 		by_face[face] = int(by_face.get(face, 0)) + 1
@@ -282,6 +305,9 @@ static func validate_base_deck(
 	integrity_details.append_array(unknown_definitions)
 	integrity_details.append_array(invalid_faces)
 	for instance in instances:
+		if integrity_details.size() >= DETAIL_LIMIT:
+			integrity_details.append("……（其余问题省略，已达明细上限 %d）" % DETAIL_LIMIT)
+			break
 		for parse_error in instance.parse_errors:
 			integrity_details.append("实体 %d 解析错误：%s" % [instance.instance_id, parse_error])
 			if integrity_details.size() >= DETAIL_LIMIT:
@@ -546,8 +572,14 @@ static func _nested_counter_diff(
 	var sorted_outer: Array = outer_keys.keys()
 	sorted_outer.sort()
 	for outer in sorted_outer:
-		var want_inner: Dictionary = expected.get(outer, {})
-		var got_inner: Dictionary = actual.get(outer, {})
+		var want_inner: Dictionary = {}
+		var got_inner: Dictionary = {}
+		var want_value: Variant = expected.get(outer, null)
+		var got_value: Variant = actual.get(outer, null)
+		if typeof(want_value) == TYPE_DICTIONARY:
+			want_inner = want_value
+		if typeof(got_value) == TYPE_DICTIONARY:
+			got_inner = got_value
 		var inner_keys := {}
 		for key in want_inner.keys():
 			inner_keys[str(key)] = true

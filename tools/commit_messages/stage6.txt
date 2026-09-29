@@ -1,0 +1,43 @@
+fix(F1): 修复独立静态评审发现的缺陷，并补上开局洗牌
+
+因本机无法运行 Godot，另请两个独立评审子代理对 src/ 与 tests/ 做了只读静态评审。
+评审结论：无编译级语法错误、无跨文件接口错配、无与规范或数据矛盾的测试期望；
+同时指出下列缺陷，本次一并修复。
+
+功能遗漏（MAJOR）
+- 建立会话时没有开局洗牌：主牌堆直接按牌表录入顺序放置，与 A v1.6 2.1「洗混后使用」、
+  3.0.2 第 6 条、3.0.3「主牌堆内容与顺序不可见」冲突（DK-03/DK-04 也要求洗牌经统一随机源并写日志）。
+  现在 GameSession._build 用 rng.shuffled_ints 洗混主牌堆并写 SHUFFLE 事件；
+  新增 test_deck_flow._test_opening_shuffle 断言随机调用次数、洗牌日志字段与顺序不等于录入顺序。
+
+缺陷修复
+- MAJOR：game_session._build 的形参 catalog 遮蔽同名成员，catalog = catalog 为自赋值，
+  session.catalog 恒为 null（会让宝物隔离测试空指针中止）。形参改 p_catalog 并显式赋值。
+- MAJOR：测试框架的「全部通过」判定可被绕过——运行期异常跳过 end_test()，该用例不进入统计，
+  少跑用例仍可能退出码 0。TestContext 增加用例开始/结束计数与未结束用例检测；
+  all_passed() 要求至少跑过用例与断言且无未结束用例；运行入口按套件核对并登记框架级失败。
+- MINOR：content_loader 的 errors 出参用了值类型 PackedStringArray，append 不回传，
+  加载错误通道失效。出参统一改为 Array（引用类型），三处调用方同步。
+- MINOR：create_default_* 的加载失败分支未把 ready 置回 false。
+- MINOR：display_name_index() 显示名重复时写入 &"" 假键且不记录；改为记入 load_errors 并让该名字不可解析。
+- MINOR：C15 对无花色牌也建「无花色」桶；花色分布统计移入 has_suit() 分支。
+- MINOR：DETAIL_LIMIT 只在内层 break，明细仍会无限增长；外层到上限即停止并追加省略说明。
+- MINOR：期望值文件字段类型未校验；新增 C0 结构校验项，类型不符直接返回失败报告。
+- MINOR：state_store._plan_is_consistent 未校验被顶替牌是否存在，提交阶段可能空指针；已补检查。
+- MINOR：rng_service.restore() 只查键不查类型，字符串会被静默转成 0；改为要求 TYPE_INT。
+- MINOR：card_definition / card_instance 的 load_from_dict 重复调用会累积 parse_errors 与 tags；入口处重置。
+- MINOR：has_equip_slot() 对解析失败的 -1 返回 true；改为只接受 WEAPON..MOUNT_MINUS。
+- MINOR：区域移动请求的 context 声明「随日志留存」却从未写入；ZONE_MOVE 事件加入该字段。
+- MINOR：测试用例缺少「会话是否建立成功」守卫，装配失败会变成空指针中止；
+  新增 Fixture.require_ready()，为 27 个用例补守卫（另有 3 个改为同一助手）。
+- MINOR：result.moved_card_ids[0] 等无条件下标读取；改为先判空再断言。
+- MINOR：catalog.definition()、weapon_ids[0]、treasure_ids[0] 未判空；补守卫并给明确失败信息。
+- MINOR：DT-02/DT-03 源码扫描未禁止 RandomNumberGenerator，且把注释与字符串也算进去；
+  加入该模式，并在扫描前抹平注释与字符串。删除测试夹具中未使用的 helper 与 preload。
+- 工具：check_gdscript_api.py 统计实参个数时先抹平了字符串，导致带字符串实参的调用被误报；
+  改为定位用抹平文本、读取括号内容用原文。
+
+验证状态
+- 已实际运行：数据交叉校验 23/23、结构性检查 0 问题、跨文件接口检查 0 问题（33 文件 / 71 处 preload）。
+- 用例数由 56 增至 57。
+- GDScript 运行测试仍未运行：本机未安装 Godot 且无网络，不声称测试通过。

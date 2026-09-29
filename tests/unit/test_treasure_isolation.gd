@@ -26,6 +26,9 @@ func run(ctx: RefCounted) -> void:
 func _test_equipment_into_treasure_refused(ctx: RefCounted) -> void:
 	ctx.begin_test("装备牌置入宝物区被拒绝（TR-01 / U-11）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "装备牌置入宝物区被拒绝（TR-01 / U-11）"):
+		ctx.end_test()
+		return
 	var weapon_ids: Array = Fixture.instance_ids_by_slot(
 		session.deck_instances, session.catalog, CardEnums.EquipSlot.WEAPON
 	)
@@ -49,6 +52,9 @@ func _test_equipment_into_treasure_refused(ctx: RefCounted) -> void:
 func _test_treasure_into_equipment_refused(ctx: RefCounted) -> void:
 	ctx.begin_test("宝物牌置入装备区被拒绝（TR-02 / U-12）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "宝物牌置入装备区被拒绝（TR-02 / U-12）"):
+		ctx.end_test()
+		return
 	var treasure_ids: Array = test_treasure_ids(session)
 	ctx.check(treasure_ids.size() > 0, "应存在测试宝物数据")
 	if treasure_ids.is_empty():
@@ -73,6 +79,9 @@ func _test_treasure_into_equipment_refused(ctx: RefCounted) -> void:
 func _test_treasure_no_capacity_limit(ctx: RefCounted) -> void:
 	ctx.begin_test("宝物区无容量上限，叠加多张不顶替（TR-05 / U-13）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "宝物区无容量上限，叠加多张不顶替（TR-05 / U-13）"):
+		ctx.end_test()
+		return
 	var treasure_ids: Array = test_treasure_ids(session)
 	ctx.eq(treasure_ids.size(), 5, "测试宝物应为 5 张")
 	var source := ZoneIds.out_of_game(GameSessionScript.TEST_OUT_OF_GAME_SOURCE)
@@ -108,6 +117,9 @@ func _test_treasure_no_capacity_limit(ctx: RefCounted) -> void:
 func _test_treasure_hand_counting(ctx: RefCounted) -> void:
 	ctx.begin_test("手牌区宝物计入手牌数并可被弃置（TR-09 / TR-18 / U-16）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "手牌区宝物计入手牌数并可被弃置（TR-09 / TR-18 / U-16）"):
+		ctx.end_test()
+		return
 	var treasure_ids: Array = test_treasure_ids(session)
 	var source := ZoneIds.out_of_game(GameSessionScript.TEST_OUT_OF_GAME_SOURCE)
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
@@ -156,6 +168,9 @@ func _test_treasure_hand_counting(ctx: RefCounted) -> void:
 func _test_equipment_four_slots(ctx: RefCounted) -> void:
 	ctx.begin_test("装备区四个槽位各限一张")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "装备区四个槽位各限一张"):
+		ctx.end_test()
+		return
 	var catalog: RefCounted = session.catalog
 	var deck: Array = session.deck_instances
 	var weapon_ids: Array = Fixture.instance_ids_by_slot(deck, catalog, CardEnums.EquipSlot.WEAPON)
@@ -194,6 +209,9 @@ func _test_equipment_four_slots(ctx: RefCounted) -> void:
 func _test_judgment_zone_type(ctx: RefCounted) -> void:
 	ctx.begin_test("判定区只接受延时锦囊")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "判定区只接受延时锦囊"):
+		ctx.end_test()
+		return
 	var instant_ids: Array = Fixture.instance_ids_by_definition(
 		session.deck_instances, &"wuzhongshengyou"
 	)
@@ -225,11 +243,18 @@ func _test_judgment_zone_type(ctx: RefCounted) -> void:
 func _test_zone_isolation(ctx: RefCounted) -> void:
 	ctx.begin_test("宝物区与装备区互不影响（TR-03 / TR-04）")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "宝物区与装备区互不影响（TR-03 / TR-04）"):
+		ctx.end_test()
+		return
 	var treasure_ids: Array = test_treasure_ids(session)
 	var equip_zone := ZoneIds.equipment(1)
 	var weapon_ids: Array = Fixture.instance_ids_by_slot(
 		session.deck_instances, session.catalog, CardEnums.EquipSlot.WEAPON
 	)
+	if treasure_ids.is_empty() or weapon_ids.is_empty():
+		ctx.check(false, "缺少测试宝物或武器，无法进行区域隔离测试")
+		ctx.end_test()
+		return
 	ctx.expect_ok(
 		session.zones.move_cards(
 			session.zones.make_request(ZoneIds.MAIN_DECK, equip_zone, [weapon_ids[0]], &"equip")

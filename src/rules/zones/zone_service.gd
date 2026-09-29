@@ -154,6 +154,7 @@ func move_cards(request: RefCounted) -> RefCounted:
 		"displaced_card_ids": Array(displaced),
 		"reason": String(request.reason),
 		"actor_seat_id": request.actor_seat_id,
+		"context": request.context.duplicate(true),
 		"revision": int(_store.state.revision),
 	})
 	return result

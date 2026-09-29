@@ -45,7 +45,8 @@ func _test_single_move(ctx: RefCounted) -> void:
 	)
 	ctx.expect_ok(result, "主牌堆→弃牌堆单张移动")
 	ctx.eq(result.moved_card_ids.size(), 1, "应移动 1 张")
-	ctx.eq(result.moved_card_ids[0], card_id, "应移动指定的实体牌")
+	if not result.moved_card_ids.is_empty():
+		ctx.eq(result.moved_card_ids[0], card_id, "应移动指定的实体牌")
 	ctx.eq(session.state.revision, revision_before + 1, "成功提交后修订号应 +1")
 	ctx.check(not session.zones.cards_in(ZoneIds.MAIN_DECK).has(card_id), "来源区域不应再含该牌")
 	ctx.check(session.zones.cards_in(ZoneIds.DISCARD_PILE).has(card_id), "目标区域应含该牌")
@@ -66,6 +67,9 @@ func _test_single_move(ctx: RefCounted) -> void:
 func _test_batch_move_preserves_order(ctx: RefCounted) -> void:
 	ctx.begin_test("合法批量移动保持顺序且两侧一致")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "合法批量移动保持顺序且两侧一致"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var batch: Array = [deck_ids[0], deck_ids[1], deck_ids[2]]
 	var result: RefCounted = session.zones.move_cards(
@@ -89,6 +93,9 @@ func _test_batch_move_preserves_order(ctx: RefCounted) -> void:
 func _test_move_to_hand(ctx: RefCounted) -> void:
 	ctx.begin_test("主牌堆→手牌移动后手牌数正确")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "主牌堆→手牌移动后手牌数正确"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var batch: Array = [deck_ids[0], deck_ids[1]]
 	var result: RefCounted = session.zones.move_cards(
@@ -104,6 +111,9 @@ func _test_move_to_hand(ctx: RefCounted) -> void:
 func _test_unknown_source_zone(ctx: RefCounted) -> void:
 	ctx.begin_test("非法来源区域被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "非法来源区域被拒绝"):
+		ctx.end_test()
+		return
 	var card_id: int = session.zones.cards_in(ZoneIds.MAIN_DECK)[0]
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(&"zone:not_exist", ZoneIds.DISCARD_PILE, [card_id], &"f1_test")
@@ -116,6 +126,9 @@ func _test_unknown_source_zone(ctx: RefCounted) -> void:
 func _test_unknown_target_zone(ctx: RefCounted) -> void:
 	ctx.begin_test("非法目标区域被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "非法目标区域被拒绝"):
+		ctx.end_test()
+		return
 	var card_id: int = session.zones.cards_in(ZoneIds.MAIN_DECK)[0]
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(ZoneIds.MAIN_DECK, &"zone:not_exist", [card_id], &"f1_test")
@@ -128,6 +141,9 @@ func _test_unknown_target_zone(ctx: RefCounted) -> void:
 func _test_card_not_in_source(ctx: RefCounted) -> void:
 	ctx.begin_test("实体牌不在来源区域时被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "实体牌不在来源区域时被拒绝"):
+		ctx.end_test()
+		return
 	var card_id: int = session.zones.cards_in(ZoneIds.MAIN_DECK)[0]
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(ZoneIds.DISCARD_PILE, ZoneIds.hand(1), [card_id], &"f1_test")
@@ -140,6 +156,9 @@ func _test_card_not_in_source(ctx: RefCounted) -> void:
 func _test_duplicate_card_in_request(ctx: RefCounted) -> void:
 	ctx.begin_test("同一请求内重复指定实体牌时被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "同一请求内重复指定实体牌时被拒绝"):
+		ctx.end_test()
+		return
 	var card_id: int = session.zones.cards_in(ZoneIds.MAIN_DECK)[0]
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(
@@ -154,6 +173,9 @@ func _test_duplicate_card_in_request(ctx: RefCounted) -> void:
 func _test_same_zone(ctx: RefCounted) -> void:
 	ctx.begin_test("来源与目标区域相同时被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "来源与目标区域相同时被拒绝"):
+		ctx.end_test()
+		return
 	var card_id: int = session.zones.cards_in(ZoneIds.MAIN_DECK)[0]
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(
@@ -168,6 +190,9 @@ func _test_same_zone(ctx: RefCounted) -> void:
 func _test_empty_request(ctx: RefCounted) -> void:
 	ctx.begin_test("空移动请求被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "空移动请求被拒绝"):
+		ctx.end_test()
+		return
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(ZoneIds.MAIN_DECK, ZoneIds.DISCARD_PILE, [], &"f1_test")
 	)
@@ -179,6 +204,9 @@ func _test_empty_request(ctx: RefCounted) -> void:
 func _test_unknown_card(ctx: RefCounted) -> void:
 	ctx.begin_test("不存在的实体牌被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "不存在的实体牌被拒绝"):
+		ctx.end_test()
+		return
 	var result: RefCounted = session.zones.move_cards(
 		session.zones.make_request(
 			ZoneIds.MAIN_DECK, ZoneIds.DISCARD_PILE, [999999], &"f1_test"
@@ -192,6 +220,9 @@ func _test_unknown_card(ctx: RefCounted) -> void:
 func _test_no_partial_modification(ctx: RefCounted) -> void:
 	ctx.begin_test("批量请求含非法项时整体拒绝且不留下部分修改")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "批量请求含非法项时整体拒绝且不留下部分修改"):
+		ctx.end_test()
+		return
 	var deck_ids: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var valid_card: int = deck_ids[0]
 	var signature_before: String = session.state_signature()
@@ -219,6 +250,9 @@ func _test_no_partial_modification(ctx: RefCounted) -> void:
 func _test_equipment_slot_occupied(ctx: RefCounted) -> void:
 	ctx.begin_test("装备位已占用且未允许顶替时被拒绝")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "装备位已占用且未允许顶替时被拒绝"):
+		ctx.end_test()
+		return
 	var weapons: Array = Fixture.instance_ids_by_definition(session.deck_instances, &"zhugeliannu")
 	ctx.eq(weapons.size(), 2, "诸葛连弩应有 2 张（梅花A、方块A）")
 	if weapons.size() < 2:
@@ -242,6 +276,9 @@ func _test_equipment_slot_occupied(ctx: RefCounted) -> void:
 func _test_equipment_replacement(ctx: RefCounted) -> void:
 	ctx.begin_test("装备同类型顶替时旧装备进入弃牌堆")
 	var session := Fixture.new_test_session()
+	if not Fixture.require_ready(session, ctx, "装备同类型顶替时旧装备进入弃牌堆"):
+		ctx.end_test()
+		return
 	var weapons: Array = Fixture.instance_ids_by_definition(session.deck_instances, &"zhugeliannu")
 	if weapons.size() < 2:
 		ctx.check(false, "需要两张同槽位武器用于顶替测试")
