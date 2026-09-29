@@ -1,0 +1,30 @@
+test(F1): 补充 8 个测试套件与无界面运行/测试入口
+
+依据 A v1.6 7.8（L1–L4）、附录 E 的 U-05/U-06/U-07/U-10～U-16、T8；B v1.0 第 11 章 F1。
+
+实现内容
+- tests/framework/test_context.gd：自包含断言与计数框架（不引入外部插件）。
+- tests/fixtures/f1_fixture.gd：会话与内容装配夹具；测试一律经专用测试入口建立会话。
+- tests/unit/（56 个用例、252 处断言调用）：
+  - test_card_model：重复牌面允许、实体 ID 唯一、宝物无花色无点数、非法数据被拒（U-15）。
+  - test_content_validator：160 张牌表通过 C1–C16 与 D1–D8；逐类注入错误必须被拒（少牌、花色不平衡、
+    牌名数量不符、牌面位移、重复牌面数量不符、混入宝物、EX 标记不符、定义契约不符）；正式入口拒绝测试内容；
+    校验失败拒绝开局。
+  - test_zone_move：单张/批量移动一致性、非法来源/目标/归属/类型/重复请求、来源=目标、空请求、
+    批量含非法项时整体拒绝且状态签名不变、装备位占用与同类型顶替（U-10）。
+  - test_treasure_isolation：TR-01/TR-02/TR-03/TR-05/TR-09/TR-18、U-11/U-12/U-13/U-16、装备区四槽位、判定区类型。
+  - test_invariants：一牌一区、区域与实体记录一致、牌张守恒（A 3.0.2 第 7 条）、被拒请求不改变状态。
+  - test_rng_shuffle：同种子洗牌一致（U-05）、不同种子不同、洗牌为排列、随机状态快照恢复（缺字段必须拒绝）、
+    规则源码中不得出现全局随机/Array.shuffle/时间与 OS 计时（DT-02/DT-03）。
+  - test_deck_flow：摸牌顺序、主牌堆耗尽重洗（U-06/T8）、两堆皆空不报错（U-07/DK-06）、跨边界摸牌、
+    洗牌日志字段（DK-04）。
+  - test_determinism：同种子同序列状态签名与事件日志逐行一致、不同种子洗牌顺序不同（DT-04；R-02 在 F1 范围内的子集）。
+- tools/headless/run_f1_tests.gd：无界面测试入口（SceneTree 脚本），打印套件/用例/断言统计与失败明细，
+  写 DeepSeek交付/F1_证据_测试结果.md，退出码 0/1。
+- tools/headless/run_deck_check.gd：无界面牌表逐张核对入口，打印 C1–C16 / D1–D8 / T1–T5、160 张逐张清单与
+  各牌名/各花色张数，写 DeepSeek交付/F1_证据_牌表校验.md，退出码 0/1。
+
+验证状态
+- 两个入口均**未运行**：本机未安装 Godot 可执行文件且无网络可用，无法编译或执行。
+  本提交不声称测试通过；请在具备 Godot 4.x 的环境执行：
+  godot --headless --path <项目根> --script res://tools/headless/run_f1_tests.gd
