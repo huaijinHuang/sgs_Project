@@ -391,11 +391,6 @@ func _has_asked(seat_id: int) -> bool:
 	return (local.get("asked_seats", []) as Array).has(seat_id)
 
 
-## 当前帧是否处于「等待某救援者答复」的步骤。
-func is_awaiting_answer() -> bool:
-	return step_cursor == STEP_RESOLVE
-
-
 func handle_decision(decision: Dictionary) -> RefCounted:
 	# 只接受「当前这一轮询问」的答复：插入结算越过旧询问后重新询问时，
 	# 属于旧询问的答复必须丢弃，否则会被当成「放弃救援」而错误推进游标。

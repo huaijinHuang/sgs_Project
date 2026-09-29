@@ -21,6 +21,7 @@ func run(ctx: RefCounted) -> void:
 	_test_draw_phase_two_cards(ctx)
 	_test_turn_rotation_counter_clockwise(ctx)
 	_test_discard_phase_limit(ctx)
+	_test_formal_entry_rejects_test_setup(ctx)
 
 
 ## 开局装配：身份、阵营、主公位、主公体力上限加 1、起始手牌 4 张。
@@ -285,4 +286,45 @@ func _test_discard_phase_limit(ctx: RefCounted) -> void:
 	session.advance()
 	ctx.eq(session.zones.hand_count(1), 2, "弃牌后手牌应等于体力值 2")
 	ctx.eq(Fixture.event_count(session, &"HAND_DISCARDED"), 1, "应记录 1 条弃牌事件")
+	ctx.end_test()
+
+
+## 正式入口：拒绝测试置景参数，且正常开局使用随机身份分配（B 第 9 章 / GAP-008）。
+func _test_formal_entry_rejects_test_setup(ctx: RefCounted) -> void:
+	ctx.begin_test("正式入口拒绝测试置景参数并使用随机身份分配（B 第 9 章 / GAP-008）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9007, &"sha")
+	for forbidden_option in ["identity_of_seat", "hand_fill", "deal_starting_hands", "hand_fill_seat_id"]:
+		var options := {forbidden_option: [] if forbidden_option != "deal_starting_hands" else false}
+		var session: RefCounted = Fixture.new_formal_session(9007, 5, &"classic_identity_5", options)
+		ctx.check(not session.started,
+			"正式入口应拒绝测试置景参数 %s" % forbidden_option)
+		ctx.check(String(session.setup_error).find(forbidden_option) >= 0,
+			"拒绝原因应点明参数名 %s，实际：%s" % [forbidden_option, session.setup_error])
+	# 不传测试置景参数时，正式入口应能正常开局。
+	var formal: RefCounted = Fixture.new_formal_session(9008, 5, &"classic_identity_5", {})
+	ctx.check(Fixture.require_ready(formal, ctx, "正式开局"), "正式入口应能正常开局")
+	if not formal.ready or not formal.started:
+		ctx.end_test()
+		return
+	ctx.eq(formal.state.is_test_session, false, "正式会话不应带测试标识")
+	ctx.eq(formal.journal.by_type(&"SESSION_STARTED").size(), 1, "应记录 1 条开局事件")
+	# 正式入口按统一随机源分配身份：同种子必须可复现。
+	var same_seed: RefCounted = Fixture.new_formal_session(9008, 5, &"classic_identity_5", {})
+	ctx.eq(formal.state_signature(), same_seed.state_signature(),
+		"正式入口同种子应产生一致的状态与日志")
+	# 身份配置必须与 A 2.2 的 5 人局一致（主公 1、忠臣 1、反贼 2、内奸 1）。
+	var counts := {}
+	for seat_id in formal.state.seat_id_list():
+		var identity_id := String(formal.store.player(int(seat_id)).identity_id)
+		counts[identity_id] = int(counts.get(identity_id, 0)) + 1
+	ctx.eq(int(counts.get("lord", 0)), 1, "主公应为 1 名")
+	ctx.eq(int(counts.get("loyalist", 0)), 1, "忠臣应为 1 名")
+	ctx.eq(int(counts.get("rebel", 0)), 2, "反贼应为 2 名")
+	ctx.eq(int(counts.get("spy", 0)), 1, "内奸应为 1 名")
+	# 正式入口同样拒绝测试专用内容（测试宝物夹具带 test_only 标记）。
+	var rejects_test_content: RefCounted = Fixture.new_formal_session(9009, 5, &"classic_identity_5", {})
+	ctx.check(rejects_test_content.catalog != null
+		and not rejects_test_content.catalog.contains_test_definitions(),
+		"正式入口加载的内容清单不得包含任何测试专用定义")
+	ctx.check(sha_ids.size() > 0, "正式内容应正常加载 160 张牌表")
 	ctx.end_test()

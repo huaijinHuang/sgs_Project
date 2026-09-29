@@ -68,7 +68,9 @@ static func new_session(
 	return session
 
 
-## 建立 F2 正式会话（用于验证正式入口拒绝测试内容）。
+## 建立 F2 正式会话（用于验证正式入口的行为：拒绝测试内容与测试置景参数）。
+## 注意：正式入口不接受 identity_of_seat / hand_fill / deal_starting_hands 等测试置景参数，
+## 因此这里不注入固定身份布局，身份由正式入口按统一随机源洗混分配。
 static func new_formal_session(
 	seed_value: int = DEFAULT_SEED,
 	seat_count: int = DEFAULT_SEATS,
@@ -76,10 +78,7 @@ static func new_formal_session(
 	options: Dictionary = {}
 ) -> RefCounted:
 	var session: RefCounted = GameSessionScript.new()
-	var merged: Dictionary = options.duplicate(true)
-	if not merged.has("identity_of_seat"):
-		merged["identity_of_seat"] = FIXED_IDENTITIES_5 if seat_count == 5 else FIXED_IDENTITIES_8
-	session.create_f2_session(seed_value, seat_count, mode_id, merged)
+	session.create_f2_session(seed_value, seat_count, mode_id, options.duplicate(true))
 	return session
 
 

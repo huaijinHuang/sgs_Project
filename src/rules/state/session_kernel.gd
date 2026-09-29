@@ -100,14 +100,9 @@ func push_frame(frame: RefCounted) -> RefCounted:
 ## 必须按帧 ID 移除，不能用「弹出栈顶」：一个帧可以在它自己的最后一步里压入子帧
 ## （例如濒死帧压入死亡帧、回合帧安排下一回合），此时栈顶已经不是这个父帧。
 ## 若按栈顶弹出，会误删刚压入的子帧并让父帧被重复执行（F2 实施中实际发生过的缺陷）。
+## 实现委托给 SettlementStack.remove_frame，避免同一操作出现两份实现。
 func pop_frame(frame_id: int) -> RefCounted:
-	for index in range(state.frames.size() - 1, -1, -1):
-		var candidate: RefCounted = state.frames[index]
-		if int(candidate.frame_id) != frame_id:
-			continue
-		state.frames.remove_at(index)
-		return candidate
-	return null
+	return stack.remove_frame(frame_id)
 
 
 ## 取得模式配置。

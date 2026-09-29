@@ -59,15 +59,6 @@ func push(frame: RefCounted) -> int:
 	return frame.frame_id
 
 
-## 弹出栈顶帧；空栈返回 null。
-## 注意：调用方若要移除「刚刚执行完的帧」，必须用 SettlementStack.remove_frame(frame_id)，
-## 不能用本方法：帧可能在自己的最后一步里压入了子帧，此时栈顶并不是它。
-func pop() -> RefCounted:
-	if _state.frames.is_empty():
-		return null
-	return _state.frames.pop_back()
-
-
 ## 按帧 ID 移除指定帧（用于「执行完自己后被移除」，栈顶可能已被本帧压入的子帧占据）。
 func remove_frame(frame_id: int) -> RefCounted:
 	for index in range(_state.frames.size() - 1, -1, -1):
@@ -77,11 +68,6 @@ func remove_frame(frame_id: int) -> RefCounted:
 		_state.frames.remove_at(index)
 		return frame
 	return null
-
-
-## 下一帧 ID（不分配，仅供快照与报告）。
-func peek_next_frame_id() -> int:
-	return int(_state.next_frame_id) + 1
 
 
 ## 结算深度：当前栈内帧数（B v1.0 第 4 章 RuleEvent 的结算深度字段）。

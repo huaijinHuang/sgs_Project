@@ -1,4 +1,4 @@
-﻿## F2 会话工厂：建立模式、身份分配、体力与起始手牌，并装配规则内核。
+## F2 会话工厂：建立模式、身份分配、体力与起始手牌，并装配规则内核。
 ##
 ## 依据：A v1.6 2.2（身份配置、主公身份明置、主公体力上限加 1）、2.2a（阵营由身份映射）、
 ##       5.2.3 开局流程（身份洗混后每人 1 张；主公先选将；各摸 4 张起始手牌；主公开始行动）、
@@ -61,6 +61,17 @@ static func bootstrap(
 		return result
 	result.mode_id = mode_id
 	state.mode_id = mode_id
+
+	# ---- 开局置景参数只允许专用测试入口使用（B 第 9 章 / GAP-008）----
+	# 这些参数会绕过身份洗混与正常开局，若允许正式入口传入，等于用正式会话冒充测试置景。
+	if not state.is_test_session:
+		for forbidden in ["identity_of_seat", "hand_fill", "hand_fill_seat_id", "deal_starting_hands"]:
+			if options.has(forbidden):
+				result.fail(
+					"正式入口拒绝测试置景参数「%s」（GAP-008 / B 第 9 章：测试边界只经专用测试入口）"
+					% forbidden
+				)
+				return result
 
 	# ---- 身份分配（A 2.2 开局流程第 1、2 条）----
 	var assignment := _assign_identities(state, store, rng, mode, options)
