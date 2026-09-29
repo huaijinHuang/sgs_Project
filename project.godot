@@ -1,0 +1,23 @@
+; 《三国杀游戏创新与复刻》规则内核 · Godot 工程配置
+;
+; 依据：规则与需求设定集 A v1.6；技术架构设计 B v1.0；规格缺口与补丁记录 G v1.2；
+;      架构审计报告 F-ARCH-001（通过）。
+; C/D：需求方批准暂缓，不适用于当前无界面功能阶段。
+;
+; 当前批次：F1「状态与区域」（B v1.0 第 11 章）。
+; 本工程当前没有主场景：规则层不继承节点类型（TC-02），
+; 无界面运行入口与测试入口见 tools/headless/。
+
+config_version=5
+
+[application]
+
+config/name="sgs_rule_kernel"
+config/description="三国杀游戏创新与复刻 · 无界面规则内核（F1 状态与区域）。依据 A v1.6 / B v1.0 / G v1.2 / F-ARCH-001；C/D 需求方批准暂缓，不适用当前无界面阶段。"
+config/features=PackedStringArray("4.2", "GDScript")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/unused_variable=1
+gdscript/warnings/unused_parameter=1
