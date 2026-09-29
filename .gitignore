@@ -1,0 +1,30 @@
+# Godot generated caches and import data
+.godot/
+.import/
+
+# Generated build and export output
+/build/
+/builds/
+/dist/
+/exports/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Development caches
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Temporary files and operating system metadata
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
