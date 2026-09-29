@@ -19,7 +19,9 @@ const UI_SPEC_VERSION := "C：需求方批准暂缓，不适用于当前无界�
 ## 素材规范状态：同上。
 const ASSET_SPEC_VERSION := "D：需求方批准暂缓，不适用于当前无界面阶段"
 ## 当前实施批次（B v1.0 第 11 章）。
-const BATCH := "F1 状态与区域"
+const BATCH := "F2 黄金路径"
 
 ## 内容清单版本号：牌表或定义发生变更时必须递增，供快照/记录识别（B 第 8 章）。
+## F2 未新增或修改任何牌张定义与牌面数据，牌表仍为 F1 的 160 张，故内容版本保持不变；
+## 批次声明已更新为 F2，见 BATCH。
 const CONTENT_VERSION := "content-f1-1"

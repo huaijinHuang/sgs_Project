@@ -4,10 +4,11 @@
 ##       单一权威状态；所有引用可校验；不含 UI 节点）、第 2 章（唯一状态写入权威性）。
 ##
 ## 本类只承载数据；写入一律经 StateStore（唯一合法状态写入者）。
-## F1 不含回合/阶段/终局字段：这些在 F2 起随 TurnMachine 与 VictoryService 增加，避免空占位。
+## F1 只含状态与区域字段；F2 增加回合状态、结算帧栈、待答请求与终局结果（B 第 4 章 GameState）。
 extends RefCounted
 
 const VersionDeclaration = preload("res://src/version_declaration.gd")
+const TurnStateScript = preload("res://src/rules/state/turn_state.gd")
 
 ## 会话 ID。
 var session_id: StringName = &""
@@ -33,6 +34,31 @@ var cards: Dictionary = {}
 var zones: Dictionary = {}
 ## 席位：seat_id(int) -> PlayerState。
 var players: Dictionary = {}
+
+## ---- F2 增量（B v1.0 第 4 章 GameState：当前回合/阶段、终局结果）----
+## 模式 ID（由模式配置表定义；A v1.6 5.4）。
+var mode_id: StringName = &""
+## 回合状态（当前回合角色、当前阶段、阶段内计数器）。
+var turn: RefCounted = null
+## 结算帧栈（F2ResolutionStack）；栈顶为当前正在执行的结算帧。
+var frames: Array = []
+## 结算帧 ID 计数器（递增，帧 ID 在会话内唯一）。
+var next_frame_id: int = 0
+## 待答请求（ChoiceRequest）；无待答请求时为 null。
+var pending_request: RefCounted = null
+## 请求序号计数器（递增，每次生成请求时 +1；用于过期与重复答复拒绝）。
+var request_seq: int = 0
+## 面向玩家的输入序号计数器（递增，每次成功消费答复时 +1；B 第 10 章去重）。
+var input_seq: int = 0
+## 终局结果；未结束为 null，结束后为 VictoryResult。
+var victory: RefCounted = null
+
+
+## 建立回合状态对象（幂等）。
+func ensure_turn_state() -> RefCounted:
+	if turn == null:
+		turn = TurnStateScript.new()
+	return turn
 
 
 ## 取区域；不存在返回 null。
@@ -83,6 +109,33 @@ func seat_id_list() -> Array:
 	return result
 
 
+## 存活席位 ID 升序列表（A v1.6 2.9：阵亡角色不再参与任何结算）。
+func alive_seat_id_list() -> Array:
+	var result: Array[int] = []
+	for key in players.keys():
+		var player: RefCounted = players[key]
+		if player.alive:
+			result.append(int(key))
+	result.sort()
+	return result
+
+
+## 存活且非濒死的席位 ID 升序列表。
+func active_seat_id_list() -> Array:
+	var result: Array[int] = []
+	for key in players.keys():
+		var player: RefCounted = players[key]
+		if player.alive and not player.dying:
+			result.append(int(key))
+	result.sort()
+	return result
+
+
+## 会话是否已产生终局结果。
+func is_finished() -> bool:
+	return victory != null
+
+
 ## 会话标识（供快照与报告）。
 func to_session_dict() -> Dictionary:
 	return {
@@ -98,4 +151,8 @@ func to_session_dict() -> Dictionary:
 		"card_count": cards.size(),
 		"zone_count": zones.size(),
 		"seat_count": players.size(),
+		"mode_id": String(mode_id),
+		"frame_depth": frames.size(),
+		"has_pending_request": pending_request != null,
+		"finished": victory != null,
 	}
