@@ -11,7 +11,7 @@ const RULESET_VERSION := "A v1.6"
 ## 技术架构设计版本。
 const ARCHITECTURE_VERSION := "B v1.0"
 ## 规格缺口与补丁记录版本。
-const SPEC_GAP_VERSION := "G v1.2"
+const SPEC_GAP_VERSION := "G v1.3"
 ## 架构审计报告编号。
 const ARCHITECTURE_AUDIT := "F-ARCH-001（通过，硬性失败 0 项）"
 ## UI 规范状态：需求方批准暂缓，当前无界面阶段不适用（A 第 9 章；G 的 P-002）。

@@ -116,6 +116,11 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 		{"pattern": "\\bRandomNumberGenerator\\b", "description": "自建随机数发生器（应只由 RngService 持有）"},
 		{"pattern": "\\bTime\\.", "description": "系统时钟 Time"},
 		{"pattern": "\\bOS\\.get_ticks", "description": "OS 计时"},
+		{"pattern": "\\bCallable\\s*\\(", "description": "动态 Callable 调用"},
+		{"pattern": "\\bcallv?\\s*\\(", "description": "动态方法调用"},
+		{"pattern": "\\bhash\\s*\\(", "description": "对象哈希充当随机源"},
+		{"pattern": "\\bget_instance_id\\s*\\(", "description": "对象实例 ID 充当随机源"},
+		{"pattern": "\\bget_ticks_(?:msec|usec)\\s*\\(", "description": "系统计时"},
 	]
 	var violations: PackedStringArray = PackedStringArray()
 	for file_path in files:
