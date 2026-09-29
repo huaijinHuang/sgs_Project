@@ -117,7 +117,7 @@ func expect_ok(result: RefCounted, message: String) -> void:
 
 ## 断言区域移动失败并带指定错误码。
 func expect_fail(result: RefCounted, error_code: StringName, message: String) -> void:
-	var ok := result.ok
+	var ok: bool = result.ok
 	check(
 		(not ok) and result.error_code == error_code,
 		"%s：应失败且错误码为 %s，实际 ok=%s code=%s" % [

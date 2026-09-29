@@ -99,7 +99,7 @@ func _test_conservation(ctx: RefCounted) -> void:
 		"把主牌堆全部移入弃牌堆"
 	)
 	ctx.eq(session.zones.cards_in(ZoneIds.MAIN_DECK).size(), 0, "主牌堆应为空")
-	var draw := session.zones.draw_cards(1, 3, &"f1_test")
+	var draw: RefCounted = session.zones.draw_cards(1, 3, &"f1_test")
 	ctx.check(draw.ok, "重洗后摸牌应成功")
 	ctx.eq(draw.reshuffle_count, 1, "应触发一次弃牌堆重洗")
 	ctx.eq(session.zones.total_cards_in_zones(), total, "重洗与摸牌后仍守恒")

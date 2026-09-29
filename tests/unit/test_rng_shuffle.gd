@@ -83,17 +83,21 @@ func _test_state_snapshot_restore(ctx: RefCounted) -> void:
 	rng.initialize(424242)
 	var first_sequence: Array = []
 	for index in range(5):
-		first_sequence.append(rng.randi_range(1, 1000))
+		first_sequence.append(rng.next_int_in_range(1, 1000))
 	var snapshot: Dictionary = rng.snapshot()
 	var continued: Array = []
 	for index in range(5):
-		continued.append(rng.randi_range(1, 1000))
+		continued.append(rng.next_int_in_range(1, 1000))
 	ctx.check(rng.restore(snapshot), "由快照恢复应成功")
 	var replayed: Array = []
 	for index in range(5):
-		replayed.append(rng.randi_range(1, 1000))
+		replayed.append(rng.next_int_in_range(1, 1000))
 	ctx.eq_int_array(replayed, continued, "恢复后应产生与原来完全相同的后续序列")
 	ctx.check(not rng.restore({"seed": 1}), "不完整快照必须被拒绝（B 第 8 章）")
+	ctx.check(
+		not rng.restore({"seed": "abc", "state": "def", "calls": "ghi"}),
+		"类型不符的快照必须被拒绝，不能静默转成 0"
+	)
 	ctx.end_test()
 
 
@@ -106,6 +110,7 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 	var forbidden := [
 		{"pattern": "\\brandi\\(", "description": "全局 randi()"},
 		{"pattern": "\\brandf\\(", "description": "全局 randf()"},
+		{"pattern": "\\brandi_range\\(", "description": "全局 randi_range()（类内同名调用会被全局函数截获）"},
 		{"pattern": "\\brandomize\\(", "description": "randomize()"},
 		{"pattern": "\\.shuffle\\(", "description": "Array.shuffle（走全局随机）"},
 		{"pattern": "\\bRandomNumberGenerator\\b", "description": "自建随机数发生器（应只由 RngService 持有）"},
@@ -117,7 +122,7 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 		if String(file_path) == RNG_SERVICE_PATH:
 			continue
 		# 先去掉注释与字符串，避免注释里提到 Time. 或 Array.shuffle( 造成误报。
-		var text := _strip_comments_and_strings(_read_text(String(file_path)))
+		var text: String = _strip_comments_and_strings(_read_text(String(file_path)))
 		for rule in forbidden:
 			var regex := RegEx.new()
 			regex.compile(str(rule["pattern"]))
@@ -149,7 +154,7 @@ func _read_text(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return ""
-	var text := file.get_as_text()
+	var text: String = file.get_as_text()
 	file.close()
 	return text
 

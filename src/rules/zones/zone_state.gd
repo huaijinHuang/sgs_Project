@@ -87,7 +87,7 @@ func insert_card(index: int, card_id: int) -> void:
 
 ## 移除一张牌；成功返回 true。
 func remove_card(card_id: int) -> bool:
-	var index := card_ids.find(card_id)
+	var index: int = card_ids.find(card_id)
 	if index < 0:
 		return false
 	card_ids.remove_at(index)

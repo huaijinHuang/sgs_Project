@@ -72,7 +72,7 @@ func _test_draw_order(ctx: RefCounted) -> void:
 		return
 	var expected: Array = session.zones.cards_in(ZoneIds.MAIN_DECK)
 	var first_two: Array = [expected[0], expected[1]]
-	var draw := session.zones.draw_cards(1, 2, &"draw_phase")
+	var draw: RefCounted = session.zones.draw_cards(1, 2, &"draw_phase")
 	ctx.check(draw.ok, "摸 2 张应成功")
 	ctx.eq_int_array(draw.drawn_card_ids, first_two, "摸到的牌应为原主牌堆前两张")
 	ctx.eq(draw.reshuffle_count, 0, "未耗尽时不应重洗")
@@ -102,7 +102,7 @@ func _test_reshuffle_when_deck_exhausted(ctx: RefCounted) -> void:
 	)
 	ctx.eq(session.zones.cards_in(ZoneIds.MAIN_DECK).size(), 0, "主牌堆应为空")
 	ctx.eq(session.zones.cards_in(ZoneIds.DISCARD_PILE).size(), 160, "弃牌堆应为 160 张")
-	var draw := session.zones.draw_cards(1, 1, &"draw_after_drain")
+	var draw: RefCounted = session.zones.draw_cards(1, 1, &"draw_after_drain")
 	ctx.check(draw.ok, "重洗后摸牌不应报错")
 	ctx.eq(draw.reshuffle_count, 1, "应发生一次重洗")
 	ctx.eq(draw.drawn_card_ids.size(), 1, "应摸到 1 张")
@@ -132,7 +132,7 @@ func _test_both_piles_empty(ctx: RefCounted) -> void:
 	)
 	ctx.eq(session.zones.cards_in(ZoneIds.MAIN_DECK).size(), 0, "主牌堆应为空")
 	ctx.eq(session.zones.cards_in(ZoneIds.DISCARD_PILE).size(), 0, "弃牌堆应为空")
-	var draw := session.zones.draw_cards(2, 3, &"draw_empty")
+	var draw: RefCounted = session.zones.draw_cards(2, 3, &"draw_empty")
 	ctx.check(draw.ok, "两堆皆空时摸牌不得报错")
 	ctx.eq(draw.drawn_card_ids.size(), 0, "不应摸到任何牌")
 	ctx.eq(draw.empty_draw_count, 3, "应记录 3 次空摸")
@@ -167,7 +167,7 @@ func _test_cross_boundary_draw(ctx: RefCounted) -> void:
 	)
 	ctx.eq(session.zones.cards_in(ZoneIds.MAIN_DECK).size(), 1, "主牌堆应剩 1 张")
 	ctx.eq(session.zones.cards_in(ZoneIds.DISCARD_PILE).size(), 159, "弃牌堆应为 159 张")
-	var draw := session.zones.draw_cards(1, 3, &"draw_crossing")
+	var draw: RefCounted = session.zones.draw_cards(1, 3, &"draw_crossing")
 	ctx.check(draw.ok, "跨越边界的摸牌应成功")
 	ctx.eq(draw.drawn_card_ids.size(), 3, "应摸到 3 张")
 	ctx.eq(draw.drawn_card_ids[0], top_card, "第一张应来自耗尽前的主牌堆顶")
@@ -193,7 +193,7 @@ func _test_shuffle_event_fields(ctx: RefCounted) -> void:
 		),
 		"把 160 张全部移入弃牌堆"
 	)
-	var draw := session.zones.draw_cards(1, 1, &"draw_after_drain")
+	var draw: RefCounted = session.zones.draw_cards(1, 1, &"draw_after_drain")
 	ctx.check(draw.ok, "重洗后摸牌应成功")
 	var shuffle_events: Array = session.journal.by_type(EventJournalScript.EVENT_SHUFFLE)
 	ctx.check(shuffle_events.size() > 0, "应存在洗牌事件")

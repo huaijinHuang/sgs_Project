@@ -282,7 +282,7 @@ static func validate_base_deck(
 	var face_details := _face_diff(expected_faces, by_face)
 	for problem in grid_problems:
 		face_details.append(problem)
-	var grid_ok := face_details.is_empty()
+	var grid_ok: bool = face_details.is_empty()
 	report.add_check_with_details(
 		"C12b", SPEC_GRID, "逐张牌面（牌名+花色+点数）与 3.7 一览表一致，含重复牌面数量",
 		"160 张逐格一致，期望牌面种类 %d" % expected_faces.size(),
@@ -528,7 +528,7 @@ static func _expected_faces_from_grid(
 
 ## 去掉 A 3.7 中的（EX）(EX) 标注。
 static func _strip_ex_mark(token: String) -> String:
-	var name_text := token.strip_edges()
+	var name_text: String = token.strip_edges()
 	if name_text.ends_with("（EX）"):
 		return name_text.substr(0, name_text.length() - 4).strip_edges()
 	if name_text.ends_with("(EX)"):

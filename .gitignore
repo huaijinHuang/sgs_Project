@@ -2,6 +2,9 @@
 .godot/
 .import/
 
+# 本地引擎与工具（便携版 Godot 等，约 170MB，不入库）
+.tools/
+
 # Generated build and export output
 /build/
 /builds/

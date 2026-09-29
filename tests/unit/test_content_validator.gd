@@ -39,7 +39,7 @@ func _test_full_deck_passes(ctx: RefCounted) -> void:
 	var report := ContentValidatorScript.validate_base_deck(
 		content["catalog"], content["deck_instances"], content["expectation"]
 	)
-	var failures := report.failure_summary()
+	var failures: PackedStringArray = report.failure_summary()
 	ctx.check(report.passed(), "牌表校验应全部通过：%s" % "；".join(failures))
 	for check_id in DECK_CHECK_IDS:
 		var item: Dictionary = report.check_by_id(check_id)
@@ -243,7 +243,7 @@ func _test_formal_entry_rejects_test_content(ctx: RefCounted) -> void:
 	ctx.begin_test("正式入口拒绝测试内容（B 第 5 章 create_session）")
 	var content := Fixture.load_content(true)
 	var session: RefCounted = GameSessionScript.new()
-	var ok := session.create_session(
+	var ok: bool = session.create_session(
 		content["catalog"], content["deck_instances"], content["expectation"], 11
 	)
 	ctx.check(not ok, "正式入口不得接受含测试定义的清单")
@@ -263,7 +263,7 @@ func _test_illegal_content_refuses_session(ctx: RefCounted) -> void:
 	instances.assign(content["deck_instances"])
 	instances.remove_at(0)
 	var session: RefCounted = GameSessionScript.new()
-	var ok := session.create_session(
+	var ok: bool = session.create_session(
 		content["catalog"], instances, content["expectation"], 12
 	)
 	ctx.check(not ok, "牌表不完整必须拒绝开局")

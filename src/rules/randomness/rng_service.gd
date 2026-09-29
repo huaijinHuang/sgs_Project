@@ -63,14 +63,18 @@ func restore(data: Dictionary) -> bool:
 	return true
 
 
-## 闭区间随机整数（Godot 的 randi_range 语义）。
-func randi_range(from_value: int, to_value: int) -> int:
+## 闭区间随机整数。
+##
+## 命名注意：本方法**不能**叫 `randi_range`。@GlobalScope 有同名全局函数，
+## 而 GDScript 在类内对不带前缀的同名调用会解析到全局函数，导致洗牌悄悄使用全局随机源
+## （现象：随机调用计数为 0、同种子不可复现）。这里用不会冲突的名字，并由测试的源码扫描把关。
+func next_int_in_range(from_value: int, to_value: int) -> int:
 	_calls += 1
 	return _rng.randi_range(from_value, to_value)
 
 
 ## [0, 1) 随机浮点。
-func randf() -> float:
+func next_float() -> float:
 	_calls += 1
 	return _rng.randf()
 
@@ -79,7 +83,7 @@ func randf() -> float:
 ## 不使用 Array.shuffle()：后者走全局随机，违反 DT-02，也无法保存/复现随机状态。
 func shuffle_in_place(values: Array) -> void:
 	for index in range(values.size() - 1, 0, -1):
-		var swap_index := randi_range(0, index)
+		var swap_index := next_int_in_range(0, index)
 		if swap_index == index:
 			continue
 		var temporary: Variant = values[index]

@@ -179,7 +179,7 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 		)
 		return result
 
-	var discard_before := discard.size()
+	var discard_before: int = discard.size()
 	if discard_before == 0:
 		# 两堆皆空：没有可重洗的牌（不报错，照常记录日志）。
 		_journal.append(EventJournalScript.EVENT_SHUFFLE, {
@@ -197,7 +197,6 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 	plan.source_zone_id = ZoneIds.DISCARD_PILE
 	plan.target_zone_id = ZoneIds.MAIN_DECK
 	plan.moved_card_ids = shuffled
-	plan.displaced_card_ids = []
 	plan.displaced_target_zone_id = &""
 	plan.reason = &"reshuffle"
 	plan.actor_seat_id = -1

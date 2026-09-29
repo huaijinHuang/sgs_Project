@@ -34,10 +34,10 @@ static func read_json_object(path: String, errors: Array) -> Dictionary:
 	if file == null:
 		errors.append("无法打开文件：%s（错误码 %d）" % [path, FileAccess.get_open_error()])
 		return {}
-	var text := file.get_as_text()
+	var text: String = file.get_as_text()
 	file.close()
 	var parser := JSON.new()
-	var error := parser.parse(text)
+	var error: int = parser.parse(text)
 	if error != OK:
 		errors.append("JSON 解析失败：%s 第 %d 行：%s" % [
 			path, parser.get_error_line(), parser.get_error_message(),

@@ -69,7 +69,7 @@ func _initialize() -> void:
 
 
 func _write_evidence(context: RefCounted) -> void:
-	var text := context.to_markdown(
+	var text: String = context.to_markdown(
 		"F1「状态与区域」测试结果证据",
 		SPEC_REFERENCE,
 		COMMAND
@@ -77,10 +77,21 @@ func _write_evidence(context: RefCounted) -> void:
 	var header := "引擎版本：%s\n生成入口：%s\n\n" % [
 		str(Engine.get_version_info()["string"]), COMMAND,
 	]
-	var file := FileAccess.open(EVIDENCE_PATH, FileAccess.WRITE)
+	var path := resolve_evidence_path(EVIDENCE_PATH)
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		print("警告：无法写入证据文件 %s" % EVIDENCE_PATH)
+		print("警告：无法写入证据文件 %s（错误码 %d）；可用 `-- <输出路径>` 指定可写位置。" % [
+			path, FileAccess.get_open_error(),
+		])
 		return
 	file.store_string(header + text)
 	file.close()
-	print("证据文件：%s" % EVIDENCE_PATH)
+	print("证据文件：%s" % path)
+
+
+## 证据输出路径：命令行 `-- <路径>` 可覆盖默认位置（受限环境或 CI 下便于重定向）。
+func resolve_evidence_path(default_path: String) -> String:
+	var user_args := OS.get_cmdline_user_args()
+	if user_args.size() > 0 and String(user_args[0]) != "":
+		return String(user_args[0])
+	return default_path

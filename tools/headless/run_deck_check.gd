@@ -160,10 +160,21 @@ func _write_evidence(
 		lines.append("| %s | %d |" % [
 			catalog.display_name(StringName(str(key))), int(by_definition[key]),
 		])
-	var file := FileAccess.open(EVIDENCE_PATH, FileAccess.WRITE)
+	var path := _resolve_evidence_path(EVIDENCE_PATH)
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		print("警告：无法写入证据文件 %s" % EVIDENCE_PATH)
+		print("警告：无法写入证据文件 %s（错误码 %d）；可用 `-- <输出路径>` 指定可写位置。" % [
+			path, FileAccess.get_open_error(),
+		])
 		return
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
-	print("证据文件：%s" % EVIDENCE_PATH)
+	print("证据文件：%s" % path)
+
+
+## 证据输出路径：命令行 `-- <路径>` 可覆盖默认位置（受限环境或 CI 下便于重定向）。
+func _resolve_evidence_path(default_path: String) -> String:
+	var user_args := OS.get_cmdline_user_args()
+	if user_args.size() > 0 and String(user_args[0]) != "":
+		return String(user_args[0])
+	return default_path
