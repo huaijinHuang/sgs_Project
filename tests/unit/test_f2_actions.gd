@@ -24,6 +24,7 @@ func run(ctx: RefCounted) -> void:
 	_test_unimplemented_cards_generate_no_action(ctx)
 	_test_dodge_response_offsets_slash(ctx)
 	_test_dead_target_not_legal(ctx)
+	_test_distance_recomputed_after_death(ctx)
 
 
 ## 杀的合法目标：攻击范围内、非自己、存活（A 2.7）。
@@ -275,4 +276,46 @@ func _test_dead_target_not_legal(ctx: RefCounted) -> void:
 	ctx.check(not targets.is_empty(), "存活且距离 1 的席位 5 仍应是合法目标")
 	var rejected: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [2]))
 	ctx.check(not rejected.accepted, "对已阵亡角色使用杀应被拒绝")
+	ctx.end_test()
+
+
+## HF-01 回归（F-CODE-002）：阵亡角色不再占用座位距离间隔（A v1.6 2.9）。
+## 中间角色阵亡后，其两侧的存活角色在存活座位环中直接相邻，座位距离由 2 变为 1，
+## 且该存活角色必须能合法成为杀的目标（生成候选与提交校验两条路径一致）。
+func _test_distance_recomputed_after_death(ctx: RefCounted) -> void:
+	ctx.begin_test("阵亡角色不占距离间隔：中间角色阵亡后两侧存活角色距离 2→1 且杀目标合法（A 2.9 / 2.7）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9110, &"sha")
+	var session: RefCounted = Fixture.new_session(9110, 5, &"classic_identity_5", {
+		"hand_fill": [sha_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "阵亡距离用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	var query: RefCounted = session.kernel.rules_query()
+	var validator: RefCounted = session.kernel.action_validator()
+	# 阵亡前：5 人存活环 [1,2,3,4,5]，1 与 3 之间隔着席位 2，座位距离为 2。
+	ctx.eq(query.seat_distance(1, 3), 2, "阵亡前座位距离(1,3)应为 2")
+	ctx.eq(query.distance_between(1, 3), 2, "阵亡前距离(1,3)应为 2")
+	ctx.check(not validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD).has(3),
+		"无武器攻击范围 1 时，距离 2 的席位 3 不应是杀的合法目标")
+	# 让席位 3（反贼）击杀席位 2（忠臣）：走真实伤害→濒死→死亡结算，不直接改 alive 冒充阵亡。
+	Fixture.damage_into_dying(session, 2, 1, 3)
+	Fixture.drive_rescue(session, -1)
+	session.advance()
+	ctx.check(not session.store.player(2).alive, "席位 2 应经真实死亡结算阵亡")
+	# 阵亡后：存活座位环缩减为 [1,3,4,5]，席位 1 与 3 直接相邻。
+	ctx.eq(query.seat_distance(1, 3), 1, "中间角色阵亡后座位距离(1,3)应为 1")
+	ctx.eq(query.seat_distance(1, 5), 1, "阵亡后座位距离(1,5)仍应为 1")
+	ctx.eq(query.seat_distance(1, 4), 2, "阵亡后座位距离(1,4)应为 2")
+	ctx.eq(query.seat_distance(1, 2), -1, "阵亡席位不参与距离计算，应返回 -1")
+	ctx.eq(query.distance_between(1, 3), 1, "中间角色阵亡后距离(1,3)应为 1")
+	var targets: Array = validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD)
+	ctx.eq(str(targets), str([3, 5]), "阵亡后攻击范围 1 的杀应能指定席位 3 与 5")
+	# 出牌询问已随死亡结算重新发布：提交「杀 → 席位 3」必须通过请求级与使用级两层校验。
+	var request: RefCounted = session.pending_request()
+	ctx.check(request != null and request.target_candidates.has(3),
+		"重发后的出牌请求应把席位 3 列为合法目标候选")
+	var accepted: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [3]))
+	ctx.check(accepted.accepted, "中间角色阵亡后，杀应能合法指定距离 1 的席位 3：%s" % accepted.message)
 	ctx.end_test()

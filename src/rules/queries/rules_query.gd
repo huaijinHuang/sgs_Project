@@ -2,7 +2,8 @@
 ##
 ## 依据：A v1.6 2.7（距离公式：距离(A 到 B) = 座位距离(A, B) + B 的加一马数量 − A 的减一马数量；
 ##       座位距离 = 两个方向座位数的最小值；距离下限恒为 1；攻击范围 = 当前武器攻击范围，
-##       未装备武器时为 1）、2.2a（阵营由身份映射而来，技能不得硬编码身份比较）、
+##       未装备武器时为 1）、2.9（阵亡角色不再参与任何结算，不能成为目标；座位仍在，
+##       但距离按存活角色重新计算间隔）、2.2a（阵营由身份映射而来，技能不得硬编码身份比较）、
 ##       2.4（宝物区与装备区类型隔离）、B v1.0 第 3 章 RuleQueryService（提供只读结果）。
 ##
 ## 本服务不写入任何状态、不消耗随机、不产生日志。
@@ -23,8 +24,12 @@ func _init(host: RefCounted) -> void:
 
 ## 座位距离：两个方向座位数的最小值（A v1.6 2.7）。
 ## 座位以座位号升序构成环；两个相邻方向均为 1。
+##
+## 座位环只由存活角色构成（A v1.6 2.9：阵亡角色不再参与任何结算，座位仍在，
+## 但距离按存活角色重新计算间隔）——中间角色阵亡后，其两侧的存活角色直接相邻。
+## 任一座位不存在或已阵亡时返回 -1：该席位不参与距离计算，调用方不得把它当作合法目标。
 func seat_distance(from_seat_id: int, to_seat_id: int) -> int:
-	var seats: Array = _host.state.seat_id_list()
+	var seats: Array = _host.state.alive_seat_id_list()
 	if not seats.has(from_seat_id) or not seats.has(to_seat_id):
 		return -1
 	var size := seats.size()
@@ -38,6 +43,7 @@ func seat_distance(from_seat_id: int, to_seat_id: int) -> int:
 
 
 ## A 到 B 的距离（A v1.6 2.7）：座位距离 + B 的加一马数量 − A 的减一马数量；下限为 1。
+## 任一座位不存在或已阵亡时返回 -1（A 2.9：阵亡角色不参与任何结算），调用方必须先判负值。
 func distance_between(from_seat_id: int, to_seat_id: int) -> int:
 	var seat_distance := seat_distance(from_seat_id, to_seat_id)
 	if seat_distance < 0:
