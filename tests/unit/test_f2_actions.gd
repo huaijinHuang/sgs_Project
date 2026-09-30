@@ -25,6 +25,11 @@ func run(ctx: RefCounted) -> void:
 	_test_dodge_response_offsets_slash(ctx)
 	_test_dead_target_not_legal(ctx)
 	_test_distance_recomputed_after_death(ctx)
+	_test_target_rule_range_consumed(ctx)
+	_test_target_rule_count_consumed(ctx)
+	_test_target_rule_kind_and_requires_consumed(ctx)
+	_test_unsupported_target_rule_rejected(ctx)
+	_test_rescue_candidates_follow_data(ctx)
 
 
 ## 杀的合法目标：攻击范围内、非自己、存活（A 2.7）。
@@ -45,7 +50,9 @@ func _test_slash_generation_and_distance(ctx: RefCounted) -> void:
 	ctx.eq(query.seat_distance(1, 3), 2, "座位距离(1,3) 应为 2")
 	ctx.eq(query.seat_distance(1, 4), 2, "座位距离(1,4) 应为 2")
 	ctx.eq(query.attack_range_of_seat(1), 1, "未装备武器时攻击范围应为 1")
-	var targets: Array = session.kernel.action_validator().slash_targets(1, sha_ids[0])
+	var targets: Array = session.kernel.action_validator().legal_targets(
+		1, sha_ids[0], F2Enums.ActionKind.USE_CARD
+	)
 	ctx.eq(str(targets), str([2, 5]), "无武器时应只能指定距离 1 的席位 2 与 5")
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null, "应存在出牌阶段请求")
@@ -271,7 +278,9 @@ func _test_dead_target_not_legal(ctx: RefCounted) -> void:
 	var victim: RefCounted = session.store.player(2)
 	victim.alive = false
 	victim.health = 0
-	var targets: Array = session.kernel.action_validator().slash_targets(1, sha_ids[0])
+	var targets: Array = session.kernel.action_validator().legal_targets(
+		1, sha_ids[0], F2Enums.ActionKind.USE_CARD
+	)
 	ctx.check(not targets.has(2), "阵亡角色不应出现在杀的合法目标里")
 	ctx.check(not targets.is_empty(), "存活且距离 1 的席位 5 仍应是合法目标")
 	var rejected: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [2]))
@@ -318,4 +327,187 @@ func _test_distance_recomputed_after_death(ctx: RefCounted) -> void:
 		"重发后的出牌请求应把席位 3 列为合法目标候选")
 	var accepted: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [3]))
 	ctx.check(accepted.accepted, "中间角色阵亡后，杀应能合法指定距离 1 的席位 3：%s" % accepted.message)
+	ctx.end_test()
+
+
+## HF-02 回归（F-CODE-002）：合法目标完全由卡牌定义里数据化的 target_rule 决定
+## （A v1.6 3.1 / 3.9 第 2 条；B v1.0 第 3 章）。“使用牌”的目标生成与提交校验共用同一求值器。
+## 以下用例只改内存中的 target_rule 数据、不改任何代码，用于证明字段真正被消费。
+##
+## target_rule.range：把杀的范围由 attack_range 改为 none 后，超出攻击范围的目标变为合法。
+func _test_target_rule_range_consumed(ctx: RefCounted) -> void:
+	ctx.begin_test("target_rule.range 被消费：范围改为 none 后超出攻击范围的目标变为合法（A 3.1 / 2.7）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9111, &"sha")
+	var session: RefCounted = Fixture.new_session(9111, 5, &"classic_identity_5", {
+		"hand_fill": [sha_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "target_rule 范围用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	var validator: RefCounted = session.kernel.action_validator()
+	var definition: RefCounted = session.catalog.definition(&"sha")
+	ctx.eq(str(definition.target_rule.get("range", "")), "attack_range",
+		"数据基线：杀的目标范围为 attack_range")
+	ctx.eq(str(validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD)), str([2, 5]),
+		"数据基线：无武器攻击范围 1 时只能指定距离 1 的席位")
+	ctx.check(validator.validate_use(1, sha_ids[0], [3]) != "", "数据基线：距离 2 的席位 3 不合法")
+	# 只改数据：把杀的目标范围改为 none（合成测试数据，用于证明 range 真正被消费）。
+	definition.target_rule = {
+		"kind": "one_other", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": ["alive"],
+	}
+	ctx.eq(str(validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD)), str([2, 3, 4, 5]),
+		"range=none 后不再受攻击范围限制，全部其他存活角色都成为合法候选")
+	ctx.eq(validator.validate_use(1, sha_ids[0], [3]), "", "range=none 后提交距离 2 的席位 3 应合法")
+	ctx.end_test()
+
+
+## target_rule.count_min / count_max：目标数量区间被消费（A 2.6「目标数量」）。
+func _test_target_rule_count_consumed(ctx: RefCounted) -> void:
+	ctx.begin_test("target_rule 数量区间被消费：count_max/count_min 改变目标数量合法性（A 2.6 / 3.1）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9112, &"sha")
+	var session: RefCounted = Fixture.new_session(9112, 5, &"classic_identity_5", {
+		"hand_fill": [sha_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "target_rule 数量用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	var validator: RefCounted = session.kernel.action_validator()
+	var definition: RefCounted = session.catalog.definition(&"sha")
+	var baseline: String = validator.validate_use(1, sha_ids[0], [2, 5])
+	ctx.check(baseline != "" and baseline.find("数量") >= 0,
+		"数据基线：数量 1/1 时两个目标必须被拒绝，且原因指向目标数量：%s" % baseline)
+	definition.target_rule = {
+		"kind": "one_other", "count_min": 1, "count_max": 2,
+		"range": "attack_range", "requires": ["alive"],
+	}
+	ctx.eq(validator.validate_use(1, sha_ids[0], [2, 5]), "",
+		"count_max=2 后两个目标应合法（数量来自数据）")
+	ctx.eq(validator.validate_use(1, sha_ids[0], [2]), "", "count_min=1 时单个目标仍合法")
+	definition.target_rule = {
+		"kind": "one_other", "count_min": 2, "count_max": 2,
+		"range": "attack_range", "requires": ["alive"],
+	}
+	ctx.check(validator.validate_use(1, sha_ids[0], [2]) != "", "count_min=2 后单个目标不合法")
+	ctx.check(validator.validate_use(1, sha_ids[0], [2, 2]) != "", "重复目标不得靠数量校验蒙混过关")
+	ctx.end_test()
+
+
+## target_rule.kind 与 requires：目标种类（能否指定自己）与目标状态要求都被消费。
+func _test_target_rule_kind_and_requires_consumed(ctx: RefCounted) -> void:
+	ctx.begin_test("target_rule.kind/requires 被消费：kind 与 wounded 要求改变桃的合法性（A 3.1 / 3.2）")
+	var tao_ids := Fixture.deck_card_ids_by_definition(9113, &"tao")
+	var session: RefCounted = Fixture.new_session(9113, 5, &"classic_identity_5", {
+		"hand_fill": [tao_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "target_rule 种类与状态用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	var validator: RefCounted = session.kernel.action_validator()
+	var definition: RefCounted = session.catalog.definition(&"tao")
+	ctx.eq(str(validator.legal_targets(1, tao_ids[0], F2Enums.ActionKind.USE_CARD)), str([]),
+		"数据基线：满体力时桃没有合法目标（requires=wounded）")
+	ctx.check(validator.validate_use(1, tao_ids[0], [1]) != "", "数据基线：满体力对自己使用桃不合法")
+	definition.target_rule = {
+		"kind": "one", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": [],
+	}
+	ctx.eq(str(validator.legal_targets(1, tao_ids[0], F2Enums.ActionKind.USE_CARD)),
+		str([1, 2, 3, 4, 5]), "requires=[] 后全部存活角色（含自己）都成为合法候选")
+	ctx.eq(validator.validate_use(1, tao_ids[0], [1]), "",
+		"requires 清空后满体力对自己使用桃应合法（要求来自数据）")
+	definition.target_rule = {
+		"kind": "one_other", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": [],
+	}
+	ctx.check(validator.validate_use(1, tao_ids[0], [1]) != "",
+		"kind=one_other 时不能指定自己（目标种类来自数据）")
+	ctx.end_test()
+
+
+## F3 目标规则必须显式拒绝：既不生成动作，也不在提交时按默认行为放行，且不留下部分状态变化。
+func _test_unsupported_target_rule_rejected(ctx: RefCounted) -> void:
+	ctx.begin_test("F2 未支持的目标规则必须显式拒绝，且被拒绝的答复不留部分状态（B 第 6 章 / A 3.1）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9114, &"sha")
+	var session: RefCounted = Fixture.new_session(9114, 5, &"classic_identity_5", {
+		"hand_fill": [sha_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "未支持目标规则用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	var validator: RefCounted = session.kernel.action_validator()
+	var definition: RefCounted = session.catalog.definition(&"sha")
+	# 把杀的目标规则改成 F3 词表（all_others）：本批不做近似判定。
+	definition.target_rule = {
+		"kind": "all_others", "count_min": -1, "count_max": -1,
+		"range": "none", "requires": ["alive"],
+	}
+	ctx.eq(str(validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD)), str([]),
+		"未在本批支持的目标规则不得生成任何动作")
+	var problem: String = validator.validate_use(1, sha_ids[0], [2])
+	ctx.check(problem.find("未在本批") >= 0, "提交校验必须显式说明规则未在本批支持：%s" % problem)
+	# 重新生成候选：该牌必须从合法动作候选中消失。
+	session.kernel.consume_pending_request()
+	session.advance()
+	var request: RefCounted = session.pending_request()
+	ctx.check(request != null and not request.card_candidates.has(sha_ids[0]),
+		"未支持的目标规则不得出现在合法动作候选里")
+	var revision_before: int = int(session.state.revision)
+	var journal_before: int = session.journal.size()
+	var hand_before: int = session.zones.hand_count(1)
+	var rejected: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [2]))
+	ctx.check(not rejected.accepted, "对未支持目标规则的牌提交使用必须被拒绝：%s" % rejected.message)
+	ctx.eq(int(session.state.revision), revision_before, "被拒绝的答复不得改变状态修订号")
+	ctx.eq(session.journal.size(), journal_before, "被拒绝的答复不得写事件日志")
+	ctx.eq(session.zones.hand_count(1), hand_before, "被拒绝的答复不得移动牌")
+	ctx.eq(session.store.card(int(sha_ids[0])).current_zone_id, session.store.player(1).hand_zone_id,
+		"杀应仍留在席位 1 的手牌区")
+	ctx.eq(Fixture.event_count(session, &"CARD_USED"), 0, "不得留下任何牌使用事件")
+	ctx.end_test()
+
+
+## 濒死救援通道同样按数据判定：救援标签决定「哪些牌能救援」，target_rule 决定「该目标是否合法」。
+func _test_rescue_candidates_follow_data(ctx: RefCounted) -> void:
+	ctx.begin_test("救援候选由数据化标签与 target_rule 决定：杀不得因目标合法而成为救援牌（A 2.9 / 3.1）")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9115, &"sha")
+	var tao_ids := Fixture.deck_card_ids_by_definition(9115, &"tao")
+	var session: RefCounted = Fixture.new_session(9115, 5, &"classic_identity_5", {
+		"deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "救援候选数据用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	ctx.check(Fixture.force_move_to_hand(session, 1, [sha_ids[0]]),
+		"测试置景：给席位 1 一张杀")
+	ctx.check(Fixture.force_move_to_hand(session, 2, [tao_ids[0]]),
+		"测试置景：给席位 2 一张桃")
+	var validator: RefCounted = session.kernel.action_validator()
+	# 席位 2 处于体力 0：对杀而言在攻击范围内（距离 1），对桃而言满足 requires=wounded。
+	session.store.player(2).health = 0
+	ctx.check(validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD).has(2),
+		"前提：杀的 target_rule 允许指定席位 2（距离 1 在攻击范围内）")
+	ctx.eq(str(validator.rescue_card_candidates(1, 2)), str([]),
+		"席位 1 手里只有杀：杀不带救援标签，不得成为救援候选")
+	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([tao_ids[0]]),
+		"席位 2 持有桃：kind=one 允许自救，桃应成为救援候选")
+	# 自我救援也要走目标规则：kind 改为 one_other 后不能再指定自己。
+	var tao_definition: RefCounted = session.catalog.definition(&"tao")
+	tao_definition.target_rule = {
+		"kind": "one_other", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": ["wounded"],
+	}
+	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([]),
+		"kind=one_other 时濒死者不能用该牌自救（目标规则来自数据）")
+	# F3 目标规则在救援通道同样显式拒绝。
+	tao_definition.target_rule = {
+		"kind": "one", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": ["has_cards"],
+	}
+	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([]),
+		"未在本批支持的 requires 标签不得产生救援候选")
 	ctx.end_test()
