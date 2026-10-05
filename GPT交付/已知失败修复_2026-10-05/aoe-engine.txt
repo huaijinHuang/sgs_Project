@@ -1,0 +1,6 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+套件数：4，用例数：56，断言数：1008
+通过用例：56，失败用例：0，失败断言：0
+运行期错误：0
+

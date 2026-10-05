@@ -1,0 +1,108 @@
+[
+  {
+    "name": "structure",
+    "command": [
+      "C:\\Users\\junxu\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/checks/lint_gdscript_structure.py"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": []
+  },
+  {
+    "name": "api",
+    "command": [
+      "C:\\Users\\junxu\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/checks/check_gdscript_api.py"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": []
+  },
+  {
+    "name": "f4b",
+    "command": [
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "tools/checks/run_headless_check.ps1",
+      "-Script",
+      "res://tools/headless/run_f4b_tests.gd",
+      "-EvidencePath",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\KnownFailures\\20261005\\f4b.md",
+      "-LogPath",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\KnownFailures\\20261005\\f4b-engine.txt"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": [
+      "套件数：28，用例数：290，断言数：6880",
+      "通过用例：290，失败用例：0，失败断言：0",
+      "运行期错误：0",
+      "结论：全部通过",
+      "结论：通过（引擎退出码 0、无脚本错误且证据已写入）。"
+    ]
+  },
+  {
+    "name": "aoe",
+    "command": [
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "tools/checks/run_headless_check.ps1",
+      "-Script",
+      "res://tools/headless/run_aoe_response_tests.gd",
+      "-EvidencePath",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\KnownFailures\\20261005\\aoe.md",
+      "-LogPath",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\KnownFailures\\20261005\\aoe-engine.txt"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": [
+      "套件数：4，用例数：56，断言数：1008",
+      "通过用例：56，失败用例：0，失败断言：0",
+      "运行期错误：0",
+      "结论：通过（引擎退出码 0、无脚本错误且证据已写入）。"
+    ]
+  },
+  {
+    "name": "ui",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+      "--script",
+      "res://tools/headless/run_ui_interaction_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\KnownFailures\\20261005\\ui"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": [
+      "套件数：1，用例数：4，断言数：6892",
+      "通过用例：4，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ]
+  },
+  {
+    "name": "scene",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--quit-after",
+      "10"
+    ],
+    "exit": 0,
+    "engine_errors": [],
+    "summary": []
+  }
+]

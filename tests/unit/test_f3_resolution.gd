@@ -376,15 +376,17 @@ func _test_s02_one_effect_wordlist_and_content_version(ctx: RefCounted) -> void:
 		"效果对象目标不产生角色席位候选（B 14.1）")
 	ctx.check(evaluator.validate_targets(parsed, 1, [1]) != "",
 		"效果对象目标的角色目标列表必须为空（B 14.1）")
-	ctx.eq(VersionDeclaration.CONTENT_VERSION, "content-f3-1",
-		"F3 内容版本应与 one_effect 与牌定义变更同步递增")
+	# Current content includes the later target/settlement changes; legacy snapshots
+	# using content-f3-1 remain explicitly rejected by test_f4b_snapshot.
+	ctx.eq(VersionDeclaration.CONTENT_VERSION, "content-f3-2",
+		"one_effect 契约应保留在当前内容版本 content-f3-2 中")
 	ctx.eq(String(session.state.content_version), VersionDeclaration.CONTENT_VERSION,
 		"会话内容版本应与版本声明一致")
-	ctx.eq(String(session.state.batch), VersionDeclaration.BATCH, "会话批次应为 F3")
+	ctx.eq(String(session.state.batch), VersionDeclaration.BATCH, "会话批次应与当前版本声明一致")
 	ctx.eq(String(session.state.ruleset_version), VersionDeclaration.RULESET_VERSION,
-		"会话规则版本应为 A v1.8")
+		"会话规则版本应与当前版本声明一致")
 	ctx.eq(String(session.state.architecture_version), VersionDeclaration.ARCHITECTURE_VERSION,
-		"会话架构版本应为 B v1.2")
+		"会话架构版本应与当前版本声明一致")
 	ctx.end_test()
 
 

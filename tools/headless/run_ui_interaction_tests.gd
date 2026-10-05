@@ -29,6 +29,12 @@ func _run() -> void:
 	ctx.eq(Pool.all().size(), 12, "explicit developer pool")
 	var first := Pool.shuffled(20261004)
 	ctx.eq(first, Pool.shuffled(20261004), "UI sampling reproducible")
+	var sampled_ids := []
+	for hero in first: sampled_ids.append(hero.hero_id)
+	ctx.eq(sampled_ids, ["ui_test_08", "ui_test_05", "ui_test_04", "ui_test_11",
+		"ui_test_03", "ui_test_09", "ui_test_12", "ui_test_06",
+		"ui_test_10", "ui_test_02", "ui_test_07", "ui_test_01"],
+		"RngService migration preserves the previously recorded hero order")
 	ctx.check(first != Pool.shuffled(20261005), "different UI stream")
 	var unique := {}
 	for hero in first: unique[hero.hero_id] = true
@@ -90,6 +96,13 @@ func _run() -> void:
 		ctx.eq(Full.summaries(table.model.runner.session), before, "modal blocks progression")
 		ctx.check(_press(table.modal_content, UI.text("match")), "extensible match tab")
 		ctx.check(is_instance_valid(table.seed_input), "seed control present")
+		ctx.check(_press(table.modal_content, UI.text("new_seed")), "new seed real signal")
+		ctx.check(table.setup_seed >= 1 and table.setup_seed <= 999999999, "new seed stays within input range")
+		ctx.eq(int(table.seed_input.value), table.setup_seed, "new seed updates the input")
+		ctx.eq(Full.summaries(table.model.runner.session), before, "lobby seed generation leaves the active session unchanged")
+		var rng_before: Dictionary = table.model.runner.session.rng.snapshot()
+		Pool.shuffled(table.setup_seed)
+		ctx.eq(table.model.runner.session.rng.snapshot(), rng_before, "hero sampling never advances session RNG")
 		table._close_modal()
 		ctx.check(_press(table.top_root, UI.text("tracker")), "counter entry")
 		ctx.eq(table._counter_labels.size(), 6, "total, four suits, deck counts")

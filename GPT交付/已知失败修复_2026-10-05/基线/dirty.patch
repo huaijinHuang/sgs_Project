@@ -1,0 +1,138 @@
+diff --git a/.gitattributes b/.gitattributes
+index 35f622e..079c4ff 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -26,3 +26,4 @@
+ "GPT交付/工作树入口复验证据_2026-10-05/**" -text -whitespace
+ "GPT交付/调试基线_2026-10-05/**" -text -whitespace
+ "GPT交付/调试基线_2026-10-05_首次冷启动/**" -text -whitespace
++"GPT交付/已知失败修复_2026-10-05/**" -text -whitespace
+diff --git a/src/presentation/ui/game_ui.gd b/src/presentation/ui/game_ui.gd
+index e42970f..c743c02 100644
+--- a/src/presentation/ui/game_ui.gd
++++ b/src/presentation/ui/game_ui.gd
+@@ -4,6 +4,7 @@ const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+ const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
+ const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
+ const UI = preload("res://src/presentation/ui/ui_words.gd")
++const RngService = preload("res://src/rules/randomness/rng_service.gd")
+ var tracker: RefCounted = Tracker.new()
+ var page: String = "lobby"
+ var page_root: Control
+@@ -65,9 +66,14 @@ func _ready() -> void:
+ 	_show_page("lobby")
+ 
+ func _random_seed() -> int:
+-	var random := RandomNumberGenerator.new()
+-	random.randomize()
+-	return random.randi_range(1, 999999999)
++	# Entropy chooses an explicit lobby input; it never advances the session RNG.
++	var entropy := Crypto.new().generate_random_bytes(4)
++	if entropy.size() != 4:
++		push_error("Unable to generate a new lobby seed; keeping the current seed.")
++		return setup_seed
++	var random := RngService.new()
++	random.initialize(entropy.decode_u32(0))
++	return random.next_int_in_range(1, 999999999)
+ 
+ func _build_top() -> void:
+ 	top_root = Control.new()
+diff --git a/src/presentation/ui/hero_pool.gd b/src/presentation/ui/hero_pool.gd
+index 2502243..4ae8b75 100644
+--- a/src/presentation/ui/hero_pool.gd
++++ b/src/presentation/ui/hero_pool.gd
+@@ -1,5 +1,6 @@
+ extends RefCounted
+ const PATH := "res://data/heroes/ui_test_pool.json"
++const RngService = preload("res://src/rules/randomness/rng_service.gd")
+ static var _rows: Array = []
+ 
+ static func all() -> Array:
+@@ -16,12 +17,8 @@ static func find(id: String) -> Dictionary:
+ 
+ static func shuffled(seed_value: int) -> Array:
+ 	var rows := all()
+-	var random := RandomNumberGenerator.new()
++	var random := RngService.new()
+ 	# UI-only sampling stream; never touches the session RNG or global shuffle.
+-	random.seed = seed_value ^ 0x5A71C3
+-	for index in range(rows.size() - 1, 0, -1):
+-		var other := random.randi_range(0, index)
+-		var held: Dictionary = rows[index]
+-		rows[index] = rows[other]
+-		rows[other] = held
++	random.initialize(seed_value ^ 0x5A71C3)
++	random.shuffle_in_place(rows)
+ 	return rows
+diff --git a/tests/unit/test_f3_resolution.gd b/tests/unit/test_f3_resolution.gd
+index b1fe668..1bd8366 100644
+--- a/tests/unit/test_f3_resolution.gd
++++ b/tests/unit/test_f3_resolution.gd
+@@ -376,15 +376,17 @@ func _test_s02_one_effect_wordlist_and_content_version(ctx: RefCounted) -> void:
+ 		"效果对象目标不产生角色席位候选（B 14.1）")
+ 	ctx.check(evaluator.validate_targets(parsed, 1, [1]) != "",
+ 		"效果对象目标的角色目标列表必须为空（B 14.1）")
+-	ctx.eq(VersionDeclaration.CONTENT_VERSION, "content-f3-1",
+-		"F3 内容版本应与 one_effect 与牌定义变更同步递增")
++	# Current content includes the later target/settlement changes; legacy snapshots
++	# using content-f3-1 remain explicitly rejected by test_f4b_snapshot.
++	ctx.eq(VersionDeclaration.CONTENT_VERSION, "content-f3-2",
++		"one_effect 契约应保留在当前内容版本 content-f3-2 中")
+ 	ctx.eq(String(session.state.content_version), VersionDeclaration.CONTENT_VERSION,
+ 		"会话内容版本应与版本声明一致")
+-	ctx.eq(String(session.state.batch), VersionDeclaration.BATCH, "会话批次应为 F3")
++	ctx.eq(String(session.state.batch), VersionDeclaration.BATCH, "会话批次应与当前版本声明一致")
+ 	ctx.eq(String(session.state.ruleset_version), VersionDeclaration.RULESET_VERSION,
+-		"会话规则版本应为 A v1.8")
++		"会话规则版本应与当前版本声明一致")
+ 	ctx.eq(String(session.state.architecture_version), VersionDeclaration.ARCHITECTURE_VERSION,
+-		"会话架构版本应为 B v1.2")
++		"会话架构版本应与当前版本声明一致")
+ 	ctx.end_test()
+ 
+ 
+diff --git a/tools/headless/run_ui_interaction_tests.gd b/tools/headless/run_ui_interaction_tests.gd
+index 396fbb4..cfb6b2f 100644
+--- a/tools/headless/run_ui_interaction_tests.gd
++++ b/tools/headless/run_ui_interaction_tests.gd
+@@ -29,6 +29,12 @@ func _run() -> void:
+ 	ctx.eq(Pool.all().size(), 12, "explicit developer pool")
+ 	var first := Pool.shuffled(20261004)
+ 	ctx.eq(first, Pool.shuffled(20261004), "UI sampling reproducible")
++	var sampled_ids := []
++	for hero in first: sampled_ids.append(hero.hero_id)
++	ctx.eq(sampled_ids, ["ui_test_08", "ui_test_05", "ui_test_04", "ui_test_11",
++		"ui_test_03", "ui_test_09", "ui_test_12", "ui_test_06",
++		"ui_test_10", "ui_test_02", "ui_test_07", "ui_test_01"],
++		"RngService migration preserves the previously recorded hero order")
+ 	ctx.check(first != Pool.shuffled(20261005), "different UI stream")
+ 	var unique := {}
+ 	for hero in first: unique[hero.hero_id] = true
+@@ -90,6 +96,13 @@ func _run() -> void:
+ 		ctx.eq(Full.summaries(table.model.runner.session), before, "modal blocks progression")
+ 		ctx.check(_press(table.modal_content, UI.text("match")), "extensible match tab")
+ 		ctx.check(is_instance_valid(table.seed_input), "seed control present")
++		ctx.check(_press(table.modal_content, UI.text("new_seed")), "new seed real signal")
++		ctx.check(table.setup_seed >= 1 and table.setup_seed <= 999999999, "new seed stays within input range")
++		ctx.eq(int(table.seed_input.value), table.setup_seed, "new seed updates the input")
++		ctx.eq(Full.summaries(table.model.runner.session), before, "lobby seed generation leaves the active session unchanged")
++		var rng_before: Dictionary = table.model.runner.session.rng.snapshot()
++		Pool.shuffled(table.setup_seed)
++		ctx.eq(table.model.runner.session.rng.snapshot(), rng_before, "hero sampling never advances session RNG")
+ 		table._close_modal()
+ 		ctx.check(_press(table.top_root, UI.text("tracker")), "counter entry")
+ 		ctx.eq(table._counter_labels.size(), 6, "total, four suits, deck counts")
+diff --git a/项目入口与版本索引.md b/项目入口与版本索引.md
+index 187eed1..e4b2659 100644
+--- a/项目入口与版本索引.md
++++ b/项目入口与版本索引.md
+@@ -1,6 +1,8 @@
+ # 项目入口与版本索引
+ 
+-**2026-10-05 当前调试基线：**按需求方选择，以主项目未提交代码为准，6个修改与2个新增文件已整合到当前工作树，运行工具修复保持。两边整合前状态已保存；主项目内容与Git状态未改变，工作树仍detached HEAD且未提交。基线 `DBG-20261005-cd2f9f8bdf4b` 固定239个运行文件和引擎哈希，冷启动副本实跑及固定种子复验完成。F4-B为288/290，保留已有随机源扫描及旧内容版本断言失败，其余本轮定向检查通过。见 [版本、证据与复现命令](GPT交付/调试基线_2026-10-05/README.md)。
++**2026-10-05 两项已知失败已修复：**当前工作树位于长期开发分支 `codex/project-development`；此前已合并到 `main` 的共同提交为 `f5a0de2`。本轮 UI 选将改用独立 `RngService`，开局种子在界面输入边界生成，不消耗局内随机状态；纠正 one_effect 测试仍要求旧内容版本的断言。原随机源扫描约束、当前内容版本与旧存档拒绝规则保持。F4-B 全量290/290、AOE 56/56、五人八人实际UI 4/4均通过，运行期错误为0。修复内容仍为当前开发分支上的未提交改动，主项目保持原合并版本。见 [修复、证据与新基线](GPT交付/已知失败修复_2026-10-05/README.md)。
++
++**2026-10-05 修复前历史基线：**`DBG-20261005-cd2f9f8bdf4b` 固定239个运行文件和引擎哈希，冷启动副本实跑及固定种子复验完成。当时工作树处于detached HEAD、F4-B为288/290；该原始归档继续保留两项失败以供对照，不能代表上述修复后的状态。见 [修复前版本、证据与复现命令](GPT交付/调试基线_2026-10-05/README.md)。
+ 
+ **2026-10-05 Codex 工作树运行入口调整：**试玩、编辑器、基础/F2/F5/F6 检查和 Python 证据/渲染工具统一定位 Godot；工作树缺少便携引擎时，从 Git 元数据找到主仓库并复用其引擎。工程与本地输出仍使用当前工作树，F5 不再固定写入 D 盘日志。用法见 [工作树运行说明](tools/README.md)。本轮游戏代码与版本保持；引擎实际运行复验状态以本轮交付记录为准，不继承历史运行 PASS。
+ 

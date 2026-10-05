@@ -1,0 +1,20 @@
+extends SceneTree
+const Context = preload("res://tests/framework/test_context.gd")
+const RNG = preload("res://tests/unit/test_rng_shuffle.gd")
+const Resolution = preload("res://tests/unit/test_f3_resolution.gd")
+const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+
+func _initialize() -> void:
+	var ctx := Context.new()
+	RNG.new().run(ctx)
+	Resolution.new().run(ctx)
+	var orders := {}
+	for seed_value in [3, 2, 20261004, 20261005]:
+		var ids := []
+		for hero in Pool.shuffled(seed_value): ids.append(hero.hero_id)
+		orders[str(seed_value)] = ids
+	FileAccess.open("res://.local/KnownFailures/20261005/hero-orders-before.json", FileAccess.WRITE).store_string(JSON.stringify(orders))
+	FileAccess.open("res://.local/KnownFailures/20261005/before.md", FileAccess.WRITE).store_string(ctx.to_markdown("已知失败修复前", "A v1.10", "reproduce.gd"))
+	for line in ctx.summary_lines(): print(line)
+	for line in ctx.failure_lines(): print(line)
+	quit(0 if ctx.all_passed() else 1)
