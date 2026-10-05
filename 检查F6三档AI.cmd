@@ -7,5 +7,5 @@ set "SGS_F6_EXIT=%errorlevel%"
 echo.
 echo F6 checks finished. Evidence: .local/F6/manual_tests.md
 echo Exit code: %SGS_F6_EXIT%
-pause
+if /i not "%~1"=="--no-pause" pause
 exit /b %SGS_F6_EXIT%

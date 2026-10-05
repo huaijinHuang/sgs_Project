@@ -125,6 +125,22 @@ func _run() -> void:
 				table._show_play(play)
 				ctx.check(table.recent_cards.size() <= 3, "three-card maximum")
 				ctx.eq(table.recent_cards[-1].face.card_id, play.face.card_id, "actual public played card displayed")
+				var definition: RefCounted = table.model.runner.session.catalog.definition(StringName(str(play.face.definition_id)))
+				var usage: Label = table.recent_cards[-1].node.get_node("UsageLabel")
+				if definition != null and not definition.tags.has("aoe"):
+					ctx.check(usage.text.contains("对 ") and not usage.text.contains("未指定对象"), "actual non-AOE card displays its designated object: " + usage.text)
+				else:
+					ctx.check(usage.text.ends_with("使用"), "AOE caption does not enumerate targets")
+				var original: Dictionary = table.model.runner.session.journal.events[int(play.seq) - 1]
+				if str(original.type) == "CARD_USED" and not original.get("targets", []).is_empty():
+					ctx.eq(play.targets, original.targets, "public projection retains actual declared targets")
+				if original.has("dying_seat_id"):
+					ctx.eq(play.targets, [original.dying_seat_id], "actual rescue displays the dying character")
+				if str(original.get("definition_id", "")) == "wuxiekeji":
+					ctx.check(not play.effect_target.is_empty(), "nullify displays a concrete public effect object")
+					var scope: RefCounted = table.model.runner.session.kernel.scope(int(original.effect_scope_id))
+					ctx.eq(play.effect_target.get("seat_id", -1), int(scope.source_seat_id), "nullify object names the actual opposing card owner")
+					ctx.eq(play.effect_target.get("card_id", -1), int(scope.source_card_id), "nullify object identifies the actual opposing card")
 				ctx.check(not table.obs.own_hand_card_ids.has(play.face.card_id) or play.seat != 1, "own played card leaves hand")
 				play_count += 1
 				saw_card = true

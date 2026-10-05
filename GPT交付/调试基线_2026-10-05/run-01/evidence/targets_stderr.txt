@@ -1,0 +1,6 @@
+SCRIPT ERROR: Invalid access to property or key 'value' on a base object of type 'Dictionary'.
+   at: _test_disk (res://tests/unit/test_f4b_snapshot.gd:275)
+   GDScript backtrace (most recent call first):
+       [0] _test_disk (res://tests/unit/test_f4b_snapshot.gd:275)
+       [1] run (res://tests/unit/test_f4b_snapshot.gd:22)
+       [2] _initialize (res://tools/headless/run_complete_target_tests.gd:17)

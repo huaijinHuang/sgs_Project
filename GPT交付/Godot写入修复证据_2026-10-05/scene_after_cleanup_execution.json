@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Windows\\System32\\cmd.exe",
+    "/d",
+    "/c",
+    "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+    "--rendering-method",
+    "gl_compatibility",
+    "--quit-after",
+    "10"
+  ],
+  "exit": 0
+}

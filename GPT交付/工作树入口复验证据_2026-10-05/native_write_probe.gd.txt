@@ -1,0 +1,19 @@
+extends SceneTree
+func _initialize() -> void:
+	print("PROJECT_ROOT=" + ProjectSettings.globalize_path("res://"))
+	var output := ProjectSettings.globalize_path("res://.local/WorktreeSetup/native_write_probe.txt")
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	print("WRITE_ERROR=" + str(FileAccess.get_open_error()))
+	if file != null:
+		file.store_string("Godot worktree write probe\n")
+		file.close()
+	print("CACHE_DIR_ERROR=" + str(DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot"))))
+	for path in ["res://native_probe.txt", "res://.local/WorktreeSetup/native_write_probe.txt", OS.get_cache_dir() + "/sgs_godot_probe.txt"]:
+		print("PROBE_PATH=" + path)
+		print("PARENT_EXISTS=" + str(DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(path).get_base_dir())))
+		var probe := FileAccess.open(path, FileAccess.WRITE)
+		print("OPEN_ERROR=" + str(FileAccess.get_open_error()))
+		if probe != null:
+			probe.store_string("isolated Godot write probe\n")
+			probe.close()
+	quit(0 if file != null else 1)

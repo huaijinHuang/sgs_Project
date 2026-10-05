@@ -3,7 +3,7 @@ setlocal
 chcp 65001 >nul
 pushd "%~dp0."
 if errorlevel 1 exit /b 2
-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
+set "SGS_RESULT_DIR=%CD%\.local\environment-check"
 if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
 if not exist "%SGS_RESULT_DIR%" goto failed
 echo 正在检查 Godot 版本...
@@ -11,12 +11,12 @@ call "%CD%\tools\godot.cmd" --version
 if not "%ERRORLEVEL%"=="0" goto failed
 echo.
 echo 正在检查基础牌表...
-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\deck-engine.log" --script res://tools/headless/run_deck_check.gd -- "%SGS_RESULT_DIR%\deck-check.md"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_deck_check.gd -EvidencePath "%SGS_RESULT_DIR%\deck-check.md" -LogPath "%SGS_RESULT_DIR%\deck-engine.log"
 if not "%ERRORLEVEL%"=="0" goto failed
 if not exist "%SGS_RESULT_DIR%\deck-check.md" goto failed
 echo.
 echo 正在运行首批基础功能测试...
-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\f1-engine.log" --script res://tools/headless/run_f1_tests.gd -- "%SGS_RESULT_DIR%\f1-tests.md"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f1_tests.gd -EvidencePath "%SGS_RESULT_DIR%\f1-tests.md" -LogPath "%SGS_RESULT_DIR%\f1-engine.log"
 if not "%ERRORLEVEL%"=="0" goto failed
 if not exist "%SGS_RESULT_DIR%\f1-tests.md" goto failed
 echo.

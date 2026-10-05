@@ -1,0 +1,9 @@
+Godot: D:\sgs_Project\.tools\godot\Godot_v4.7.2-stable_win64_console.exe
+Project: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project
+校验项 9，通过 9，失败 0，结论：通过
+校验项 17，通过 17，失败 0，结论：通过
+校验项 5，通过 5，失败 0，结论：通过
+结论：全部通过
+警告：无法写入证据文件 C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\WorktreeSetup\post_update_20261005\stale_sentinel.txt（错误码 12）；可用 `-- <输出路径>` 指定可写位置。
+
+FAILED: this run did not write its evidence file: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\WorktreeSetup\post_update_20261005\stale_sentinel.txt

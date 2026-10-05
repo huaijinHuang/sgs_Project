@@ -3,10 +3,9 @@ setlocal
 chcp 65001 >nul
 pushd "%~dp0."
 if errorlevel 1 exit /b 2
-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
+set "SGS_RESULT_DIR=%CD%\.local\environment-check"
 if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
 if not exist "%SGS_RESULT_DIR%" goto failed
-if not exist "%CD%\.tools\godot\Godot_v4.7.2-stable_win64_console.exe" goto failed
 
 echo 正在运行 F2「黄金路径」测试（含 F1 全量回归）...
 echo 检查脚本会同时扫描引擎 stdout 与 stderr：发现 SCRIPT ERROR / Parse Error 即判失败。

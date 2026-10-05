@@ -1,0 +1,9 @@
+{
+  "content_sha256": "90558905821094178fe3720b86bcb32e2f8f10c20e519744f3d5062bb3640ea5",
+  "aoe_repeat_identical": true,
+  "all_checks_passed": false,
+  "failed_checks": [
+    "targets",
+    "f4b"
+  ]
+}

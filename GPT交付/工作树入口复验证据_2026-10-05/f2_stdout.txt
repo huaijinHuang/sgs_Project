@@ -1,0 +1,15 @@
+正在运行 F2「黄金路径」测试（含 F1 全量回归）...
+检查脚本会同时扫描引擎 stdout 与 stderr：发现 SCRIPT ERROR / Parse Error 即判失败。
+
+Godot: D:\sgs_Project\.tools\godot\Godot_v4.7.2-stable_win64_console.exe
+Project: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project
+套件数：13，用例数：111，断言数：969
+通过用例：110，失败用例：1，失败断言：1
+运行期错误：0
+结论：存在失败
+  [test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/presentation/ui/game_ui.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/game_ui.gd 使用了 randomize()；res://src/presentation/ui/game_ui.gd 使用了 自建随机数发生器（应只由 RngService 持有）；res://src/presentation/ui/hero_pool.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/hero_pool.gd 使用了 自建随机数发生器（应只由 RngService 持有）
+警告：无法写入证据文件 C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\environment-check\f2-tests.md（错误码 12）；可用 `-- <输出路径>` 指定可写位置。
+
+结论：失败（引擎退出码 1）。不要把本次结果记为通过。
+
+检查失败，请查看上面的报错信息。不要将本次结果记为通过。

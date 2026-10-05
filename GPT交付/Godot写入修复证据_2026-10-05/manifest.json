@@ -1,0 +1,205 @@
+{
+  "date": "2026-10-05",
+  "root": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+  "files": [
+    {
+      "path": "before.json",
+      "source": ".local/WorktreeSetup/integrity_repair_uac/before.json",
+      "bytes": 1315,
+      "sha256": "b6a88c23957e38cff985a78abaa122b144b07bb224aa486beb54a3f0cd9ed6a1"
+    },
+    {
+      "path": "after.json",
+      "source": ".local/WorktreeSetup/integrity_repair_uac/after.json",
+      "bytes": 1311,
+      "sha256": "33bd3206bc283f0f24faee36c55d0fd2d4048b2b9ead311f62af4fa8ac9ef826"
+    },
+    {
+      "path": "repair_commands.json",
+      "source": ".local/WorktreeSetup/integrity_repair_uac/commands.json",
+      "bytes": 1055,
+      "sha256": "7d2c414f76cee7af6ea0a49f68cc4fd368f1f2e71edeac229b3c4a5e1dd81b39"
+    },
+    {
+      "path": "ordinary_user_attempt.json",
+      "source": ".local/WorktreeSetup/integrity_repair/commands.json",
+      "bytes": 371,
+      "sha256": "6a9a47c3044f71cf88157e114064a9f188f188c737e5e92911ea5227d94998e5"
+    },
+    {
+      "path": "process_after.json",
+      "source": ".local/WorktreeSetup/native_after_repair/process.json",
+      "bytes": 4271,
+      "sha256": "7d4ef295bac7e901b91a76998f02be19d4ed5e9a0e9fbd8e221b75a8994ae169"
+    },
+    {
+      "path": "process_after_stdout.txt",
+      "source": ".local/WorktreeSetup/native_after_repair/godot_stdout.txt",
+      "bytes": 134,
+      "sha256": "2ad020ff5f288c980ce8ebee02c08ba27645991f4819de50c6d3245ed888e26f"
+    },
+    {
+      "path": "process_after_stderr.txt",
+      "source": ".local/WorktreeSetup/native_after_repair/godot_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "execution.json",
+      "source": ".local/WorktreeSetup/repair_verify/execution.json",
+      "bytes": 4223,
+      "sha256": "ba318211ed3d9bce32dba0f97f7d632f760a999feda324537ca0ea8e6e6d671c"
+    },
+    {
+      "path": "native_roundtrip_first_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/native_roundtrip_stdout.txt",
+      "bytes": 75,
+      "sha256": "83cf0b082206af2aa236c83064fbcfa76be1e00a4aa3558574b2f65965d9481c"
+    },
+    {
+      "path": "native_roundtrip_first_stderr.txt",
+      "source": ".local/WorktreeSetup/repair_verify/native_roundtrip_stderr.txt",
+      "bytes": 575,
+      "sha256": "fbccd44006fadeea7fe5cfdf6bb2055b03e20fd3ba2bc37f55c80c402b92ee99"
+    },
+    {
+      "path": "native_roundtrip_fixed_execution.json",
+      "source": ".local/WorktreeSetup/repair_verify/native_roundtrip_fixed_execution.json",
+      "bytes": 292,
+      "sha256": "b4c9790c9c6ac69a1ad29e2da2143bac2674fc99fbc9e5d45c27e1cf6e13f90f"
+    },
+    {
+      "path": "native_roundtrip_fixed_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/native_roundtrip_fixed_stdout.txt",
+      "bytes": 323,
+      "sha256": "fd20657fc359e4580247157eb359eb6bd40296bc8845de5a2b2b113d22eb5238"
+    },
+    {
+      "path": "native_roundtrip_fixed_stderr.txt",
+      "source": ".local/WorktreeSetup/repair_verify/native_roundtrip_fixed_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "editor_import_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/editor_import_stdout.txt",
+      "bytes": 73561,
+      "sha256": "2a397e91720c75cedd9fbde349113ae99ae6e410787ea85861f008b28a2d6f2f"
+    },
+    {
+      "path": "editor_import_stderr.txt",
+      "source": ".local/WorktreeSetup/repair_verify/editor_import_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "basic_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/basic_stdout.txt",
+      "bytes": 1633,
+      "sha256": "22e20db5973b056bc114fd99b062386cc452cc1d85c526744baacafa060902ca"
+    },
+    {
+      "path": "f2_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/f2_stdout.txt",
+      "bytes": 1285,
+      "sha256": "de59f9a64c8edc4d72807495dcb1ec453346158d83256f2db07b37a0d64ee719"
+    },
+    {
+      "path": "scene_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/scene_stdout.txt",
+      "bytes": 183,
+      "sha256": "0bd7361b47e9185c1ba736e3a81ec535e74202ffb715ad357d313fc740861bdc"
+    },
+    {
+      "path": "scene_stderr.txt",
+      "source": ".local/WorktreeSetup/repair_verify/scene_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "deck-check.md",
+      "source": ".local/environment-check/deck-check.md",
+      "bytes": 11442,
+      "sha256": "b86c30be3a23ca467f446410e3123c7cb9ae7ba4d73b985e7aa3fd45d61cff63"
+    },
+    {
+      "path": "f1-tests.md",
+      "source": ".local/environment-check/f1-tests.md",
+      "bytes": 6331,
+      "sha256": "c3b89c1bfcef69f68ea500fd83a5a47a14251e305a0db03087fd29a6d6d89355"
+    },
+    {
+      "path": "f2-tests.md",
+      "source": ".local/environment-check/f2-tests.md",
+      "bytes": 12551,
+      "sha256": "b9e6b20a3e8eb1f9b27a6c0d380c6958f0965eac614937195600c77d846d6400"
+    },
+    {
+      "path": "deck_engine.txt",
+      "source": ".local/environment-check/deck-engine.log",
+      "bytes": 10440,
+      "sha256": "85944e2ce0d02c509fb8cfacd2b89338831c236487fe2af8b07eec154844999c"
+    },
+    {
+      "path": "f1_engine.txt",
+      "source": ".local/environment-check/f1-engine.log",
+      "bytes": 1221,
+      "sha256": "95772fc8da7b5abfbe19c740a9225775b5cef7c6723509d87c6218d955942edf"
+    },
+    {
+      "path": "f2_engine.txt",
+      "source": ".local/environment-check/f2-engine.log",
+      "bytes": 1321,
+      "sha256": "fa0301c3de005d5614aa39aab13300d87d755be5d6537ee2a5afb54f4640e199"
+    },
+    {
+      "path": "sidecar_cleanup.json",
+      "source": ".local/WorktreeSetup/repair_verify/sidecar_cleanup.json",
+      "bytes": 130,
+      "sha256": "b3d35f4eff0686f44c09a3a03ae4e2aa749a197378d2b123df0372db09a65a0d"
+    },
+    {
+      "path": "scene_after_cleanup_execution.json",
+      "source": ".local/WorktreeSetup/repair_verify/scene_after_cleanup_execution.json",
+      "bytes": 264,
+      "sha256": "cfb5aa597dd75bdc7d9da79ed4f0edcf283e8df48fd1c23006d36955070713ab"
+    },
+    {
+      "path": "scene_after_cleanup_stdout.txt",
+      "source": ".local/WorktreeSetup/repair_verify/scene_after_cleanup_stdout.txt",
+      "bytes": 183,
+      "sha256": "0bd7361b47e9185c1ba736e3a81ec535e74202ffb715ad357d313fc740861bdc"
+    },
+    {
+      "path": "scene_after_cleanup_stderr.txt",
+      "source": ".local/WorktreeSetup/repair_verify/scene_after_cleanup_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "verification": {
+    "labels_medium": true,
+    "contents_owner_group_dacl_unchanged": true,
+    "godot_integrity_rid": 8192,
+    "godot_elevated": 0,
+    "native_roundtrips_passed": 3,
+    "editor_import_exit": 0,
+    "editor_errors": 0,
+    "deck_checks_passed": 31,
+    "evidence_written": [
+      "deck-check.md",
+      "f1-tests.md",
+      "f2-tests.md"
+    ],
+    "f1_passed_cases": 57,
+    "f1_total_cases": 58,
+    "f2_passed_cases": 110,
+    "f2_total_cases": 111,
+    "existing_randomness_assertion_still_fails": true,
+    "full_rule_tests_passed": false,
+    "scene_exit": 0,
+    "scene_engine_errors": 0,
+    "first_roundtrip_probe_note": "Diagnostic script type-inference parse errors fixed; original logs retained. See native_roundtrip_fixed_* for successful rerun.",
+    "scene_after_sidecar_cleanup_exit": 0
+  }
+}

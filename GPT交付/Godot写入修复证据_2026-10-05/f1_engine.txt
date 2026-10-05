@@ -1,0 +1,18 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== F1 状态与区域 · 无界面测试入口 ===
+引擎版本：4.7.2-stable (official)
+规则依据：A v1.10 + P-010 v1.0
+架构依据：B v1.3.13
+当前批次：F5 五人八人无界面整局
+
+套件数：8，用例数：58，断言数：361
+通过用例：57，失败用例：1，失败断言：1
+运行期错误：0
+
+失败明细：
+  [test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/presentation/ui/game_ui.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/game_ui.gd 使用了 randomize()；res://src/presentation/ui/game_ui.gd 使用了 自建随机数发生器（应只由 RngService 持有）；res://src/presentation/ui/hero_pool.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/hero_pool.gd 使用了 自建随机数发生器（应只由 RngService 持有）
+证据文件：C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\environment-check\f1-tests.md
+
+结论：存在失败
+

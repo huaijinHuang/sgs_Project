@@ -1,0 +1,13 @@
+[
+  {
+    "command": [
+      "icacls.exe",
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+      "/setintegritylevel",
+      "M"
+    ],
+    "exit": 5,
+    "stdout": "Successfully processed 0 files; Failed processing 1 files\r\n",
+    "stderr": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe: Access is denied.\r\n"
+  }
+]

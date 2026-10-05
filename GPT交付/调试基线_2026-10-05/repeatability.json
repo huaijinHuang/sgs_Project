@@ -1,0 +1,25 @@
+{
+  "baseline_content_sha256": "cd2f9f8bdf4bdfacf48c9303617f569b8a07b28411d078607eb37d70504989c5",
+  "unchanged_checks_match_between_clean_runs": {
+    "structure": true,
+    "api": true,
+    "deck": true,
+    "aoe": true,
+    "f4b": true,
+    "f6_ai": true,
+    "seats": true,
+    "prototype": true,
+    "ui": true,
+    "aoe_repeat": true,
+    "scene": true
+  },
+  "targets_first_run_note": "Missing .local/F4-B prerequisite caused disk test interruption; final driver creates only that parent before tests.",
+  "targets_final_summary": [
+    "套件数：7，用例数：112，断言数：2429",
+    "通过用例：112，失败用例：0，失败断言：0",
+    "运行期错误：0"
+  ],
+  "aoe_fixed_seed": 484789079,
+  "aoe_reports_repeat_identical": true,
+  "core_rule_tests_all_passed": false
+}

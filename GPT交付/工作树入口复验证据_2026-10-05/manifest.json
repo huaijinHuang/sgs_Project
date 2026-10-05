@@ -1,0 +1,121 @@
+{
+  "project": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+  "baseline": "09bab7c",
+  "date": "2026-10-05",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "files": [
+    {
+      "path": "first_execution.json",
+      "source": ".local/WorktreeSetup/normal_20261005/execution.json",
+      "bytes": 50306,
+      "sha256": "b89b2b5841d0885d958aeeddaa48ad5c1a83a97b938ba5abd4d36e04fea79c7b"
+    },
+    {
+      "path": "editor_import_stdout.txt",
+      "source": ".local/WorktreeSetup/normal_20261005/editor_import_stdout.txt",
+      "bytes": 73561,
+      "sha256": "2a397e91720c75cedd9fbde349113ae99ae6e410787ea85861f008b28a2d6f2f"
+    },
+    {
+      "path": "editor_import_stderr.txt",
+      "source": ".local/WorktreeSetup/normal_20261005/editor_import_stderr.txt",
+      "bytes": 82221,
+      "sha256": "2add80b6891d14957c352fe955a7023db4e17855aad8557404333fb3f1417483"
+    },
+    {
+      "path": "final_execution.json",
+      "source": ".local/WorktreeSetup/final_20261005/execution.json",
+      "bytes": 2171,
+      "sha256": "58cda150483787190617c1b686f9a193497d41f44e7656b8ca89a38647948358"
+    },
+    {
+      "path": "version_stdout.txt",
+      "source": ".local/WorktreeSetup/final_20261005/version_stdout.txt",
+      "bytes": 33,
+      "sha256": "bf8803022b574250bb04dea65053a46b7c58570725316c1f7fe2aa6735706498"
+    },
+    {
+      "path": "basic_stdout.txt",
+      "source": ".local/WorktreeSetup/final_20261005/basic_stdout.txt",
+      "bytes": 632,
+      "sha256": "a2c29ef2cb7f41ccf7a479472a50ce4f32cd9f7a1fab32a2b331a206fb50d680"
+    },
+    {
+      "path": "game_start_stdout.txt",
+      "source": ".local/WorktreeSetup/final_20261005/game_start_stdout.txt",
+      "bytes": 183,
+      "sha256": "0bd7361b47e9185c1ba736e3a81ec535e74202ffb715ad357d313fc740861bdc"
+    },
+    {
+      "path": "game_start_stderr.txt",
+      "source": ".local/WorktreeSetup/final_20261005/game_start_stderr.txt",
+      "bytes": 490,
+      "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c"
+    },
+    {
+      "path": "native_write_probe.gd.txt",
+      "source": ".local/WorktreeSetup/write_probe.gd",
+      "bytes": 1051,
+      "sha256": "787b9c8e1de0269462f44a05c4a1b209d1cf0d9363b640cb21395e295dbbf435"
+    },
+    {
+      "path": "native_write_stdout.txt",
+      "source": ".local/WorktreeSetup/write_console_stdout.txt",
+      "bytes": 437,
+      "sha256": "9b1626fffa7ae9d698514c69f977ee6165d6dbdbd0df08594764627d4e2984dc"
+    },
+    {
+      "path": "native_write_stderr.txt",
+      "source": ".local/WorktreeSetup/write_console_stderr.txt",
+      "bytes": 344,
+      "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07"
+    },
+    {
+      "path": "post_update_execution.json",
+      "source": ".local/WorktreeSetup/post_update_20261005/execution.json",
+      "bytes": 1256,
+      "sha256": "cef1041cb0122a4ec4848d9d9e0a3ccf2483204247e94b87b0cba223fe3c319a"
+    },
+    {
+      "path": "stale_evidence_stdout.txt",
+      "source": ".local/WorktreeSetup/post_update_20261005/stale_evidence_stdout.txt",
+      "bytes": 685,
+      "sha256": "5f7a7b204fbfb4057ea0c82786a1c24d9662c408262578e142dde74618094246"
+    },
+    {
+      "path": "f2_stdout.txt",
+      "source": ".local/WorktreeSetup/post_update_20261005/f2_details_stdout.txt",
+      "bytes": 1474,
+      "sha256": "7776af527d90bfd959f0707374160add0b198be5992409371077b91b77b81d11"
+    },
+    {
+      "path": "f2_engine.txt",
+      "source": ".local/environment-check/f2-engine.log",
+      "bytes": 2091,
+      "sha256": "3916c6c93285dd99bc1aaeb0146ae369660a734bb3477478411eb67b506841b5"
+    },
+    {
+      "path": "deck_engine.txt",
+      "source": ".local/WorktreeSetup/post_update_20261005/deck_engine.log",
+      "bytes": 11251,
+      "sha256": "987d9bdda52f5fd8d6976551de96ae70dfd226535c4e135f6230a62e9529f4f9"
+    }
+  ],
+  "interpretation": {
+    "version_verified": true,
+    "scene_smoke_exit": 0,
+    "scene_smoke_frames": 10,
+    "scene_script_errors": 0,
+    "editor_import_accepted": false,
+    "native_file_write_error": 12,
+    "deck_checks_passed": 31,
+    "basic_entry_exit": 1,
+    "f2_cases": 111,
+    "f2_assertions": 969,
+    "f2_failed_cases": 1,
+    "f2_runtime_errors": 0,
+    "f2_actual_engine_script_errors": 0,
+    "f2_final_execution_script_errors_note": "The value 2 counts SCRIPT ERROR / Parse Error in the batch explanatory echo, not actual errors. Inspect f2_engine.txt.",
+    "full_test_pass": false
+  }
+}

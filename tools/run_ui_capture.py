@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from godot_runtime import resolve_godot
 
 sys.stdout.reconfigure(encoding="utf-8")
 root = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ layout_fix = sys.argv[3:] == ["layout_fix"]
 soft_fix = sys.argv[3:] == ["soft_fix"]
 target_fix = sys.argv[3:] == ["target_fix"]
 script = "render_target_choices.gd" if target_fix else "render_ui_soft_fix.gd" if soft_fix else "render_ui_layout_fix.gd" if layout_fix else "render_ui_interaction.gd"
-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
+command = [str(resolve_godot()),
            "--path", str(root), "--rendering-method", "gl_compatibility",
            "--script", "res://tools/headless/" + script, "--",
            "res://" + images.relative_to(root).as_posix(), *( ["capture"] if target_fix else [] if layout_fix or soft_fix else sys.argv[3:])]

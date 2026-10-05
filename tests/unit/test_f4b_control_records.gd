@@ -15,12 +15,40 @@ func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_f4b_control_records")
 	_test_observers(ctx)
 	_test_pin_secrets(ctx)
+	_test_public_card_targets(ctx)
 	_test_selection(ctx)
 	_test_ai_kinds(ctx)
 	_test_runner_record(ctx)
 	_test_rejection(ctx)
 	_test_epoch(ctx)
 	_test_determinism(ctx)
+
+func _test_public_card_targets(ctx: RefCounted) -> void:
+	ctx.begin_test("public card objects survive projection, including nested nullify")
+	var session: RefCounted = Fixture.new_session(7504)
+	ctx.check(Fixture.give(session, 1, [Fixture.C_WANJIAN, Fixture.C_WUXIE_A]), "initial card and counter-nullify prepared")
+	ctx.check(Fixture.give(session, 5, [Fixture.C_WUXIE_B]), "opposing nullify prepared")
+	ctx.check(Fixture.advance_to_play(session), "actual play phase reached")
+	ctx.check(Fixture.use_card(session, 1, Fixture.C_WANJIAN, [2, 3, 4, 5]).accepted, "real declared targets accepted")
+	Fixture.auto(session, {"nullify_plan": [{"seat": 5, "card_id": Fixture.C_WUXIE_B}, {"seat": 1, "card_id": Fixture.C_WUXIE_A}], "stop_at_turn": 2})
+	for seat in [1, 2, -2]:
+		var projected: Dictionary = Events.project(session.kernel, session.journal.events, seat)
+		var objects: Array = []
+		for event in projected.events:
+			if str(event.type) != "CARD_USED": continue
+			if int(event.payload.get("card_id", -1)) == Fixture.C_WANJIAN:
+				ctx.eq(event.payload.get("targets", []), [2, 3, 4, 5], "declared objects reach every authorized observer")
+				event.payload.targets.clear()
+				ctx.eq(session.journal.events[int(event.seq) - 1].targets, [2, 3, 4, 5], "projected objects are detached from rules")
+			if str(event.payload.get("definition_id", "")) == "wuxiekeji": objects.append(event.payload.get("effect_target", {}))
+		ctx.eq(objects.size(), 2, "both real nullify uses projected")
+		if objects.size() == 2:
+			ctx.eq(objects[0], {"seat_id": 1, "card_id": Fixture.C_WANJIAN, "definition_id": "wanjianqifa"}, "first nullify identifies the actual originating card")
+			ctx.eq(objects[1], {"seat_id": 5, "card_id": Fixture.C_WUXIE_B, "definition_id": "wuxiekeji"}, "counter-nullify identifies the opposing nullify instead of the original card")
+	var unknown := Events.project(session.kernel, [{"seq": 999, "type": "UNKNOWN", "targets": [1, 2], "dying_seat_id": 3, "context": "private"}], -2)
+	ctx.eq(unknown.events[0].payload, {}, "target fields remain restricted to public card declarations")
+	session.close()
+	ctx.end_test()
 
 func _runner(seed: int) -> RefCounted:
 	var runner := Runner.new()

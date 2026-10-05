@@ -1,0 +1,168 @@
+[
+  {
+    "name": "native_roundtrip",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+      "--headless",
+      "--script",
+      "res://.local/WorktreeSetup/verify_native_roundtrip.gd"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "elapsed_seconds": 0.8840818405151367,
+    "actual_error_lines": [
+      "SCRIPT ERROR: Parse Error: Cannot infer the type of \"expected\" variable because the value doesn't have a set type.",
+      "SCRIPT ERROR: Parse Error: Cannot infer the type of \"matches\" variable because the value doesn't have a set type.",
+      "ERROR: Failed to load script \"res://.local/WorktreeSetup/verify_native_roundtrip.gd\" with error \"Parse error\"."
+    ],
+    "evidence": {
+      "deck-check.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      },
+      "f1-tests.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      },
+      "f2-tests.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      }
+    }
+  },
+  {
+    "name": "editor_import",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+      "--headless",
+      "--editor",
+      "--import"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "elapsed_seconds": 29.433639526367188,
+    "actual_error_lines": [],
+    "evidence": {
+      "deck-check.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      },
+      "f1-tests.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      },
+      "f2-tests.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      }
+    }
+  },
+  {
+    "name": "basic",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\检查基础功能.cmd",
+      "--no-pause"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "elapsed_seconds": 4.228901624679565,
+    "actual_error_lines": [],
+    "evidence": {
+      "deck-check.md": {
+        "exists": true,
+        "bytes": 11442,
+        "updated_this_run": true
+      },
+      "f1-tests.md": {
+        "exists": true,
+        "bytes": 6331,
+        "updated_this_run": true
+      },
+      "f2-tests.md": {
+        "exists": false,
+        "bytes": 0,
+        "updated_this_run": false
+      }
+    }
+  },
+  {
+    "name": "f2",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\检查F2黄金路径.cmd",
+      "--no-pause"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "elapsed_seconds": 4.717528820037842,
+    "actual_error_lines": [],
+    "evidence": {
+      "deck-check.md": {
+        "exists": true,
+        "bytes": 11442,
+        "updated_this_run": false
+      },
+      "f1-tests.md": {
+        "exists": true,
+        "bytes": 6331,
+        "updated_this_run": false
+      },
+      "f2-tests.md": {
+        "exists": true,
+        "bytes": 12551,
+        "updated_this_run": true
+      }
+    }
+  },
+  {
+    "name": "scene",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+      "--rendering-method",
+      "gl_compatibility",
+      "--quit-after",
+      "10"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "elapsed_seconds": 3.903250217437744,
+    "actual_error_lines": [],
+    "evidence": {
+      "deck-check.md": {
+        "exists": true,
+        "bytes": 11442,
+        "updated_this_run": false
+      },
+      "f1-tests.md": {
+        "exists": true,
+        "bytes": 6331,
+        "updated_this_run": false
+      },
+      "f2-tests.md": {
+        "exists": true,
+        "bytes": 12551,
+        "updated_this_run": false
+      }
+    }
+  }
+]

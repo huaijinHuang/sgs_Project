@@ -1,0 +1,6 @@
+SCRIPT ERROR: Parse Error: Cannot infer the type of "expected" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://.local/WorktreeSetup/verify_native_roundtrip.gd:10)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "matches" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://.local/WorktreeSetup/verify_native_roundtrip.gd:15)
+ERROR: Failed to load script "res://.local/WorktreeSetup/verify_native_roundtrip.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
