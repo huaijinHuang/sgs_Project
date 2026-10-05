@@ -544,7 +544,7 @@ func _sync_plays() -> void:
 		var face: Dictionary = tracker.played_face(event.payload)
 		if face.is_empty(): continue
 		var play := {"face": face, "seat": int(event.payload.get("seat_id", event.payload.get("source_seat_id", 1))),
-			"targets": _played_targets(event), "seq": seq}
+			"targets": _played_targets(event), "effect_target": event.payload.get("effect_target", {}).duplicate(), "seq": seq}
 		var id := int(face.card_id)
 		if str(event.type) == "CARD_RESPONDED" or face.get("virtual", false) or departures.has(id):
 			play_queue.append(play)
@@ -564,7 +564,11 @@ func _sync_plays() -> void:
 func _played_targets(event: Dictionary) -> Array:
 	var payload: Dictionary = event.payload
 	var targets: Array = payload.get("targets", []).duplicate()
-	if not targets.is_empty() or str(event.type) != "CARD_RESPONDED": return targets
+	if not targets.is_empty(): return targets
+	if str(event.type) == "CARD_USED":
+		var definition: Dictionary = card_rules.get(str(payload.get("definition_id", "")), {})
+		if definition.get("target_rule", {}).get("kind", "") == "self": return [int(payload.seat_id)]
+		return []
 	if payload.has("dying_seat_id"): return [int(payload.dying_seat_id)]
 	if not payload.has("source_seat_id"): return []
 	var source := int(payload.source_seat_id)
@@ -580,9 +584,14 @@ func _played_targets(event: Dictionary) -> Array:
 
 func _played_caption(play: Dictionary) -> String:
 	var user := "%d号" % _seat_number(int(play.seat))
+	var definition: Dictionary = card_rules.get(str(play.face.get("definition_id", "")), {})
+	if definition.get("tags", []).has("aoe"): return "%s 使用" % user
+	var effect_target: Dictionary = play.get("effect_target", {})
+	if not effect_target.is_empty():
+		return "%s 对 %d号的%s" % [user, _seat_number(int(effect_target.seat_id)), _card_name(effect_target)]
 	var targets: Array = play.get("targets", [])
 	if targets.is_empty():
-		return "%s 对 当前效果" % user if str(play.face.get("definition_id", "")) == "wuxiekeji" else "%s 使用" % user
+		return "%s 对 当前效果" % user if str(play.face.get("definition_id", "")) == "wuxiekeji" else "%s 对 未指定对象" % user
 	if targets.size() == 1:
 		return "%s 对 %s" % [user, "自己" if int(targets[0]) == int(play.seat) else "%d号" % _seat_number(int(targets[0]))]
 	var numbers: Array = []
@@ -594,7 +603,7 @@ func _show_play(play: Dictionary) -> void:
 		var old: Dictionary = recent_cards.pop_front()
 		old.node.queue_free()
 	var panel := Panel.new()
-	panel.size = Vector2(106, 146)
+	panel.size = Vector2(106, 158)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", _style(Color("f2ead8"), GOLD, 8))
 	recent_root.add_child(panel)
@@ -608,16 +617,24 @@ func _show_play(play: Dictionary) -> void:
 	title.position = Vector2(12, 50)
 	title.size.x = 82
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var usage := _label(panel, "", 11, Color("536663"))
+	var divider := ColorRect.new()
+	divider.name = "UsageDivider"
+	divider.position = Vector2(8, 98)
+	divider.size = Vector2(90, 1)
+	divider.color = Color(0.39, 0.43, 0.38, 0.25)
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(divider)
+	var usage := _label(panel, "", 11, Color("43544e"))
 	usage.name = "UsageLabel"
 	usage.position = Vector2(8, 104)
 	usage.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	usage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	usage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	usage.size = Vector2(90, 36)
-	usage.text = _played_caption(play)
+	usage.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	usage.size = Vector2(90, 48)
+	var description := _played_caption(play)
+	usage.text = description.replace(" 对 ", "\n对 ").replace(" 使用", "\n使用")
 	usage.mouse_filter = Control.MOUSE_FILTER_PASS
-	usage.tooltip_text = usage.text
+	usage.tooltip_text = description
 	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
 	panel.position = origin - panel.size * 0.5
 	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat})
@@ -651,6 +668,10 @@ func position_recent_cards(animated: bool) -> void:
 	_last_public_anchor = anchor
 	for index in range(recent_cards.size()):
 		var card: Control = recent_cards[index].node
+		# Print captions inside each card's exposed area rather than above other cards.
+		var exposed_width := 44.0 if index < recent_cards.size() - 1 else 90.0
+		card.get_node("UsageLabel").size.x = exposed_width
+		card.get_node("UsageDivider").size.x = exposed_width
 		var target := anchor + Vector2(index * 60, (recent_cards.size() - index - 1) * 6)
 		card.modulate.a = 1.0 - (recent_cards.size() - index - 1) * 0.18
 		if animated: motion.tween_property(card, "position", target, 0.24)

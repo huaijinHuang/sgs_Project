@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "stale_evidence",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\checks\\run_headless_check.ps1",
+        "-Script",
+        "res://tools/headless/run_deck_check.gd",
+        "-EvidencePath",
+        "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\WorktreeSetup\\post_update_20261005\\stale_sentinel.txt",
+        "-LogPath",
+        "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\WorktreeSetup\\post_update_20261005\\deck_engine.log"
+      ],
+      "exit": 1,
+      "elapsed_seconds": 0.8502151999855414
+    },
+    {
+      "name": "f2_details",
+      "command": [
+        "C:\\Windows\\system32\\cmd.exe",
+        "/d",
+        "/c",
+        "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\检查F2黄金路径.cmd",
+        "--no-pause"
+      ],
+      "exit": 1,
+      "elapsed_seconds": 4.459365500020795
+    }
+  ],
+  "tool_checks": {
+    "stale_evidence_rejected": true,
+    "stale_file_unchanged": true,
+    "f2_failure_propagated": true,
+    "f2_details_visible": true
+  }
+}

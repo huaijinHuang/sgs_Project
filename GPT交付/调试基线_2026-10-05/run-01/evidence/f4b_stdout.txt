@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== F4-B「控制器与记录」· 无界面测试入口（含 F1/F2/F3 全量回归）===
+引擎版本：4.7.2-stable (official)
+规则依据：A v1.10 + P-010 v1.0
+架构依据：B v1.3.13
+缺口依据：G v1.26
+补丁依据：P-009 v1.0 + P-010 v1.0
+当前批次：F5 五人八人无界面整局
+内容版本：content-f3-2
+协议版本：f4b-proto-1
+
+---- F1 回归 ----
+---- F2 黄金路径回归 ----
+---- F3 卡牌与机制全量回归 ----
+---- F4-A 规则补丁与统一交互 ----
+---- F4-B 控制器与记录 ----
+F4-B lifecycle: baseline_objects=1634 object_delta=0 baseline_bytes=42607752 samples=[{ "cycle": 1, "objects": 1634.0, "memory_bytes": 42872100 }, { "cycle": 2, "objects": 1634.0, "memory_bytes": 42864000 }, { "cycle": 3, "objects": 1634.0, "memory_bytes": 42868076 }, { "cycle": 4, "objects": 1634.0, "memory_bytes": 42871244 }, { "cycle": 5, "objects": 1634.0, "memory_bytes": 42912108 }, { "cycle": 6, "objects": 1634.0, "memory_bytes": 42869440 }, { "cycle": 7, "objects": 1634.0, "memory_bytes": 42864072 }, { "cycle": 8, "objects": 1634.0, "memory_bytes": 42876536 }, { "cycle": 9, "objects": 1634.0, "memory_bytes": 42877212 }, { "cycle": 10, "objects": 1634.0, "memory_bytes": 42875024 }, { "cycle": 11, "objects": 1634.0, "memory_bytes": 42872588 }, { "cycle": 12, "objects": 1634.0, "memory_bytes": 42867148 }, { "cycle": 13, "objects": 1634.0, "memory_bytes": 42870800 }, { "cycle": 14, "objects": 1634.0, "memory_bytes": 42880312 }, { "cycle": 15, "objects": 1634.0, "memory_bytes": 42869080 }, { "cycle": 16, "objects": 1634.0, "memory_bytes": 42869676 }, { "cycle": 17, "objects": 1634.0, "memory_bytes": 42873336 }, { "cycle": 18, "objects": 1634.0, "memory_bytes": 42877384 }, { "cycle": 19, "objects": 1634.0, "memory_bytes": 42883288 }, { "cycle": 20, "objects": 1634.0, "memory_bytes": 42878300 }]
+套件数：28，用例数：290，断言数：6880
+通过用例：288，失败用例：2，失败断言：2
+运行期错误：0
+
+失败明细：
+  [test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/presentation/ui/game_ui.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/game_ui.gd 使用了 randomize()；res://src/presentation/ui/game_ui.gd 使用了 自建随机数发生器（应只由 RngService 持有）；res://src/presentation/ui/hero_pool.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/hero_pool.gd 使用了 自建随机数发生器（应只由 RngService 持有）
+  [test_f3_resolution / S-02：无懈 one_effect 词表与内容版本一致（B 14.1 / 交接单 S-02）] F3 内容版本应与 one_effect 与牌定义变更同步递增（期望 content-f3-1，实际 content-f3-2）
+证据文件：C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\DebugBaseline\20261005-main-current\run-01\evidence\f4b.md
+
+结论：存在失败

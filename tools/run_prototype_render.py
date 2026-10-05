@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from godot_runtime import resolve_godot
 
 root = Path(__file__).resolve().parents[1]
 sys.stdout.reconfigure(encoding="utf-8")
@@ -15,7 +16,7 @@ paths = {kind: output / f"{name}_{kind}" for kind in ("stdout.txt", "stderr.txt"
 image = output / f"{name}.png"
 if any(path.exists() for path in [*paths.values(), image]):
     raise SystemExit("Choose a new evidence name")
-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
+command = [str(resolve_godot()),
            "--path", str(root), "--rendering-method", "gl_compatibility",
            "--script", "res://tools/headless/render_prototype.gd", "--", seats,
            "res://.local/PrototypeQA/" + image.name, *sys.argv[3:]]

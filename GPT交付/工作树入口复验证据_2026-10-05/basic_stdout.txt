@@ -1,0 +1,14 @@
+正在检查 Godot 版本...
+4.7.2.stable.official.ed1daf0bf
+
+正在检查基础牌表...
+Godot: D:\sgs_Project\.tools\godot\Godot_v4.7.2-stable_win64_console.exe
+Project: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project
+校验项 9，通过 9，失败 0，结论：通过
+校验项 17，通过 17，失败 0，结论：通过
+校验项 5，通过 5，失败 0，结论：通过
+结论：全部通过
+
+FAILED: this run did not write its evidence file: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\environment-check\deck-check.md
+
+检查失败，请查看上面的报错信息。不要将本次结果记为通过。

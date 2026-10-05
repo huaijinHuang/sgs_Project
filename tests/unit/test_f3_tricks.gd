@@ -29,6 +29,7 @@ const AdvanceResultScript = preload("res://src/rules/settlement/advance_result.g
 func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_f3_tricks")
 	_test_t31_t34_multitarget_windows_and_order(ctx)
+	_test_aoe_response_cards_are_consumed(ctx)
 	_test_t33_effective_nullify_skips_target_response(ctx)
 	_test_t31_non_target_protects_current_target(ctx)
 	_test_t32_counter_nullify_resumes_window(ctx)
@@ -117,6 +118,56 @@ func _test_t31_t34_multitarget_windows_and_order(ctx: RefCounted) -> void:
 	for target in [2, 3, 4, 5]:
 		ctx.eq(int(session.store.player(int(target)).health), 3, "席位 %d 应失去 1 点体力" % int(target))
 	ctx.end_test()
+
+
+## 南蛮／万箭响应必须真实打出实体牌；仅记录 responded=true 会留下手牌并漏掉公共出牌事件。
+func _test_aoe_response_cards_are_consumed(ctx: RefCounted) -> void:
+	for seats in [5, 8]:
+		for aoe in [Fixture.C_NANMAN, Fixture.C_WANJIAN]:
+			ctx.begin_test("%d 人 AOE %d：响应消耗手牌并公开展示，未响应者受伤" % [seats, aoe])
+			var session: RefCounted = Fixture.new_session(20261005, seats, StringName("classic_identity_%d" % seats))
+			if not Fixture.require_ready(session, ctx, "AOE 实体响应"):
+				ctx.end_test()
+				continue
+			ctx.check(Fixture.give(session, 1, [aoe]), "使用者持有 AOE")
+			var responses: Array = []
+			var response_ids: Array = []
+			var variants := [&"sha", &"huosha", &"leisha"] if aoe == Fixture.C_NANMAN else [&"shan"]
+			var used := {}
+			for seat in range(2, seats):
+				var ids: Array = Fixture.card_ids_of(variants[(seat - 2) % variants.size()])
+				for id in ids:
+					if used.has(id): continue
+					used[id] = true
+					ctx.check(Fixture.give(session, seat, [id]), "目标持有独立响应牌")
+					responses.append({"seat": seat, "card_id": id})
+					response_ids.append(id)
+					break
+			ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
+			var targets: Array = []
+			for seat in range(2, seats + 1): targets.append(seat)
+			ctx.check(Fixture.use_card(session, 1, aoe, targets).accepted, "全体其他角色为目标")
+			var result := Fixture.auto(session, {"response_plan": responses, "stop_at_turn": 2})
+			ctx.eq(result.stop_reason, "stop_at_turn", "AOE 完整结算后才能进入下一回合")
+			ctx.eq(Fixture.ask_seats(result.asks, "trick_target_response"), targets, "每位目标均有独立响应窗口")
+			var events := Fixture.events(session, EventJournalScript.EVENT_CARD_RESPONDED)
+			ctx.eq(events.size(), response_ids.size(), "每次出杀／出闪均生成一次公共响应事件")
+			for index in range(response_ids.size()):
+				var seat := index + 2
+				var id := int(response_ids[index])
+				ctx.eq(session.store.card(id).current_zone_id, session.kernel.zone_discard_pile(), "响应牌经处理区进入弃牌堆")
+				ctx.eq(session.kernel.hand_count(seat), 0, "响应者确实少一张手牌")
+				ctx.eq(int(session.store.player(seat).health), 4, "已响应者不受伤")
+				if index < events.size():
+					ctx.eq(int(events[index].seat_id), seat, "公共响应标明出牌者")
+					ctx.eq(int(events[index].card_id), id, "公共响应展示实际实体牌")
+					ctx.eq(str(events[index].definition_id), str(session.store.card(id).definition_id), "保留普通／火／雷杀的实际牌名")
+					ctx.eq(int(events[index].against_card_id), aoe, "响应关联原 AOE")
+			ctx.eq(int(session.store.player(seats).health), 3, "最后一名无响应牌者受到一次伤害")
+			ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), 1, "仅未响应者受伤")
+			ctx.check(session.zones.cards_in(session.kernel.zone_processing()).is_empty(), "完成后处理区无遗留牌")
+			session.close()
+			ctx.end_test()
 
 
 ## T33：当前目标的锦囊效果被有效无懈抵消后，不再要求其出杀，也不施加其牌效；

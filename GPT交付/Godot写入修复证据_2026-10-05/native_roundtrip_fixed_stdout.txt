@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROUNDTRIP=res://.local/WorktreeSetup/repair_verify/roundtrip.txt;mkdir=0;write=0;read_match=true
+ROUNDTRIP=res://.godot/worktree_io_probe.txt;mkdir=0;write=0;read_match=true
+ROUNDTRIP=user://worktree_io_probe.txt;mkdir=0;write=0;read_match=true

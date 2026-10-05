@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from godot_runtime import resolve_godot
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -17,12 +18,12 @@ parser.add_argument("--profile", action="store_true")
 parser.add_argument("args", nargs="*")
 options = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-output = options.output_dir.resolve()
+output = (root / options.output_dir).resolve()
 output.mkdir(parents=True, exist_ok=True)
 paths = {kind: output / f"{options.name}_{kind}" for kind in ("stdout.txt", "stderr.txt", "execution.json")}
 if any(path.exists() for path in paths.values()):
     parser.error("Evidence already exists; choose a new run name")
-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"), "--headless", "--path", str(root)]
+command = [str(resolve_godot()), "--headless", "--path", str(root)]
 if options.profile:
     command += ["--profiling"]
 command += ["--script", options.script, "--", *options.args]

@@ -35,6 +35,16 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 		if event_type in ["CARD_USED", "CARD_RESPONDED", "IDENTITY_REVEALED", "GAME_FINISHED"]:
 			for key in ["card_id", "card_ids", "definition_id", "identity_id", "camp_id", "revealed_identities", "surviving_members"]:
 				if data.has(key): payload[key] = data[key]
+		if event_type in ["CARD_USED", "CARD_RESPONDED"]:
+			# Declared use/response objects are public, including rescue and duel context.
+			for key in ["targets", "dying_seat_id", "against_card_id", "context"]:
+				if data.has(key): payload[key] = data[key]
+			if event_type == "CARD_USED" and data.has("effect_scope_id"):
+				var scope: RefCounted = kernel.scope(int(data.effect_scope_id))
+				if scope != null:
+					var against: RefCounted = kernel.store.card(int(scope.source_card_id))
+					payload["effect_target"] = {"seat_id": int(scope.source_seat_id),
+						"card_id": int(scope.source_card_id), "definition_id": String(against.definition_id) if against != null else ""}
 		if event_type == "PHASE_ACTION" and str(data.get("action", "")) in ["pin_dian_reveal", "huogong_reveal", "harvest_reveal", "judgment_revealed", "judgment_replaced", "treasure_judgment_chosen"]:
 			for key in ["action", "revealed", "results", "card_id", "final_card_id", "definition_id", "suit", "rank", "shown_card_id", "revealed_card_ids"]:
 				if data.has(key): payload[key] = data[key]

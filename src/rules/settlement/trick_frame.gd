@@ -375,6 +375,30 @@ func _step_response_resolve() -> RefCounted:
 	var decision: Dictionary = local.get("decision", {})
 	var card_ids: Array = decision.get("card_ids", [])
 	var seat_id := int(local.get("current_target_seat_id", -1))
+	if not card_ids.is_empty():
+		# 选择响应牌必须落实为打出：先移入处理区，再弃置并发布公共响应事件。
+		# 处理器只负责抵消当前目标的牌效，不能以 responded=true 代替实体牌消耗。
+		var response_id := int(card_ids[0])
+		var handler := _ensure_handler()
+		var need: StringName = handler.response_requirement()
+		var context := {
+			"need": String(need),
+			"against_card_id": trick_card_id(),
+			"source_seat_id": source_seat_id,
+			"scope_id": int(local.get("current_scope_id", -1)),
+		}
+		var move: RefCounted = host.play_card(response_id, seat_id, &"card_play", context)
+		if not move.ok:
+			return StepResultScript.make_error(move.error_code, move.message)
+		var discarded: RefCounted = host.send_to_discard(
+			[response_id], &"card_played_finished", {"seat_id": seat_id}
+		)
+		if not discarded.ok:
+			return StepResultScript.make_error(discarded.error_code, discarded.message)
+		context["seat_id"] = seat_id
+		context["card_id"] = response_id
+		context["definition_id"] = String(host.store.card(response_id).definition_id)
+		host.log_event(EventJournalScript.EVENT_CARD_RESPONDED, context)
 	local["response_made"] = not card_ids.is_empty()
 	local["response_card_ids"] = Array(card_ids)
 	local.erase("decision")

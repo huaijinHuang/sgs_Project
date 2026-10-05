@@ -1,0 +1,58 @@
+{
+  "snapshots": [
+    {
+      "root": "D:\\sgs_Project",
+      "label": "main_before",
+      "captured_utc": "2026-10-05T18:42:11.206195+00:00",
+      "head": "09bab7cc3d2ddacd6932b4adebf7e23e101bb4ac",
+      "branch": "main",
+      "detached": false,
+      "status": [
+        " M src/presentation/ui/game_ui.gd",
+        " M src/rules/observation/event_projector.gd",
+        " M src/rules/settlement/trick_frame.gd",
+        " M tests/unit/test_f3_tricks.gd",
+        " M tests/unit/test_f4b_control_records.gd",
+        " M tools/headless/run_ui_interaction_tests.gd",
+        "?? tests/unit/test_aoe_playable_response.gd",
+        "?? tools/headless/run_aoe_response_tests.gd"
+      ],
+      "archive_sha256": "6c4c4840cf6bc3611b30dc90af60f6dc6c8185fb10b5618e67809fa05397c3be",
+      "file_set_sha256": "43072382193a46d2f6690891839f40ad55fed5accb8f04a1ead9356488f340ba"
+    },
+    {
+      "root": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+      "label": "worktree_before",
+      "captured_utc": "2026-10-05T18:42:17.140635+00:00",
+      "head": "09bab7cc3d2ddacd6932b4adebf7e23e101bb4ac",
+      "branch": null,
+      "detached": true,
+      "status": [
+        " M tools/checks/run_headless_check.ps1",
+        " M tools/godot.cmd",
+        " M tools/run_engine_evidence.py",
+        " M tools/run_prototype_render.py",
+        " M tools/run_ui_capture.py",
+        " M 开始试玩.cmd",
+        " M 打开项目编辑器.cmd",
+        " M 检查F2黄金路径.cmd",
+        " M 检查F5整局.cmd",
+        " M 检查F6三档AI.cmd",
+        " M 检查基础功能.cmd",
+        " M 项目入口与版本索引.md",
+        "?? GPT交付/GPT-6.1与Codex工作树适配计划_v1.0.md",
+        "?? GPT交付/Godot写入修复证据_2026-10-05/",
+        "?? GPT交付/Godot写入失败_根因与修复方案_2026-10-05.md",
+        "?? GPT交付/Godot写入诊断证据_2026-10-05/",
+        "?? GPT交付/工作树入口复验证据_2026-10-05/",
+        "?? GPT交付/工作树运行入口修复_2026-10-05.md",
+        "?? tools/README.md",
+        "?? tools/checks/test_godot_entrypoints.py",
+        "?? tools/godot_runtime.py",
+        "?? tools/resolve_godot.ps1"
+      ],
+      "archive_sha256": "4650ec0ac045cfd1b473024412b49b9d85065da96f026ce133d6b1358d208dfd",
+      "file_set_sha256": "b9b56a020ccd38a46f7aa795488a774d501e549536c657afde05182e0bb188a3"
+    }
+  ]
+}

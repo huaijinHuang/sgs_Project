@@ -1,0 +1,268 @@
+[
+  {
+    "name": "structure",
+    "command": [
+      "C:\\Users\\junxu\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/checks/lint_gdscript_structure.py"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": null,
+    "report_sha256": null,
+    "summary": [],
+    "failure_details": []
+  },
+  {
+    "name": "api",
+    "command": [
+      "C:\\Users\\junxu\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/checks/check_gdscript_api.py"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": null,
+    "report_sha256": null,
+    "summary": [],
+    "failure_details": []
+  },
+  {
+    "name": "deck",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_deck_check.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\deck.md"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "b86c30be3a23ca467f446410e3123c7cb9ae7ba4d73b985e7aa3fd45d61cff63",
+    "summary": [],
+    "failure_details": []
+  },
+  {
+    "name": "aoe",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_aoe_response_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\aoe.md"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "db666f8be41db5096caff0916a96e6681090aa69d387528568abb235e207a6dd",
+    "summary": [
+      "套件数：4，用例数：56，断言数：1008",
+      "通过用例：56，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "targets",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_complete_target_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\targets.md"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "engine_errors": [
+      "SCRIPT ERROR: Invalid access to property or key 'value' on a base object of type 'Dictionary'."
+    ],
+    "report_written": true,
+    "report_sha256": "ca42348c4e854fef4d4a4552d1fa24418d40f4f81546a7874c95a2339415774b",
+    "summary": [
+      "套件数：7，用例数：112，断言数：2428",
+      "通过用例：111，失败用例：1，失败断言：6",
+      "运行期错误：0"
+    ],
+    "failure_details": [
+      "[test_f4b_snapshot / （运行器检查）] 套件没有完成全部已开始用例"
+    ]
+  },
+  {
+    "name": "f4b",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_f4b_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\f4b.md"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "76077393e9ce3c837479e344700257f08460d77be7f5f4af22b4be9ec3dae7a9",
+    "summary": [
+      "套件数：28，用例数：290，断言数：6880",
+      "通过用例：288，失败用例：2，失败断言：2",
+      "运行期错误：0"
+    ],
+    "failure_details": [
+      "[test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/presentation/ui/game_ui.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/game_ui.gd 使用了 randomize()；res://src/presentation/ui/game_ui.gd 使用了 自建随机数发生器（应只由 RngService 持有）；res://src/presentation/ui/hero_pool.gd 使用了 全局 randi_range()（类内同名调用会被全局函数截获）；res://src/presentation/ui/hero_pool.gd 使用了 自建随机数发生器（应只由 RngService 持有）",
+      "[test_f3_resolution / S-02：无懈 one_effect 词表与内容版本一致（B 14.1 / 交接单 S-02）] F3 内容版本应与 one_effect 与牌定义变更同步递增（期望 content-f3-1，实际 content-f3-2）"
+    ]
+  },
+  {
+    "name": "f6_ai",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_f6_unit_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\f6_ai.md"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "8a29376433623517ce74ce25dff9bc3a2966e098a8beb9019b5343a573295390",
+    "summary": [
+      "套件数：1，用例数：19，断言数：81",
+      "通过用例：19，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "seats",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_seat_numbering_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\seats.md"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "3e8c127599ba71a8ff35ba369471e27da63b022c5dcbe3aeb2880ce045bee769",
+    "summary": [
+      "套件数：7，用例数：80，断言数：2154",
+      "通过用例：80，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "prototype",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_prototype_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\prototype"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "31e50882fec7e8e8c4d85fb8ae22eeae21dddd268609210538386916b00ef608",
+    "summary": [
+      "套件数：1，用例数：2，断言数：60",
+      "通过用例：2，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "ui",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_ui_interaction_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\ui"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "9560358f9d23ce8f085a05287b51b4e577b0097c120147204c8356c5c2750f6c",
+    "summary": [
+      "套件数：1，用例数：4，断言数：6881",
+      "通过用例：4，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "aoe_repeat",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--script",
+      "res://tools/headless/run_aoe_response_tests.gd",
+      "--",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\evidence\\aoe_repeat.md"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": true,
+    "report_sha256": "db666f8be41db5096caff0916a96e6681090aa69d387528568abb235e207a6dd",
+    "summary": [
+      "套件数：4，用例数：56，断言数：1008",
+      "通过用例：56，失败用例：0，失败断言：0",
+      "运行期错误：0"
+    ],
+    "failure_details": []
+  },
+  {
+    "name": "scene",
+    "command": [
+      "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\.local\\DebugBaseline\\20261005-main-current\\run-01\\project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--quit-after",
+      "10"
+    ],
+    "exit": 0,
+    "timed_out": false,
+    "engine_errors": [],
+    "report_written": null,
+    "report_sha256": null,
+    "summary": [],
+    "failure_details": []
+  }
+]

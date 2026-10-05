@@ -1,0 +1,304 @@
+diff --git a/tools/checks/run_headless_check.ps1 b/tools/checks/run_headless_check.ps1
+index 6aa8970..e297909 100644
+--- a/tools/checks/run_headless_check.ps1
++++ b/tools/checks/run_headless_check.ps1
+@@ -10,7 +10,7 @@
+ ##       -Script res://tools/headless/run_f2_tests.gd `
+ ##       -EvidencePath <证据输出路径> -LogPath <引擎输出日志>
+ ##
+-## 退出码：0 = 引擎退出码 0 且未发现脚本错误；1 = 失败（含发现脚本错误）。
++## 退出码：0 = 引擎退出码 0、无脚本错误、有输出且本轮证据已写入；非 0 = 失败。
+ 
+ param(
+     [Parameter(Mandatory = $true)][string]$Script,
+@@ -18,25 +18,42 @@ param(
+     [string]$LogPath = ""
+ )
+ 
+-$ErrorActionPreference = "Continue"
++$ErrorActionPreference = "Stop"
+ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+-$godot = Join-Path $projectRoot ".tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+-if (-not (Test-Path $godot)) {
+-    Write-Host "找不到便携 Godot：$godot（见环境安装与运行指南）"
++$godot = & (Join-Path $projectRoot 'tools\resolve_godot.ps1')
++if ($LASTEXITCODE -ne 0 -or -not $godot) {
+     exit 2
+ }
++Write-Host "Godot: $godot"
++Write-Host "Project: $projectRoot"
+ 
+ $arguments = @("--headless", "--path", $projectRoot)
+ if ($LogPath -ne "") {
++    if (-not [System.IO.Path]::IsPathRooted($LogPath)) { $LogPath = Join-Path $projectRoot $LogPath }
++    $logDir = Split-Path -Parent $LogPath
++    if (-not (Test-Path -LiteralPath $logDir)) {
++        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
++    }
+     $arguments += @("--log-file", $LogPath)
+ }
+ $arguments += @("--script", $Script)
+ if ($EvidencePath -ne "") {
+-    $arguments += @("--", $EvidencePath)
++    $evidenceFile = $EvidencePath
++    if ($evidenceFile.StartsWith('res://')) { $evidenceFile = Join-Path $projectRoot $evidenceFile.Substring(6) }
++    elseif (-not [System.IO.Path]::IsPathRooted($evidenceFile)) { $evidenceFile = Join-Path $projectRoot $evidenceFile }
++    $evidenceDir = Split-Path -Parent $evidenceFile
++    if (-not (Test-Path -LiteralPath $evidenceDir)) {
++        New-Item -ItemType Directory -Path $evidenceDir -Force | Out-Null
++    }
++    $arguments += @("--", $evidenceFile)
+ }
+ 
++# Windows PowerShell treats native stderr as ErrorRecord. Preserve it for scanning.
++$ErrorActionPreference = 'Continue'
++$startedUtc = [DateTime]::UtcNow
+ $output = & $godot @arguments 2>&1
+ $engineExit = $LASTEXITCODE
++$ErrorActionPreference = 'Stop'
+ $text = ($output | Out-String)
+ 
+ if ($LogPath -ne "") {
+@@ -48,15 +65,18 @@ if ($LogPath -ne "") {
+ }
+ 
+ # 引擎启动期的用户数据目录与证书库告警与规则代码无关，不计入脚本错误。
+-$scriptErrors = $output | Select-String -Pattern "SCRIPT ERROR|Parse Error|Compile Error"
++$scriptErrors = @($output | Select-String -Pattern "SCRIPT ERROR|Parse Error|Compile Error")
+ $summary = $output | Select-String -Pattern "套件数|通过用例|运行期错误|结论"
+ 
+ foreach ($line in $summary) {
+     Write-Host $line.ToString()
+ }
++foreach ($line in $output | Select-String -Pattern '^\s*\[test_|^\s*警告：') {
++    Write-Host $line.ToString()
++}
+ 
+ $plainExit = $engineExit
+-if ($null -eq $plainExit) { $plainExit = 0 }
++if ($null -eq $plainExit) { $plainExit = 1 }
+ 
+ if ($scriptErrors.Count -gt 0) {
+     Write-Host ""
+@@ -76,5 +96,16 @@ if ($plainExit -ne 0) {
+ }
+ 
+ Write-Host ""
+-Write-Host "结论：通过（引擎退出码 0 且无脚本错误）。"
++if (-not $text.Trim()) {
++    Write-Host 'FAILED: the test process produced no output.'
++    exit 1
++}
++if ($EvidencePath -ne '' -and
++    (-not (Test-Path -LiteralPath $evidenceFile -PathType Leaf) -or
++     (Get-Item -LiteralPath $evidenceFile).LastWriteTimeUtc -lt $startedUtc)) {
++    Write-Host "FAILED: this run did not write its evidence file: $evidenceFile"
++    exit 1
++}
++
++Write-Host "结论：通过（引擎退出码 0、无脚本错误且证据已写入）。"
+ exit 0
+diff --git a/tools/godot.cmd b/tools/godot.cmd
+index 465929b..3838fca 100644
+--- a/tools/godot.cmd
++++ b/tools/godot.cmd
+@@ -1,10 +1,9 @@
+ @echo off
+ setlocal
+-set "SGS_GODOT_EXE=%~dp0..\.tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+-if not exist "%SGS_GODOT_EXE%" (
+-    echo Godot 4.7.2 was not found in the project portable directory.
+-    echo See the environment guide in the project delivery documents.
+-    exit /b 2
+-)
+-"%SGS_GODOT_EXE%" %*
++chcp 65001 >nul
++set "SGS_RESOLVED_GODOT="
++for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0resolve_godot.ps1"`) do set "SGS_RESOLVED_GODOT=%%G"
++if not defined SGS_RESOLVED_GODOT exit /b 2
++for %%D in ("%~dp0..") do set "SGS_PROJECT_ROOT=%%~fD"
++"%SGS_RESOLVED_GODOT%" --path "%SGS_PROJECT_ROOT%" %*
+ exit /b %errorlevel%
+diff --git a/tools/run_engine_evidence.py b/tools/run_engine_evidence.py
+index 56eedbc..7ef5310 100644
+--- a/tools/run_engine_evidence.py
++++ b/tools/run_engine_evidence.py
+@@ -6,6 +6,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ sys.stdout.reconfigure(encoding="utf-8")
+ 
+@@ -17,12 +18,12 @@ parser.add_argument("--profile", action="store_true")
+ parser.add_argument("args", nargs="*")
+ options = parser.parse_args()
+ root = Path(__file__).resolve().parents[1]
+-output = options.output_dir.resolve()
++output = (root / options.output_dir).resolve()
+ output.mkdir(parents=True, exist_ok=True)
+ paths = {kind: output / f"{options.name}_{kind}" for kind in ("stdout.txt", "stderr.txt", "execution.json")}
+ if any(path.exists() for path in paths.values()):
+     parser.error("Evidence already exists; choose a new run name")
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"), "--headless", "--path", str(root)]
++command = [str(resolve_godot()), "--headless", "--path", str(root)]
+ if options.profile:
+     command += ["--profiling"]
+ command += ["--script", options.script, "--", *options.args]
+diff --git a/tools/run_prototype_render.py b/tools/run_prototype_render.py
+index a34e948..906a114 100644
+--- a/tools/run_prototype_render.py
++++ b/tools/run_prototype_render.py
+@@ -5,6 +5,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ root = Path(__file__).resolve().parents[1]
+ sys.stdout.reconfigure(encoding="utf-8")
+@@ -15,7 +16,7 @@ paths = {kind: output / f"{name}_{kind}" for kind in ("stdout.txt", "stderr.txt"
+ image = output / f"{name}.png"
+ if any(path.exists() for path in [*paths.values(), image]):
+     raise SystemExit("Choose a new evidence name")
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
++command = [str(resolve_godot()),
+            "--path", str(root), "--rendering-method", "gl_compatibility",
+            "--script", "res://tools/headless/render_prototype.gd", "--", seats,
+            "res://.local/PrototypeQA/" + image.name, *sys.argv[3:]]
+diff --git a/tools/run_ui_capture.py b/tools/run_ui_capture.py
+index cd052c5..1c20641 100644
+--- a/tools/run_ui_capture.py
++++ b/tools/run_ui_capture.py
+@@ -5,6 +5,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ sys.stdout.reconfigure(encoding="utf-8")
+ root = Path(__file__).resolve().parents[1]
+@@ -19,7 +20,7 @@ layout_fix = sys.argv[3:] == ["layout_fix"]
+ soft_fix = sys.argv[3:] == ["soft_fix"]
+ target_fix = sys.argv[3:] == ["target_fix"]
+ script = "render_target_choices.gd" if target_fix else "render_ui_soft_fix.gd" if soft_fix else "render_ui_layout_fix.gd" if layout_fix else "render_ui_interaction.gd"
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
++command = [str(resolve_godot()),
+            "--path", str(root), "--rendering-method", "gl_compatibility",
+            "--script", "res://tools/headless/" + script, "--",
+            "res://" + images.relative_to(root).as_posix(), *( ["capture"] if target_fix else [] if layout_fix or soft_fix else sys.argv[3:])]
+diff --git a/开始试玩.cmd b/开始试玩.cmd
+index a55dad7..052a1c8 100644
+--- a/开始试玩.cmd
++++ b/开始试玩.cmd
+@@ -1,3 +1,9 @@
+ @echo off
++setlocal
++chcp 65001 >nul
+ cd /d "%~dp0"
+-start "" "%~dp0.tools\godot\Godot_v4.7.2-stable_win64.exe" --path "%~dp0."
++set "SGS_RESOLVED_GODOT="
++for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\resolve_godot.ps1" -Gui`) do set "SGS_RESOLVED_GODOT=%%G"
++if not defined SGS_RESOLVED_GODOT exit /b 2
++start "" "%SGS_RESOLVED_GODOT%" --path "%~dp0."
++exit /b %errorlevel%
+diff --git a/打开项目编辑器.cmd b/打开项目编辑器.cmd
+index 7b84b87..4ca0022 100644
+--- a/打开项目编辑器.cmd
++++ b/打开项目编辑器.cmd
+@@ -5,6 +5,6 @@ call "%~dp0tools\godot.cmd" --editor --path "%~dp0."
+ set "SGS_EDITOR_EXIT_CODE=%errorlevel%"
+ if not "%SGS_EDITOR_EXIT_CODE%"=="0" (
+     echo 编辑器启动或运行失败，请查看上面的报错信息。
+-    pause
++    if /i not "%~1"=="--no-pause" pause
+ )
+ exit /b %SGS_EDITOR_EXIT_CODE%
+diff --git a/检查F2黄金路径.cmd b/检查F2黄金路径.cmd
+index b6efe8b..b96bbda 100644
+--- a/检查F2黄金路径.cmd
++++ b/检查F2黄金路径.cmd
+@@ -3,10 +3,9 @@ setlocal
+ chcp 65001 >nul
+ pushd "%~dp0."
+ if errorlevel 1 exit /b 2
+-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
++set "SGS_RESULT_DIR=%CD%\.local\environment-check"
+ if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
+ if not exist "%SGS_RESULT_DIR%" goto failed
+-if not exist "%CD%\.tools\godot\Godot_v4.7.2-stable_win64_console.exe" goto failed
+ 
+ echo 正在运行 F2「黄金路径」测试（含 F1 全量回归）...
+ echo 检查脚本会同时扫描引擎 stdout 与 stderr：发现 SCRIPT ERROR / Parse Error 即判失败。
+diff --git a/检查F5整局.cmd b/检查F5整局.cmd
+index 752c35b..2e8a9b5 100644
+--- a/检查F5整局.cmd
++++ b/检查F5整局.cmd
+@@ -3,9 +3,9 @@ chcp 65001 >nul
+ setlocal
+ cd /d "%~dp0"
+ if not exist ".local\F5" mkdir ".local\F5"
+-pwsh -NoProfile -File "tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f5_tests.gd -EvidencePath res://.local/F5/manual_tests.md -LogPath "D:/sgs_Project/.local/F5/manual_tests.log"
++powershell -NoProfile -ExecutionPolicy Bypass -File "tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f5_tests.gd -EvidencePath res://.local/F5/manual_tests.md -LogPath "%CD%\.local\F5\manual_tests.log"
+ set "f5ExitCode=%ERRORLEVEL%"
+ echo.
+ echo F5 检查完成，退出码：%f5ExitCode%
+-pause
++if /i not "%~1"=="--no-pause" pause
+ exit /b %f5ExitCode%
+diff --git a/检查F6三档AI.cmd b/检查F6三档AI.cmd
+index 8d9890a..92ac263 100644
+--- a/检查F6三档AI.cmd
++++ b/检查F6三档AI.cmd
+@@ -7,5 +7,5 @@ set "SGS_F6_EXIT=%errorlevel%"
+ echo.
+ echo F6 checks finished. Evidence: .local/F6/manual_tests.md
+ echo Exit code: %SGS_F6_EXIT%
+-pause
++if /i not "%~1"=="--no-pause" pause
+ exit /b %SGS_F6_EXIT%
+diff --git a/检查基础功能.cmd b/检查基础功能.cmd
+index 3a238ea..3cc10aa 100644
+--- a/检查基础功能.cmd
++++ b/检查基础功能.cmd
+@@ -3,7 +3,7 @@ setlocal
+ chcp 65001 >nul
+ pushd "%~dp0."
+ if errorlevel 1 exit /b 2
+-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
++set "SGS_RESULT_DIR=%CD%\.local\environment-check"
+ if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
+ if not exist "%SGS_RESULT_DIR%" goto failed
+ echo 正在检查 Godot 版本...
+@@ -11,12 +11,12 @@ call "%CD%\tools\godot.cmd" --version
+ if not "%ERRORLEVEL%"=="0" goto failed
+ echo.
+ echo 正在检查基础牌表...
+-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\deck-engine.log" --script res://tools/headless/run_deck_check.gd -- "%SGS_RESULT_DIR%\deck-check.md"
++powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_deck_check.gd -EvidencePath "%SGS_RESULT_DIR%\deck-check.md" -LogPath "%SGS_RESULT_DIR%\deck-engine.log"
+ if not "%ERRORLEVEL%"=="0" goto failed
+ if not exist "%SGS_RESULT_DIR%\deck-check.md" goto failed
+ echo.
+ echo 正在运行首批基础功能测试...
+-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\f1-engine.log" --script res://tools/headless/run_f1_tests.gd -- "%SGS_RESULT_DIR%\f1-tests.md"
++powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f1_tests.gd -EvidencePath "%SGS_RESULT_DIR%\f1-tests.md" -LogPath "%SGS_RESULT_DIR%\f1-engine.log"
+ if not "%ERRORLEVEL%"=="0" goto failed
+ if not exist "%SGS_RESULT_DIR%\f1-tests.md" goto failed
+ echo.
+diff --git a/项目入口与版本索引.md b/项目入口与版本索引.md
+index af5d5ad..0821668 100644
+--- a/项目入口与版本索引.md
++++ b/项目入口与版本索引.md
+@@ -1,7 +1,11 @@
+ # 项目入口与版本索引
+ 
++**2026-10-05 Codex 工作树运行入口调整：**试玩、编辑器、基础/F2/F5/F6 检查和 Python 证据/渲染工具统一定位 Godot；工作树缺少便携引擎时，从 Git 元数据找到主仓库并复用其引擎。工程与本地输出仍使用当前工作树，F5 不再固定写入 D 盘日志。用法见 [工作树运行说明](tools/README.md)。本轮游戏代码与版本保持；引擎实际运行复验状态以本轮交付记录为准，不继承历史运行 PASS。
++
+ 当前任务方向：正式武将与相关 function 模块暂缓，优先大厅、身份选将过渡页及游戏桌面 UI／交互。阶段性改为 GPT 执行全部制作任务、Gemini 仅独立审查，结束时间由需求方另行决定；整体工作流与最终验收方式保持。UI 与交互报告统一归 `UI与交互/`。100局／分钟优化仍暂缓，历史待验项状态保留。
+ 
++**工作树入口本轮实跑：**Godot版本、默认场景启动、编辑器导入及缓存/证据写入已验证。根因是两个引擎exe继承Low完整性标签，经用户精确授权恢复Medium后，普通用户运行与三处写入读回均通过，无引擎错误。牌表31项通过，F1为57/58、F2为110/111，三个新报告已写出；仍保留同一个已有随机源扫描失败，尚未全量通过。见 [根因与已完成修复](GPT交付/Godot写入失败_根因与修复方案_2026-10-05.md) 和 [入口修复记录](GPT交付/工作树运行入口修复_2026-10-05.md)。
++
+ 本机环境已于 2026-09-29 核查并修复命令入口：现仅保留 `D:\sgs_Project\.tools\godot\` 的 Godot 4.7.2 便携版，C 盘 winget 副本已按需求方要求卸载，`godot --version` 可用。双击 [检查基础功能.cmd](检查基础功能.cmd) 运行牌表与 F1 测试；双击 [检查F2黄金路径.cmd](检查F2黄金路径.cmd) 运行 F2 测试（含 F1 全量回归）；双击 [打开项目编辑器.cmd](打开项目编辑器.cmd) 打开工程。卸载后复测通过，安装位置与验证见 [本机环境核查与修复](GPT交付/本机环境核查与修复_2026-09-29.md)。
+ 
+ ## 2026-10-05 “目标固定上家”修复（当前核心规则实现）

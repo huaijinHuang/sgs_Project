@@ -1,0 +1,594 @@
+diff --git a/src/presentation/ui/game_ui.gd b/src/presentation/ui/game_ui.gd
+index 7676825..e42970f 100644
+--- a/src/presentation/ui/game_ui.gd
++++ b/src/presentation/ui/game_ui.gd
+@@ -544,7 +544,7 @@ func _sync_plays() -> void:
+ 		var face: Dictionary = tracker.played_face(event.payload)
+ 		if face.is_empty(): continue
+ 		var play := {"face": face, "seat": int(event.payload.get("seat_id", event.payload.get("source_seat_id", 1))),
+-			"targets": _played_targets(event), "seq": seq}
++			"targets": _played_targets(event), "effect_target": event.payload.get("effect_target", {}).duplicate(), "seq": seq}
+ 		var id := int(face.card_id)
+ 		if str(event.type) == "CARD_RESPONDED" or face.get("virtual", false) or departures.has(id):
+ 			play_queue.append(play)
+@@ -564,7 +564,11 @@ func _sync_plays() -> void:
+ func _played_targets(event: Dictionary) -> Array:
+ 	var payload: Dictionary = event.payload
+ 	var targets: Array = payload.get("targets", []).duplicate()
+-	if not targets.is_empty() or str(event.type) != "CARD_RESPONDED": return targets
++	if not targets.is_empty(): return targets
++	if str(event.type) == "CARD_USED":
++		var definition: Dictionary = card_rules.get(str(payload.get("definition_id", "")), {})
++		if definition.get("target_rule", {}).get("kind", "") == "self": return [int(payload.seat_id)]
++		return []
+ 	if payload.has("dying_seat_id"): return [int(payload.dying_seat_id)]
+ 	if not payload.has("source_seat_id"): return []
+ 	var source := int(payload.source_seat_id)
+@@ -580,9 +584,14 @@ func _played_targets(event: Dictionary) -> Array:
+ 
+ func _played_caption(play: Dictionary) -> String:
+ 	var user := "%d号" % _seat_number(int(play.seat))
++	var definition: Dictionary = card_rules.get(str(play.face.get("definition_id", "")), {})
++	if definition.get("tags", []).has("aoe"): return "%s 使用" % user
++	var effect_target: Dictionary = play.get("effect_target", {})
++	if not effect_target.is_empty():
++		return "%s 对 %d号的%s" % [user, _seat_number(int(effect_target.seat_id)), _card_name(effect_target)]
+ 	var targets: Array = play.get("targets", [])
+ 	if targets.is_empty():
+-		return "%s 对 当前效果" % user if str(play.face.get("definition_id", "")) == "wuxiekeji" else "%s 使用" % user
++		return "%s 对 当前效果" % user if str(play.face.get("definition_id", "")) == "wuxiekeji" else "%s 对 未指定对象" % user
+ 	if targets.size() == 1:
+ 		return "%s 对 %s" % [user, "自己" if int(targets[0]) == int(play.seat) else "%d号" % _seat_number(int(targets[0]))]
+ 	var numbers: Array = []
+@@ -594,7 +603,7 @@ func _show_play(play: Dictionary) -> void:
+ 		var old: Dictionary = recent_cards.pop_front()
+ 		old.node.queue_free()
+ 	var panel := Panel.new()
+-	panel.size = Vector2(106, 146)
++	panel.size = Vector2(106, 158)
+ 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	panel.add_theme_stylebox_override("panel", _style(Color("f2ead8"), GOLD, 8))
+ 	recent_root.add_child(panel)
+@@ -608,16 +617,24 @@ func _show_play(play: Dictionary) -> void:
+ 	title.position = Vector2(12, 50)
+ 	title.size.x = 82
+ 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+-	var usage := _label(panel, "", 11, Color("536663"))
++	var divider := ColorRect.new()
++	divider.name = "UsageDivider"
++	divider.position = Vector2(8, 98)
++	divider.size = Vector2(90, 1)
++	divider.color = Color(0.39, 0.43, 0.38, 0.25)
++	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	panel.add_child(divider)
++	var usage := _label(panel, "", 11, Color("43544e"))
+ 	usage.name = "UsageLabel"
+ 	usage.position = Vector2(8, 104)
+ 	usage.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+ 	usage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	usage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-	usage.size = Vector2(90, 36)
+-	usage.text = _played_caption(play)
++	usage.vertical_alignment = VERTICAL_ALIGNMENT_TOP
++	usage.size = Vector2(90, 48)
++	var description := _played_caption(play)
++	usage.text = description.replace(" 对 ", "\n对 ").replace(" 使用", "\n使用")
+ 	usage.mouse_filter = Control.MOUSE_FILTER_PASS
+-	usage.tooltip_text = usage.text
++	usage.tooltip_text = description
+ 	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
+ 	panel.position = origin - panel.size * 0.5
+ 	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat})
+@@ -651,6 +668,10 @@ func position_recent_cards(animated: bool) -> void:
+ 	_last_public_anchor = anchor
+ 	for index in range(recent_cards.size()):
+ 		var card: Control = recent_cards[index].node
++		# Print captions inside each card's exposed area rather than above other cards.
++		var exposed_width := 44.0 if index < recent_cards.size() - 1 else 90.0
++		card.get_node("UsageLabel").size.x = exposed_width
++		card.get_node("UsageDivider").size.x = exposed_width
+ 		var target := anchor + Vector2(index * 60, (recent_cards.size() - index - 1) * 6)
+ 		card.modulate.a = 1.0 - (recent_cards.size() - index - 1) * 0.18
+ 		if animated: motion.tween_property(card, "position", target, 0.24)
+diff --git a/src/rules/observation/event_projector.gd b/src/rules/observation/event_projector.gd
+index 4f2b10b..4cc1462 100644
+--- a/src/rules/observation/event_projector.gd
++++ b/src/rules/observation/event_projector.gd
+@@ -35,6 +35,16 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
+ 		if event_type in ["CARD_USED", "CARD_RESPONDED", "IDENTITY_REVEALED", "GAME_FINISHED"]:
+ 			for key in ["card_id", "card_ids", "definition_id", "identity_id", "camp_id", "revealed_identities", "surviving_members"]:
+ 				if data.has(key): payload[key] = data[key]
++		if event_type in ["CARD_USED", "CARD_RESPONDED"]:
++			# Declared use/response objects are public, including rescue and duel context.
++			for key in ["targets", "dying_seat_id", "against_card_id", "context"]:
++				if data.has(key): payload[key] = data[key]
++			if event_type == "CARD_USED" and data.has("effect_scope_id"):
++				var scope: RefCounted = kernel.scope(int(data.effect_scope_id))
++				if scope != null:
++					var against: RefCounted = kernel.store.card(int(scope.source_card_id))
++					payload["effect_target"] = {"seat_id": int(scope.source_seat_id),
++						"card_id": int(scope.source_card_id), "definition_id": String(against.definition_id) if against != null else ""}
+ 		if event_type == "PHASE_ACTION" and str(data.get("action", "")) in ["pin_dian_reveal", "huogong_reveal", "harvest_reveal", "judgment_revealed", "judgment_replaced", "treasure_judgment_chosen"]:
+ 			for key in ["action", "revealed", "results", "card_id", "final_card_id", "definition_id", "suit", "rank", "shown_card_id", "revealed_card_ids"]:
+ 				if data.has(key): payload[key] = data[key]
+diff --git a/src/rules/settlement/trick_frame.gd b/src/rules/settlement/trick_frame.gd
+index cefc55c..fea3992 100644
+--- a/src/rules/settlement/trick_frame.gd
++++ b/src/rules/settlement/trick_frame.gd
+@@ -375,6 +375,30 @@ func _step_response_resolve() -> RefCounted:
+ 	var decision: Dictionary = local.get("decision", {})
+ 	var card_ids: Array = decision.get("card_ids", [])
+ 	var seat_id := int(local.get("current_target_seat_id", -1))
++	if not card_ids.is_empty():
++		# 选择响应牌必须落实为打出：先移入处理区，再弃置并发布公共响应事件。
++		# 处理器只负责抵消当前目标的牌效，不能以 responded=true 代替实体牌消耗。
++		var response_id := int(card_ids[0])
++		var handler := _ensure_handler()
++		var need: StringName = handler.response_requirement()
++		var context := {
++			"need": String(need),
++			"against_card_id": trick_card_id(),
++			"source_seat_id": source_seat_id,
++			"scope_id": int(local.get("current_scope_id", -1)),
++		}
++		var move: RefCounted = host.play_card(response_id, seat_id, &"card_play", context)
++		if not move.ok:
++			return StepResultScript.make_error(move.error_code, move.message)
++		var discarded: RefCounted = host.send_to_discard(
++			[response_id], &"card_played_finished", {"seat_id": seat_id}
++		)
++		if not discarded.ok:
++			return StepResultScript.make_error(discarded.error_code, discarded.message)
++		context["seat_id"] = seat_id
++		context["card_id"] = response_id
++		context["definition_id"] = String(host.store.card(response_id).definition_id)
++		host.log_event(EventJournalScript.EVENT_CARD_RESPONDED, context)
+ 	local["response_made"] = not card_ids.is_empty()
+ 	local["response_card_ids"] = Array(card_ids)
+ 	local.erase("decision")
+diff --git a/tests/unit/test_f3_tricks.gd b/tests/unit/test_f3_tricks.gd
+index 54d5cf0..cbdb8b1 100644
+--- a/tests/unit/test_f3_tricks.gd
++++ b/tests/unit/test_f3_tricks.gd
+@@ -29,6 +29,7 @@ const AdvanceResultScript = preload("res://src/rules/settlement/advance_result.g
+ func run(ctx: RefCounted) -> void:
+ 	ctx.begin_suite("test_f3_tricks")
+ 	_test_t31_t34_multitarget_windows_and_order(ctx)
++	_test_aoe_response_cards_are_consumed(ctx)
+ 	_test_t33_effective_nullify_skips_target_response(ctx)
+ 	_test_t31_non_target_protects_current_target(ctx)
+ 	_test_t32_counter_nullify_resumes_window(ctx)
+@@ -119,6 +120,56 @@ func _test_t31_t34_multitarget_windows_and_order(ctx: RefCounted) -> void:
+ 	ctx.end_test()
+ 
+ 
++## 南蛮／万箭响应必须真实打出实体牌；仅记录 responded=true 会留下手牌并漏掉公共出牌事件。
++func _test_aoe_response_cards_are_consumed(ctx: RefCounted) -> void:
++	for seats in [5, 8]:
++		for aoe in [Fixture.C_NANMAN, Fixture.C_WANJIAN]:
++			ctx.begin_test("%d 人 AOE %d：响应消耗手牌并公开展示，未响应者受伤" % [seats, aoe])
++			var session: RefCounted = Fixture.new_session(20261005, seats, StringName("classic_identity_%d" % seats))
++			if not Fixture.require_ready(session, ctx, "AOE 实体响应"):
++				ctx.end_test()
++				continue
++			ctx.check(Fixture.give(session, 1, [aoe]), "使用者持有 AOE")
++			var responses: Array = []
++			var response_ids: Array = []
++			var variants := [&"sha", &"huosha", &"leisha"] if aoe == Fixture.C_NANMAN else [&"shan"]
++			var used := {}
++			for seat in range(2, seats):
++				var ids: Array = Fixture.card_ids_of(variants[(seat - 2) % variants.size()])
++				for id in ids:
++					if used.has(id): continue
++					used[id] = true
++					ctx.check(Fixture.give(session, seat, [id]), "目标持有独立响应牌")
++					responses.append({"seat": seat, "card_id": id})
++					response_ids.append(id)
++					break
++			ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
++			var targets: Array = []
++			for seat in range(2, seats + 1): targets.append(seat)
++			ctx.check(Fixture.use_card(session, 1, aoe, targets).accepted, "全体其他角色为目标")
++			var result := Fixture.auto(session, {"response_plan": responses, "stop_at_turn": 2})
++			ctx.eq(result.stop_reason, "stop_at_turn", "AOE 完整结算后才能进入下一回合")
++			ctx.eq(Fixture.ask_seats(result.asks, "trick_target_response"), targets, "每位目标均有独立响应窗口")
++			var events := Fixture.events(session, EventJournalScript.EVENT_CARD_RESPONDED)
++			ctx.eq(events.size(), response_ids.size(), "每次出杀／出闪均生成一次公共响应事件")
++			for index in range(response_ids.size()):
++				var seat := index + 2
++				var id := int(response_ids[index])
++				ctx.eq(session.store.card(id).current_zone_id, session.kernel.zone_discard_pile(), "响应牌经处理区进入弃牌堆")
++				ctx.eq(session.kernel.hand_count(seat), 0, "响应者确实少一张手牌")
++				ctx.eq(int(session.store.player(seat).health), 4, "已响应者不受伤")
++				if index < events.size():
++					ctx.eq(int(events[index].seat_id), seat, "公共响应标明出牌者")
++					ctx.eq(int(events[index].card_id), id, "公共响应展示实际实体牌")
++					ctx.eq(str(events[index].definition_id), str(session.store.card(id).definition_id), "保留普通／火／雷杀的实际牌名")
++					ctx.eq(int(events[index].against_card_id), aoe, "响应关联原 AOE")
++			ctx.eq(int(session.store.player(seats).health), 3, "最后一名无响应牌者受到一次伤害")
++			ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), 1, "仅未响应者受伤")
++			ctx.check(session.zones.cards_in(session.kernel.zone_processing()).is_empty(), "完成后处理区无遗留牌")
++			session.close()
++			ctx.end_test()
++
++
+ ## T33：当前目标的锦囊效果被有效无懈抵消后，不再要求其出杀，也不施加其牌效；
+ ## 下一目标独立建立新的无懈窗口（A 2.6 / P-007 变更 4 第 6 条）。
+ ## 覆盖牌名：nanmanruqin（南蛮入侵，边界：有效抵消跳过目标响应）。
+diff --git a/tests/unit/test_f4b_control_records.gd b/tests/unit/test_f4b_control_records.gd
+index afe3408..03455ad 100644
+--- a/tests/unit/test_f4b_control_records.gd
++++ b/tests/unit/test_f4b_control_records.gd
+@@ -15,6 +15,7 @@ func run(ctx: RefCounted) -> void:
+ 	ctx.begin_suite("test_f4b_control_records")
+ 	_test_observers(ctx)
+ 	_test_pin_secrets(ctx)
++	_test_public_card_targets(ctx)
+ 	_test_selection(ctx)
+ 	_test_ai_kinds(ctx)
+ 	_test_runner_record(ctx)
+@@ -22,6 +23,33 @@ func run(ctx: RefCounted) -> void:
+ 	_test_epoch(ctx)
+ 	_test_determinism(ctx)
+ 
++func _test_public_card_targets(ctx: RefCounted) -> void:
++	ctx.begin_test("public card objects survive projection, including nested nullify")
++	var session: RefCounted = Fixture.new_session(7504)
++	ctx.check(Fixture.give(session, 1, [Fixture.C_WANJIAN, Fixture.C_WUXIE_A]), "initial card and counter-nullify prepared")
++	ctx.check(Fixture.give(session, 5, [Fixture.C_WUXIE_B]), "opposing nullify prepared")
++	ctx.check(Fixture.advance_to_play(session), "actual play phase reached")
++	ctx.check(Fixture.use_card(session, 1, Fixture.C_WANJIAN, [2, 3, 4, 5]).accepted, "real declared targets accepted")
++	Fixture.auto(session, {"nullify_plan": [{"seat": 5, "card_id": Fixture.C_WUXIE_B}, {"seat": 1, "card_id": Fixture.C_WUXIE_A}], "stop_at_turn": 2})
++	for seat in [1, 2, -2]:
++		var projected: Dictionary = Events.project(session.kernel, session.journal.events, seat)
++		var objects: Array = []
++		for event in projected.events:
++			if str(event.type) != "CARD_USED": continue
++			if int(event.payload.get("card_id", -1)) == Fixture.C_WANJIAN:
++				ctx.eq(event.payload.get("targets", []), [2, 3, 4, 5], "declared objects reach every authorized observer")
++				event.payload.targets.clear()
++				ctx.eq(session.journal.events[int(event.seq) - 1].targets, [2, 3, 4, 5], "projected objects are detached from rules")
++			if str(event.payload.get("definition_id", "")) == "wuxiekeji": objects.append(event.payload.get("effect_target", {}))
++		ctx.eq(objects.size(), 2, "both real nullify uses projected")
++		if objects.size() == 2:
++			ctx.eq(objects[0], {"seat_id": 1, "card_id": Fixture.C_WANJIAN, "definition_id": "wanjianqifa"}, "first nullify identifies the actual originating card")
++			ctx.eq(objects[1], {"seat_id": 5, "card_id": Fixture.C_WUXIE_B, "definition_id": "wuxiekeji"}, "counter-nullify identifies the opposing nullify instead of the original card")
++	var unknown := Events.project(session.kernel, [{"seq": 999, "type": "UNKNOWN", "targets": [1, 2], "dying_seat_id": 3, "context": "private"}], -2)
++	ctx.eq(unknown.events[0].payload, {}, "target fields remain restricted to public card declarations")
++	session.close()
++	ctx.end_test()
++
+ func _runner(seed: int) -> RefCounted:
+ 	var runner := Runner.new()
+ 	runner.attach(Fixture.new_session(seed))
+diff --git a/tools/checks/run_headless_check.ps1 b/tools/checks/run_headless_check.ps1
+index 6aa8970..e297909 100644
+--- a/tools/checks/run_headless_check.ps1
++++ b/tools/checks/run_headless_check.ps1
+@@ -10,7 +10,7 @@
+ ##       -Script res://tools/headless/run_f2_tests.gd `
+ ##       -EvidencePath <证据输出路径> -LogPath <引擎输出日志>
+ ##
+-## 退出码：0 = 引擎退出码 0 且未发现脚本错误；1 = 失败（含发现脚本错误）。
++## 退出码：0 = 引擎退出码 0、无脚本错误、有输出且本轮证据已写入；非 0 = 失败。
+ 
+ param(
+     [Parameter(Mandatory = $true)][string]$Script,
+@@ -18,25 +18,42 @@ param(
+     [string]$LogPath = ""
+ )
+ 
+-$ErrorActionPreference = "Continue"
++$ErrorActionPreference = "Stop"
+ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+-$godot = Join-Path $projectRoot ".tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+-if (-not (Test-Path $godot)) {
+-    Write-Host "找不到便携 Godot：$godot（见环境安装与运行指南）"
++$godot = & (Join-Path $projectRoot 'tools\resolve_godot.ps1')
++if ($LASTEXITCODE -ne 0 -or -not $godot) {
+     exit 2
+ }
++Write-Host "Godot: $godot"
++Write-Host "Project: $projectRoot"
+ 
+ $arguments = @("--headless", "--path", $projectRoot)
+ if ($LogPath -ne "") {
++    if (-not [System.IO.Path]::IsPathRooted($LogPath)) { $LogPath = Join-Path $projectRoot $LogPath }
++    $logDir = Split-Path -Parent $LogPath
++    if (-not (Test-Path -LiteralPath $logDir)) {
++        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
++    }
+     $arguments += @("--log-file", $LogPath)
+ }
+ $arguments += @("--script", $Script)
+ if ($EvidencePath -ne "") {
+-    $arguments += @("--", $EvidencePath)
++    $evidenceFile = $EvidencePath
++    if ($evidenceFile.StartsWith('res://')) { $evidenceFile = Join-Path $projectRoot $evidenceFile.Substring(6) }
++    elseif (-not [System.IO.Path]::IsPathRooted($evidenceFile)) { $evidenceFile = Join-Path $projectRoot $evidenceFile }
++    $evidenceDir = Split-Path -Parent $evidenceFile
++    if (-not (Test-Path -LiteralPath $evidenceDir)) {
++        New-Item -ItemType Directory -Path $evidenceDir -Force | Out-Null
++    }
++    $arguments += @("--", $evidenceFile)
+ }
+ 
++# Windows PowerShell treats native stderr as ErrorRecord. Preserve it for scanning.
++$ErrorActionPreference = 'Continue'
++$startedUtc = [DateTime]::UtcNow
+ $output = & $godot @arguments 2>&1
+ $engineExit = $LASTEXITCODE
++$ErrorActionPreference = 'Stop'
+ $text = ($output | Out-String)
+ 
+ if ($LogPath -ne "") {
+@@ -48,15 +65,18 @@ if ($LogPath -ne "") {
+ }
+ 
+ # 引擎启动期的用户数据目录与证书库告警与规则代码无关，不计入脚本错误。
+-$scriptErrors = $output | Select-String -Pattern "SCRIPT ERROR|Parse Error|Compile Error"
++$scriptErrors = @($output | Select-String -Pattern "SCRIPT ERROR|Parse Error|Compile Error")
+ $summary = $output | Select-String -Pattern "套件数|通过用例|运行期错误|结论"
+ 
+ foreach ($line in $summary) {
+     Write-Host $line.ToString()
+ }
++foreach ($line in $output | Select-String -Pattern '^\s*\[test_|^\s*警告：') {
++    Write-Host $line.ToString()
++}
+ 
+ $plainExit = $engineExit
+-if ($null -eq $plainExit) { $plainExit = 0 }
++if ($null -eq $plainExit) { $plainExit = 1 }
+ 
+ if ($scriptErrors.Count -gt 0) {
+     Write-Host ""
+@@ -76,5 +96,16 @@ if ($plainExit -ne 0) {
+ }
+ 
+ Write-Host ""
+-Write-Host "结论：通过（引擎退出码 0 且无脚本错误）。"
++if (-not $text.Trim()) {
++    Write-Host 'FAILED: the test process produced no output.'
++    exit 1
++}
++if ($EvidencePath -ne '' -and
++    (-not (Test-Path -LiteralPath $evidenceFile -PathType Leaf) -or
++     (Get-Item -LiteralPath $evidenceFile).LastWriteTimeUtc -lt $startedUtc)) {
++    Write-Host "FAILED: this run did not write its evidence file: $evidenceFile"
++    exit 1
++}
++
++Write-Host "结论：通过（引擎退出码 0、无脚本错误且证据已写入）。"
+ exit 0
+diff --git a/tools/godot.cmd b/tools/godot.cmd
+index 465929b..3838fca 100644
+--- a/tools/godot.cmd
++++ b/tools/godot.cmd
+@@ -1,10 +1,9 @@
+ @echo off
+ setlocal
+-set "SGS_GODOT_EXE=%~dp0..\.tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+-if not exist "%SGS_GODOT_EXE%" (
+-    echo Godot 4.7.2 was not found in the project portable directory.
+-    echo See the environment guide in the project delivery documents.
+-    exit /b 2
+-)
+-"%SGS_GODOT_EXE%" %*
++chcp 65001 >nul
++set "SGS_RESOLVED_GODOT="
++for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0resolve_godot.ps1"`) do set "SGS_RESOLVED_GODOT=%%G"
++if not defined SGS_RESOLVED_GODOT exit /b 2
++for %%D in ("%~dp0..") do set "SGS_PROJECT_ROOT=%%~fD"
++"%SGS_RESOLVED_GODOT%" --path "%SGS_PROJECT_ROOT%" %*
+ exit /b %errorlevel%
+diff --git a/tools/headless/run_ui_interaction_tests.gd b/tools/headless/run_ui_interaction_tests.gd
+index 9ff86db..396fbb4 100644
+--- a/tools/headless/run_ui_interaction_tests.gd
++++ b/tools/headless/run_ui_interaction_tests.gd
+@@ -125,6 +125,22 @@ func _run() -> void:
+ 				table._show_play(play)
+ 				ctx.check(table.recent_cards.size() <= 3, "three-card maximum")
+ 				ctx.eq(table.recent_cards[-1].face.card_id, play.face.card_id, "actual public played card displayed")
++				var definition: RefCounted = table.model.runner.session.catalog.definition(StringName(str(play.face.definition_id)))
++				var usage: Label = table.recent_cards[-1].node.get_node("UsageLabel")
++				if definition != null and not definition.tags.has("aoe"):
++					ctx.check(usage.text.contains("对 ") and not usage.text.contains("未指定对象"), "actual non-AOE card displays its designated object: " + usage.text)
++				else:
++					ctx.check(usage.text.ends_with("使用"), "AOE caption does not enumerate targets")
++				var original: Dictionary = table.model.runner.session.journal.events[int(play.seq) - 1]
++				if str(original.type) == "CARD_USED" and not original.get("targets", []).is_empty():
++					ctx.eq(play.targets, original.targets, "public projection retains actual declared targets")
++				if original.has("dying_seat_id"):
++					ctx.eq(play.targets, [original.dying_seat_id], "actual rescue displays the dying character")
++				if str(original.get("definition_id", "")) == "wuxiekeji":
++					ctx.check(not play.effect_target.is_empty(), "nullify displays a concrete public effect object")
++					var scope: RefCounted = table.model.runner.session.kernel.scope(int(original.effect_scope_id))
++					ctx.eq(play.effect_target.get("seat_id", -1), int(scope.source_seat_id), "nullify object names the actual opposing card owner")
++					ctx.eq(play.effect_target.get("card_id", -1), int(scope.source_card_id), "nullify object identifies the actual opposing card")
+ 				ctx.check(not table.obs.own_hand_card_ids.has(play.face.card_id) or play.seat != 1, "own played card leaves hand")
+ 				play_count += 1
+ 				saw_card = true
+diff --git a/tools/run_engine_evidence.py b/tools/run_engine_evidence.py
+index 56eedbc..7ef5310 100644
+--- a/tools/run_engine_evidence.py
++++ b/tools/run_engine_evidence.py
+@@ -6,6 +6,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ sys.stdout.reconfigure(encoding="utf-8")
+ 
+@@ -17,12 +18,12 @@ parser.add_argument("--profile", action="store_true")
+ parser.add_argument("args", nargs="*")
+ options = parser.parse_args()
+ root = Path(__file__).resolve().parents[1]
+-output = options.output_dir.resolve()
++output = (root / options.output_dir).resolve()
+ output.mkdir(parents=True, exist_ok=True)
+ paths = {kind: output / f"{options.name}_{kind}" for kind in ("stdout.txt", "stderr.txt", "execution.json")}
+ if any(path.exists() for path in paths.values()):
+     parser.error("Evidence already exists; choose a new run name")
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"), "--headless", "--path", str(root)]
++command = [str(resolve_godot()), "--headless", "--path", str(root)]
+ if options.profile:
+     command += ["--profiling"]
+ command += ["--script", options.script, "--", *options.args]
+diff --git a/tools/run_prototype_render.py b/tools/run_prototype_render.py
+index a34e948..906a114 100644
+--- a/tools/run_prototype_render.py
++++ b/tools/run_prototype_render.py
+@@ -5,6 +5,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ root = Path(__file__).resolve().parents[1]
+ sys.stdout.reconfigure(encoding="utf-8")
+@@ -15,7 +16,7 @@ paths = {kind: output / f"{name}_{kind}" for kind in ("stdout.txt", "stderr.txt"
+ image = output / f"{name}.png"
+ if any(path.exists() for path in [*paths.values(), image]):
+     raise SystemExit("Choose a new evidence name")
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
++command = [str(resolve_godot()),
+            "--path", str(root), "--rendering-method", "gl_compatibility",
+            "--script", "res://tools/headless/render_prototype.gd", "--", seats,
+            "res://.local/PrototypeQA/" + image.name, *sys.argv[3:]]
+diff --git a/tools/run_ui_capture.py b/tools/run_ui_capture.py
+index cd052c5..1c20641 100644
+--- a/tools/run_ui_capture.py
++++ b/tools/run_ui_capture.py
+@@ -5,6 +5,7 @@ import subprocess
+ import sys
+ import time
+ from pathlib import Path
++from godot_runtime import resolve_godot
+ 
+ sys.stdout.reconfigure(encoding="utf-8")
+ root = Path(__file__).resolve().parents[1]
+@@ -19,7 +20,7 @@ layout_fix = sys.argv[3:] == ["layout_fix"]
+ soft_fix = sys.argv[3:] == ["soft_fix"]
+ target_fix = sys.argv[3:] == ["target_fix"]
+ script = "render_target_choices.gd" if target_fix else "render_ui_soft_fix.gd" if soft_fix else "render_ui_layout_fix.gd" if layout_fix else "render_ui_interaction.gd"
+-command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
++command = [str(resolve_godot()),
+            "--path", str(root), "--rendering-method", "gl_compatibility",
+            "--script", "res://tools/headless/" + script, "--",
+            "res://" + images.relative_to(root).as_posix(), *( ["capture"] if target_fix else [] if layout_fix or soft_fix else sys.argv[3:])]
+diff --git a/开始试玩.cmd b/开始试玩.cmd
+index a55dad7..052a1c8 100644
+--- a/开始试玩.cmd
++++ b/开始试玩.cmd
+@@ -1,3 +1,9 @@
+ @echo off
++setlocal
++chcp 65001 >nul
+ cd /d "%~dp0"
+-start "" "%~dp0.tools\godot\Godot_v4.7.2-stable_win64.exe" --path "%~dp0."
++set "SGS_RESOLVED_GODOT="
++for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\resolve_godot.ps1" -Gui`) do set "SGS_RESOLVED_GODOT=%%G"
++if not defined SGS_RESOLVED_GODOT exit /b 2
++start "" "%SGS_RESOLVED_GODOT%" --path "%~dp0."
++exit /b %errorlevel%
+diff --git a/打开项目编辑器.cmd b/打开项目编辑器.cmd
+index 7b84b87..4ca0022 100644
+--- a/打开项目编辑器.cmd
++++ b/打开项目编辑器.cmd
+@@ -5,6 +5,6 @@ call "%~dp0tools\godot.cmd" --editor --path "%~dp0."
+ set "SGS_EDITOR_EXIT_CODE=%errorlevel%"
+ if not "%SGS_EDITOR_EXIT_CODE%"=="0" (
+     echo 编辑器启动或运行失败，请查看上面的报错信息。
+-    pause
++    if /i not "%~1"=="--no-pause" pause
+ )
+ exit /b %SGS_EDITOR_EXIT_CODE%
+diff --git a/检查F2黄金路径.cmd b/检查F2黄金路径.cmd
+index b6efe8b..b96bbda 100644
+--- a/检查F2黄金路径.cmd
++++ b/检查F2黄金路径.cmd
+@@ -3,10 +3,9 @@ setlocal
+ chcp 65001 >nul
+ pushd "%~dp0."
+ if errorlevel 1 exit /b 2
+-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
++set "SGS_RESULT_DIR=%CD%\.local\environment-check"
+ if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
+ if not exist "%SGS_RESULT_DIR%" goto failed
+-if not exist "%CD%\.tools\godot\Godot_v4.7.2-stable_win64_console.exe" goto failed
+ 
+ echo 正在运行 F2「黄金路径」测试（含 F1 全量回归）...
+ echo 检查脚本会同时扫描引擎 stdout 与 stderr：发现 SCRIPT ERROR / Parse Error 即判失败。
+diff --git a/检查F5整局.cmd b/检查F5整局.cmd
+index 752c35b..2e8a9b5 100644
+--- a/检查F5整局.cmd
++++ b/检查F5整局.cmd
+@@ -3,9 +3,9 @@ chcp 65001 >nul
+ setlocal
+ cd /d "%~dp0"
+ if not exist ".local\F5" mkdir ".local\F5"
+-pwsh -NoProfile -File "tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f5_tests.gd -EvidencePath res://.local/F5/manual_tests.md -LogPath "D:/sgs_Project/.local/F5/manual_tests.log"
++powershell -NoProfile -ExecutionPolicy Bypass -File "tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f5_tests.gd -EvidencePath res://.local/F5/manual_tests.md -LogPath "%CD%\.local\F5\manual_tests.log"
+ set "f5ExitCode=%ERRORLEVEL%"
+ echo.
+ echo F5 检查完成，退出码：%f5ExitCode%
+-pause
++if /i not "%~1"=="--no-pause" pause
+ exit /b %f5ExitCode%
+diff --git a/检查F6三档AI.cmd b/检查F6三档AI.cmd
+index 8d9890a..92ac263 100644
+--- a/检查F6三档AI.cmd
++++ b/检查F6三档AI.cmd
+@@ -7,5 +7,5 @@ set "SGS_F6_EXIT=%errorlevel%"
+ echo.
+ echo F6 checks finished. Evidence: .local/F6/manual_tests.md
+ echo Exit code: %SGS_F6_EXIT%
+-pause
++if /i not "%~1"=="--no-pause" pause
+ exit /b %SGS_F6_EXIT%
+diff --git a/检查基础功能.cmd b/检查基础功能.cmd
+index 3a238ea..3cc10aa 100644
+--- a/检查基础功能.cmd
++++ b/检查基础功能.cmd
+@@ -3,7 +3,7 @@ setlocal
+ chcp 65001 >nul
+ pushd "%~dp0."
+ if errorlevel 1 exit /b 2
+-set "SGS_RESULT_DIR=%CD%\.tools\environment-check"
++set "SGS_RESULT_DIR=%CD%\.local\environment-check"
+ if not exist "%SGS_RESULT_DIR%" mkdir "%SGS_RESULT_DIR%"
+ if not exist "%SGS_RESULT_DIR%" goto failed
+ echo 正在检查 Godot 版本...
+@@ -11,12 +11,12 @@ call "%CD%\tools\godot.cmd" --version
+ if not "%ERRORLEVEL%"=="0" goto failed
+ echo.
+ echo 正在检查基础牌表...
+-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\deck-engine.log" --script res://tools/headless/run_deck_check.gd -- "%SGS_RESULT_DIR%\deck-check.md"
++powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_deck_check.gd -EvidencePath "%SGS_RESULT_DIR%\deck-check.md" -LogPath "%SGS_RESULT_DIR%\deck-engine.log"
+ if not "%ERRORLEVEL%"=="0" goto failed
+ if not exist "%SGS_RESULT_DIR%\deck-check.md" goto failed
+ echo.
+ echo 正在运行首批基础功能测试...
+-call "%CD%\tools\godot.cmd" --headless --path "%CD%" --log-file "%SGS_RESULT_DIR%\f1-engine.log" --script res://tools/headless/run_f1_tests.gd -- "%SGS_RESULT_DIR%\f1-tests.md"
++powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\checks\run_headless_check.ps1" -Script res://tools/headless/run_f1_tests.gd -EvidencePath "%SGS_RESULT_DIR%\f1-tests.md" -LogPath "%SGS_RESULT_DIR%\f1-engine.log"
+ if not "%ERRORLEVEL%"=="0" goto failed
+ if not exist "%SGS_RESULT_DIR%\f1-tests.md" goto failed
+ echo.
+diff --git a/项目入口与版本索引.md b/项目入口与版本索引.md
+index af5d5ad..0821668 100644
+--- a/项目入口与版本索引.md
++++ b/项目入口与版本索引.md
+@@ -1,7 +1,11 @@
+ # 项目入口与版本索引
+ 
++**2026-10-05 Codex 工作树运行入口调整：**试玩、编辑器、基础/F2/F5/F6 检查和 Python 证据/渲染工具统一定位 Godot；工作树缺少便携引擎时，从 Git 元数据找到主仓库并复用其引擎。工程与本地输出仍使用当前工作树，F5 不再固定写入 D 盘日志。用法见 [工作树运行说明](tools/README.md)。本轮游戏代码与版本保持；引擎实际运行复验状态以本轮交付记录为准，不继承历史运行 PASS。
++
+ 当前任务方向：正式武将与相关 function 模块暂缓，优先大厅、身份选将过渡页及游戏桌面 UI／交互。阶段性改为 GPT 执行全部制作任务、Gemini 仅独立审查，结束时间由需求方另行决定；整体工作流与最终验收方式保持。UI 与交互报告统一归 `UI与交互/`。100局／分钟优化仍暂缓，历史待验项状态保留。
+ 
++**工作树入口本轮实跑：**Godot版本、默认场景启动、编辑器导入及缓存/证据写入已验证。根因是两个引擎exe继承Low完整性标签，经用户精确授权恢复Medium后，普通用户运行与三处写入读回均通过，无引擎错误。牌表31项通过，F1为57/58、F2为110/111，三个新报告已写出；仍保留同一个已有随机源扫描失败，尚未全量通过。见 [根因与已完成修复](GPT交付/Godot写入失败_根因与修复方案_2026-10-05.md) 和 [入口修复记录](GPT交付/工作树运行入口修复_2026-10-05.md)。
++
+ 本机环境已于 2026-09-29 核查并修复命令入口：现仅保留 `D:\sgs_Project\.tools\godot\` 的 Godot 4.7.2 便携版，C 盘 winget 副本已按需求方要求卸载，`godot --version` 可用。双击 [检查基础功能.cmd](检查基础功能.cmd) 运行牌表与 F1 测试；双击 [检查F2黄金路径.cmd](检查F2黄金路径.cmd) 运行 F2 测试（含 F1 全量回归）；双击 [打开项目编辑器.cmd](打开项目编辑器.cmd) 打开工程。卸载后复测通过，安装位置与验证见 [本机环境核查与修复](GPT交付/本机环境核查与修复_2026-09-29.md)。
+ 
+ ## 2026-10-05 “目标固定上家”修复（当前核心规则实现）

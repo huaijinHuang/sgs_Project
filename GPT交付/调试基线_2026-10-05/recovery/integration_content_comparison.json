@@ -1,0 +1,42 @@
+[
+  {
+    "path": "src/presentation/ui/game_ui.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "src/rules/observation/event_projector.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "src/rules/settlement/trick_frame.gd",
+    "byte_identical": false,
+    "normalized_identical": true
+  },
+  {
+    "path": "tests/unit/test_f3_tricks.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "tests/unit/test_f4b_control_records.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "tools/headless/run_ui_interaction_tests.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "tests/unit/test_aoe_playable_response.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  },
+  {
+    "path": "tools/headless/run_aoe_response_tests.gd",
+    "byte_identical": true,
+    "normalized_identical": true
+  }
+]

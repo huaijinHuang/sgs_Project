@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROJECT_ROOT=C:/Users/junxu/.codex/worktrees/e49f/sgs_Project/
+WRITE_ERROR=12
+CACHE_DIR_ERROR=0
+PROBE_PATH=res://native_probe.txt
+PARENT_EXISTS=true
+OPEN_ERROR=12
+PROBE_PATH=res://.local/WorktreeSetup/native_write_probe.txt
+PARENT_EXISTS=true
+OPEN_ERROR=12
+PROBE_PATH=C:/Users/junxu/AppData/Local/sgs_godot_probe.txt
+PARENT_EXISTS=true
+OPEN_ERROR=12

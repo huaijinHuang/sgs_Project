@@ -1,0 +1,75 @@
+[
+  {
+    "name": "version",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+      "--headless",
+      "--version"
+    ],
+    "project": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+    "elapsed_seconds": 0.677388200070709,
+    "exit": 0,
+    "timed_out": false,
+    "script_errors": 0,
+    "engine_error_lines": []
+  },
+  {
+    "name": "basic",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\检查基础功能.cmd",
+      "--no-pause"
+    ],
+    "project": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+    "elapsed_seconds": 1.566328200045973,
+    "exit": 1,
+    "timed_out": false,
+    "script_errors": 0,
+    "engine_error_lines": []
+  },
+  {
+    "name": "f2",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\检查F2黄金路径.cmd",
+      "--no-pause"
+    ],
+    "project": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+    "elapsed_seconds": 4.771308599971235,
+    "exit": 1,
+    "timed_out": false,
+    "script_errors": 2,
+    "engine_error_lines": []
+  },
+  {
+    "name": "game_start",
+    "command": [
+      "C:\\Windows\\system32\\cmd.exe",
+      "/d",
+      "/c",
+      "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project\\tools\\godot.cmd",
+      "--rendering-method",
+      "gl_compatibility",
+      "--quit-after",
+      "10"
+    ],
+    "project": "C:\\Users\\junxu\\.codex\\worktrees\\e49f\\sgs_Project",
+    "elapsed_seconds": 3.758168499916792,
+    "exit": 0,
+    "timed_out": false,
+    "script_errors": 0,
+    "engine_error_lines": [
+      "ERROR: Could not create directory: 'user://logs'.",
+      "ERROR: Failed to open log file for writing: user://logs/godot.log",
+      "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+      "ERROR: Failed to read the root certificate store."
+    ]
+  }
+]
