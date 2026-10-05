@@ -1,0 +1,25 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== F4-B「控制器与记录」· 无界面测试入口（含 F1/F2/F3 全量回归）===
+引擎版本：4.7.2-stable (official)
+规则依据：A v1.10 + P-010 v1.0
+架构依据：B v1.3.13
+缺口依据：G v1.26
+补丁依据：P-009 v1.0 + P-010 v1.0
+当前批次：F5 五人八人无界面整局
+内容版本：content-f3-2
+协议版本：f4b-proto-1
+
+---- F1 回归 ----
+---- F2 黄金路径回归 ----
+---- F3 卡牌与机制全量回归 ----
+---- F4-A 规则补丁与统一交互 ----
+---- F4-B 控制器与记录 ----
+F4-B lifecycle: baseline_objects=1634 object_delta=0 baseline_bytes=42701328 samples=[{ "cycle": 1, "objects": 1634.0, "memory_bytes": 42965676 }, { "cycle": 2, "objects": 1634.0, "memory_bytes": 42957576 }, { "cycle": 3, "objects": 1634.0, "memory_bytes": 42961652 }, { "cycle": 4, "objects": 1634.0, "memory_bytes": 42964820 }, { "cycle": 5, "objects": 1634.0, "memory_bytes": 43005684 }, { "cycle": 6, "objects": 1634.0, "memory_bytes": 42963016 }, { "cycle": 7, "objects": 1634.0, "memory_bytes": 42957648 }, { "cycle": 8, "objects": 1634.0, "memory_bytes": 42970112 }, { "cycle": 9, "objects": 1634.0, "memory_bytes": 42970788 }, { "cycle": 10, "objects": 1634.0, "memory_bytes": 42968600 }, { "cycle": 11, "objects": 1634.0, "memory_bytes": 42966164 }, { "cycle": 12, "objects": 1634.0, "memory_bytes": 42960724 }, { "cycle": 13, "objects": 1634.0, "memory_bytes": 42964376 }, { "cycle": 14, "objects": 1634.0, "memory_bytes": 42973888 }, { "cycle": 15, "objects": 1634.0, "memory_bytes": 42962656 }, { "cycle": 16, "objects": 1634.0, "memory_bytes": 42963252 }, { "cycle": 17, "objects": 1634.0, "memory_bytes": 42966912 }, { "cycle": 18, "objects": 1634.0, "memory_bytes": 42970960 }, { "cycle": 19, "objects": 1634.0, "memory_bytes": 42976864 }, { "cycle": 20, "objects": 1634.0, "memory_bytes": 42971876 }]
+套件数：28，用例数：290，断言数：6880
+通过用例：290，失败用例：0，失败断言：0
+运行期错误：0
+证据文件：C:\Users\junxu\.codex\worktrees\e49f\sgs_Project\.local\KnownFailures\20261005\f4b.md
+
+结论：全部通过
+

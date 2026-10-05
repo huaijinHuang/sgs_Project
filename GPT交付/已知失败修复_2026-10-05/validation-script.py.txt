@@ -1,0 +1,40 @@
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.stdout.reconfigure(encoding='utf-8')
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from godot_runtime import resolve_godot
+
+before = json.loads((OUT / 'hero-orders-before.json').read_text(encoding='utf-8'))
+after = json.loads((OUT / 'hero-orders-after.json').read_text(encoding='utf-8'))
+assert before == after, 'Hero order changed during migration'
+engine = resolve_godot()
+(ROOT / '.local/F4-B').mkdir(parents=True, exist_ok=True)
+ps = str(Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe')
+steps = [
+    ('structure', [sys.executable, 'tools/checks/lint_gdscript_structure.py'], False),
+    ('api', [sys.executable, 'tools/checks/check_gdscript_api.py'], False),
+    ('f4b', [ps, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tools/checks/run_headless_check.ps1', '-Script', 'res://tools/headless/run_f4b_tests.gd', '-EvidencePath', str(OUT / 'f4b.md'), '-LogPath', str(OUT / 'f4b-engine.txt')], True),
+    ('aoe', [ps, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tools/checks/run_headless_check.ps1', '-Script', 'res://tools/headless/run_aoe_response_tests.gd', '-EvidencePath', str(OUT / 'aoe.md'), '-LogPath', str(OUT / 'aoe-engine.txt')], True),
+    ('ui', [str(engine), '--headless', '--path', str(ROOT), '--script', 'res://tools/headless/run_ui_interaction_tests.gd', '--', str(OUT / 'ui')], True),
+    ('scene', [str(engine), '--path', str(ROOT), '--rendering-method', 'gl_compatibility', '--quit-after', '10'], True),
+]
+results = []
+for name, command, native in steps:
+    process = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=120)
+    (OUT / (name + '-stdout.txt')).write_bytes(process.stdout)
+    (OUT / (name + '-stderr.txt')).write_bytes(process.stderr)
+    text = (process.stdout + process.stderr).decode('utf-8', errors='replace')
+    errors = [line for line in text.splitlines() if re.match(r'^\s*(?:SCRIPT ERROR:|Parse Error:|Compile Error:|ERROR:)', line)] if native else []
+    row = {'name': name, 'command': command, 'exit': process.returncode, 'engine_errors': errors, 'summary': [line for line in text.splitlines() if any(s in line for s in ('用例数', '通过用例', '运行期错误', '结论'))]}
+    results.append(row)
+    (OUT / 'validation.json').write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps({k: v for k, v in row.items() if k != 'command'}, ensure_ascii=False), flush=True)
+    assert process.returncode == 0 and not errors and text.strip(), name + ' failed'
+print('All validation checks passed; all four recorded hero sequences unchanged.', flush=True)

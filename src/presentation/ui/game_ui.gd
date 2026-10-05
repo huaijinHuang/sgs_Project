@@ -4,6 +4,7 @@ const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
 const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
 const UI = preload("res://src/presentation/ui/ui_words.gd")
+const RngService = preload("res://src/rules/randomness/rng_service.gd")
 var tracker: RefCounted = Tracker.new()
 var page: String = "lobby"
 var page_root: Control
@@ -65,9 +66,14 @@ func _ready() -> void:
 	_show_page("lobby")
 
 func _random_seed() -> int:
-	var random := RandomNumberGenerator.new()
-	random.randomize()
-	return random.randi_range(1, 999999999)
+	# Entropy chooses an explicit lobby input; it never advances the session RNG.
+	var entropy := Crypto.new().generate_random_bytes(4)
+	if entropy.size() != 4:
+		push_error("Unable to generate a new lobby seed; keeping the current seed.")
+		return setup_seed
+	var random := RngService.new()
+	random.initialize(entropy.decode_u32(0))
+	return random.next_int_in_range(1, 999999999)
 
 func _build_top() -> void:
 	top_root = Control.new()

@@ -26,3 +26,4 @@
 "GPT交付/工作树入口复验证据_2026-10-05/**" -text -whitespace
 "GPT交付/调试基线_2026-10-05/**" -text -whitespace
 "GPT交付/调试基线_2026-10-05_首次冷启动/**" -text -whitespace
+"GPT交付/已知失败修复_2026-10-05/**" -text -whitespace

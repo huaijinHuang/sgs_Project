@@ -1,0 +1,8 @@
+Godot: D:\sgs_Project\.tools\godot\Godot_v4.7.2-stable_win64_console.exe
+Project: C:\Users\junxu\.codex\worktrees\e49f\sgs_Project
+套件数：28，用例数：290，断言数：6880
+通过用例：290，失败用例：0，失败断言：0
+运行期错误：0
+结论：全部通过
+
+结论：通过（引擎退出码 0、无脚本错误且证据已写入）。
