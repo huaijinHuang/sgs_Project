@@ -1,0 +1,1636 @@
+{
+  "date": "2026-10-03 America/New_York",
+  "actor": "GPT/Codex directed correction receipt; no new Godot run",
+  "report": {
+    "path": "Gemini交付/三国杀游戏创新与复刻_F6架构与代码审查报告_v1.1.md",
+    "bytes": 44489,
+    "sha256": "e50d946e2f081d02f3f3c4d3c25843c7df804696cd0f4b9781b8a3d9cbdae8bc"
+  },
+  "report_fingerprints": [
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构与代码审查交接_v1.0.md",
+      "expected_bytes": 4772,
+      "actual_bytes": 4772,
+      "expected_sha256": "8620fac8611e5a2db46020dc2a3468eb878ccfaee74aba12c467d5b3db89753c",
+      "actual_sha256": "8620fac8611e5a2db46020dc2a3468eb878ccfaee74aba12c467d5b3db89753c",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构实施增量_B_v1.3.6.md",
+      "expected_bytes": 7366,
+      "actual_bytes": 7366,
+      "expected_sha256": "5bae044a14499b9d55f956489c6012d4a844a2cf334e6d96fd1037c05c169100",
+      "actual_sha256": "5bae044a14499b9d55f956489c6012d4a844a2cf334e6d96fd1037c05c169100",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_阶段交接单_F6三档AI_v1.0.md",
+      "expected_bytes": 2661,
+      "actual_bytes": 2661,
+      "expected_sha256": "17ec5ecc3382d0f31999b0853b28af15bbf78ad0eb28a9fd8a03b1df38130507",
+      "actual_sha256": "17ec5ecc3382d0f31999b0853b28af15bbf78ad0eb28a9fd8a03b1df38130507",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.30.md",
+      "expected_bytes": 2792,
+      "actual_bytes": 2792,
+      "expected_sha256": "3cd26d282d72f20c9258ad1aed2f6bfde2307b14e7abfc5ba1ae812197dcd1da",
+      "actual_sha256": "3cd26d282d72f20c9258ad1aed2f6bfde2307b14e7abfc5ba1ae812197dcd1da",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "GPT交付/F6_工程与交付证据指纹_2026-10-02.json",
+      "expected_bytes": 85053,
+      "actual_bytes": 85053,
+      "expected_sha256": "28a3329ac39bbbe5daaa09701e46e9c252ccb6906f8213a9b62b794dea5869ad",
+      "actual_sha256": "28a3329ac39bbbe5daaa09701e46e9c252ccb6906f8213a9b62b794dea5869ad",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_交付报告_v1.0.md",
+      "expected_bytes": 5399,
+      "actual_bytes": 5399,
+      "expected_sha256": "55c9592ed67702d1a13c9c8d726cfdc161cc485db5fb9e55855cc39e1c759827",
+      "actual_sha256": "55c9592ed67702d1a13c9c8d726cfdc161cc485db5fb9e55855cc39e1c759827",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "expected_bytes": 1318,
+      "actual_bytes": 1318,
+      "expected_sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+      "actual_sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/session_runner.gd",
+      "expected_bytes": 7589,
+      "actual_bytes": 7589,
+      "expected_sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+      "actual_sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/rules/records/compact_record_writer.gd",
+      "expected_bytes": 1234,
+      "actual_bytes": 1234,
+      "expected_sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+      "actual_sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "expected_bytes": 110864,
+      "actual_bytes": 110864,
+      "expected_sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+      "actual_sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "expected_bytes": 10338,
+      "actual_bytes": 10338,
+      "expected_sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+      "actual_sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "expected_bytes": 29575,
+      "actual_bytes": 29575,
+      "expected_sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+      "actual_sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f5_terminal_baselines.json",
+      "expected_bytes": 75378,
+      "actual_bytes": 75378,
+      "expected_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "actual_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_full_games.gd",
+      "expected_bytes": 9434,
+      "actual_bytes": 9434,
+      "expected_sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+      "actual_sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "expected_bytes": 8873,
+      "actual_bytes": 8873,
+      "expected_sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+      "actual_sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/difficulty_ai_controller.gd",
+      "expected_bytes": 13957,
+      "actual_bytes": 13957,
+      "expected_sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+      "actual_sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/self_play_lab.gd",
+      "expected_bytes": 3572,
+      "actual_bytes": 3572,
+      "expected_sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+      "actual_sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f6_fixture.gd",
+      "expected_bytes": 815,
+      "actual_bytes": 815,
+      "expected_sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+      "actual_sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_ai.gd",
+      "expected_bytes": 14257,
+      "actual_bytes": 14257,
+      "expected_sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+      "actual_sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_full_games.gd",
+      "expected_bytes": 4527,
+      "actual_bytes": 4527,
+      "expected_sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+      "actual_sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_harvest_short_deck.gd",
+      "expected_bytes": 5270,
+      "actual_bytes": 5270,
+      "expected_sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+      "actual_sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6.gd",
+      "expected_bytes": 799,
+      "actual_bytes": 799,
+      "expected_sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+      "actual_sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_recheck.gd",
+      "expected_bytes": 3953,
+      "actual_bytes": 3953,
+      "expected_sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+      "actual_sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_self_play.gd",
+      "expected_bytes": 4830,
+      "actual_bytes": 4830,
+      "expected_sha256": "7530c96cdd82a2c0a802a6f12bd24842775f414f36967839f569013b0297ac69",
+      "actual_sha256": "7530c96cdd82a2c0a802a6f12bd24842775f414f36967839f569013b0297ac69",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_tests.gd",
+      "expected_bytes": 1732,
+      "actual_bytes": 1732,
+      "expected_sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+      "actual_sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/static_checks.md",
+      "expected_bytes": 412,
+      "actual_bytes": 412,
+      "expected_sha256": "e95f05e2c7bf069d0d4a8ecdcdf0cf64c88543feb6922b598c88db8a2fa57e22",
+      "actual_sha256": "e95f05e2c7bf069d0d4a8ecdcdf0cf64c88543feb6922b598c88db8a2fa57e22",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/tests.md",
+      "expected_bytes": 36271,
+      "actual_bytes": 36271,
+      "expected_sha256": "87b4fb11a6479a06fc7b4c55fcaba82d85252209170e85351f4f4bfd382aaa1f",
+      "actual_sha256": "87b4fb11a6479a06fc7b4c55fcaba82d85252209170e85351f4f4bfd382aaa1f",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f6_tests_stdout.txt",
+      "expected_bytes": 3003,
+      "actual_bytes": 3003,
+      "expected_sha256": "cf8907d9078406f11acb21ec569ef8fe36bf39e734770df7f3cb76a436a8b936",
+      "actual_sha256": "cf8907d9078406f11acb21ec569ef8fe36bf39e734770df7f3cb76a436a8b936",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/verified_tests.md",
+      "expected_bytes": 36360,
+      "actual_bytes": 36360,
+      "expected_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "actual_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f6_recheck_stdout.txt",
+      "expected_bytes": 1735,
+      "actual_bytes": 1735,
+      "expected_sha256": "085a0db597fd19fe85f2251f0095074cfd9b86bac8288a642b4c9e0e5ac23805",
+      "actual_sha256": "085a0db597fd19fe85f2251f0095074cfd9b86bac8288a642b4c9e0e5ac23805",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/regression.md",
+      "expected_bytes": 34625,
+      "actual_bytes": 34625,
+      "expected_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "actual_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f5_recheck_stdout.txt",
+      "expected_bytes": 1648,
+      "actual_bytes": 1648,
+      "expected_sha256": "9db9f81edb9468a4ba2651b087d0a3bc7682dbbecb41d709aea677ee94b712ad",
+      "actual_sha256": "9db9f81edb9468a4ba2651b087d0a3bc7682dbbecb41d709aea677ee94b712ad",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/statistics_stdout.txt",
+      "expected_bytes": 5444,
+      "actual_bytes": 5444,
+      "expected_sha256": "7de1d1c6fb2886acfd07db6fbd302520f97767138a65ff95ae936940b74953f0",
+      "actual_sha256": "7de1d1c6fb2886acfd07db6fbd302520f97767138a65ff95ae936940b74953f0",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/statistics/results.json",
+      "expected_bytes": 277575,
+      "actual_bytes": 277575,
+      "expected_sha256": "cd1e5d8c11630da5f62a04cc508dab33c66ad2aa46e73e2e6f05294f196c7df8",
+      "actual_sha256": "cd1e5d8c11630da5f62a04cc508dab33c66ad2aa46e73e2e6f05294f196c7df8",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/games/results.json",
+      "expected_bytes": 91343,
+      "actual_bytes": 91343,
+      "expected_sha256": "c88bb276824832812ac80672a8aa08e5af1aef7e41e0a55d3ea60725e514ff0f",
+      "actual_sha256": "c88bb276824832812ac80672a8aa08e5af1aef7e41e0a55d3ea60725e514ff0f",
+      "hash_length": 64,
+      "match": true
+    },
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F6架构与代码审查报告_v1.0.md",
+      "expected_bytes": 35324,
+      "actual_bytes": 35324,
+      "expected_sha256": "43e93ffdfd0999557b494639fe883da4c264f33161f3640242a59a9307c8ca3c",
+      "actual_sha256": "847ebb408261b432514953c644aece49f66c6f556eda11a0735d72d4f0b28cad",
+      "hash_length": 64,
+      "match": false
+    }
+  ],
+  "previous_receipt_continuity": [
+    {
+      "path": ".gitignore",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_交付报告_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/5_hard_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/5_hard_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/8_normal_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/8_normal_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/cold_statistics_results.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/pre_harvest_fix_24_results.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_5_normal_600100.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_sources.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_实施记录.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_规格缺口清单.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/api_release.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/before.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/hardware_cpu.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/hardware_memory.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/run_engine.py",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final/results.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_summary.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/structure_release.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/summarize.py",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_execution.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_save.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/results.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/trace_index.json",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_stderr.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_stdout.txt",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_tests.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_测试结果.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_自对战与性能.md",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_静态检查.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构与代码审查交接_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构实施增量_B_v1.3.6.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_架构B阶段性特许与权责边界记录_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.30.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_阶段交接单_F6三档AI_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "project.godot",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/baseline_ai_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/compact_replay_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/difficulty_ai_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/replay_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/scripted_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/controller_registry.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/headless_regression.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/self_play_lab.gd",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/session_runner.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/card_definition.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/card_enums.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/card_instance.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/content_catalog.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/content_loader.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/content_validator.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/f2_enums.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/mode_config.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/mode_repository.gd",
+      "match": true
+    },
+    {
+      "path": "src/data/validation_report.gd",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/decision_codec.gd",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/player_controller.gd",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/selection_model.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/actions/target_rule_evaluator.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/effect_handler.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/effect_registry.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/basic_cards.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/delayed_tricks.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/equipment.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/instant_tricks.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/treasure.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/pick_one_support.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/observation/event_projector.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/observation/observation_builder.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/queries/rules_query.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/randomness/rng_service.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/canonical_codec.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/compact_record_writer.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/event_journal.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/full_session_snapshot.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/record_writer.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/runtime_graph_codec.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/snapshot_codec.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/advance_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/chain_conduction_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/choice_request.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/damage_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/death_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/decision_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/delayed_trick_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/dying_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_choice_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_scope.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/judgment_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/multi_effect_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/nullify_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/pin_dian_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/recast_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/resolution_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/settlement_stack.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/step_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/trick_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/vision_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/skills/skill_definition.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/skills/skill_registry.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/game_session.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/game_state.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_bootstrap_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_factory.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_snapshot.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/transient_pool.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/turn_state.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/discard_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/phase_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/turn_frame.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/victory/classic_identity_victory.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/victory/victory_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/draw_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_ids.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_plan.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_request.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_result.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_state.gd",
+      "match": true
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/deck_expectation_from_a.json",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f1_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f2_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f3_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_scheduler_stage.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_stage.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f5_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f5_terminal_baselines.json",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f6_fixture.gd",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/treasure_test_cards.json",
+      "match": true
+    },
+    {
+      "path": "tests/framework/test_context.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_card_model.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_content_validator.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_deck_flow.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_determinism.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_damage_dying.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_death_victory.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_resolution.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_basic_cards.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_resolution.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_tricks.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_chain_conduction.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_dual_sword.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_frame_codec.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_halberd_targets.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_harvest_pool.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_input_protocol.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_judgment_no_result.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4b_control_records.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4b_snapshot.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_full_games.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_integration_fixes.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_ai.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_full_games.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_harvest_short_deck.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_invariants.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_session_lifecycle.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_treasure_isolation.gd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_zone_move.gd",
+      "match": true
+    },
+    {
+      "path": "tools/checks/check_gdscript_api.py",
+      "match": true
+    },
+    {
+      "path": "tools/checks/lint_gdscript_structure.py",
+      "match": true
+    },
+    {
+      "path": "tools/checks/run_headless_check.ps1",
+      "match": true
+    },
+    {
+      "path": "tools/checks/verify_deck_data.py",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage1.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage2.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage3.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage4.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage5.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage6.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage7.txt",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage8.txt",
+      "match": true
+    },
+    {
+      "path": "tools/git_commit_f1.ps1",
+      "match": true
+    },
+    {
+      "path": "tools/godot.cmd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f5.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6_failure.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6_lifecycle.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_deck_check.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f1_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f2_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f3_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f4a_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f4b_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f5_recheck.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f5_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_harvest_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_recheck.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_self_play.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_tests.gd",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_unit_tests.gd",
+      "match": true
+    },
+    {
+      "path": "三国杀游戏创新与复刻_三方协作手册_v1.1.md",
+      "match": true
+    },
+    {
+      "path": "三国杀游戏创新与复刻_规则与需求设定集_v1.10.md",
+      "match": true
+    },
+    {
+      "path": "检查F6三档AI.cmd",
+      "match": true
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/F6_审查接收核对证据_2026-10-03.json",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6审查接收与校正分流_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6审查报告定向补正交接_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.31.md",
+      "match": true
+    },
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F6架构与代码审查报告_v1.0.md",
+      "match": true
+    },
+    {
+      "path": "GPT交付/F6_工程与交付证据指纹_2026-10-02.json",
+      "match": true
+    }
+  ],
+  "resource_counts": {
+    "cold_resources": 87,
+    "primed_resources": 92
+  },
+  "stderr": [
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f5_recheck_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_recheck_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_tests_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\statistics_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24"
+    }
+  ],
+  "residuals": [
+    {
+      "id": "R1",
+      "report_section": "6.4",
+      "actual_old_report_sha256": "847ebb408261b432514953c644aece49f66c6f556eda11a0735d72d4f0b28cad"
+    },
+    {
+      "id": "R2",
+      "report_section": "2.2,2.3,2.1",
+      "actual_behavior": "wait before choose; no pending decision cache",
+      "actual_method": "load_snapshot",
+      "actual_observation_path": "src/rules/observation/observation_builder.gd"
+    },
+    {
+      "id": "R3",
+      "report_section": "2.4",
+      "actual_failed_configs": [
+        "5:hard:600100",
+        "8:normal:900101"
+      ]
+    }
+  ],
+  "gpt_previous_text_erratum": {
+    "field": "primed_resources",
+    "previous_text": 89,
+    "correct_value": 92,
+    "previous_evidence_value": 92,
+    "gemini_v11_correct": true
+  }
+}

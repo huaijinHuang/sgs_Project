@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1641 object_delta=0 baseline_bytes=42813736 samples=[{ "cycle": 1, "objects": 1641.0, "memory_bytes": 43072296 }, { "cycle": 2, "objects": 1641.0, "memory_bytes": 43069984 }, { "cycle": 3, "objects": 1641.0, "memory_bytes": 43074060 }, { "cycle": 4, "objects": 1641.0, "memory_bytes": 43074236 }, { "cycle": 5, "objects": 1641.0, "memory_bytes": 43077708 }, { "cycle": 6, "objects": 1641.0, "memory_bytes": 43075424 }, { "cycle": 7, "objects": 1641.0, "memory_bytes": 43070056 }, { "cycle": 8, "objects": 1641.0, "memory_bytes": 43076732 }, { "cycle": 9, "objects": 1641.0, "memory_bytes": 43074364 }, { "cycle": 10, "objects": 1641.0, "memory_bytes": 43078016 }, { "cycle": 11, "objects": 1641.0, "memory_bytes": 43078572 }, { "cycle": 12, "objects": 1641.0, "memory_bytes": 43073132 }, { "cycle": 13, "objects": 1641.0, "memory_bytes": 43076784 }, { "cycle": 14, "objects": 1641.0, "memory_bytes": 43080508 }, { "cycle": 15, "objects": 1641.0, "memory_bytes": 43075064 }, { "cycle": 16, "objects": 1641.0, "memory_bytes": 43075660 }, { "cycle": 17, "objects": 1641.0, "memory_bytes": 43079320 }, { "cycle": 18, "objects": 1641.0, "memory_bytes": 43083368 }, { "cycle": 19, "objects": 1641.0, "memory_bytes": 43083484 }, { "cycle": 20, "objects": 1641.0, "memory_bytes": 43081364 }]
+---- F5 fixes ----
+F6 game complete seats=5 level=hard seed=600100 ok=true
+F6 game complete seats=8 level=normal seed=900101 ok=true
+套件数：33，用例数：325，断言数：6558
+通过用例：325，失败用例：0，失败断言：0
+运行期错误：0

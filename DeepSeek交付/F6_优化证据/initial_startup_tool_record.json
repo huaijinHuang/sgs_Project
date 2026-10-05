@@ -1,0 +1,12 @@
+{
+  "actor": "GPT/Codex",
+  "kind": "Transcription of observed tool output, not a process-captured execution file",
+  "command": "Python subprocess Godot --help with hidden WinSta0/Default startup, default sandbox",
+  "observed_return_code": 3221225794,
+  "observed_hex": "0xC0000142",
+  "observed_stdout": "empty",
+  "stderr": "not exposed by that tool invocation; unknown",
+  "game_run": false,
+  "subsequent_verified_runs": "see *_execution.json",
+  "date": "2026-10-03 America/New_York"
+}

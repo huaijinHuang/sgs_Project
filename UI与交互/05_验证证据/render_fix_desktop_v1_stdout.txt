@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+CAPTURE table5_min_empty result=0
+CAPTURE table5_min_one result=0
+CAPTURE table5_1100x800_three result=0
+CAPTURE table5_1200x800_three result=0
+CAPTURE table5_1440x800_three result=0
+CAPTURE table5_1100x900_three result=0
+CAPTURE table5_1440x900_three result=0
+CAPTURE table8_min_empty result=0
+CAPTURE table8_min_one result=0
+CAPTURE table8_1100x800_three result=0
+CAPTURE table8_1200x800_three result=0
+CAPTURE table8_1440x800_three result=0
+CAPTURE table8_1100x900_three result=0
+CAPTURE table8_1440x900_three result=0
+套件数：1，用例数：14，断言数：763
+通过用例：10，失败用例：4，失败断言：6
+运行期错误：0
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_min_empty] public caption clear of seats and interactive regions
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_min_one] public caption clear of seats and interactive regions
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_1100x800_three] public caption clear of seats and interactive regions
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_1100x800_three] public cards clear of seats and interactive regions
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_1200x800_three] public caption clear of seats and interactive regions
+[UI-01 HF-01/HF-02 actual rendered geometry / table5_1200x800_three] public cards clear of seats and interactive regions

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f6_harvest_tests.gd",
+    "--"
+  ],
+  "desktop": "winsta0\\default",
+  "elapsed_seconds": 1.6363821999984793,
+  "exit": 1,
+  "script_errors": 0
+}

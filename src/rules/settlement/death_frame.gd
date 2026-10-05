@@ -46,7 +46,13 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 func initialize(p_host: RefCounted) -> void:
@@ -90,6 +96,8 @@ func killer_seat_id() -> int:
 
 
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	match step_cursor:
 		STEP_MARK_DEATH:
 			return _step_mark_death()
@@ -204,6 +212,8 @@ func _step_victory() -> RefCounted:
 
 
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	return StepResultScript.make_error(&"FRAME_REJECTS_DECISION", "死亡结算帧不接受答复")
 
 

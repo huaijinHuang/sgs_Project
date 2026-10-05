@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-04",
+  "executor": "GPT/Codex",
+  "batch": "UI-01-REVIEW-RECEPTION",
+  "status": "GEMINI_STATIC_MULTIMODAL_PASS_RECEIVED_PENDING_USER_ACCEPTANCE",
+  "reviewed_manifest": "UI与交互/03_GPT实施/UI-01_定向修复工程与交付指纹_2026-10-04.json",
+  "reviewed_manifest_sha256": "e6ff8677d341f4b8eb0ea089d4e9ea30f1ef5e56c57ed8b30b65ad3d7131229a",
+  "pre_update_verified_entries": 446,
+  "changed_frozen_entries": [
+    "项目入口与版本索引.md",
+    "UI与交互/README.md",
+    "UI与交互/试玩说明.md"
+  ],
+  "production_sources_changed": false,
+  "independent_review_files_preserved": [
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_execution.json",
+      "bytes": 508,
+      "sha256": "1922be689533b623b76a730fcf7ba9eccbfd8b8000f50e61747eb4aaeeb0631f"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/environment_execution.json",
+      "bytes": 1613,
+      "sha256": "ac7b5c4f488d8aa8770cc02331bdc07ff9b824813de82c96a913e9f914af7494"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/fingerprint_verification.json",
+      "bytes": 706,
+      "sha256": "e733a58e33f238c4bff9beb71fd560c100be9bd403deaa73f39e6220b499c3d8"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/README.md",
+      "bytes": 371,
+      "sha256": "400d7c7e5800c4f3335b2d702d4b05fd2f0b991a880fa11d9e07140a83e530ef"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/UI-01_Gemini独立审查报告_v1.0.md",
+      "bytes": 21747,
+      "sha256": "fe6021ea9c8d1eaa80f0cdf4fd62cf4ca2d6b61f73b0234f7ae87137cdb752e5"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/UI-01_硬性布局修复_Gemini独立复验报告_v1.0.md",
+      "bytes": 23075,
+      "sha256": "2083c941ac579c0ca16b81c33d68e5d95b7e964f16fe6f1e026a50e34ad31686"
+    }
+  ],
+  "documents": [
+    {
+      "path": "UI与交互/README.md",
+      "bytes": 1945,
+      "sha256": "03465d588dace1f26d88784dafa3785ffc370e1cab9ad31aab3374648d47476d"
+    },
+    {
+      "path": "UI与交互/试玩说明.md",
+      "bytes": 2107,
+      "sha256": "a5d8d55d29a59b59fda1d26f73b183d249181e13ae22c8bb4543b6d07e722b4d"
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "bytes": 60914,
+      "sha256": "16e3d2166a85a7f20a1b5a3da65a3e63177bcce2baba3d2a6e733fe07ac134ec"
+    },
+    {
+      "path": "UI与交互/06_交接与验收/UI-01_Gemini定向复验接收与验收核对_v1.0.md",
+      "bytes": 4936,
+      "sha256": "289d779475b756a7db84fd87394dc3e37e071f3aa7d15f70ee79108335f73779"
+    },
+    {
+      "path": "UI与交互/05_验证证据/review_reception_20261004/verification.json",
+      "bytes": 113574,
+      "sha256": "9ee35f4df4bb9c271e5f2b796f6882e3872ee66522033de1585b9b4b5e1d0e57"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_harvest_order_tests.gd",
+    "--",
+    "res://GPT\u4ea4\u4ed8/\u4e94\u8c37\u987a\u5e8f\u4fee\u590d\u8bc1\u636e_2026-10-05/before_fix_results.md"
+  ],
+  "elapsed_seconds": 13.812346499995328,
+  "exit": 1,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

@@ -1,0 +1,82 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+F4-B lifecycle: baseline_objects=1607 object_delta=0 baseline_bytes=37272848 samples=[{ "cycle": 1, "objects": 1607.0, "memory_bytes": 37531988 }, { "cycle": 2, "objects": 1607.0, "memory_bytes": 37529676 }, { "cycle": 3, "objects": 1607.0, "memory_bytes": 37533752 }, { "cycle": 4, "objects": 1607.0, "memory_bytes": 37533928 }, { "cycle": 5, "objects": 1607.0, "memory_bytes": 37537400 }, { "cycle": 6, "objects": 1607.0, "memory_bytes": 37535116 }, { "cycle": 7, "objects": 1607.0, "memory_bytes": 37529748 }, { "cycle": 8, "objects": 1607.0, "memory_bytes": 37536424 }, { "cycle": 9, "objects": 1607.0, "memory_bytes": 37534056 }, { "cycle": 10, "objects": 1607.0, "memory_bytes": 37537708 }, { "cycle": 11, "objects": 1607.0, "memory_bytes": 37538264 }, { "cycle": 12, "objects": 1607.0, "memory_bytes": 37532824 }, { "cycle": 13, "objects": 1607.0, "memory_bytes": 37536476 }, { "cycle": 14, "objects": 1607.0, "memory_bytes": 37540200 }, { "cycle": 15, "objects": 1607.0, "memory_bytes": 37534756 }, { "cycle": 16, "objects": 1607.0, "memory_bytes": 37535352 }, { "cycle": 17, "objects": 1607.0, "memory_bytes": 37539012 }, { "cycle": 18, "objects": 1607.0, "memory_bytes": 37543060 }, { "cycle": 19, "objects": 1607.0, "memory_bytes": 37543176 }, { "cycle": 20, "objects": 1607.0, "memory_bytes": 37541056 }]
+套件数：6，用例数：65，断言数：1592
+通过用例：50，失败用例：15，失败断言：76
+运行期错误：0
+[test_f4a_harvest_pool / 5 人使用者内部席位 1：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 5，实际 2）
+[test_f4a_harvest_pool / 5 人使用者内部席位 1：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [5, 4, 3, 2]，实际 [2, 3, 4, 5]）
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 2，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 下一位不能抢先提交
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 越位提交零副作用（期望 { "state": "7e3690c6e47939e7a365db94a60905f1e06f00cbc424626c03ae46dffb1c2a70", "events": "af64f123e681c1db58b9f39e361f1b657046e1207cf8d6bde6fed3147fe3f1ff", "inputs": "dabf829b4f84c627a90142f202a81414bf71eb59ccad9dd0fc47b09a7ea209cd" }，实际 { "state": "8a4181e8b7a2270b3700b5ca283e050ab437f2bc98556e352064fe9f01b04eab", "events": "1037446cf8f85c4c9a1b633aa8eca0ab2d8b4faa8333fa2341597e1c08bd5106", "inputs": "7169271db801a8a20ca078ed3ab6f68358e93cf9b5403fd6cf1fec0db3239a48" }）
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 1，实际 2）
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:2，实际 zone:processing）
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [1, 5, 4, 3]，实际 [2, 3, 4, 5]）
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 3，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 2，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:3，实际 zone:processing）
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [2, 1, 5, 4]，实际 [1, 2, 3, 4, 5]）
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 4，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 3，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:4，实际 zone:processing）
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [3, 2, 1, 5]，实际 [1, 2, 3, 4, 5]）
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 5，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 4，实际 1）
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:5，实际 zone:processing）
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [4, 3, 2, 1]，实际 [1, 2, 3, 4, 5]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 1：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 8，实际 2）
+[test_f4a_harvest_pool / 8 人使用者内部席位 1：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [8, 7, 6, 5, 4, 3, 2]，实际 [2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 2，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 下一位不能抢先提交
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 越位提交零副作用（期望 { "state": "bf20f2caf7cf027e896954b77902cf3ab8067a0e142e7c2a0c3e19e439e2796c", "events": "b560ec8929b0b16af39f0ba92c15428fb6efb64f0cc860b20717a797ac745588", "inputs": "01389b9ff92869a226c0c87e79f283ee498d6fc231830d7d2e2b8ccc32d82430" }，实际 { "state": "5a7ce1f6d50d065c05e8e3077bbd8a05f0991e02e3847039ae9c4aad29d23e9e", "events": "1d3bc684e6635560e72296680b7029c4389cd0a0404e6bf2e9864df50c4c7c7e", "inputs": "3b4ed36f9b8eaeb5c5c2b08674e5a2b8fe554665d32897454816e63baa2f695c" }）
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 1，实际 2）
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:2，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [1, 8, 7, 6, 5, 4, 3]，实际 [2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 3，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 2，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:3，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [2, 1, 8, 7, 6, 5, 4]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 4，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 3，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:4，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [3, 2, 1, 8, 7, 6, 5]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 5，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 4，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:5，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [4, 3, 2, 1, 8, 7, 6]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 6，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 5，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:6，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [5, 4, 3, 2, 1, 8, 7]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 7，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 6，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:7，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [6, 5, 4, 3, 2, 1, 8]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 第一个选牌人必须是使用者（期望 8，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 使用者先完成选择
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 第二人是使用者逆时针下一位（期望 7，实际 1）
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 所选牌先进入使用者手牌（期望 zone:hand:8，实际 zone:processing）
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 下一人只能选剩余牌
+[test_f4a_harvest_pool / 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待] 完整请求顺序是使用者起算的逆时针一圈（期望 [7, 6, 5, 4, 3, 2, 1]，实际 [1, 2, 3, 4, 5, 6, 7, 8]）
+[test_f4a_harvest_pool / T50-A：被有效抵消的目标不询问选牌] 其余目标应依次收到选牌请求（期望 [5, 4, 3, 2]，实际 [2, 3, 4, 5]）
+[evidence / （运行器检查）] 证据文件写入失败

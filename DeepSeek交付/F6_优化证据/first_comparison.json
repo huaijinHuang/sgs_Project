@@ -1,0 +1,68 @@
+[
+  {
+    "seats": 5,
+    "level": "easy",
+    "seed": 650000,
+    "before_us": 1449734,
+    "after_us": 601960,
+    "speedup": 2.4083560369459764,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  },
+  {
+    "seats": 5,
+    "level": "normal",
+    "seed": 650000,
+    "before_us": 2826672,
+    "after_us": 1214317,
+    "speedup": 2.3277875546500626,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  },
+  {
+    "seats": 5,
+    "level": "hard",
+    "seed": 650000,
+    "before_us": 2418956,
+    "after_us": 983832,
+    "speedup": 2.4587083973686563,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  },
+  {
+    "seats": 8,
+    "level": "easy",
+    "seed": 950000,
+    "before_us": 6943090,
+    "after_us": 2919450,
+    "speedup": 2.3782185000599427,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  },
+  {
+    "seats": 8,
+    "level": "normal",
+    "seed": 950000,
+    "before_us": 5134304,
+    "after_us": 2364505,
+    "speedup": 2.1714075461883144,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  },
+  {
+    "seats": 8,
+    "level": "hard",
+    "seed": 950000,
+    "before_us": 10128897,
+    "after_us": 4574637,
+    "speedup": 2.214142236859449,
+    "summary_match": true,
+    "input_match": true,
+    "events_match": true
+  }
+]

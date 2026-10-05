@@ -26,6 +26,7 @@ const RngServiceScript = preload("res://src/rules/randomness/rng_service.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
 const SessionFactoryScript = preload("res://src/rules/state/session_factory.gd")
 const AdvanceResultScript = preload("res://src/rules/settlement/advance_result.gd")
+const SessionSnapshotScript = preload("res://src/rules/state/session_snapshot.gd")
 
 ## F2 默认席位数量（经典身份局 5 人局；A v1.6 5.2.1）。
 const DEFAULT_F2_SEAT_COUNT := 5
@@ -71,6 +72,25 @@ var bootstrap: RefCounted = null
 var started: bool = false
 ## F2 装配选项（模式、测试占位角色、显式身份等）。
 var f2_options: Dictionary = {}
+## 生命周期关闭不等同于游戏规则终局；关闭后仍可检查已有状态和日志。
+var _closed: bool = false
+
+
+## 取消本会话执行并解除内核拥有关系；幂等，不改变已提交的游戏结果或日志。
+func close() -> void:
+	if _closed:
+		return
+	_closed = true
+	if kernel != null:
+		kernel.close()
+	kernel = null
+	bootstrap = null
+	started = false
+	ready = false
+
+
+func is_closed() -> bool:
+	return _closed or (kernel != null and kernel.is_closed())
 
 
 ## 正式入口：加载正式内容并建立会话；含测试定义或校验失败时拒绝开局。
@@ -195,6 +215,9 @@ func _build_f2(
 
 ## 开局：装配模式、身份、体力与起始手牌，压入首个回合帧（A v1.6 5.2.3）。
 func start_f2_game(p_options: Dictionary = {}) -> bool:
+	if _closed:
+		setup_error = "会话已关闭，须重新装配后开局"
+		return false
 	if not ready:
 		setup_error = "会话未装配成功，不能开局"
 		return false
@@ -227,8 +250,8 @@ func advance(p_budget: int = -1) -> RefCounted:
 	if kernel == null:
 		var result: RefCounted = AdvanceResultScript.new()
 		result.status = AdvanceResultScript.STATUS_ERROR
-		result.error_code = &"NOT_STARTED"
-		result.message = "对局尚未开局：请先调用 start_f2_game 或 create_f2_session"
+		result.error_code = &"SESSION_CLOSED" if _closed else &"NOT_STARTED"
+		result.message = "会话已关闭" if _closed else "对局尚未开局：请先调用 start_f2_game 或 create_f2_session"
 		return result
 	return kernel.advance_until_boundary(p_budget)
 
@@ -237,7 +260,8 @@ func advance(p_budget: int = -1) -> RefCounted:
 func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 	if kernel == null:
 		var result: RefCounted = SessionFactoryScript.make_decision_result()
-		result.reject(&"NOT_STARTED", "对局尚未开局", int(state.revision))
+		result.reject(&"SESSION_CLOSED" if _closed else &"NOT_STARTED",
+			"会话已关闭" if _closed else "对局尚未开局", int(state.revision) if state != null else 0)
 		return result
 	return kernel.submit_decision(seat_id, raw)
 
@@ -247,6 +271,27 @@ func pending_request() -> RefCounted:
 	if kernel == null:
 		return null
 	return kernel.pending_request()
+
+
+## 只读预览（B v1.3.2 16.3）：与最终提交复用同一无副作用校验核心；不改变任何状态。
+func preview_decision(request_id: String, draft: Dictionary) -> Dictionary:
+	if kernel == null:
+		return {"ok": false, "code": "SESSION_CLOSED" if _closed else "NOT_STARTED",
+			"problem": "会话已关闭" if _closed else "对局尚未开局"}
+	return kernel.preview_decision(request_id, draft)
+
+
+## 导出最小规则状态快照（F4-A / T50；完整跨场景快照属 F4-B）。
+func export_rule_snapshot() -> Dictionary:
+	if kernel == null or kernel.is_closed():
+		return {}
+	return SessionSnapshotScript.export(self)
+
+
+## 从快照独立重建会话；失败返回 {"ok": false, "session": null, "problems": [...]}，
+## 原会话保持不变（不存在半载入）。
+static func restore_rule_snapshot(snapshot: Dictionary) -> Dictionary:
+	return SessionSnapshotScript.import_snapshot(snapshot)
 
 
 ## 观察者投影（B 第 5 章 get_observation）。
@@ -268,6 +313,9 @@ func _build(
 	p_seat_count: int,
 	is_test_session: bool
 ) -> bool:
+	# 重新装配之前关闭旧执行对象；旧结果可由调用方保留的状态／日志引用读取。
+	close()
+	_closed = false
 	ready = false
 	setup_error = ""
 	catalog = p_catalog

@@ -1,20 +1,29 @@
-﻿; 《三国杀游戏创新与复刻》规则内核 · Godot 工程配置
-;
-; 依据：规则与需求设定集 A v1.6；技术架构设计 B v1.0；规格缺口与补丁记录 G v1.3；
-;      架构审计报告 F-ARCH-001（通过）。
-; C/D：需求方批准暂缓，不适用于当前无界面功能阶段。
-;
-; 当前批次：F2「黄金路径」（B v1.0 第 11 章）。
-; 本工程当前没有主场景：规则层不继承节点类型（TC-02），
-; 无界面运行入口与测试入口见 tools/headless/。
+﻿; 《三国杀游戏创新与复刻》测试角色可玩原型 · Godot 工程配置
+; 规则 A v1.10 / B v1.3.5 / G v1.26 保持，AI随机增量 B v1.3.8。
+; 需求方授权 C-PROTOTYPE v1.0 / B v1.3.9 真人围桌；现默认 A/B/C/D-UI v1.0。
+; 规则层保持纯数据，无界面测试入口仍可使用。
 
 config_version=5
 
 [application]
 
-config/name="sgs_rule_kernel"
-config/description="三国杀游戏创新与复刻 · 无界面规则内核（F2 黄金路径）。依据 A v1.6 / B v1.0 / G v1.3 / F-ARCH-001；C/D 需求方批准暂缓，不适用当前无界面阶段。"
+config/name="三国杀 · 试玩桌"
+run/main_scene="res://scenes/game_ui.tscn"
+config/description="三国杀游戏创新与复刻 · 大厅、身份与五选一、五人／八人牌桌。无技能测试武将，真人1号位，其余AI。"
 config/features=PackedStringArray("4.2", "GDScript")
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1440
+window/size/window_height_override=900
+window/stretch/mode="disabled"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 
 [debug]
 

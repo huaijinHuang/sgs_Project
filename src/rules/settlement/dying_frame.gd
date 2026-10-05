@@ -50,7 +50,13 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 func initialize(p_host: RefCounted) -> void:
@@ -101,6 +107,8 @@ func rescuer_cursor() -> int:
 
 
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	match step_cursor:
 		STEP_START:
 			return _step_start()
@@ -392,6 +400,8 @@ func _has_asked(seat_id: int) -> bool:
 
 
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	# 只接受「当前这一轮询问」的答复：插入结算越过旧询问后重新询问时，
 	# 属于旧询问的答复必须丢弃，否则会被当成「放弃救援」而错误推进游标。
 	var incoming_seq: int = int(decision.get("request_seq", -1))

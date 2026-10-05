@@ -1,16 +1,18 @@
-﻿## 阶段帧（PhaseFrame）—— 执行单个阶段的默认动作。
+## 阶段帧（PhaseFrame）—— 执行单个阶段的默认动作。
 ##
-## 依据：A v1.6 2.5 各阶段细则：
+## 依据：A v1.8 2.5 各阶段细则：
 ##       准备阶段不做事，仅提供技能触发的时机；
-##       判定阶段结算判定区中所有延时锦囊（延时锦囊属 F3 的全量牌效，本批不实施，
-##         阶段本身照常按六阶段顺序经过并记录时机，不跳过、不伪造结算）；
+##       判定阶段结算判定区中所有延时锦囊（按后进先出顺序，即最后放置的先结算；
+##         每张延时锦囊在「该延时效果开始结算时」建立无懈窗口，见 2.12 T4），
+##         因此本帧按后进先出逐个压入 DelayedTrickFrame，一张完整结算完再处理下一张；
 ##       摸牌阶段从主牌堆顶摸 2 张牌；
 ##       结束阶段不做事，仅提供时机。
-##       跳过阶段时该阶段的开始时与结束时时机不产生（A 2.5 第 1 条）——本批未实现跳过机制。
+##       跳过阶段时该阶段的开始时与结束时时机不产生（A 2.5 第 1 条）——跳过判定在 TurnFrame 完成：
+##       被跳过的阶段不会压入本帧，因此本帧的 PHASE_STARTED / PHASE_ENDED 天然不产生。
 ##
 ## 步骤：
 ##   step 0：阶段开始时（PHASE_START 时机）
-##   step 1：阶段默认动作
+##   step 1：阶段默认动作（判定阶段为逐张延时锦囊；可压入子帧并原地等待）
 ##   step 2：阶段结束时（PHASE_END 时机）
 ##   step 3：完成
 extends RefCounted
@@ -18,6 +20,7 @@ extends RefCounted
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
 const StepResultScript = preload("res://src/rules/settlement/step_result.gd")
+const DelayedTrickFrameScript = preload("res://src/rules/settlement/delayed_trick_frame.gd")
 
 ## 摸牌阶段的默认摸牌数（A v1.6 2.5：从主牌堆摸 2 张牌）。
 const DEFAULT_DRAW_COUNT := 2
@@ -34,7 +37,13 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 func initialize(p_host: RefCounted) -> void:
@@ -68,6 +77,8 @@ func phase_seat_id() -> int:
 
 
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	match step_cursor:
 		0:
 			host.log_event(EventJournalScript.EVENT_PHASE_STARTED, {
@@ -78,9 +89,7 @@ func step() -> RefCounted:
 			step_cursor = 1
 			return StepResultScript.make_ok()
 		1:
-			_do_default_action()
-			step_cursor = 2
-			return StepResultScript.make_ok()
+			return _step_default_action()
 		2:
 			host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
 				"seat_id": phase_seat_id(),
@@ -94,29 +103,92 @@ func step() -> RefCounted:
 			return StepResultScript.make_ok()
 
 
-## 阶段的默认动作。
-func _do_default_action() -> void:
+## 阶段的默认动作；判定阶段可能压入延时锦囊子帧，压入后本帧原地等待。
+func _step_default_action() -> RefCounted:
 	var seat_id := phase_seat_id()
 	match phase():
 		F2Enums.Phase.PREPARE:
 			# A 2.5：准备阶段不做事，仅提供技能触发的时机。
-			pass
+			step_cursor = 2
+			return StepResultScript.make_ok()
 		F2Enums.Phase.JUDGMENT:
-			# A 2.5：判定阶段结算判定区中所有延时锦囊。
-			# 延时锦囊的具体效果（乐不思蜀 / 兵粮寸断 / 闪电）属 F3 的全量牌效，本批不实施。
-			# 本阶段在本批只按六阶段顺序经过并记录时机，不做任何未定义的效果结算。
-			pass
+			return _step_judgment_phase()
 		F2Enums.Phase.DRAW:
 			_draw_default_cards(seat_id)
+			step_cursor = 2
+			return StepResultScript.make_ok()
 		F2Enums.Phase.PLAY:
 			# 出牌阶段的交互由 PlayFrame 负责；本帧不处理出牌阶段。
-			pass
+			step_cursor = 2
+			return StepResultScript.make_ok()
 		F2Enums.Phase.DISCARD:
 			# 弃牌阶段的交互由 DiscardFrame 负责；本帧不处理弃牌阶段。
-			pass
+			step_cursor = 2
+			return StepResultScript.make_ok()
 		F2Enums.Phase.FINISH:
 			# A 2.5：结束阶段不做事，仅提供时机。
-			pass
+			step_cursor = 2
+			return StepResultScript.make_ok()
+	step_cursor = 2
+	return StepResultScript.make_ok()
+
+
+# ============================================================
+# 判定阶段：逐张结算判定区的延时锦囊（后进先出）
+# ============================================================
+
+## 一张延时锦囊完整结算（含无懈窗口、判定、牌效、插入结算）之后才处理下一张。
+## 每次调用至多压入一张延时锦囊帧；结算栈会在下一轮先完成该子帧。
+func _step_judgment_phase() -> RefCounted:
+	var seat_id := phase_seat_id()
+	# 已有延时锦囊帧未完成：原地等待（本帧游标不变；B 第 6 章第 3 条）。
+	var pending: RefCounted = host.stack.find(int(local.get("pending_delayed_frame_id", -1)))
+	if pending != null and not pending.done:
+		return StepResultScript.make_ok()
+	var player: RefCounted = host.store.player(seat_id)
+	if player == null or not player.alive:
+		step_cursor = 2
+		return StepResultScript.make_ok()
+	var zone: Array = host.zones.cards_in(player.judgment_zone_id)
+	if zone.is_empty():
+		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": seat_id,
+			"action": "judgment_phase_completed",
+			"resolved_count": int(local.get("judgment_resolved_count", 0)),
+		})
+		step_cursor = 2
+		return StepResultScript.make_ok()
+	# 后进先出：最后放置的先结算（A 2.5 / FAQ 5）。
+	var card_id := int(zone[zone.size() - 1])
+	var instance: RefCounted = host.store.card(card_id)
+	if instance == null:
+		return StepResultScript.make_error(&"UNKNOWN_CARD", "判定区引用了不存在的实体牌 %d" % card_id)
+	var definition: RefCounted = host.catalog.definition(instance.definition_id)
+	if definition == null or not definition.is_delayed_trick():
+		return StepResultScript.make_error(
+			&"NOT_DELAYED_TRICK",
+			"判定区含非延时锦囊实体 %d（%s）：区域类型校验本应拒绝" % [
+				card_id, String(instance.definition_id),
+			]
+		)
+	local["judgment_resolved_count"] = int(local.get("judgment_resolved_count", 0)) + 1
+	var delayed_frame: RefCounted = DelayedTrickFrameScript.new()
+	delayed_frame.source_seat_id = seat_id
+	delayed_frame.target_seat_ids = [seat_id]
+	delayed_frame.processing_card_ids = [card_id]
+	delayed_frame.local["card_id"] = card_id
+	delayed_frame.local["judged_seat_id"] = seat_id
+	host.push_frame(delayed_frame)
+	local["pending_delayed_frame_id"] = int(delayed_frame.frame_id)
+	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+		"seat_id": seat_id,
+		"action": "judgment_phase_resolve_delayed_trick",
+		"card_id": card_id,
+		"definition_id": String(instance.definition_id),
+		"order": "lifo",
+		"judgment_zone_size_before": zone.size(),
+	})
+	return StepResultScript.make_ok()
 
 
 ## 摸牌阶段的默认摸牌。
@@ -133,6 +205,8 @@ func _draw_default_cards(seat_id: int) -> void:
 
 
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	return StepResultScript.make_error(&"FRAME_REJECTS_DECISION", "阶段帧不接受答复")
 
 

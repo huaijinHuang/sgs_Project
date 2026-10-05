@@ -1,0 +1,21 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_prototype_ui_tests.gd",
+    "--",
+    "res://.local/PrototypeQA/ui_v3"
+  ],
+  "elapsed_seconds": 103.53070839995053,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

@@ -31,3 +31,18 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# F4-B local probes and intermediate saves; final evidence lives in DeepSeek交付.
+/.local/F4-B/
+
+# F5 staging; final evidence is archived in DeepSeek交付.
+/.local/F5/
+
+# F6 local staging; final evidence is archived in DeepSeek交付.
+/.local/F6/
+
+# Local play saves, settings, temporary probes and QA staging.
+# Reviewed evidence remains versioned in delivery directories.
+/.local/
+/scratch_out.txt
+/DeepSeek交付/__write_probe.md

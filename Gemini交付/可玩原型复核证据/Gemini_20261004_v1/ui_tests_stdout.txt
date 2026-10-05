@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GUI_COVERAGE seats=5 seed=3 human_lord=true
+GUI_COVERAGE seats=8 seed=2 human_lord=true
+套件数：1，用例数：3，断言数：4380
+通过用例：3，失败用例：0，失败断言：0
+运行期错误：0
+{"human_answers":537,"note":"Headless actual Control signal integration; not a human subjective latency measurement","refresh_max_us":39888,"refresh_p95_us":26900,"refresh_samples":2748,"request_kinds":["CHOOSE_ACTION","CHOOSE_CARDS","CHOOSE_OPTION"]}

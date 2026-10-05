@@ -1,0 +1,48 @@
+"""Capture the project's own UI-01 viewport, hidden window, with immutable evidence names."""
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+root = Path(r"D:\sgs_Project")
+output = (root / sys.argv[1]).resolve()
+name = sys.argv[2]
+output.mkdir(parents=True, exist_ok=True)
+paths = {kind: output / f"{name}_{kind}" for kind in ("stdout.txt", "stderr.txt", "execution.json")}
+images = output / name
+if any(path.exists() for path in [*paths.values(), images]):
+    raise SystemExit("Choose a new evidence name")
+layout_fix = sys.argv[3:] == ["layout_fix"]
+soft_fix = sys.argv[3:] == ["soft_fix"]
+script = "render_seat_numbering.gd"
+command = [str(root / ".tools/godot/Godot_v4.7.2-stable_win64_console.exe"),
+           "--path", str(root), "--rendering-method", "gl_compatibility",
+           "--script", "res://tools/headless/" + script, "--",
+           "res://" + images.relative_to(root).as_posix(), *([] if layout_fix or soft_fix else sys.argv[3:])]
+startup = subprocess.STARTUPINFO()
+startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+startup.wShowWindow = 0
+started = time.perf_counter()
+with paths["stdout.txt"].open("wb") as stdout, paths["stderr.txt"].open("wb") as stderr:
+    process = subprocess.Popen(command, cwd=root, startupinfo=startup, stdout=stdout, stderr=stderr)
+    try:
+        process.wait(timeout=120)
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        timed_out = True
+out = paths["stdout.txt"].read_text(encoding="utf-8", errors="replace")
+err = paths["stderr.txt"].read_text(encoding="utf-8", errors="replace")
+result = {"command": command, "elapsed_seconds": time.perf_counter() - started,
+          "exit": process.returncode, "script_errors": len(re.findall(r"SCRIPT ERROR|Parse Error|Compile Error", out + err)),
+          "timed_out": timed_out, "images": sorted(p.name for p in images.glob("*.png")),
+          "engine_error_lines": [line for line in err.splitlines() if line.startswith("ERROR:")]}
+paths["execution.json"].write_text(json.dumps(result, indent=2), encoding="utf-8")
+print(json.dumps(result), flush=True)
+print(out[-2500:] + err[-2500:], flush=True)
+expected_images = 8
+sys.exit(1 if process.returncode or result["script_errors"] or timed_out or len(result["images"]) < expected_images else 0)

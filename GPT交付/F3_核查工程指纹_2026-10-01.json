@@ -1,0 +1,411 @@
+{
+  "date": "2026-10-01",
+  "baseline_commit": "3819788cb23be6084d78c911f7067be580bc8967",
+  "scope": "F3 working tree reviewed by GPT; not a committed F3 snapshot",
+  "files": [
+    {
+      "path": "data/cards/basic_deck_160.json",
+      "sha256": "e0de0f089a87ec6b98bfdce210ac569feb08042e0336324238e453788b51f05b"
+    },
+    {
+      "path": "data/cards/card_definitions.json",
+      "sha256": "0673d2b74528a3d587ec8a7c6291488716b62e8ffd974f75705c0bad62ebc9a4"
+    },
+    {
+      "path": "data/text/card_text_zh.json",
+      "sha256": "d011bf0f0d7a55e2056d108430a414a634b9852c0d51e6729239d96b3a97cc7c"
+    },
+    {
+      "path": "project.godot",
+      "sha256": "652b111324a9fb5f5fa1bcdb49a5909cfe5a53b13bca266ba3984dc03c7044fb"
+    },
+    {
+      "path": "src/data/card_definition.gd",
+      "sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796"
+    },
+    {
+      "path": "src/data/card_enums.gd",
+      "sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4"
+    },
+    {
+      "path": "src/data/card_instance.gd",
+      "sha256": "844363d61ecf1ca640811a848c25c2ffbc5f9846c7e2fa94aeeca3b2fc179f52"
+    },
+    {
+      "path": "src/data/content_catalog.gd",
+      "sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153"
+    },
+    {
+      "path": "src/data/content_loader.gd",
+      "sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b"
+    },
+    {
+      "path": "src/data/content_validator.gd",
+      "sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee"
+    },
+    {
+      "path": "src/data/f2_enums.gd",
+      "sha256": "aac835874b3a6258ff74d15d002cbd011d7ed8d1ce210742b3208b4d598c1a15"
+    },
+    {
+      "path": "src/data/mode_config.gd",
+      "sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251"
+    },
+    {
+      "path": "src/data/mode_repository.gd",
+      "sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b"
+    },
+    {
+      "path": "src/data/validation_report.gd",
+      "sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf"
+    },
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "sha256": "f86130120c8f2ed1c7fb917d81a7eb24144d8f5a2c9bf170ddb2a6d35588c72c"
+    },
+    {
+      "path": "src/rules/actions/target_rule_evaluator.gd",
+      "sha256": "bb22015317f744a363b09cd9deeb5a84ebb4d1733db577d623bb806f7b0e6465"
+    },
+    {
+      "path": "src/rules/effects/effect_handler.gd",
+      "sha256": "bdb91c814721e16e145991488aae28e175fee84ba589f330338242aabbb3cdb7"
+    },
+    {
+      "path": "src/rules/effects/effect_registry.gd",
+      "sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd"
+    },
+    {
+      "path": "src/rules/effects/handlers/basic_cards.gd",
+      "sha256": "23ef28bc15c6749c0cb9006af32e068d1c9481189cd3c4dc1e4f32334e62da18"
+    },
+    {
+      "path": "src/rules/effects/handlers/delayed_tricks.gd",
+      "sha256": "ceeaa57f1ceadde5eed3e73131b1573338ada4e2b33a00c096d6d65fa74de2ba"
+    },
+    {
+      "path": "src/rules/effects/handlers/equipment.gd",
+      "sha256": "1142af61ba099e986dd6d83a79ae90f12b8db1a61b0b84f4c6af3add5296e85b"
+    },
+    {
+      "path": "src/rules/effects/handlers/instant_tricks.gd",
+      "sha256": "75a5c478dd2a328f7d60873dec13b10498e85628906573a686d6ebb4a4996176"
+    },
+    {
+      "path": "src/rules/effects/handlers/treasure.gd",
+      "sha256": "8a42796002cf2285dc048d199286601efb6013cd9967ff8da4a8798806a1763d"
+    },
+    {
+      "path": "src/rules/effects/pick_one_support.gd",
+      "sha256": "5369395731c76d5bd7547f3e43ddbde54871f06b0c72f6b46a567a84bf17490d"
+    },
+    {
+      "path": "src/rules/queries/rules_query.gd",
+      "sha256": "2e8afae359a4c850c3a71381b532d7dc60a2b9db6dc96ff903357139f22816ad"
+    },
+    {
+      "path": "src/rules/randomness/rng_service.gd",
+      "sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b"
+    },
+    {
+      "path": "src/rules/records/event_journal.gd",
+      "sha256": "c264703116cf7de3a52eafc568b208971edd426806f292ce4f4b2f99e204ead7"
+    },
+    {
+      "path": "src/rules/settlement/advance_result.gd",
+      "sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d"
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "sha256": "666f2bdbabc8a8486e7253c04d793d134eb8684256a04ba6ef82aa7ce7658e67"
+    },
+    {
+      "path": "src/rules/settlement/choice_request.gd",
+      "sha256": "d24b986bbfd528a0a80d54b3f996018e4587889240b83e181e3f3a7b0374f276"
+    },
+    {
+      "path": "src/rules/settlement/damage_frame.gd",
+      "sha256": "21c43d34725bb4f3d769c1d63c2db8903189eec4033921d63041f1d5f278d38a"
+    },
+    {
+      "path": "src/rules/settlement/death_frame.gd",
+      "sha256": "a0c0c31138a8651c558ae1da5b40af5dabd6bfa3c1182d836860d886f0434317"
+    },
+    {
+      "path": "src/rules/settlement/decision_result.gd",
+      "sha256": "636c9de66d00aa210146da12af67c1e689944b07e6e25abcd7742946a6fe319a"
+    },
+    {
+      "path": "src/rules/settlement/delayed_trick_frame.gd",
+      "sha256": "58821255c365b5e80a2992bfb95eea08cb9c70f4533b94a28181a8bbe734fe66"
+    },
+    {
+      "path": "src/rules/settlement/dying_frame.gd",
+      "sha256": "c0e6df287c4d421f059cc726d0fb62edae423a5f61e544345ee60724a43fcd2e"
+    },
+    {
+      "path": "src/rules/settlement/effect_choice_frame.gd",
+      "sha256": "06b0797b99a1f6482f5cd9bf2816846f9e0cfc0a4eddc37c522601ed2c7d9a17"
+    },
+    {
+      "path": "src/rules/settlement/effect_frame.gd",
+      "sha256": "c63b4219fdc1efe9a0c1951f9e68fdbd4a42a6476f91a680b6cb689255261657"
+    },
+    {
+      "path": "src/rules/settlement/effect_scope.gd",
+      "sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e"
+    },
+    {
+      "path": "src/rules/settlement/judgment_frame.gd",
+      "sha256": "92785d545605255e0eb5492bb0e1aa7772fcaaec5c20715abca7a218d4274a90"
+    },
+    {
+      "path": "src/rules/settlement/multi_effect_frame.gd",
+      "sha256": "1d5c51036d9c3e0452a864fbeafec8f7839074d5c2de0b15e223c668d1458d8d"
+    },
+    {
+      "path": "src/rules/settlement/nullify_frame.gd",
+      "sha256": "5df18318589ad2368468e66148208ba08439d9b9773da2cf495ebc6448537c6f"
+    },
+    {
+      "path": "src/rules/settlement/pin_dian_frame.gd",
+      "sha256": "3ac983a42061fbf63559fa7953eb6943660463f210339630e5577c82b9d31b87"
+    },
+    {
+      "path": "src/rules/settlement/recast_frame.gd",
+      "sha256": "784ea299122bbb1ae7c7b658dc016e369b7fcc2d822c6f4eda6c975326c2070a"
+    },
+    {
+      "path": "src/rules/settlement/resolution_frame.gd",
+      "sha256": "24eefb1c2235d0672e41970394f66187e88e2caf35631ce6f4ad868400b5d93b"
+    },
+    {
+      "path": "src/rules/settlement/settlement_stack.gd",
+      "sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36"
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "sha256": "6ed0aa614600b82b5c024c6b64f55a63c80564c45139fe674f189ce44effade7"
+    },
+    {
+      "path": "src/rules/settlement/step_result.gd",
+      "sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839"
+    },
+    {
+      "path": "src/rules/settlement/trick_frame.gd",
+      "sha256": "cb78dbd58b6f31769af663b22d47c0837842bfc2a819833e84ae2de1cf9244c0"
+    },
+    {
+      "path": "src/rules/settlement/vision_frame.gd",
+      "sha256": "27e7aa559292d8ab4121c6c32dc48088b24b4c853684b1d746b793e16773329b"
+    },
+    {
+      "path": "src/rules/skills/skill_definition.gd",
+      "sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43"
+    },
+    {
+      "path": "src/rules/skills/skill_registry.gd",
+      "sha256": "92fa440e5a2deeae560407c78bd57cec6c2bc55e47c7dab6d567aa126983a833"
+    },
+    {
+      "path": "src/rules/state/game_session.gd",
+      "sha256": "32fa9a2f7f0c9f1244728496361fff8aea3cc98535e681355d495d5e4a120699"
+    },
+    {
+      "path": "src/rules/state/game_state.gd",
+      "sha256": "0f4156ed6324f4b000ecd1e7746d100815b48ad5e0cc5ee61a372bf9d40d0e6b"
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0"
+    },
+    {
+      "path": "src/rules/state/session_bootstrap_result.gd",
+      "sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16"
+    },
+    {
+      "path": "src/rules/state/session_factory.gd",
+      "sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4"
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "sha256": "ce09f78e5b33e8043848781d026ff050edfc2b12981ca0353b51dd4f7f244915"
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "sha256": "dac895167861fbfa7feebad707df56f9ceb1b6ad7b7bfe96da983cf7ba175d3d"
+    },
+    {
+      "path": "src/rules/state/turn_state.gd",
+      "sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442"
+    },
+    {
+      "path": "src/rules/turns/discard_frame.gd",
+      "sha256": "27176c193d289d92eae8d5a48ecb6f5dc42ba647ad3de96fccb4f40f199000a3"
+    },
+    {
+      "path": "src/rules/turns/phase_frame.gd",
+      "sha256": "d25cf18baa7e4d598b8c2b02b05c864c58b7b48bef097a696f4a77db001504f4"
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "sha256": "04ee5518175651e5d518ee6ccf906d1b8caaa2fdaa165503138f0d6a581bf10d"
+    },
+    {
+      "path": "src/rules/turns/turn_frame.gd",
+      "sha256": "4030917b251498e8117e36a3ef63dc3fadb77b1c66505535fe51497381afc633"
+    },
+    {
+      "path": "src/rules/victory/classic_identity_victory.gd",
+      "sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848"
+    },
+    {
+      "path": "src/rules/victory/victory_result.gd",
+      "sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d"
+    },
+    {
+      "path": "src/rules/zones/draw_result.gd",
+      "sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206"
+    },
+    {
+      "path": "src/rules/zones/zone_ids.gd",
+      "sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022"
+    },
+    {
+      "path": "src/rules/zones/zone_move_plan.gd",
+      "sha256": "a2f91bf3c6306505a7c95c724b8fe560314a9da3ef009a55d502fd38e404af52"
+    },
+    {
+      "path": "src/rules/zones/zone_move_request.gd",
+      "sha256": "e75deda9a49c5f4b867ae08a7073f5fcc1f559344c99916a7f74ab67f46cd719"
+    },
+    {
+      "path": "src/rules/zones/zone_move_result.gd",
+      "sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3"
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "sha256": "cbf8c463642b29d273efa2841f222a4f08292861cfd4f5cb496cc22e5bee37c4"
+    },
+    {
+      "path": "src/rules/zones/zone_state.gd",
+      "sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3"
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "sha256": "f5793cc00e36cdfcd8ada290bb2d758ade11ab2243514b9e7e8ef853f66f8632"
+    },
+    {
+      "path": "tests/fixtures/deck_expectation_from_a.json",
+      "sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f"
+    },
+    {
+      "path": "tests/fixtures/f1_fixture.gd",
+      "sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5"
+    },
+    {
+      "path": "tests/fixtures/f2_fixture.gd",
+      "sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d"
+    },
+    {
+      "path": "tests/fixtures/f3_fixture.gd",
+      "sha256": "cb48a233fd85b772d83e8a83710e68489a63b7ca0be3cde67c9f4959c8489e29"
+    },
+    {
+      "path": "tests/fixtures/treasure_test_cards.json",
+      "sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f"
+    },
+    {
+      "path": "tests/framework/test_context.gd",
+      "sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d"
+    },
+    {
+      "path": "tests/unit/test_card_model.gd",
+      "sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2"
+    },
+    {
+      "path": "tests/unit/test_content_validator.gd",
+      "sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3"
+    },
+    {
+      "path": "tests/unit/test_deck_flow.gd",
+      "sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf"
+    },
+    {
+      "path": "tests/unit/test_determinism.gd",
+      "sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577"
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be"
+    },
+    {
+      "path": "tests/unit/test_f2_damage_dying.gd",
+      "sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac"
+    },
+    {
+      "path": "tests/unit/test_f2_death_victory.gd",
+      "sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a"
+    },
+    {
+      "path": "tests/unit/test_f2_resolution.gd",
+      "sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323"
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd"
+    },
+    {
+      "path": "tests/unit/test_f3_basic_cards.gd",
+      "sha256": "d25fa7ada9fc279db0d728c4fc52f57cd7ccc5a77f517dbe8b62d14e1d9a4086"
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "sha256": "a2abf2896db73763826e94f33d9b4afcfe95de61f03ce9e60f91549f05db3da9"
+    },
+    {
+      "path": "tests/unit/test_f3_resolution.gd",
+      "sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a"
+    },
+    {
+      "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+      "sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4"
+    },
+    {
+      "path": "tests/unit/test_f3_tricks.gd",
+      "sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3"
+    },
+    {
+      "path": "tests/unit/test_invariants.gd",
+      "sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce"
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "sha256": "9127ba5d759320b4cf5d1b8a4e101f150864ce8206961f16f273a9003db5df39"
+    },
+    {
+      "path": "tests/unit/test_treasure_isolation.gd",
+      "sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351"
+    },
+    {
+      "path": "tests/unit/test_zone_move.gd",
+      "sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae"
+    },
+    {
+      "path": "tools/headless/run_deck_check.gd",
+      "sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb"
+    },
+    {
+      "path": "tools/headless/run_f1_tests.gd",
+      "sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c"
+    },
+    {
+      "path": "tools/headless/run_f2_tests.gd",
+      "sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b"
+    },
+    {
+      "path": "tools/headless/run_f3_tests.gd",
+      "sha256": "194d6a8e96489d46098e1eaf0d1df69bde2f4e23c57a24f19d2d5e733c4f6b1f"
+    }
+  ]
+}

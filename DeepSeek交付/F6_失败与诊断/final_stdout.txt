@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1640 object_delta=0 baseline_bytes=42689886 samples=[{ "cycle": 1, "objects": 1640.0, "memory_bytes": 42948446 }, { "cycle": 2, "objects": 1640.0, "memory_bytes": 42946134 }, { "cycle": 3, "objects": 1640.0, "memory_bytes": 42950210 }, { "cycle": 4, "objects": 1640.0, "memory_bytes": 42950386 }, { "cycle": 5, "objects": 1640.0, "memory_bytes": 42953858 }, { "cycle": 6, "objects": 1640.0, "memory_bytes": 42951574 }, { "cycle": 7, "objects": 1640.0, "memory_bytes": 42946206 }, { "cycle": 8, "objects": 1640.0, "memory_bytes": 42952882 }, { "cycle": 9, "objects": 1640.0, "memory_bytes": 42950514 }, { "cycle": 10, "objects": 1640.0, "memory_bytes": 42954166 }, { "cycle": 11, "objects": 1640.0, "memory_bytes": 42954722 }, { "cycle": 12, "objects": 1640.0, "memory_bytes": 42949282 }, { "cycle": 13, "objects": 1640.0, "memory_bytes": 42952934 }, { "cycle": 14, "objects": 1640.0, "memory_bytes": 42956658 }, { "cycle": 15, "objects": 1640.0, "memory_bytes": 42951214 }, { "cycle": 16, "objects": 1640.0, "memory_bytes": 42951810 }, { "cycle": 17, "objects": 1640.0, "memory_bytes": 42955470 }, { "cycle": 18, "objects": 1640.0, "memory_bytes": 42959518 }, { "cycle": 19, "objects": 1640.0, "memory_bytes": 42959634 }, { "cycle": 20, "objects": 1640.0, "memory_bytes": 42957514 }]
+---- F5 fixes ----
+F6 game complete seats=5 level=easy seed=600100 ok=true
+F6 game complete seats=5 level=easy seed=600101 ok=true
+F6 game complete seats=5 level=easy seed=600102 ok=true
+F6 game complete seats=5 level=easy seed=600103 ok=true
+F6 game complete seats=5 level=normal seed=600100 ok=true
+F6 game complete seats=5 level=normal seed=600101 ok=true
+F6 game complete seats=5 level=normal seed=600102 ok=true
+F6 game complete seats=5 level=normal seed=600103 ok=true
+F6 game complete seats=5 level=hard seed=600100 ok=true
+F6 game complete seats=5 level=hard seed=600101 ok=true
+F6 game complete seats=5 level=hard seed=600102 ok=true
+F6 game complete seats=5 level=hard seed=600103 ok=true
+F6 game complete seats=8 level=easy seed=900100 ok=true
+F6 game complete seats=8 level=easy seed=900101 ok=true
+F6 game complete seats=8 level=easy seed=900102 ok=true
+F6 game complete seats=8 level=easy seed=900103 ok=true
+F6 game complete seats=8 level=normal seed=900100 ok=true
+F6 game complete seats=8 level=normal seed=900101 ok=true
+F6 game complete seats=8 level=normal seed=900102 ok=true
+F6 game complete seats=8 level=normal seed=900103 ok=true
+F6 game complete seats=8 level=hard seed=900100 ok=true
+F6 game complete seats=8 level=hard seed=900101 ok=true
+F6 game complete seats=8 level=hard seed=900102 ok=true
+F6 game complete seats=8 level=hard seed=900103 ok=true
+套件数：31，用例数：317，断言数：6832
+通过用例：316，失败用例：1，失败断言：1
+运行期错误：0
+[test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/ai/sessions/self_play_lab.gd 使用了 系统时钟 Time；res://src/ai/sessions/self_play_lab.gd 使用了 系统计时；res://src/ai/sessions/session_runner.gd 使用了 系统时钟 Time；res://src/ai/sessions/session_runner.gd 使用了 系统计时

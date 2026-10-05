@@ -1,0 +1,10 @@
+ERROR: Could not create directory: 'user://logs'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid access to property or key 'input_journal' on a base object of type 'RefCounted (game_session.gd)'.
+   at: _run (res://tools/headless/run_prototype_ui_tests.gd:47)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/headless/run_prototype_ui_tests.gd:47)

@@ -1,0 +1,14 @@
+[
+  {
+    "check": "structure",
+    "exit": 0,
+    "stdout": "FILES=156 LINES=38777 PROBLEMS=0\n",
+    "stderr": ""
+  },
+  {
+    "check": "api",
+    "exit": 0,
+    "stdout": "FILES=156 PRELOADS=507 PROBLEMS=0\n",
+    "stderr": ""
+  }
+]

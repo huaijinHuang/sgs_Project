@@ -433,6 +433,8 @@ static func _expected_destination(definition: RefCounted) -> int:
 
 
 ## 目标规则结构检查；返回空串表示合法。
+## kind=one_effect（B v1.2 14.1：无懈可击的效果对象目标规则）的目标数量按
+## 单个有效作用域计算，因此与 self/one/one_other 同组，仍要求 1/1。
 static func _target_rule_problem(rule: Dictionary) -> String:
 	if rule.is_empty():
 		return "target_rule 为空"
@@ -458,7 +460,7 @@ static func _target_rule_problem(rule: Dictionary) -> String:
 		"none":
 			if count_min != 0 or count_max != 0:
 				return "kind=none 时数量必须为 0/0"
-		"self", "one", "one_other":
+		"self", "one", "one_other", "one_effect":
 			if count_min != 1 or count_max != 1:
 				return "kind=%s 时数量必须为 1/1" % kind
 		"one_or_two":

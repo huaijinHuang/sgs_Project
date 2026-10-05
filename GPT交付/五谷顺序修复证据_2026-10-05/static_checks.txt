@@ -1,0 +1,4 @@
+Final checks, 2026-10-05
+lint_gdscript_structure.py: FILES=187 LINES=42654 PROBLEMS=0
+check_gdscript_api.py: FILES=187 PRELOADS=603 PROBLEMS=0
+git diff --check (changed harvest-related files): exit 0; existing CRLF normalization warnings only.

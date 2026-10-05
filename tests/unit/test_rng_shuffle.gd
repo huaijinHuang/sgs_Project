@@ -8,6 +8,8 @@ const RngServiceScript = preload("res://src/rules/randomness/rng_service.gd")
 
 ## 允许持有随机数发生器的唯一文件。
 const RNG_SERVICE_PATH := "res://src/rules/randomness/rng_service.gd"
+## B §8/16.8: outer time measurement/display only; all RNG bans remain global.
+const OUTER_CLOCK_PATHS := ["res://src/ai/sessions/session_runner.gd", "res://src/ai/sessions/self_play_lab.gd"]
 
 
 func run(ctx: RefCounted) -> void:
@@ -17,6 +19,7 @@ func run(ctx: RefCounted) -> void:
 	_test_shuffle_is_permutation(ctx)
 	_test_state_snapshot_restore(ctx)
 	_test_no_global_randomness_in_source(ctx)
+	_test_outer_clock_boundary(ctx)
 
 
 ## U-05：同种子两次洗牌结果完全一致。
@@ -114,13 +117,13 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 		{"pattern": "\\brandomize\\(", "description": "randomize()"},
 		{"pattern": "\\.shuffle\\(", "description": "Array.shuffle（走全局随机）"},
 		{"pattern": "\\bRandomNumberGenerator\\b", "description": "自建随机数发生器（应只由 RngService 持有）"},
-		{"pattern": "\\bTime\\.", "description": "系统时钟 Time"},
-		{"pattern": "\\bOS\\.get_ticks", "description": "OS 计时"},
+		{"pattern": "\\bTime\\.", "description": "系统时钟 Time", "clock_only": true},
+		{"pattern": "\\bOS\\.get_ticks", "description": "OS 计时", "clock_only": true},
 		{"pattern": "\\bCallable\\s*\\(", "description": "动态 Callable 调用"},
 		{"pattern": "\\bcallv?\\s*\\(", "description": "动态方法调用"},
 		{"pattern": "\\bhash\\s*\\(", "description": "对象哈希充当随机源"},
 		{"pattern": "\\bget_instance_id\\s*\\(", "description": "对象实例 ID 充当随机源"},
-		{"pattern": "\\bget_ticks_(?:msec|usec)\\s*\\(", "description": "系统计时"},
+		{"pattern": "\\bget_ticks_(?:msec|usec)\\s*\\(", "description": "系统计时", "clock_only": true},
 	]
 	var violations: PackedStringArray = PackedStringArray()
 	for file_path in files:
@@ -129,6 +132,7 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 		# 先去掉注释与字符串，避免注释里提到 Time. 或 Array.shuffle( 造成误报。
 		var text: String = _strip_comments_and_strings(_read_text(String(file_path)))
 		for rule in forbidden:
+			if _outer_clock_allowed(String(file_path), bool(rule.get("clock_only", false))): continue
 			var regex := RegEx.new()
 			regex.compile(str(rule["pattern"]))
 			if regex.search(text) != null:
@@ -143,6 +147,18 @@ func _test_no_global_randomness_in_source(ctx: RefCounted) -> void:
 	)
 	ctx.end_test()
 
+
+func _outer_clock_allowed(path: String, clock_only: bool) -> bool:
+	return clock_only and path in OUTER_CLOCK_PATHS
+
+func _test_outer_clock_boundary(ctx: RefCounted) -> void:
+	ctx.begin_test("outer display and measurement clock exemption never allows rule/AI clocks or global RNG")
+	ctx.check(_outer_clock_allowed(OUTER_CLOCK_PATHS[0], true), "outer display timer allowed")
+	ctx.check(_outer_clock_allowed(OUTER_CLOCK_PATHS[1], true), "outer statistics timer allowed")
+	ctx.check(not _outer_clock_allowed("res://src/rules/state/session_kernel.gd", true), "kernel clock forbidden")
+	ctx.check(not _outer_clock_allowed("res://src/ai/controllers/difficulty_ai_controller.gd", true), "strategy clock forbidden")
+	ctx.check(not _outer_clock_allowed(OUTER_CLOCK_PATHS[0], false), "global RNG and object-address rules still apply to outer adapter")
+	ctx.end_test()
 
 func _collect_gd_files(dir_path: String, out: Array) -> void:
 	var directory := DirAccess.open(dir_path)

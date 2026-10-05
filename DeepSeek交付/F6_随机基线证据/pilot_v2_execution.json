@@ -1,0 +1,22 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f6_random_experiment.gd",
+    "--",
+    "res://.local/F6Random_20261003_v1/pilot",
+    "pilot",
+    "res://.local/F6Random_20261003_v1/plan.json"
+  ],
+  "elapsed_seconds": 90.90055149991531,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

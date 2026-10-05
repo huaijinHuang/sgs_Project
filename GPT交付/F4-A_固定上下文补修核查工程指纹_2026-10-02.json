@@ -1,0 +1,1034 @@
+{
+  "date": "2026-10-02",
+  "timezone": "America/New_York",
+  "git_head": "3819788cb23be6084d78c911f7067be580bc8967",
+  "baseline_path": "GPT交付/F4-A_铁索快照修复后核查工程指纹_2026-10-01.json",
+  "baseline_sha256": "8575743b53aa48a908434534b45067948b46e9b88edccd9c313a5fbbddb88125",
+  "files": [
+    {
+      "path": "data/cards/basic_deck_160.json",
+      "bytes": 17894,
+      "sha256": "e0de0f089a87ec6b98bfdce210ac569feb08042e0336324238e453788b51f05b"
+    },
+    {
+      "path": "data/cards/card_definitions.json",
+      "bytes": 19196,
+      "sha256": "0673d2b74528a3d587ec8a7c6291488716b62e8ffd974f75705c0bad62ebc9a4"
+    },
+    {
+      "path": "data/text/card_text_zh.json",
+      "bytes": 1872,
+      "sha256": "d011bf0f0d7a55e2056d108430a414a634b9852c0d51e6729239d96b3a97cc7c"
+    },
+    {
+      "path": "project.godot",
+      "bytes": 972,
+      "sha256": "652b111324a9fb5f5fa1bcdb49a5909cfe5a53b13bca266ba3984dc03c7044fb"
+    },
+    {
+      "path": "src/data/card_definition.gd",
+      "bytes": 5753,
+      "sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796"
+    },
+    {
+      "path": "src/data/card_enums.gd",
+      "bytes": 7204,
+      "sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4"
+    },
+    {
+      "path": "src/data/card_instance.gd",
+      "bytes": 3788,
+      "sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e"
+    },
+    {
+      "path": "src/data/content_catalog.gd",
+      "bytes": 5161,
+      "sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153"
+    },
+    {
+      "path": "src/data/content_loader.gd",
+      "bytes": 6142,
+      "sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b"
+    },
+    {
+      "path": "src/data/content_validator.gd",
+      "bytes": 27237,
+      "sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee"
+    },
+    {
+      "path": "src/data/f2_enums.gd",
+      "bytes": 10773,
+      "sha256": "9f1dba2dc50a64e3168d5fdcd0b4cb3ac0cf211d36c0166ad4b50d7d39423f58"
+    },
+    {
+      "path": "src/data/mode_config.gd",
+      "bytes": 7493,
+      "sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251"
+    },
+    {
+      "path": "src/data/mode_repository.gd",
+      "bytes": 5185,
+      "sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b"
+    },
+    {
+      "path": "src/data/validation_report.gd",
+      "bytes": 3414,
+      "sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf"
+    },
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "bytes": 29225,
+      "sha256": "34c7ca42e07ec1bb01bf0e02715ad8c723101232ebe0aa2230523ea7efe00aac"
+    },
+    {
+      "path": "src/rules/actions/target_rule_evaluator.gd",
+      "bytes": 16271,
+      "sha256": "bb22015317f744a363b09cd9deeb5a84ebb4d1733db577d623bb806f7b0e6465"
+    },
+    {
+      "path": "src/rules/effects/effect_handler.gd",
+      "bytes": 5030,
+      "sha256": "bdb91c814721e16e145991488aae28e175fee84ba589f330338242aabbb3cdb7"
+    },
+    {
+      "path": "src/rules/effects/effect_registry.gd",
+      "bytes": 10202,
+      "sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd"
+    },
+    {
+      "path": "src/rules/effects/handlers/basic_cards.gd",
+      "bytes": 5312,
+      "sha256": "23ef28bc15c6749c0cb9006af32e068d1c9481189cd3c4dc1e4f32334e62da18"
+    },
+    {
+      "path": "src/rules/effects/handlers/delayed_tricks.gd",
+      "bytes": 9805,
+      "sha256": "3558b918e3fc838c4bcf1790681a320ff44178ceb6a8a17b991f87425d477571"
+    },
+    {
+      "path": "src/rules/effects/handlers/equipment.gd",
+      "bytes": 2242,
+      "sha256": "1142af61ba099e986dd6d83a79ae90f12b8db1a61b0b84f4c6af3add5296e85b"
+    },
+    {
+      "path": "src/rules/effects/handlers/instant_tricks.gd",
+      "bytes": 23599,
+      "sha256": "c48e54c1220dafccef107f9da4e67ee02d8487cb5d36c3cb4ad3ce7fc6db655f"
+    },
+    {
+      "path": "src/rules/effects/handlers/treasure.gd",
+      "bytes": 1899,
+      "sha256": "8a42796002cf2285dc048d199286601efb6013cd9967ff8da4a8798806a1763d"
+    },
+    {
+      "path": "src/rules/effects/pick_one_support.gd",
+      "bytes": 4933,
+      "sha256": "5369395731c76d5bd7547f3e43ddbde54871f06b0c72f6b46a567a84bf17490d"
+    },
+    {
+      "path": "src/rules/queries/rules_query.gd",
+      "bytes": 7645,
+      "sha256": "2e8afae359a4c850c3a71381b532d7dc60a2b9db6dc96ff903357139f22816ad"
+    },
+    {
+      "path": "src/rules/randomness/rng_service.gd",
+      "bytes": 3660,
+      "sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b"
+    },
+    {
+      "path": "src/rules/records/event_journal.gd",
+      "bytes": 4246,
+      "sha256": "c264703116cf7de3a52eafc568b208971edd426806f292ce4f4b2f99e204ead7"
+    },
+    {
+      "path": "src/rules/settlement/advance_result.gd",
+      "bytes": 2646,
+      "sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d"
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "bytes": 22032,
+      "sha256": "6d002a0dbe986451c914b43938f2c527f0e952cde6b96b4a1928a66cd620c59d"
+    },
+    {
+      "path": "src/rules/settlement/chain_conduction_frame.gd",
+      "bytes": 25864,
+      "sha256": "a6b5579cf981075a0f8e245cba4b7b27ddfe44e061fa094ab51bdaa506cb7a5c"
+    },
+    {
+      "path": "src/rules/settlement/choice_request.gd",
+      "bytes": 5704,
+      "sha256": "1ea2707b46741a0ed9c08c1a081e75c68514bd8b658e5492d7349aff7f653eea"
+    },
+    {
+      "path": "src/rules/settlement/damage_frame.gd",
+      "bytes": 32877,
+      "sha256": "79d284132a949345081af863839e6436755aa4296c8eb9be9e5ed6ea9c034db2"
+    },
+    {
+      "path": "src/rules/settlement/death_frame.gd",
+      "bytes": 7850,
+      "sha256": "a0c0c31138a8651c558ae1da5b40af5dabd6bfa3c1182d836860d886f0434317"
+    },
+    {
+      "path": "src/rules/settlement/decision_result.gd",
+      "bytes": 3260,
+      "sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96"
+    },
+    {
+      "path": "src/rules/settlement/delayed_trick_frame.gd",
+      "bytes": 6702,
+      "sha256": "58821255c365b5e80a2992bfb95eea08cb9c70f4533b94a28181a8bbe734fe66"
+    },
+    {
+      "path": "src/rules/settlement/dying_frame.gd",
+      "bytes": 15640,
+      "sha256": "c0e6df287c4d421f059cc726d0fb62edae423a5f61e544345ee60724a43fcd2e"
+    },
+    {
+      "path": "src/rules/settlement/effect_choice_frame.gd",
+      "bytes": 5015,
+      "sha256": "4042126c26fb10bb7230c16feed432c68a4ef3afefd1db7dce3710ad3fdff6e9"
+    },
+    {
+      "path": "src/rules/settlement/effect_frame.gd",
+      "bytes": 3626,
+      "sha256": "c63b4219fdc1efe9a0c1951f9e68fdbd4a42a6476f91a680b6cb689255261657"
+    },
+    {
+      "path": "src/rules/settlement/effect_scope.gd",
+      "bytes": 4940,
+      "sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e"
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "bytes": 11075,
+      "sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a"
+    },
+    {
+      "path": "src/rules/settlement/judgment_frame.gd",
+      "bytes": 16030,
+      "sha256": "43410548686b991574047bd6813ef9c04bffcc926ac173c252bf80dea94de128"
+    },
+    {
+      "path": "src/rules/settlement/multi_effect_frame.gd",
+      "bytes": 7563,
+      "sha256": "1d5c51036d9c3e0452a864fbeafec8f7839074d5c2de0b15e223c668d1458d8d"
+    },
+    {
+      "path": "src/rules/settlement/nullify_frame.gd",
+      "bytes": 16487,
+      "sha256": "5df18318589ad2368468e66148208ba08439d9b9773da2cf495ebc6448537c6f"
+    },
+    {
+      "path": "src/rules/settlement/pin_dian_frame.gd",
+      "bytes": 17363,
+      "sha256": "3ac983a42061fbf63559fa7953eb6943660463f210339630e5577c82b9d31b87"
+    },
+    {
+      "path": "src/rules/settlement/recast_frame.gd",
+      "bytes": 4378,
+      "sha256": "784ea299122bbb1ae7c7b658dc016e369b7fcc2d822c6f4eda6c975326c2070a"
+    },
+    {
+      "path": "src/rules/settlement/resolution_frame.gd",
+      "bytes": 5792,
+      "sha256": "24eefb1c2235d0672e41970394f66187e88e2caf35631ce6f4ad868400b5d93b"
+    },
+    {
+      "path": "src/rules/settlement/settlement_stack.gd",
+      "bytes": 2984,
+      "sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36"
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "bytes": 33811,
+      "sha256": "96d95e82b57a44dabdcdd5264e090a9ce40a95880f5b4aebf36c4422429407e8"
+    },
+    {
+      "path": "src/rules/settlement/step_result.gd",
+      "bytes": 1758,
+      "sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839"
+    },
+    {
+      "path": "src/rules/settlement/trick_frame.gd",
+      "bytes": 29051,
+      "sha256": "22ea8ccee206f932f3a372bb0e4c7faec3e3ea1ab4659da2bf3ec65fa48fba95"
+    },
+    {
+      "path": "src/rules/settlement/vision_frame.gd",
+      "bytes": 7775,
+      "sha256": "27e7aa559292d8ab4121c6c32dc48088b24b4c853684b1d746b793e16773329b"
+    },
+    {
+      "path": "src/rules/skills/skill_definition.gd",
+      "bytes": 7260,
+      "sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43"
+    },
+    {
+      "path": "src/rules/skills/skill_registry.gd",
+      "bytes": 10921,
+      "sha256": "92fa440e5a2deeae560407c78bd57cec6c2bc55e47c7dab6d567aa126983a833"
+    },
+    {
+      "path": "src/rules/state/game_session.gd",
+      "bytes": 18624,
+      "sha256": "c94839c2fa849c3c996b3330f401ad9235cc7f7e966cc8b1ceeda9b3f32807f9"
+    },
+    {
+      "path": "src/rules/state/game_state.gd",
+      "bytes": 7413,
+      "sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a"
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "bytes": 4572,
+      "sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0"
+    },
+    {
+      "path": "src/rules/state/session_bootstrap_result.gd",
+      "bytes": 1598,
+      "sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16"
+    },
+    {
+      "path": "src/rules/state/session_factory.gd",
+      "bytes": 10586,
+      "sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4"
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "bytes": 110075,
+      "sha256": "cd4b38871e243a82e863f34d761341e4de146e5c11c3047bb132b0cb0294ed25"
+    },
+    {
+      "path": "src/rules/state/session_snapshot.gd",
+      "bytes": 46158,
+      "sha256": "d5edcd9418e677f7ce4546d9b8ae68147658f6275882232edfbea047c26fb307"
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "bytes": 9347,
+      "sha256": "8e661e45f3907194261b1cf1c5d05b5bb94d7e2b01999aef1b1a4015c4d3ab68"
+    },
+    {
+      "path": "src/rules/state/transient_pool.gd",
+      "bytes": 4370,
+      "sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f"
+    },
+    {
+      "path": "src/rules/state/turn_state.gd",
+      "bytes": 1706,
+      "sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442"
+    },
+    {
+      "path": "src/rules/turns/discard_frame.gd",
+      "bytes": 7583,
+      "sha256": "27176c193d289d92eae8d5a48ecb6f5dc42ba647ad3de96fccb4f40f199000a3"
+    },
+    {
+      "path": "src/rules/turns/phase_frame.gd",
+      "bytes": 8128,
+      "sha256": "d25cf18baa7e4d598b8c2b02b05c864c58b7b48bef097a696f4a77db001504f4"
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "bytes": 10446,
+      "sha256": "773095ecd2024f383fb36ea5712a4eaa1413258bef54273e1689bb41bf653681"
+    },
+    {
+      "path": "src/rules/turns/turn_frame.gd",
+      "bytes": 11158,
+      "sha256": "4030917b251498e8117e36a3ef63dc3fadb77b1c66505535fe51497381afc633"
+    },
+    {
+      "path": "src/rules/victory/classic_identity_victory.gd",
+      "bytes": 8270,
+      "sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848"
+    },
+    {
+      "path": "src/rules/victory/victory_result.gd",
+      "bytes": 1719,
+      "sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d"
+    },
+    {
+      "path": "src/rules/zones/draw_result.gd",
+      "bytes": 1120,
+      "sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206"
+    },
+    {
+      "path": "src/rules/zones/zone_ids.gd",
+      "bytes": 1805,
+      "sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022"
+    },
+    {
+      "path": "src/rules/zones/zone_move_plan.gd",
+      "bytes": 2022,
+      "sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5"
+    },
+    {
+      "path": "src/rules/zones/zone_move_request.gd",
+      "bytes": 3097,
+      "sha256": "2db7759b8f62c0ae59a5bbd319499e7273fd7bc36d632ace041f6107a2f1cf9f"
+    },
+    {
+      "path": "src/rules/zones/zone_move_result.gd",
+      "bytes": 2455,
+      "sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3"
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "bytes": 28735,
+      "sha256": "c3928fa579b67c92d8541a88b52e89735c0cad26d43edb33fda47be42a6e0e3f"
+    },
+    {
+      "path": "src/rules/zones/zone_state.gd",
+      "bytes": 3069,
+      "sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3"
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "bytes": 2797,
+      "sha256": "a8c729b4cef0136d887590016490621055c45500d8006830ff62262c9b41f261"
+    },
+    {
+      "path": "tests/fixtures/deck_expectation_from_a.json",
+      "bytes": 6282,
+      "sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f"
+    },
+    {
+      "path": "tests/fixtures/f1_fixture.gd",
+      "bytes": 3465,
+      "sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5"
+    },
+    {
+      "path": "tests/fixtures/f2_fixture.gd",
+      "bytes": 12688,
+      "sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d"
+    },
+    {
+      "path": "tests/fixtures/f3_fixture.gd",
+      "bytes": 42724,
+      "sha256": "ed55d7bf6370926e57fd7a1fba8b5c8e9a5ba4976f8d8e7044f4a942d5d327fe"
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_scheduler_stage.gd",
+      "bytes": 14317,
+      "sha256": "af9e25a3d2ff84e4a226b816c479d10541101da4926fe0a3f252f787bcd0661a"
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_stage.gd",
+      "bytes": 6357,
+      "sha256": "20d05a947d5801965d91761b820019c1505f844b442133da6165441007b3a708"
+    },
+    {
+      "path": "tests/fixtures/f4a_fixture.gd",
+      "bytes": 7341,
+      "sha256": "690e4a8ebaa0fcbce0f54a3ddf4a3a1a439708870e4d98f14fc74010cb517068"
+    },
+    {
+      "path": "tests/fixtures/treasure_test_cards.json",
+      "bytes": 3317,
+      "sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f"
+    },
+    {
+      "path": "tests/framework/test_context.gd",
+      "bytes": 8123,
+      "sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d"
+    },
+    {
+      "path": "tests/unit/test_card_model.gd",
+      "bytes": 7620,
+      "sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2"
+    },
+    {
+      "path": "tests/unit/test_content_validator.gd",
+      "bytes": 11748,
+      "sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3"
+    },
+    {
+      "path": "tests/unit/test_deck_flow.gd",
+      "bytes": 10280,
+      "sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf"
+    },
+    {
+      "path": "tests/unit/test_determinism.gd",
+      "bytes": 4839,
+      "sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577"
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "bytes": 34326,
+      "sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be"
+    },
+    {
+      "path": "tests/unit/test_f2_damage_dying.gd",
+      "bytes": 14750,
+      "sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac"
+    },
+    {
+      "path": "tests/unit/test_f2_death_victory.gd",
+      "bytes": 17261,
+      "sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a"
+    },
+    {
+      "path": "tests/unit/test_f2_resolution.gd",
+      "bytes": 34918,
+      "sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323"
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "bytes": 17381,
+      "sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd"
+    },
+    {
+      "path": "tests/unit/test_f3_basic_cards.gd",
+      "bytes": 24306,
+      "sha256": "9f1127343d671c3cfae9bdda779fd281b7300f90a0bd8828aa9a9a3d5bd2ecd3"
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "bytes": 54847,
+      "sha256": "7930bcb54999deef74f84e8ed3c1c1bf041526e022d1729c6b8fc6470fad6f7e"
+    },
+    {
+      "path": "tests/unit/test_f3_resolution.gd",
+      "bytes": 42109,
+      "sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a"
+    },
+    {
+      "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+      "bytes": 31971,
+      "sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4"
+    },
+    {
+      "path": "tests/unit/test_f3_tricks.gd",
+      "bytes": 49614,
+      "sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3"
+    },
+    {
+      "path": "tests/unit/test_f4a_chain_conduction.gd",
+      "bytes": 124877,
+      "sha256": "3bf4a0c3530c5ac067efc978cd10e58e6660539c61d4e37bddc6671d06fc2881"
+    },
+    {
+      "path": "tests/unit/test_f4a_dual_sword.gd",
+      "bytes": 13201,
+      "sha256": "118d3482edaca4e448e227e57b1f3f7bbd6f890a4e0d3a221d018bebd5e7d3a7"
+    },
+    {
+      "path": "tests/unit/test_f4a_frame_codec.gd",
+      "bytes": 9067,
+      "sha256": "c21fe964f5a5dfd7526458373506fef4969f72f9c881c638eeae29ac6fc1caa9"
+    },
+    {
+      "path": "tests/unit/test_f4a_halberd_targets.gd",
+      "bytes": 27219,
+      "sha256": "b75e491dde3da02bcd1d113e57286b859fbeb18387546b91ff00fb5ed5a98610"
+    },
+    {
+      "path": "tests/unit/test_f4a_harvest_pool.gd",
+      "bytes": 24704,
+      "sha256": "ba6097b1c62c84a2b075414665307b2ad10cb1756d9c0e83a24e9f0e752bbf4a"
+    },
+    {
+      "path": "tests/unit/test_f4a_input_protocol.gd",
+      "bytes": 13068,
+      "sha256": "73736709ac599233e2a3e57c398fc55ab374f8216b35c0c3537e85fcebbe4cd7"
+    },
+    {
+      "path": "tests/unit/test_f4a_judgment_no_result.gd",
+      "bytes": 12226,
+      "sha256": "296e55096eff2be5cf78009667a7c80c5574b06bab00f6eb94770bc6adf702db"
+    },
+    {
+      "path": "tests/unit/test_invariants.gd",
+      "bytes": 5928,
+      "sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce"
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "bytes": 7635,
+      "sha256": "9127ba5d759320b4cf5d1b8a4e101f150864ce8206961f16f273a9003db5df39"
+    },
+    {
+      "path": "tests/unit/test_treasure_isolation.gd",
+      "bytes": 11881,
+      "sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351"
+    },
+    {
+      "path": "tests/unit/test_zone_move.gd",
+      "bytes": 13593,
+      "sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae"
+    },
+    {
+      "path": "tools/checks/check_gdscript_api.py",
+      "bytes": 10192,
+      "sha256": "dab38be37e3579dafd6e601cd2ad4af9e02166f6bb57c22b22aef28619dcd128"
+    },
+    {
+      "path": "tools/checks/lint_gdscript_structure.py",
+      "bytes": 4672,
+      "sha256": "dad27f7ddc4ee54af82539eb1cefabf4e581abc3eae1c4f4c2812da242d67c4e"
+    },
+    {
+      "path": "tools/checks/run_headless_check.ps1",
+      "bytes": 2836,
+      "sha256": "99b8737d8eb184e42e9dcc569d84c461f3c5f87123e6c3006d78ce662f00717a"
+    },
+    {
+      "path": "tools/checks/verify_deck_data.py",
+      "bytes": 20792,
+      "sha256": "e8b00552ced03bea89fc3f7b904555f8775e43df0b61eb9da84e29e743e1fc91"
+    },
+    {
+      "path": "tools/headless/run_deck_check.gd",
+      "bytes": 7215,
+      "sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb"
+    },
+    {
+      "path": "tools/headless/run_f1_tests.gd",
+      "bytes": 3906,
+      "sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c"
+    },
+    {
+      "path": "tools/headless/run_f2_tests.gd",
+      "bytes": 4825,
+      "sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b"
+    },
+    {
+      "path": "tools/headless/run_f3_tests.gd",
+      "bytes": 5707,
+      "sha256": "5e278a30cd54ca775aa8b66535d65830ecbcb747ae576a7ec8ea52a47f645fea"
+    },
+    {
+      "path": "tools/headless/run_f4a_tests.gd",
+      "bytes": 5941,
+      "sha256": "75c026951c216ddaa45be67e02ec95efae8a2646a2fee9913e99612ab88a0c00"
+    }
+  ],
+  "changed_files": [
+    "src/rules/state/session_snapshot.gd",
+    "tests/unit/test_f4a_chain_conduction.gd"
+  ],
+  "unchanged_files": 118,
+  "protected_gpt_evidence": [
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/probe_fixed_context.gd",
+      "sha256": "fb66d2eb09ec7e44402cdb4ba3a02f0a8108efe0e871fe931e098e65ee915661"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/probe_fix_verification_derived.gd",
+      "sha256": "3a4cc650e1b2d6139d631e158bbe6cc5e08f2112efc0fb0a15f0cce34a67d54e"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/probe_snapshot_validation_derived.gd",
+      "sha256": "3bed5dbccf1e710dd0387dc3c7ccde120ddf83eac18e27041e9f0304632b6fec"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/execution-results.json",
+      "sha256": "60d31cd26d9b42527bb9449fb622019b325e8c64f36f5cf5a23a3fce11737a47"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/expanded-probe-results.json",
+      "sha256": "2855a810e4828220cb1fc3d1df82687c19e04abfd31a8d06d8f710bcb86a6c69"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/fixed-context-results.json",
+      "sha256": "624ed86e413f9cb4edd535da6c15cb91d315713b787f19ddba667cb1f072b372"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/original-probe-results.json",
+      "sha256": "6fcefa61af33e8ecdf2bb5d57651f210c53c5753bf15f6a5506ee6944b234249"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-closeout/probe_snapshot_validation.gd",
+      "sha256": "934828eb1088c8a69e6f38ec6ed14430d6a9186a6298d6d4514d169b52ca2679"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-closeout/execution-results.json",
+      "sha256": "ed954079111fa5cf6810383648be42d1f528a2d5b887964d4f4fb493fa7fb4d9"
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-closeout/snapshot-probe-results.json",
+      "sha256": "617fc1a553fe74706478a74376f144b58d85a4680bce6fefc3eb4fa859435dcb"
+    }
+  ],
+  "unchanged_during_verification": true,
+  "protected_evidence_unchanged": true,
+  "gemini_q06_report_received": true,
+  "gemini_report_origin": "需求方于2026-10-02转交全文；GPT经明确授权整理归档",
+  "gemini_report_path": "Gemini交付/三国杀游戏创新与复刻_F4-A铁索传导固定上下文一致性补验报告_F-CODE-004-CHAIN-SUPP_v1.1.md",
+  "gemini_report_sha256": "6cf7e48c363504c3a5b02ca5aaac09eca1592591a0f88003a3f462f804480842",
+  "gemini_submitted_hash_checks": [
+    {
+      "path": "src/rules/state/session_snapshot.gd",
+      "reported_bytes": 46158,
+      "actual_bytes": 46158,
+      "reported_sha256": "d5edcd9418e677f7ce4546d9b8ae68147658f6275882232edfbea047c26fb307",
+      "actual_sha256": "d5edcd9418e677f7ce4546d9b8ae68147658f6275882232edfbea047c26fb307",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_chain_conduction.gd",
+      "reported_bytes": 124877,
+      "actual_bytes": 124877,
+      "reported_sha256": "3bf4a0c3530c5ac067efc978cd10e58e6660539c61d4e37bddc6671d06fc2881",
+      "actual_sha256": "3bf4a0c3530c5ac067efc978cd10e58e6660539c61d4e37bddc6671d06fc2881",
+      "match": true
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "reported_bytes": null,
+      "actual_bytes": 2797,
+      "reported_sha256": "a8c729b4cef0136d887590016490621055c45500d8006830ff62262c9b41f261",
+      "actual_sha256": "a8c729b4cef0136d887590016490621055c45500d8006830ff62262c9b41f261",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/chain_conduction_frame.gd",
+      "reported_bytes": null,
+      "actual_bytes": 25864,
+      "reported_sha256": "a6b5579cf981075a0f8e245cba4b7b27ddfe44e061fa094ab51bdaa506cb7a5c",
+      "actual_sha256": "a6b5579cf981075a0f8e245cba4b7b27ddfe44e061fa094ab51bdaa506cb7a5c",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "reported_bytes": null,
+      "actual_bytes": 11075,
+      "reported_sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+      "actual_sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+      "match": true
+    },
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F4-A铁索传导快照校验补验报告_F-CODE-004-CHAIN-SUPP_v1.0.md",
+      "reported_bytes": null,
+      "actual_bytes": 29257,
+      "reported_sha256": "2114966b1fddd4e00fc77d9b9527dc15f265810db3bb8961994336f68503687f",
+      "actual_sha256": "2114966b1fddd4e00fc77d9b9527dc15f265810db3bb8961994336f68503687f",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/probe_fixed_context.gd",
+      "reported_bytes": null,
+      "actual_bytes": 3708,
+      "reported_sha256": "fb66d2eb09ec7e44402cdb4ba3a02f0a8108efe0e871fe931e098e65ee915661",
+      "actual_sha256": "fb66d2eb09ec7e44402cdb4ba3a02f0a8108efe0e871fe931e098e65ee915661",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/fixed-context-results.json",
+      "reported_bytes": null,
+      "actual_bytes": 50890,
+      "reported_sha256": "624ed86e413f9cb4edd535da6c15cb91d315713b787f19ddba667cb1f072b372",
+      "actual_sha256": "624ed86e413f9cb4edd535da6c15cb91d315713b787f19ddba667cb1f072b372",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/fixed-context-execution.json",
+      "reported_bytes": null,
+      "actual_bytes": 267,
+      "reported_sha256": "a51f0ed3a0a43adfc080e7ffc26667bc4bf2d3e0647dbe7f6b01eb14888496c9",
+      "actual_sha256": "a51f0ed3a0a43adfc080e7ffc26667bc4bf2d3e0647dbe7f6b01eb14888496c9",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/execution-results.json",
+      "reported_bytes": null,
+      "actual_bytes": 4470,
+      "reported_sha256": "60d31cd26d9b42527bb9449fb622019b325e8c64f36f5cf5a23a3fce11737a47",
+      "actual_sha256": "60d31cd26d9b42527bb9449fb622019b325e8c64f36f5cf5a23a3fce11737a47",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/original-probe-results.json",
+      "reported_bytes": null,
+      "actual_bytes": 3440,
+      "reported_sha256": "6fcefa61af33e8ecdf2bb5d57651f210c53c5753bf15f6a5506ee6944b234249",
+      "actual_sha256": "6fcefa61af33e8ecdf2bb5d57651f210c53c5753bf15f6a5506ee6944b234249",
+      "match": true
+    },
+    {
+      "path": ".tools/gpt-f4a-chain-fix-closeout/expanded-probe-results.json",
+      "reported_bytes": null,
+      "actual_bytes": 6826,
+      "reported_sha256": "2855a810e4828220cb1fc3d1df82687c19e04abfd31a8d06d8f710bcb86a6c69",
+      "actual_sha256": "2855a810e4828220cb1fc3d1df82687c19e04abfd31a8d06d8f710bcb86a6c69",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_铁索传导快照定向修复交接_v1.1.md",
+      "reported_bytes": 4555,
+      "actual_bytes": 4555,
+      "reported_sha256": "6e0bef7747410ca7ed437f774dc83746f314a082aa1cef051077395748ea0bf5",
+      "actual_sha256": "6e0bef7747410ca7ed437f774dc83746f314a082aa1cef051077395748ea0bf5",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F4-A铁索快照修复复验接收与二次分流_v1.0.md",
+      "reported_bytes": 10081,
+      "actual_bytes": 10081,
+      "reported_sha256": "d533122c577cc84cf94466f9ba84c6e2189bd9c083f092366f215a67d2edea20",
+      "actual_sha256": "d533122c577cc84cf94466f9ba84c6e2189bd9c083f092366f215a67d2edea20",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_技术架构设计_B_v1.3.3.md",
+      "reported_bytes": 71361,
+      "actual_bytes": 71361,
+      "reported_sha256": "f273764b8ace4d167f4326a45b7e06c43c75b1cc8e851ee7e0939b372318377f",
+      "actual_sha256": "f273764b8ace4d167f4326a45b7e06c43c75b1cc8e851ee7e0939b372318377f",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.18.md",
+      "reported_bytes": 64491,
+      "actual_bytes": 64491,
+      "reported_sha256": "4fa89b3fef13351a7c07aeba49c911cc56c25f5e7c1f22bad3538f9d6834ad0c",
+      "actual_sha256": "4fa89b3fef13351a7c07aeba49c911cc56c25f5e7c1f22bad3538f9d6834ad0c",
+      "match": true
+    },
+    {
+      "path": "GPT交付/F4-A_铁索快照修复后核查工程指纹_2026-10-01.json",
+      "reported_bytes": 26576,
+      "actual_bytes": 26576,
+      "reported_sha256": "8575743b53aa48a908434534b45067948b46e9b88edccd9c313a5fbbddb88125",
+      "actual_sha256": "8575743b53aa48a908434534b45067948b46e9b88edccd9c313a5fbbddb88125",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F4-A_铁索传导固定上下文一致性补修汇总_v1.0.md",
+      "reported_bytes": 28369,
+      "actual_bytes": 28369,
+      "reported_sha256": "d1f6079a133269923e101cf1da7bcf61f7cfd90103cc640fd334e081eaed7f70",
+      "actual_sha256": "d1f6079a133269923e101cf1da7bcf61f7cfd90103cc640fd334e081eaed7f70",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F4-A_交付报告_v1.0.md",
+      "reported_bytes": 43750,
+      "actual_bytes": 43750,
+      "reported_sha256": "a6e0807f0868a7c02daf544d0262ea7462cdcba4584c7b910f4cece98b177e33",
+      "actual_sha256": "a6e0807f0868a7c02daf544d0262ea7462cdcba4584c7b910f4cece98b177e33",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F4-A_实施记录.md",
+      "reported_bytes": 39345,
+      "actual_bytes": 39345,
+      "reported_sha256": "5e5576bb43dcd6f48f8864e130dc7a1847193fa60703af096bb9be1bfc025c72",
+      "actual_sha256": "5e5576bb43dcd6f48f8864e130dc7a1847193fa60703af096bb9be1bfc025c72",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F4-A_证据_测试结果.md",
+      "reported_bytes": 46800,
+      "actual_bytes": 46800,
+      "reported_sha256": "7fd6ba9a63cb98e7e6ed15354dcbbc1ee25299ed6d76d6054521aa7e1346a250",
+      "actual_sha256": "7fd6ba9a63cb98e7e6ed15354dcbbc1ee25299ed6d76d6054521aa7e1346a250",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F4-A_规格缺口清单.md",
+      "reported_bytes": 24374,
+      "actual_bytes": 24374,
+      "reported_sha256": "41b4ade47f62af050626d6ad1cc4ead61f6b31bfb3e611d41b635010611c8c59",
+      "actual_sha256": "41b4ade47f62af050626d6ad1cc4ead61f6b31bfb3e611d41b635010611c8c59",
+      "match": true
+    },
+    {
+      "path": ".tools/deepseek-f4a-q06-fix/probe_q06_fixed_context_derived.gd",
+      "reported_bytes": 4569,
+      "actual_bytes": 4569,
+      "reported_sha256": "9aa312bea5f0c226d3055a67b6997ebec4c7dc17ad2d57bc2e30d2b042659ded",
+      "actual_sha256": "9aa312bea5f0c226d3055a67b6997ebec4c7dc17ad2d57bc2e30d2b042659ded",
+      "match": true
+    },
+    {
+      "path": ".tools/deepseek-f4a-q06-fix/q06-fixed-context-derived.json",
+      "reported_bytes": 17865,
+      "actual_bytes": 17865,
+      "reported_sha256": "522e46d5da015ad38142ba74ee5c41dab2d9b2fec61215b54b0622a8592ccec2",
+      "actual_sha256": "522e46d5da015ad38142ba74ee5c41dab2d9b2fec61215b54b0622a8592ccec2",
+      "match": true
+    },
+    {
+      "path": ".tools/deepseek-f4a-q06-fix/round-changes.json",
+      "reported_bytes": 3009,
+      "actual_bytes": 3009,
+      "reported_sha256": "0fe14c06da544b2085ed754bb36412fd93fcaf5aef8709d40938f21a0d2dcfe5",
+      "actual_sha256": "0fe14c06da544b2085ed754bb36412fd93fcaf5aef8709d40938f21a0d2dcfe5",
+      "match": true
+    },
+    {
+      "path": ".tools/deepseek-f4a-q06-fix/verify_q06_fingerprint.py",
+      "reported_bytes": 5169,
+      "actual_bytes": 5169,
+      "reported_sha256": "949ef4ba41e09f0548f4008acc608efd4978320ea10897f29ae21a4bd4a27dae",
+      "actual_sha256": "949ef4ba41e09f0548f4008acc608efd4978320ea10897f29ae21a4bd4a27dae",
+      "match": true
+    }
+  ],
+  "received_documents_and_gpt_evidence": [
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F4-A铁索传导固定上下文一致性补验报告_F-CODE-004-CHAIN-SUPP_v1.1.md",
+      "bytes": 16693,
+      "sha256": "6cf7e48c363504c3a5b02ca5aaac09eca1592591a0f88003a3f462f804480842"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F4-A固定上下文补修汇总核对_v1.0.md",
+      "bytes": 7638,
+      "sha256": "43c8e32defcf41bed7de4d296193fb4cfbde7b214fd3c9c25e9b613becbb453b"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.19.md",
+      "bytes": 66629,
+      "sha256": "a971f0125072517783d6201a2639b66f4570551ee56a66854422bb8b54dcd093"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F4-A阶段验收单_v0.5.md",
+      "bytes": 2478,
+      "sha256": "465031adb608d25d5d18b2d011937b4178b33a7eed9a9aa94796955db5062f7b"
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "bytes": 25026,
+      "sha256": "c509cd166934e9a1b57bebce816223e8902b78b251298e255892d3fbe854704d"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/execution-results.json",
+      "bytes": 4440,
+      "sha256": "96f1512630f0564edf8e424d8ac99873a17c9a81c1afdee9010706c7c72111e4"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/expanded-probe-results.json",
+      "bytes": 7273,
+      "sha256": "d925c74311055d7a304da17ee3edecb4e4c3c1ebc36b8dabea104472cd1c2c73"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/fixed-context-results.json",
+      "bytes": 17865,
+      "sha256": "522e46d5da015ad38142ba74ee5c41dab2d9b2fec61215b54b0622a8592ccec2"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/gemini-submitted-hash-checks.json",
+      "bytes": 8958,
+      "sha256": "bb03ac1220549a128e52aafc5fd2911e4b943fb472b1939750dd60cf67fbfd82"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/original-probe-results.json",
+      "bytes": 3778,
+      "sha256": "926b1cb8c4034ad7bef2166ec7d949d7d96fc2085d569c1c294c954967e3c338"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/probe_fixed_context.gd",
+      "bytes": 3766,
+      "sha256": "58e392b80661806976d2a6d50d8462b820438edeaed30d7ce4042c90e9c98592"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/probe_fix_verification_derived.gd",
+      "bytes": 9070,
+      "sha256": "3a84606975718ab40325d8fa838880b32d3ee07f9aed7e2c57be9c1387acf11e"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/probe_snapshot_validation_derived.gd",
+      "bytes": 3129,
+      "sha256": "1d6cd06d269449565d96255979caeecbb9d14fb56280477aa4b944b83c4e7ff3"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/publish_receipt.py",
+      "bytes": 28487,
+      "sha256": "25634c3dff80829081a8e0725196bf326425f6f7bdb937e1f557c5de1135c190"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/receive_gemini_report.py",
+      "bytes": 4311,
+      "sha256": "d4eef6ec16dd8e6a6c29fb31a2851805521f3f444d60a8d8ee3bea3c0f8b452a"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/run_verification.py",
+      "bytes": 6464,
+      "sha256": "1570074ef464471b050f3e2ec0ed2c66d6dde51ac51098249f97423a04fe05d8"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f3-evidence.md",
+      "bytes": 20335,
+      "sha256": "a775bcd6ba9a3764a9c1b580d91d2a7bca4c54ee081d91e88fafe5aa90c9ffae"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f4a-evidence.md",
+      "bytes": 27477,
+      "sha256": "9b7df210709bc2d7d3266aa98bff6b487d2d362ec321593ad29b7c08c716654f"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/api-stdout.txt",
+      "bytes": 36,
+      "sha256": "a8a2b26b2bfc83e96409a2832ec2da70dc464ca8d5e4d4c65e88d36539b5d396"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/expanded-probe-stdout.txt",
+      "bytes": 97,
+      "sha256": "0397ab33aa2ea77d7af988cc137c252ea2eddd9b78ef5e6e0eb8b057557aedc8"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f3-stdout.txt",
+      "bytes": 698,
+      "sha256": "211de849bf8f50dde7e4092366cac6ecf7155072d33b9c116273310bdb55f30d"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f4a-stdout.txt",
+      "bytes": 818,
+      "sha256": "7f1f25bee08f411a5ef9c33af03c83e59262c6555b03ca978ae5d53e6e2eba6a"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/fixed-context-stdout.txt",
+      "bytes": 11824,
+      "sha256": "6ac8f5e11ea75fbe2a4b67a43663a331ef4ebf647bec75bae6ab33c2c5721888"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/lint-stdout.txt",
+      "bytes": 35,
+      "sha256": "cd916a82e68fc31b0ec17f77582e89d3c001dd5f939dad94b091f221ab7bf8df"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/original-probe-stdout.txt",
+      "bytes": 2960,
+      "sha256": "067c5b1e73e4fb3521deddc5524411d1147b91f6e8a41b65ae746e86e0c42bd6"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/api-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/expanded-probe-stderr.txt",
+      "bytes": 498,
+      "sha256": "f8b4b8687e7ec72e5622a772e2c9271725f6b91e5e24a208f61b1b793db135bd"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f3-stderr.txt",
+      "bytes": 499,
+      "sha256": "1c758419ce90572127a5a5c598bccaf10be63b29a4d47f1491cd4f8ad042ada3"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/f4a-stderr.txt",
+      "bytes": 499,
+      "sha256": "24e80634b33ea2be7d26cb7153dd731cf5e304c02f26d8777398c2534c764130"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/fixed-context-stderr.txt",
+      "bytes": 498,
+      "sha256": "e6f151ce84c61dd8a9384e48d86225107a86970ec701a5fd3d0149313f6099f9"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/lint-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/gpt-f4a-q06-closeout/original-probe-stderr.txt",
+      "bytes": 498,
+      "sha256": "24db67e07a37d312516fb8c46033846c06ec69b5fe8397b738717708c49b7844"
+    }
+  ]
+}

@@ -119,6 +119,8 @@ static func place_in_hand(session: RefCounted, seat_id: int, card_ids: Array) ->
 
 ## 强制把指定实体牌移入某席位手牌（无论它当前在牌堆还是别人手里）。
 ## 仅供测试置景：开局洗牌会随机发牌，测试若要保证某人持有某张牌，必须能把它从当前区域取出。
+## p_keep_in_place 语义：牌已经在该席位手牌区时视为成功，不产生多余的移动事件
+## （重复调用幂等，便于确定性比对）。
 static func force_move_to_hand(session: RefCounted, seat_id: int, card_ids: Array) -> bool:
 	var player: RefCounted = session.store.player(seat_id)
 	if player == null:
@@ -130,6 +132,7 @@ static func force_move_to_hand(session: RefCounted, seat_id: int, card_ids: Arra
 			ok = false
 			continue
 		if instance.current_zone_id == player.hand_zone_id:
+			# 已在该席位手牌区：置景目标已满足，不重复移动（保证同种子同输入日志一致）。
 			continue
 		var move: RefCounted = session.zones.move_cards(
 			session.zones.make_request(

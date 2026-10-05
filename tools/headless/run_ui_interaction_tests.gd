@@ -1,0 +1,237 @@
+extends SceneTree
+const Screen = preload("res://src/presentation/ui/game_ui.gd")
+const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
+const UIModel = preload("res://src/presentation/ui/ui_session.gd")
+const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
+const Full = preload("res://src/rules/records/full_session_snapshot.gd")
+const Context = preload("res://tests/framework/test_context.gd")
+const UI = preload("res://src/presentation/ui/ui_words.gd")
+var ctx: RefCounted = Context.new()
+var answers: int = 0
+var play_count: int = 0
+var settings_before: String = ""
+var had_settings: bool = false
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 1 or FileAccess.file_exists(args[0] + "/results.md"):
+		quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(args[0]))
+	had_settings = FileAccess.file_exists(UIModel.SETTINGS_PATH)
+	if had_settings: settings_before = FileAccess.get_file_as_string(UIModel.SETTINGS_PATH)
+	ctx.begin_suite("UI-01 actual signals, secrecy, timing and complete games")
+	ctx.begin_test("pool sampling and public counter recycle semantics")
+	ctx.eq(Pool.all().size(), 12, "explicit developer pool")
+	var first := Pool.shuffled(20261004)
+	ctx.eq(first, Pool.shuffled(20261004), "UI sampling reproducible")
+	ctx.check(first != Pool.shuffled(20261005), "different UI stream")
+	var unique := {}
+	for hero in first: unique[hero.hero_id] = true
+	ctx.eq(unique.size(), 12, "without replacement")
+	var tracker := Tracker.new()
+	var public := {"discard_pile": [], "main_deck_count": 140, "discard_pile_count": 0}
+	ctx.eq(tracker.counter(public).total, 160, "includes dealt hand cards")
+	ctx.eq(tracker.counter(public).suits, [40, 40, 40, 40], "main deck static suits")
+	public.discard_pile = [tracker.cards[1], tracker.cards[43]]
+	ctx.eq(tracker.counter(public).total, 158, "subtract current discard by original IDs")
+	public.discard_pile = [tracker.cards[1]]
+	ctx.eq(tracker.counter(public).total, 159, "recycled card returns to count without history leakage")
+	public.discard_pile.clear()
+	ctx.eq(tracker.counter(public).total, 160, "empty discard after shuffle resets counter")
+	ctx.end_test()
+	for seats in [5, 8]:
+		ctx.begin_test("%d seats lobby, selection, actual controls, full game" % seats)
+		var table := Screen.new()
+		root.add_child(table)
+		table.qa_pause = true
+		table.model.slot = args[0] + "/slot%d.json" % seats
+		table.model.set_speed(3, false)
+		ctx.eq(table.page, "lobby", "default is lobby")
+		ctx.check(table.model.runner == null, "no game before selection")
+		ctx.check(_press(table.page_root, UI.text("pool")), "pool entry real signal")
+		ctx.eq(table.page, "pool", "pool page")
+		ctx.check(_press(table.page_root, ""), "hero detail tile signal")
+		ctx.check(table.modal_root.visible and table.modal_kind == "hero", "detail window shown")
+		table._close_modal()
+		ctx.check(_press(table.page_root, UI.text("back")), "back from pool")
+		table.setup_seed = 3 if seats == 5 else 2
+		var mode_title := UI.text("five") if seats == 5 else UI.text("eight")
+		ctx.check(_press_prefix(table.page_root, mode_title), "mode entry signal")
+		ctx.eq(table.page, "select", "mandatory transition")
+		ctx.eq(table.model.candidates.size(), 5, "exact five candidates")
+		ctx.check(table.model.runner == null, "no advance before confirmation")
+		ctx.check(table.confirm_hero_button.disabled, "unselected confirm disabled")
+		var identity: String = table.model.opening.identity
+		ctx.check(not table.model.choose_hero("invalid"), "unknown hero rejected")
+		var chosen: String = table.model.candidates[2].hero_id
+		table.hero_buttons[chosen].pressed.emit()
+		ctx.check(not table.confirm_hero_button.disabled, "selection enables confirm")
+		ctx.check(_press(table.page_root, UI.text("confirm_hero")), "confirm real signal")
+		ctx.eq(table.page, "table", "selected hero enters table")
+		ctx.eq(table.obs.players[0].hero_id, chosen, "selected hero applied through factory")
+		ctx.eq(table.obs.players[0].identity_id, identity, "preview identity preserved")
+		for player in table.obs.players:
+			ctx.check(not player.has("hand_card_ids") and not player.has("hand"), "opponent hand excluded")
+			if player.seat_id != 1 and not player.is_lord: ctx.eq(player.identity_id, "", "opponent identity hidden")
+		ctx.check(_press(table.top_root, UI.text("settings")), "settings entry")
+		var before := Full.summaries(table.model.runner.session)
+		var slider: HSlider = table.modal_content.get_node("AISpeed")
+		ctx.eq(slider.value, 3.0, "default medium")
+		slider.value = 5
+		ctx.eq(table.model.delay_ms, 350, "slider applies fast")
+		for controller in table.model.runner.registry.controllers.values():
+			if controller is AI: ctx.eq(controller.think_delay_ms, 350, "every AI updated")
+		table._process(1.0)
+		ctx.eq(Full.summaries(table.model.runner.session), before, "modal blocks progression")
+		ctx.check(_press(table.modal_content, UI.text("match")), "extensible match tab")
+		ctx.check(is_instance_valid(table.seed_input), "seed control present")
+		table._close_modal()
+		ctx.check(_press(table.top_root, UI.text("tracker")), "counter entry")
+		ctx.eq(table._counter_labels.size(), 6, "total, four suits, deck counts")
+		ctx.eq(table.tracker.counter(table.obs).total, 160, "dealt cards included")
+		table._close_modal()
+		# Full signal integration uses zero waits; timing tested separately below.
+		table.model.delay_ms = 0
+		table.model.runner.set_presentation_delay(0)
+		var finished := false
+		var saw_card := false
+		for tick in range(12000):
+			if table.model.human_waiting():
+				table._refresh(true)
+				var observation: Dictionary = table.model.view()
+				var choice: Dictionary = AI.new().choose(observation, observation.pending_request)
+				ctx.check(choice.get("ok", false), "legal visible human draft exists")
+				if not choice.get("ok", false): break
+				var payload: Dictionary = choice.payload
+				ctx.check(_stage(table, payload, observation.pending_request), "actual choice signals")
+				var seq: int = table.model.runner.session.state.input_seq
+				var passing: bool = payload.get("pass", false) or payload.get("action_kind", "") == "pass"
+				var title: String = UI.text("end_phase") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("pass")
+				if not passing: title = UI.text("play") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("respond")
+				ctx.check(_press(table.action_root, title), "hand-above command signal")
+				ctx.eq(table.model.runner.session.state.input_seq, seq + 1, "one accepted input per signal")
+				answers += 1
+			else:
+				ctx.check(table.model.step().get("ok", false), "AI wrapper continues")
+			table._refresh()
+			table._sync_plays()
+			while not table.play_queue.is_empty():
+				var play: Dictionary = table.play_queue.pop_front()
+				table._show_play(play)
+				ctx.check(table.recent_cards.size() <= 3, "three-card maximum")
+				ctx.eq(table.recent_cards[-1].face.card_id, play.face.card_id, "actual public played card displayed")
+				ctx.check(not table.obs.own_hand_card_ids.has(play.face.card_id) or play.seat != 1, "own played card leaves hand")
+				play_count += 1
+				saw_card = true
+			var counter: Dictionary = table.tracker.counter(table.obs)
+			ctx.eq(counter.total, 160 - table.obs.discard_pile.size(), "actual discard counter throughout game")
+			ctx.eq(counter.total, counter.suits.reduce(func(a: int, b: int): return a + b, 0), "suit counts sum to total")
+			if table.obs.victory.get("finished", false):
+				finished = true
+				break
+			if tick % 100 == 0: await process_frame
+		ctx.check(finished and saw_card, "complete real GUI game with card effects")
+		ctx.eq(table.recent_cards.size(), 3, "last three persist")
+		var summaries := Full.summaries(table.model.runner.session)
+		ctx.check(_press(table.top_root, Words_text("prototype.008")), "save signal")
+		ctx.check(_press(table.top_root, Words_text("prototype.009")), "load signal")
+		ctx.eq(Full.summaries(table.model.runner.session), summaries, "load preserves three rule summaries")
+		ctx.check(table.recent_cards.is_empty(), "load clears stale visual cards")
+		table._clear_draft()
+		table.draft = {"action_kind": "invalid"}
+		table.selected_card = 1
+		table._refresh(true)
+		ctx.check(_press(table.action_root, UI.text("cancel")), "cancel real signal")
+		ctx.check(table.draft.is_empty() and table.selected_card == -1, "cancel clears only UI draft")
+		ctx.eq(Full.summaries(table.model.runner.session), summaries, "cancel has no rule changes")
+		ctx.check(_press(table.top_root, UI.text("back")), "return lobby signal")
+		ctx.check(table.model.runner == null and table.page == "lobby", "table released and lobby restored")
+		root.remove_child(table)
+		table.queue_free()
+		await process_frame
+		ctx.end_test()
+	ctx.begin_test("AI nonblocking wait and changing current speed")
+	var timing := UIModel.new()
+	timing.set_speed(3, false)
+	timing.prepare(3, 5, "normal")
+	timing.choose_hero(timing.candidates[0].hero_id)
+	timing.confirm_hero()
+	timing.toggle_autoplay()
+	var waited := false
+	for tick in range(20):
+		var answer: Dictionary = timing.step()
+		if answer.get("waiting", false):
+			waited = true
+			break
+	ctx.check(waited, "AI starts a real timed wait")
+	var seq: int = timing.runner.session.state.input_seq
+	ctx.check(timing.step().get("waiting", false), "immediate repeat stays nonblocking waiting")
+	ctx.eq(timing.runner.session.state.input_seq, seq, "no input during wait")
+	timing.set_speed(5, false)
+	ctx.check(timing.step().get("waiting", false), "speed change respects new wait")
+	var deadline := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < deadline: await process_frame
+	ctx.check(timing.step().get("ok", false), "decision after actual elapsed fast delay")
+	ctx.eq(timing.runner.session.state.input_seq, seq + 1, "one AI input only after delay")
+	timing.close()
+	ctx.end_test()
+	if had_settings:
+		var setting_file := FileAccess.open(UIModel.SETTINGS_PATH, FileAccess.WRITE)
+		setting_file.store_string(settings_before)
+	else: DirAccess.remove_absolute(ProjectSettings.globalize_path(UIModel.SETTINGS_PATH))
+	var file := FileAccess.open(args[0] + "/results.md", FileAccess.WRITE)
+	file.store_string(ctx.to_markdown("UI-01 真实控件与整局自验", "A-UI / B-UI / C-UI / D-UI v1.0", "run_ui_interaction_tests.gd"))
+	file.close()
+	for line in ctx.summary_lines(): print(line)
+	for line in ctx.failure_lines(): print(line)
+	print("HUMAN_ANSWERS=%d PUBLIC_CARD_EFFECTS=%d" % [answers, play_count])
+	quit(0 if ctx.all_passed() else 1)
+
+func Words_text(key: String) -> String:
+	return preload("res://src/presentation/prototype/prototype_words.gd").text(key)
+
+func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
+	if payload.get("pass", false) or payload.get("action_kind", "") == "pass": return true
+	match request.kind_token:
+		"CHOOSE_ACTION":
+			for action in request.actions:
+				var matched: bool = payload.get("action_kind") == action.name
+				for key in ["card_id", "targets", "effect_scope_id", "forced_slash_target_seat_id"]:
+					if action.has(key) and payload.get(key) != action[key]: matched = false
+				if not matched: continue
+				if not _press(table.choices_root, table._action_text(action)): return false
+				for card in payload.get("card_ids", []):
+					if not _press(table.hand_root, table._card_text(card).replace(" ", "\n\n")): return false
+				return true
+			return false
+		"CHOOSE_CARDS":
+			for card in payload.get("card_ids", []):
+				if not _press(table.choices_root, table._card_text(card)): return false
+		"CHOOSE_TARGETS":
+			for seat in payload.targets:
+				if not _press(table.choices_root, Words_text("prototype.086") % table._seat_number(int(seat))): return false
+		_:
+			if not _press(table.choices_root, table._option_text(payload.get("option"))): return false
+			if payload.has("rank"): table.draft["rank"] = payload.rank
+	return true
+
+func _press(node: Node, label: String) -> bool:
+	if node is Button and node.text == label and not node.disabled:
+		node.pressed.emit()
+		return true
+	for child in node.get_children():
+		if _press(child, label): return true
+	return false
+
+func _press_prefix(node: Node, label: String) -> bool:
+	if node is Button and node.text.begins_with(label) and not node.disabled:
+		node.pressed.emit()
+		return true
+	for child in node.get_children():
+		if _press_prefix(child, label): return true
+	return false

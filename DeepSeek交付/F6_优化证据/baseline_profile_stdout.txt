@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+F6 profile seats=5 level=easy seed=650000 us=1395064
+F6 profile seats=5 level=normal seed=650000 us=3037969
+F6 profile seats=5 level=hard seed=650000 us=2654013
+F6 profile seats=8 level=easy seed=950000 us=6758345
+F6 profile seats=8 level=normal seed=950000 us=5414912
+F6 profile seats=8 level=hard seed=950000 us=10353440

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+套件数：1，用例数：7，断言数：90
+通过用例：6，失败用例：1，失败断言：2
+运行期错误：0
+[test_f6_uniform_ai / 5 seats uniform repeat real pending save continuation replay and tamper] complete game { "ok": false, "error": "RULE_REJECTED", "message": "选项不在合法候选内：pass" }
+[test_f6_uniform_ai / 5 seats uniform repeat real pending save continuation replay and tamper] no illegal input（期望 []，实际 [{ "seat_id": 4, "error": "RULE_REJECTED", "message": "选项不在合法候选内：pass" }]）

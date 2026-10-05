@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+套件数：1，用例数：2，断言数：244
+通过用例：0，失败用例：2，失败断言：2
+运行期错误：0
+[target_choice_controls / 5 人非主公真人：实际鼠标选择四种牌的每个合法目标、切换、取消及确认] 真实控件可用
+[target_choice_controls / 8 人非主公真人：实际鼠标选择四种牌的每个合法目标、切换、取消及确认] 真实控件可用

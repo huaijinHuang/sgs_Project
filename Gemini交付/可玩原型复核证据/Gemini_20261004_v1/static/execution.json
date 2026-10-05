@@ -1,0 +1,14 @@
+[
+  {
+    "name": "lint_gdscript_structure",
+    "exit": 0,
+    "stdout": "FILES=171 LINES=40446 PROBLEMS=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "check_gdscript_api",
+    "exit": 0,
+    "stdout": "FILES=171 PRELOADS=561 PROBLEMS=0\n",
+    "stderr": ""
+  }
+]

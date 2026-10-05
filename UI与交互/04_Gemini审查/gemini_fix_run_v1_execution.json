@@ -1,0 +1,19 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_ui_layout_fix.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/04_Gemini\u5ba1\u67e5/gemini_fix_run_v1"
+  ],
+  "elapsed_seconds": 0.027991800103336573,
+  "exit": 3221225794,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [],
+  "engine_error_lines": []
+}

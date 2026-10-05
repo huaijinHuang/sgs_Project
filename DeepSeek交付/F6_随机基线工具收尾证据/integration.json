@@ -1,0 +1,16 @@
+[
+  {
+    "form": "legacy",
+    "exit": 0,
+    "stdout": "Exact RNG rows: 260\n",
+    "same_260_exact_states_and_source_hashes": true,
+    "repeat_overwrite_rejected": true
+  },
+  {
+    "form": "decimal",
+    "exit": 0,
+    "stdout": "Exact RNG rows: 260\n",
+    "same_260_exact_states_and_source_hashes": true,
+    "repeat_overwrite_rejected": true
+  }
+]

@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+F4-B lifecycle: baseline_objects=1611 object_delta=0 baseline_bytes=37923635 samples=[{ "cycle": 1, "objects": 1611.0, "memory_bytes": 38188291 }, { "cycle": 2, "objects": 1611.0, "memory_bytes": 38180191 }, { "cycle": 3, "objects": 1611.0, "memory_bytes": 38184267 }, { "cycle": 4, "objects": 1611.0, "memory_bytes": 38187435 }, { "cycle": 5, "objects": 1611.0, "memory_bytes": 38228299 }, { "cycle": 6, "objects": 1611.0, "memory_bytes": 38185631 }, { "cycle": 7, "objects": 1611.0, "memory_bytes": 38180263 }, { "cycle": 8, "objects": 1611.0, "memory_bytes": 38192727 }, { "cycle": 9, "objects": 1611.0, "memory_bytes": 38193403 }, { "cycle": 10, "objects": 1611.0, "memory_bytes": 38191215 }, { "cycle": 11, "objects": 1611.0, "memory_bytes": 38188779 }, { "cycle": 12, "objects": 1611.0, "memory_bytes": 38183339 }, { "cycle": 13, "objects": 1611.0, "memory_bytes": 38186991 }, { "cycle": 14, "objects": 1611.0, "memory_bytes": 38196503 }, { "cycle": 15, "objects": 1611.0, "memory_bytes": 38185271 }, { "cycle": 16, "objects": 1611.0, "memory_bytes": 38185867 }, { "cycle": 17, "objects": 1611.0, "memory_bytes": 38189527 }, { "cycle": 18, "objects": 1611.0, "memory_bytes": 38193575 }, { "cycle": 19, "objects": 1611.0, "memory_bytes": 38199479 }, { "cycle": 20, "objects": 1611.0, "memory_bytes": 38194491 }]
+套件数：7，用例数：107，断言数：1479
+通过用例：100，失败用例：7，失败断言：32
+运行期错误：0
+[test_complete_action_targets / 5 人牌 21：完整多目标组合，最多 3 人] 所有合法单人及多目标组合恰好出现一次（期望 ["[2, 3, 4]", "[2, 3, 5]", "[2, 3]", "[2, 4, 5]", "[2, 4]", "[2, 5]", "[2]", "[3, 4, 5]", "[3, 4]", "[3, 5]", "[3]", "[4, 5]", "[4]", "[5]"]，实际 ["[2]", "[3]", "[4]", "[5]"]）
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 5 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人牌 21：完整多目标组合，最多 3 人] 所有合法单人及多目标组合恰好出现一次（期望 ["[2, 3, 4]", "[2, 3, 5]", "[2, 3, 6]", "[2, 3, 7]", "[2, 3, 8]", "[2, 3]", "[2, 4, 5]", "[2, 4, 6]", "[2, 4, 7]", "[2, 4, 8]", "[2, 4]", "[2, 5, 6]", "[2, 5, 7]", "[2, 5, 8]", "[2, 5]", "[2, 6, 7]", "[2, 6, 8]", "[2, 6]", "[2, 7, 8]", "[2, 7]", "[2, 8]", "[2]", "[3, 4, 5]", "[3, 4, 6]", "[3, 4, 7]", "[3, 4, 8]", "[3, 4]", "[3, 5, 6]", "[3, 5, 7]", "[3, 5, 8]", "[3, 5]", "[3, 6, 7]", "[3, 6, 8]", "[3, 6]", "[3, 7, 8]", "[3, 7]", "[3, 8]", "[3]", "[4, 5, 6]", "[4, 5, 7]", "[4, 5, 8]", "[4, 5]", "[4, 6, 7]", "[4, 6, 8]", "[4, 6]", "[4, 7, 8]", "[4, 7]", "[4, 8]", "[4]", "[5, 6, 7]", "[5, 6, 8]", "[5, 6]", "[5, 7, 8]", "[5, 7]", "[5, 8]", "[5]", "[6, 7, 8]", "[6, 7]", "[6, 8]", "[6]", "[7, 8]", "[7]", "[8]"]，实际 ["[2]", "[3]", "[4]", "[5]", "[6]", "[7]", "[8]"]）
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_complete_action_targets / 8 人借刀：全部被借刀者与辅助杀目标组合] 每个借刀组合可预览
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 对席位 2 使用借刀应被接受
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 命令生效后应询问被借刀者是否对已声明目标使用杀（P-007 变更 5 第 3 条）（期望 [2]，实际 []）
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 未使用杀应把其武器交给借刀使用者（期望 1，实际 0）
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 被借刀者的武器应进入借刀使用者手牌
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 武器实体应移动到借刀使用者手牌区（期望 zone:hand:1，实际 zone:equipment:2）
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 使用借刀应被接受
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 借刀命令的单一作用域应被标记为已抵消（P-007 变更 5 第 2 条）
+[test_f3_tricks / T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5）] 借刀的无懈窗口应从其使用者起问（P-007 变更 4 第 5 条）（期望 1，实际 -1）
+[test_f3_tricks / 规范：借刀命令下使用杀应走标准杀与闪响应（A 3.3 / P-007 变更 5）] 使用借刀应被接受
+[test_f3_tricks / 规范：借刀命令下使用杀应走标准杀与闪响应（A 3.3 / P-007 变更 5）] 应询问被借刀者是否使用杀（期望 [2]，实际 []）
+[test_f3_tricks / 规范：借刀命令下使用杀应走标准杀与闪响应（A 3.3 / P-007 变更 5）] 被借刀者使用杀后应产生标准杀结算帧（A 3.3 / P-007 变更 5 第 3 条）（期望 1，实际 0）
+[test_f3_tricks / 规范：借刀命令下使用杀应走标准杀与闪响应（A 3.3 / P-007 变更 5）] 该杀应产生闪响应询问（验收用例「有效出杀可被闪」）（期望 1，实际 0）
+[test_f4b_snapshot / F4-R01 real runtime restore: borrowed_sword] preparation answer: { "ok": false, "error": "借刀杀人的提交目标不在本次动作候选内（A 3.3 / B 14.5）" }
+[test_f4b_snapshot / F4-R01 real runtime restore: borrowed_sword] required nested boundary reached: borrowed_sword

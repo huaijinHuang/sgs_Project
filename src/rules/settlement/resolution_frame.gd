@@ -41,7 +41,13 @@ var done: bool = false
 ## 帧结果标记（如 "dodged" / "damaged" / "rescued" / "died"），供父帧读取。
 var result_code: StringName = &""
 ## 提供规则能力与权威状态的宿主（SessionKernel）。
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 ## 初始化帧。子类在 _setup 里设置帧类型与游标。
@@ -70,6 +76,8 @@ func step_name() -> String:
 ##   status = NEED_INPUT 需要玩家答复，request 非 null
 ##   status = ERROR / SPEC_GAP 明确失败
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	var result: RefCounted = StepResultScript.new()
 	result.error_code = &"FRAME_NOT_IMPLEMENTED"
 	result.message = "结算帧未实现 step()：%s" % kind_token()
@@ -80,6 +88,8 @@ func step() -> RefCounted:
 ## 消费一次针对本帧的答复；由 host 在校验请求后调用。
 ## 返回 StepResult。
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	var result: RefCounted = StepResultScript.new()
 	result.error_code = &"FRAME_REJECTS_DECISION"
 	result.message = "结算帧不接受答复：%s" % kind_token()

@@ -1,0 +1,61 @@
+{
+  "architecture": "B v1.3.13",
+  "files": [
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "sha256": "4278e647127a863b064a8653670caddd0bb853d99a21f3f0b31032be7e64996f"
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "sha256": "bd7e6db537bf9e1f5cd075ec84adc9f787dc70012fd93865379f0a92e5ac07f5"
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "sha256": "65400282de351626b48534d288fc2de62685f27d60bae215a081b2f8c9f5ca04"
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "sha256": "ba637c204b72ba100550c1730786c4322f5fdb26f1cd65e2ff5e5b12a960f272"
+    },
+    {
+      "path": "tests/unit/test_complete_action_targets.gd",
+      "sha256": "5e3e71c88c05fbff4f2714a28db0c4d127babb787bcd6319af6c436695c1ffda"
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "sha256": "cc961e944bf22891a9edfc56d4fc5211d285a2bd0f73baa4930fe994e9af51dc"
+    },
+    {
+      "path": "tools/headless/run_complete_target_tests.gd",
+      "sha256": "97e55c4185187709e2c333122f9bc9771d939bb876391d514c5ff5588dbbe050"
+    },
+    {
+      "path": "tools/headless/render_target_choices.gd",
+      "sha256": "13b9825ff59f8ed0f60bcfcb800b65cd27fc6f983d4a3ce64a1bd41e8ee4869e"
+    },
+    {
+      "path": "tools/run_ui_capture.py",
+      "sha256": "a5ec76b150a6618748669a4a1e1f61dc9bba227a47c4ed103137fa15abc0a538"
+    },
+    {
+      "path": "UI与交互/02_设计/UI-01_完整目标选择修复架构增量_B_v1.3.13.md",
+      "sha256": "0466af6912c2e110f38a23f4a86e8a2fab9b33741b91f4c7f12f7a46589182b0"
+    },
+    {
+      "path": "UI与交互/03_GPT实施/UI-01_目标固定上家修复与自验报告_v1.0.md",
+      "sha256": "1bece9cf6e03aa16a875173d9eda7add1acde3aa1fdb11d4bfc283c80853210f"
+    },
+    {
+      "path": "UI与交互/README.md",
+      "sha256": "9c5620730566502dd1a3e4b807b11be89a78786d75136ba027fae229872cf01f"
+    },
+    {
+      "path": "UI与交互/试玩说明.md",
+      "sha256": "a1b0310b36e391c58289ba6e89ca70a481164ea9628c3e3aa3b36f5426fb0a59"
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "sha256": "a62fbb1c9ecf29bda48e1b23661fedc937dcaf6c618d7150bb246771dfc2e5fd"
+    }
+  ]
+}

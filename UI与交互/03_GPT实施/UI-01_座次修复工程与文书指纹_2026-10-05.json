@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-05",
+  "scope": "B v1.3.11 / B-UI v1.1 / C-UI v1.3 主公一号位与座次顺序修复",
+  "author": "GPT/Codex",
+  "files": [
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "bytes": 111272,
+      "sha256": "a4e2d93aed118fa79af20dfcd21499f1fd95722d1c39bd5dda1b5f8a85621802"
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "bytes": 4659,
+      "sha256": "10e81c26e0cc8516c8d9a24ea3384f1a65396bf8985ee143696785dd9098689d"
+    },
+    {
+      "path": "src/rules/observation/observation_builder.gd",
+      "bytes": 5109,
+      "sha256": "628bfc4d8439e7e9760ded6572244b5123f03ec1997f018dc5519d73bcbd1942"
+    },
+    {
+      "path": "src/presentation/prototype/prototype_session.gd",
+      "bytes": 5639,
+      "sha256": "fb81c3cc6261aa5cb79db15f36b2acd55a6c63c18c57336ecd6033bc0bb13716"
+    },
+    {
+      "path": "src/presentation/prototype/prototype_table.gd",
+      "bytes": 29175,
+      "sha256": "85d9fbe2653f29a3fb735e5987a521c17ed5b913e2b7f733a82c2cc99861a4ba"
+    },
+    {
+      "path": "src/presentation/ui/ui_session.gd",
+      "bytes": 3788,
+      "sha256": "0e5bb3045be3730aa4b846e49c13d5bf3f28bc6b580220c96f6009d41c0518df"
+    },
+    {
+      "path": "src/presentation/ui/game_ui.gd",
+      "bytes": 36228,
+      "sha256": "ac4a7f6219e4a02190eea90c018d0770a0ccc64d7eedcc7427800c1e5fcfaee1"
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "bytes": 2287,
+      "sha256": "b77132bf3e32621023db3541670d6aa031c2e9a854cb60e4f845512d6bf89507"
+    },
+    {
+      "path": "data/text/prototype_text_zh.json",
+      "bytes": 7824,
+      "sha256": "f789f3e892b022c36ffb66c2650808591891969c70f0d2a3885ba393d03f86dd"
+    },
+    {
+      "path": "tests/unit/test_seat_numbering.gd",
+      "bytes": 5087,
+      "sha256": "d3a77288e497b02b58876609d692ee30a09a75ea8f1ac6533a1b7c59523977e4"
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "bytes": 17418,
+      "sha256": "0137508fd3f3eae3aca17512c486ffab91b0ea0c0c0530b57defb5f07c0570dc"
+    },
+    {
+      "path": "tools/headless/run_seat_numbering_tests.gd",
+      "bytes": 1312,
+      "sha256": "3e2df0d26e2a7a35aea8ab8163ef69f9360857114f36e3f67eafcb6ebbf3c46a"
+    },
+    {
+      "path": "tools/headless/render_seat_numbering.gd",
+      "bytes": 6358,
+      "sha256": "52f6b532a75bd010b674e88bd615a6c4c6f9be271dd494d1417be539c3407087"
+    },
+    {
+      "path": "tools/headless/run_ui_interaction_tests.gd",
+      "bytes": 12530,
+      "sha256": "0c664e130f9d1577ff7fd4e9a8d4b1ecb2f8648411ea873db6d4a4bf25ee967b"
+    },
+    {
+      "path": "tools/headless/run_prototype_ui_tests.gd",
+      "bytes": 6768,
+      "sha256": "b3c798f343f549f1b342b56be2a111194b4a5bd1a874911b4df8b24981b72b6d"
+    },
+    {
+      "path": "UI与交互/02_设计/UI-01_座次与回合顺序修正规范_BCD_v1.3.md",
+      "bytes": 2850,
+      "sha256": "81523ab7e2358f59e4eb249e59f6e83c2032d23845c38842266457312a4ed1eb"
+    },
+    {
+      "path": "UI与交互/03_GPT实施/UI-01_座次与回合顺序修复与自验报告_v1.0.md",
+      "bytes": 4167,
+      "sha256": "ddd34f7fe2a829e9708fa48d5470ee11015655a963d8ed5f2677a5fceddf9e38"
+    },
+    {
+      "path": "UI与交互/README.md",
+      "bytes": 1844,
+      "sha256": "b910164c099a7c36dfc86bc91e8a5d6101104c3f65ae578311d0c690aae00598"
+    },
+    {
+      "path": "UI与交互/试玩说明.md",
+      "bytes": 2625,
+      "sha256": "573a02f046844ad2ecf1fc6b380bc3ca37889a5321953103fb2167e15f5ab574"
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "bytes": 64889,
+      "sha256": "d0057cd8f59080e0b5aa9c094c47342837c0bd22843f42b3c8bfb1a2fe2af652"
+    }
+  ]
+}

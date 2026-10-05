@@ -175,8 +175,14 @@ func _test_frame_cursor_survives_insertion(ctx: RefCounted) -> void:
 		var expected_actions: Array = session.kernel.action_validator().play_phase_actions(
 			int(request.seat_id)
 		)
-		ctx.eq(request.card_candidates.size(), expected_actions.size() - 1,
-			"恢复后的候选张数应等于当前合法「使用牌」动作数（结束出牌阶段不计入候选牌）")
+		# F3 同步：同一张牌可能同时有 use_card 与 recast（铁索连环重铸）两个动作，
+		# 因此按 use_card 动作涉及的「去重卡片数」比对候选，而不是动作总数。
+		var use_card_ids := {}
+		for action in expected_actions:
+			if str(action.get("name", "")) == "use_card":
+				use_card_ids[int(action.get("card_id", -1))] = true
+		ctx.eq(request.card_candidates.size(), use_card_ids.size(),
+			"恢复后的候选张数应等于当前合法「使用牌」动作涉及的牌数（结束出牌阶段与同牌重铸不计入）")
 	ctx.end_test()
 
 
@@ -265,7 +271,7 @@ func _test_invalid_answers_rejected(ctx: RefCounted) -> void:
 	ctx.check(not session.submit_decision(1, {
 		"request_id": String(request.request_id), "revision": int(session.state.revision),
 		"kind": "JUDGMENT_CHOICE", "option": "x",
-	}).accepted, "F3 才实现的请求种类应被明确拒绝")
+	}).accepted, "F3 同步：请求种类与当前待答请求不匹配（当前为出牌 CHOOSE_ACTION）仍须被拒绝")
 
 	# 全部拒绝后：状态与随机状态、日志、输入序号都必须原样不动，请求必须保留。
 	ctx.eq(int(session.state.revision), revision, "被拒绝的答复不得改变修订号")
@@ -600,6 +606,7 @@ func _test_frame_parent_ids_are_valid(ctx: RefCounted) -> void:
 func _test_observation_does_not_leak_candidates(ctx: RefCounted) -> void:
 	ctx.begin_test("观察者投影不得泄露他人手牌候选（B 第 4 章）")
 	var shan_ids := Fixture.deck_card_ids_by_definition(9408, &"shan")
+	var sha_ids := Fixture.deck_card_ids_by_definition(9408, &"sha")
 	var session: RefCounted = Fixture.new_session(9408, 5, &"classic_identity_5", {
 		"deal_starting_hands": false,
 	})
@@ -609,13 +616,20 @@ func _test_observation_does_not_leak_candidates(ctx: RefCounted) -> void:
 	ctx.check(Fixture.force_move_to_hand(session, 2, [shan_ids[0]]),
 		"测试置景：给席位 2 一张闪")
 	ctx.check(Fixture.advance_to_play(session), "应能推进到出牌阶段")
+	# F3 同步：F3 出牌阶段的候选不再局限于杀／桃，直接取 card_candidates[0] 可能落到
+	# 自指牌或装备牌上，用它指定席位 2 会被目标规则拒绝。这里显式置景一张杀再按
+	# target_rule 指定席位 2，保证后续校验面对的是确定的闪响应窗口。
+	session.kernel.consume_pending_request()
+	ctx.check(Fixture.force_move_to_hand(session, 1, [sha_ids[0]]),
+		"测试置景：给席位 1 一张杀")
+	session.advance()
 	var play_request: RefCounted = session.pending_request()
 	ctx.check(play_request != null, "应有出牌阶段询问")
-	if play_request == null or play_request.card_candidates.is_empty():
+	if play_request == null or not play_request.card_candidates.has(sha_ids[0]):
 		ctx.end_test()
 		return
 	ctx.check(session.submit_decision(1, Fixture.use_card_answer(
-		session, play_request.card_candidates[0], [2]
+		session, sha_ids[0], [2]
 	)).accepted, "使用手牌应被接受")
 	session.advance()
 	var request: RefCounted = session.pending_request()

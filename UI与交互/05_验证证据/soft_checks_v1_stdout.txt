@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+CAPTURE table5_min_empty result=0
+CAPTURE table5_min_one result=0
+CAPTURE table5_1100x800_three result=0
+CAPTURE table5_1200x800_three result=0
+CAPTURE table5_1440x800_three result=0
+CAPTURE table5_1100x900_three result=0
+CAPTURE table5_1440x900_three result=0
+CAPTURE hand5_six_min result=0
+CAPTURE hand5_twelve_left_min result=0
+CAPTURE hand5_twelve_right_min result=0
+CAPTURE table5_centered_1100x800 result=0
+CAPTURE table5_centered_1440x900 result=0
+CAPTURE log5_latest_min result=0
+CAPTURE log5_middle_min result=0
+CAPTURE log5_start_min result=0
+CAPTURE table8_min_empty result=0
+CAPTURE table8_min_one result=0
+CAPTURE table8_1100x800_three result=0
+CAPTURE table8_1200x800_three result=0
+CAPTURE table8_1440x800_three result=0
+CAPTURE table8_1100x900_three result=0
+CAPTURE table8_1440x900_three result=0
+CAPTURE hand8_six_min result=0
+CAPTURE hand8_twelve_left_min result=0
+CAPTURE hand8_twelve_right_min result=0
+CAPTURE log8_latest_min result=0
+CAPTURE log8_middle_min result=0
+CAPTURE log8_start_min result=0
+套件数：1，用例数：22，断言数：864
+通过用例：22，失败用例：0，失败断言：0
+运行期错误：0

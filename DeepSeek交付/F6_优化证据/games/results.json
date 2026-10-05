@@ -1,0 +1,4402 @@
+[
+	{
+		"decision_us": {
+			"count": 382,
+			"max": 747,
+			"mean": 135.785340314136,
+			"p95": 347
+		},
+		"difficulty": "easy",
+		"elapsed_us": 1286257,
+		"events": 3955,
+		"inputs": 382,
+		"memory_static_base_bytes": 44050228,
+		"memory_static_delta_bytes": 10104512,
+		"memory_static_peak_bytes": 54154740,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600100,
+		"summaries": {
+			"events": "1d29433aef658413cab4fef7abd3d4789cac685547558d65d16e286d12f2bbf4",
+			"inputs": "2767ba1d665a83f0d838123d6b3befe270fa85970281c6d33ca9a8296be4deb1",
+			"state": "43a83156cd6709f6c9eb547860725ab6f070ad7aa6ded677111ca146167be699"
+		},
+		"tick_us": {
+			"count": 382,
+			"max": 4394,
+			"mean": 1507.80366492147,
+			"p95": 2808
+		},
+		"ticks": 382,
+		"turns": 50,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2,
+				3
+			],
+			"trigger_seat_id": 4,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 301,
+			"max": 1047,
+			"mean": 130.714285714286,
+			"p95": 320
+		},
+		"difficulty": "easy",
+		"elapsed_us": 996765,
+		"events": 3218,
+		"inputs": 301,
+		"memory_static_base_bytes": 44071956,
+		"memory_static_delta_bytes": 8101632,
+		"memory_static_peak_bytes": 52173588,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600101,
+		"summaries": {
+			"events": "823538d884b8e68806f447850e5234c7827483cde563ea5d465a0524c9d62210",
+			"inputs": "d9b1b254ef327e191aa0acf9b8a9609586386f8fefa72a30bf8c5e15cc6f3082",
+			"state": "ca75854d2b907775b19ee5ff559220f3d8a64f6e3dfa0128aaf2152aed8dd1ae"
+		},
+		"tick_us": {
+			"count": 301,
+			"max": 5232,
+			"mean": 1464.01993355482,
+			"p95": 2538
+		},
+		"ticks": 301,
+		"turns": 37,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				3
+			],
+			"trigger_seat_id": 4,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 446,
+			"max": 936,
+			"mean": 149.286995515695,
+			"p95": 310
+		},
+		"difficulty": "easy",
+		"elapsed_us": 1622564,
+		"events": 4962,
+		"inputs": 446,
+		"memory_static_base_bytes": 44084820,
+		"memory_static_delta_bytes": 12320836,
+		"memory_static_peak_bytes": 56405656,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600102,
+		"summaries": {
+			"events": "e3f4d25701c5be376e780bef8ed29b5d37c353baaf52011706c4da340b8f28ae",
+			"inputs": "6bb6b98b2128dec36b6ff5c26c4d135e81d9f037fbc784bdbdfe7566194e1888",
+			"state": "2e514117205d2df685af113999ec4dd16f74366509bc4e0bb120991b9408d832"
+		},
+		"tick_us": {
+			"count": 446,
+			"max": 4291,
+			"mean": 1679.52242152466,
+			"p95": 2903
+		},
+		"ticks": 446,
+		"turns": 62,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2
+			],
+			"trigger_seat_id": 5,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 99,
+			"max": 391,
+			"mean": 124.363636363636,
+			"p95": 330
+		},
+		"difficulty": "easy",
+		"elapsed_us": 286022,
+		"events": 946,
+		"inputs": 99,
+		"memory_static_base_bytes": 44107804,
+		"memory_static_delta_bytes": 2474648,
+		"memory_static_peak_bytes": 46582452,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600103,
+		"summaries": {
+			"events": "bc76cb55d4e935a89bea42dd3c30e37f90681093250905606084538c2eac3988",
+			"inputs": "73211aca7819227af8da88f00e4d2da582839565f2e88cb267bbf15903ba44d7",
+			"state": "729a904d1bc500fe7ebb4d68c67fc5051909f0b48da8c27cdadc2777d6dd27df"
+		},
+		"tick_us": {
+			"count": 99,
+			"max": 3122,
+			"mean": 1286.12121212121,
+			"p95": 2417
+		},
+		"ticks": 99,
+		"turns": 9,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2,
+				5
+			],
+			"trigger_seat_id": 1,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 940,
+			"max": 1176,
+			"mean": 176.8,
+			"p95": 434
+		},
+		"difficulty": "normal",
+		"elapsed_us": 3654863,
+		"events": 11346,
+		"inputs": 940,
+		"memory_static_base_bytes": 44128920,
+		"memory_static_delta_bytes": 27115668,
+		"memory_static_peak_bytes": 71244588,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600100,
+		"summaries": {
+			"events": "0cfe6b8738f6d7097c94064e27edfecc2ac2675ae45da2d1d549a698e21fa4e2",
+			"inputs": "21cf9e4763ebfcec377587bde6d5c05b4d6e0d5d2108dc79d759a780a5591a3e",
+			"state": "41f50c6e4b4219f1141b4661934484b150e974ec3b1ef83e0669d7bce2110494"
+		},
+		"tick_us": {
+			"count": 940,
+			"max": 4840,
+			"mean": 1706.47127659574,
+			"p95": 2967
+		},
+		"ticks": 940,
+		"turns": 168,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2
+			],
+			"trigger_seat_id": 5,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 627,
+			"max": 1358,
+			"mean": 169.716108452951,
+			"p95": 417
+		},
+		"difficulty": "normal",
+		"elapsed_us": 2268685,
+		"events": 7436,
+		"inputs": 627,
+		"memory_static_base_bytes": 44147024,
+		"memory_static_delta_bytes": 17916844,
+		"memory_static_peak_bytes": 62063868,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600101,
+		"summaries": {
+			"events": "599c5a4a9b095cb260fc6bc1f57edcd90fb2d458f4b99f0d0ef2243a54c0171e",
+			"inputs": "3f00d42c781b0d29c8f73a97d9fc2adb580aeed4fa8ca1b82a3e059ffad4664f",
+			"state": "7c1a3a0e620fff01309e28177ffb945e05189d9598de0fadc08583d69e2b61dd"
+		},
+		"tick_us": {
+			"count": 627,
+			"max": 4563,
+			"mean": 1645.73205741627,
+			"p95": 2922
+		},
+		"ticks": 627,
+		"turns": 106,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				5
+			],
+			"trigger_seat_id": 3,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 695,
+			"max": 1118,
+			"mean": 168.917985611511,
+			"p95": 392
+		},
+		"difficulty": "normal",
+		"elapsed_us": 2517973,
+		"events": 8064,
+		"inputs": 695,
+		"memory_static_base_bytes": 44162236,
+		"memory_static_delta_bytes": 19639540,
+		"memory_static_peak_bytes": 63801776,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600102,
+		"summaries": {
+			"events": "0bd788399d5bd34150e3b90ba87f400c7e878d93543e156395d283afeae5bf26",
+			"inputs": "71ef54305b4d09c76f9226bd0349cb44054bc88e72d76112890272d453d564e7",
+			"state": "05d705379e2d307cd6b93413a4281aaea55f5a8c00820ac2bee8aea6d65cfed4"
+		},
+		"tick_us": {
+			"count": 695,
+			"max": 4687,
+			"mean": 1702.06474820144,
+			"p95": 3038
+		},
+		"ticks": 695,
+		"turns": 109,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2
+			],
+			"trigger_seat_id": 5,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 801,
+			"max": 1086,
+			"mean": 200.886392009988,
+			"p95": 540
+		},
+		"difficulty": "normal",
+		"elapsed_us": 2901238,
+		"events": 9097,
+		"inputs": 801,
+		"memory_static_base_bytes": 44184516,
+		"memory_static_delta_bytes": 22328288,
+		"memory_static_peak_bytes": 66512804,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600103,
+		"summaries": {
+			"events": "c034b89b4038e0b5e2eaa428d9b6bd7b9dc60f5ed0ab3a631242dab3fa6f5b0f",
+			"inputs": "d1e194188221d3a3c973c9ea030ab91740459557e006bcbeeedd56da13297eae",
+			"state": "a2730aa0b8ac99b6c0d4f4da2b780e3305a4a941f071d6f58614f9af9042facd"
+		},
+		"tick_us": {
+			"count": 801,
+			"max": 4707,
+			"mean": 1753.83270911361,
+			"p95": 3242
+		},
+		"ticks": 801,
+		"turns": 132,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				5
+			],
+			"trigger_seat_id": 1,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 7015,
+			"max": 2157,
+			"mean": 209.914041339986,
+			"p95": 505
+		},
+		"difficulty": "hard",
+		"elapsed_us": 26694328,
+		"events": 86627,
+		"inputs": 7015,
+		"memory_static_base_bytes": 44203264,
+		"memory_static_delta_bytes": 203914884,
+		"memory_static_peak_bytes": 248118148,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600100,
+		"summaries": {
+			"events": "51c0dc9565772bed515e7442ff2124e3c22c674e0ee2d9e02dbc73357d6d7c10",
+			"inputs": "9fed9e3c791fb6377dfc7ea1db4f9f90b858d59b3e5867ec659f8acb6dd7f9ec",
+			"state": "8db9538ce25447250994bb1bf2be481bd1f3ecc21bb8b92bb68ddbe06a753f49"
+		},
+		"tick_us": {
+			"count": 7015,
+			"max": 6837,
+			"mean": 1787.58474697078,
+			"p95": 3207
+		},
+		"ticks": 7015,
+		"turns": 1454,
+		"victory": {
+			"finished": true,
+			"reason_code": 3,
+			"reason_text": "内奸阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				5
+			],
+			"trigger_seat_id": 2,
+			"winning_camp": "camp_spy"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 1222,
+			"max": 1534,
+			"mean": 205.87643207856,
+			"p95": 500
+		},
+		"difficulty": "hard",
+		"elapsed_us": 4628153,
+		"events": 15079,
+		"inputs": 1222,
+		"memory_static_base_bytes": 44221464,
+		"memory_static_delta_bytes": 35719632,
+		"memory_static_peak_bytes": 79941096,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600101,
+		"summaries": {
+			"events": "652affa297f96cf2c23b6afe860c8c4285e0e38ef1ad87ce32e33c84c83d665d",
+			"inputs": "c8f0011d9cd8b62cffd56f6b434d36f0ce1f7c06e8702031f2c8b707f54f5a8d",
+			"state": "db38f944f7f7aa59b2b07fa5834c697a6c1ecf52c640ad86697d941fe4846ebb"
+		},
+		"tick_us": {
+			"count": 1222,
+			"max": 5378,
+			"mean": 1794.29869067103,
+			"p95": 3191
+		},
+		"ticks": 1222,
+		"turns": 239,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				5
+			],
+			"trigger_seat_id": 3,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 2243,
+			"max": 1507,
+			"mean": 218.765938475256,
+			"p95": 562
+		},
+		"difficulty": "hard",
+		"elapsed_us": 9350091,
+		"events": 28869,
+		"inputs": 2243,
+		"memory_static_base_bytes": 44236604,
+		"memory_static_delta_bytes": 67244524,
+		"memory_static_peak_bytes": 111481128,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600102,
+		"summaries": {
+			"events": "5bf6cb8f8f3ba8c7294e23d9da71d4feccf1585dc93e7ba452708c3f0e595dbb",
+			"inputs": "636469cd017b756c8ca517c67c3bf0d69432e523a3e1e12be826e6615e276e70",
+			"state": "828c8e0c2619eec7bd4a5a94a0871d20a08e02e168bf44d28a6eb774629bc546"
+		},
+		"tick_us": {
+			"count": 2243,
+			"max": 5959,
+			"mean": 2048.90102541239,
+			"p95": 3833
+		},
+		"ticks": 2243,
+		"turns": 474,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				2
+			],
+			"trigger_seat_id": 5,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 1374,
+			"max": 1250,
+			"mean": 191.272197962154,
+			"p95": 472
+		},
+		"difficulty": "hard",
+		"elapsed_us": 5240834,
+		"events": 17738,
+		"inputs": 1374,
+		"memory_static_base_bytes": 44258884,
+		"memory_static_delta_bytes": 41083400,
+		"memory_static_peak_bytes": 85342284,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 33,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			}
+		],
+		"seats": 5,
+		"seed": 600103,
+		"summaries": {
+			"events": "c6aed55ba81465f34f813fc1f2536a2cb51f3fcdd3593ca02f8d542f91142467",
+			"inputs": "018b87c897ffc47809eb39a8242bcc013c13b7446925153549618953d86debfa",
+			"state": "721bac7489346cd68649a3c2de06ef5b75693520a20966aea4e7de02404dfff8"
+		},
+		"tick_us": {
+			"count": 1374,
+			"max": 5111,
+			"mean": 1796.2096069869,
+			"p95": 3280
+		},
+		"ticks": 1374,
+		"turns": 292,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				1
+			],
+			"trigger_seat_id": 3,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 796,
+			"max": 1543,
+			"mean": 172.185929648241,
+			"p95": 388
+		},
+		"difficulty": "easy",
+		"elapsed_us": 2766596,
+		"events": 7012,
+		"inputs": 796,
+		"memory_static_base_bytes": 44346464,
+		"memory_static_delta_bytes": 19393148,
+		"memory_static_peak_bytes": 63739612,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900100,
+		"summaries": {
+			"events": "148d6e1ac4fdf7f3b02a7659c786341e602c3e892914b22f2de9cee52776d01a",
+			"inputs": "c5ad9f9b9b7199f40fb0ee0bf34bb894035938cee80160cd093b44f990e4f819",
+			"state": "02214bad7800041ab9aa194081a49424cc254ed6d15da132ad49237f0443fc5e"
+		},
+		"tick_us": {
+			"count": 796,
+			"max": 5401,
+			"mean": 1747.65829145729,
+			"p95": 3265
+		},
+		"ticks": 796,
+		"turns": 68,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				3,
+				6
+			],
+			"trigger_seat_id": 2,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 879,
+			"max": 1506,
+			"mean": 153.334470989761,
+			"p95": 322
+		},
+		"difficulty": "easy",
+		"elapsed_us": 2745996,
+		"events": 6261,
+		"inputs": 879,
+		"memory_static_base_bytes": 44386068,
+		"memory_static_delta_bytes": 19190128,
+		"memory_static_peak_bytes": 63576196,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900101,
+		"summaries": {
+			"events": "a8683069ac15d6fb4cb99b39d5e8afe2b92fbeeb666ce912cc68e7fbd72a1882",
+			"inputs": "01fa034298c80079115df19632722fa0b65b0415b43fc05a9c197cf921cc7d34",
+			"state": "64d70c6c4d677f608e17d696d25709437db166a2b16b04ecaefe64929167b794"
+		},
+		"tick_us": {
+			"count": 879,
+			"max": 4883,
+			"mean": 1613.81911262799,
+			"p95": 2883
+		},
+		"ticks": 879,
+		"turns": 45,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				6
+			],
+			"trigger_seat_id": 1,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 619,
+			"max": 799,
+			"mean": 162.358642972536,
+			"p95": 359
+		},
+		"difficulty": "easy",
+		"elapsed_us": 1989990,
+		"events": 4826,
+		"inputs": 619,
+		"memory_static_base_bytes": 44402200,
+		"memory_static_delta_bytes": 14105280,
+		"memory_static_peak_bytes": 58507480,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900102,
+		"summaries": {
+			"events": "ea04d7a08fc5f7a97aaa7fd2c9f69ca738a4df1d61f329c0ce6b08e2834a7c37",
+			"inputs": "4df5ffc650c30ad2e1bbbc9e23ae8193f5d033c4d86d77a51693d79acc5dbe42",
+			"state": "d6343b43208d80a3f4bf453b789356484a9fd4156406d8541913907c3689269a"
+		},
+		"tick_us": {
+			"count": 619,
+			"max": 4575,
+			"mean": 1669.51534733441,
+			"p95": 2811
+		},
+		"ticks": 619,
+		"turns": 40,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				5,
+				6,
+				7
+			],
+			"trigger_seat_id": 4,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 762,
+			"max": 1425,
+			"mean": 145.959317585302,
+			"p95": 295
+		},
+		"difficulty": "easy",
+		"elapsed_us": 2480707,
+		"events": 6582,
+		"inputs": 762,
+		"memory_static_base_bytes": 44426684,
+		"memory_static_delta_bytes": 18364652,
+		"memory_static_peak_bytes": 62791336,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "easy",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "easy",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900103,
+		"summaries": {
+			"events": "a5965b62c46f8565172167e353ca3598fa682440b22fc29fbef684506be4b736",
+			"inputs": "c030ff8b62b93eb4f72593027f802110b32c60b1eae1d1e080438f9de7f04537",
+			"state": "bb2fe1529e00ca8684160a7487879ec2167b4ffc0b7e4fe6f1319d770194ed4c"
+		},
+		"tick_us": {
+			"count": 762,
+			"max": 4181,
+			"mean": 1614.95538057743,
+			"p95": 2836
+		},
+		"ticks": 762,
+		"turns": 61,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				6
+			],
+			"trigger_seat_id": 8,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 416,
+			"max": 1499,
+			"mean": 159.771634615385,
+			"p95": 362
+		},
+		"difficulty": "normal",
+		"elapsed_us": 1183690,
+		"events": 2808,
+		"inputs": 416,
+		"memory_static_base_bytes": 44467436,
+		"memory_static_delta_bytes": 8798252,
+		"memory_static_peak_bytes": 53265688,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900100,
+		"summaries": {
+			"events": "004bec2ca67b34b4a8a2e3f2d2de7a11395bb378f92be6920c50baa420f2cb23",
+			"inputs": "8d3ff44d52df49e9fc595f1711dbb380523ad3816a66bef004756a2324c33733",
+			"state": "d49de97a08675c312e11887758052e364311abbc64635923aa9179ae8647ba0f"
+		},
+		"tick_us": {
+			"count": 416,
+			"max": 4595,
+			"mean": 1381.72596153846,
+			"p95": 2363
+		},
+		"ticks": 416,
+		"turns": 17,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				1,
+				3,
+				4,
+				6
+			],
+			"trigger_seat_id": 2,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 1668,
+			"max": 1719,
+			"mean": 179.175659472422,
+			"p95": 456
+		},
+		"difficulty": "normal",
+		"elapsed_us": 5736975,
+		"events": 16609,
+		"inputs": 1668,
+		"memory_static_base_bytes": 44493224,
+		"memory_static_delta_bytes": 43110596,
+		"memory_static_peak_bytes": 87603820,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900101,
+		"summaries": {
+			"events": "072217264a1eec10b319f1084afeea52877e0bd04efb1a1ce72993271ae8ff3d",
+			"inputs": "bd7ff87728ef5d13098f40085f1ad5040b0c62143ec35b9498bf01518f5ea404",
+			"state": "829f75b12d5f2607c56426c7b70c2c5090b866d6c8312fcb0c2e9cad758886ea"
+		},
+		"tick_us": {
+			"count": 1668,
+			"max": 6013,
+			"mean": 1700.3309352518,
+			"p95": 3005
+		},
+		"ticks": 1668,
+		"turns": 213,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				1
+			],
+			"trigger_seat_id": 8,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 568,
+			"max": 1645,
+			"mean": 182.656690140845,
+			"p95": 459
+		},
+		"difficulty": "normal",
+		"elapsed_us": 1806469,
+		"events": 4434,
+		"inputs": 568,
+		"memory_static_base_bytes": 44509304,
+		"memory_static_delta_bytes": 12902088,
+		"memory_static_peak_bytes": 57411392,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900102,
+		"summaries": {
+			"events": "16a949bd1e016816ba6ec31e12a5a43f4ec5fe6be4084c42202fe0a912a7c51e",
+			"inputs": "d3a9ac48bce901bba4f38f0ab9842e8e872eea216d68d636017129fa8cc2b148",
+			"state": "9313bc1171d060e4bca0becd8fc204a47412f21cec872a0d81393533b839f432"
+		},
+		"tick_us": {
+			"count": 568,
+			"max": 4940,
+			"mean": 1641.82570422535,
+			"p95": 2841
+		},
+		"ticks": 568,
+		"turns": 39,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				3,
+				5,
+				6,
+				7
+			],
+			"trigger_seat_id": 4,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 1370,
+			"max": 1703,
+			"mean": 207.992700729927,
+			"p95": 588
+		},
+		"difficulty": "normal",
+		"elapsed_us": 4874748,
+		"events": 12191,
+		"inputs": 1370,
+		"memory_static_base_bytes": 44533480,
+		"memory_static_delta_bytes": 33486720,
+		"memory_static_peak_bytes": 78020200,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "normal",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "normal",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900103,
+		"summaries": {
+			"events": "b60ad18c6227ff6db04769c0b4e34661723f2205d846275adaaca809ad5f96a3",
+			"inputs": "f8f463cb2f2ccb8a07fe4564064248046e089c899268457b8a84eeab81ca2545",
+			"state": "1697f2780a6d68b142d8f8d2d482b04a634a36242ac611f6895e43bf15090d36"
+		},
+		"tick_us": {
+			"count": 1370,
+			"max": 7646,
+			"mean": 1910.41532846715,
+			"p95": 3613
+		},
+		"ticks": 1370,
+		"turns": 132,
+		"victory": {
+			"finished": true,
+			"reason_code": 1,
+			"reason_text": "主公阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				6
+			],
+			"trigger_seat_id": 8,
+			"winning_camp": "camp_lord"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 414,
+			"max": 2395,
+			"mean": 163.256038647343,
+			"p95": 366
+		},
+		"difficulty": "hard",
+		"elapsed_us": 1184449,
+		"events": 2791,
+		"inputs": 414,
+		"memory_static_base_bytes": 44571012,
+		"memory_static_delta_bytes": 8749020,
+		"memory_static_peak_bytes": 53320032,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900100,
+		"summaries": {
+			"events": "758fdd9e0a020cafe140e793bff73b7267a988c60c92ed6e8a05cc2668b794e5",
+			"inputs": "9f21ab66bed8625fda204fe09f09cd0960ac5b98eb64a25d813c61d5f44303c1",
+			"state": "76f374b0be4a9dc9407a919830aaadb2ed5aadc8553f0407c8610e4d3079bd8a"
+		},
+		"tick_us": {
+			"count": 414,
+			"max": 6959,
+			"mean": 1402.08937198068,
+			"p95": 2354
+		},
+		"ticks": 414,
+		"turns": 17,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				1,
+				3,
+				4,
+				6
+			],
+			"trigger_seat_id": 2,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 780,
+			"max": 1797,
+			"mean": 188.611538461538,
+			"p95": 538
+		},
+		"difficulty": "hard",
+		"elapsed_us": 2371626,
+		"events": 5441,
+		"inputs": 780,
+		"memory_static_base_bytes": 44596800,
+		"memory_static_delta_bytes": 16791356,
+		"memory_static_peak_bytes": 61388156,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900101,
+		"summaries": {
+			"events": "b8c41b2e5e45b973d80f4c791ad585aea2cac96cd9754caa2e489dc07ed51c2d",
+			"inputs": "2f4d7a02a347d7d050c7f3f6b2359ca0973310451c23592d22f5a08be334db17",
+			"state": "133e9de1e5334f3182e58774d91e7f3c78e52b7c51741fb367694fb91fe671f6"
+		},
+		"tick_us": {
+			"count": 780,
+			"max": 6222,
+			"mean": 1610.50641025641,
+			"p95": 2952
+		},
+		"ticks": 780,
+		"turns": 45,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				3,
+				4,
+				5,
+				6
+			],
+			"trigger_seat_id": 1,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 681,
+			"max": 1052,
+			"mean": 200.519823788546,
+			"p95": 505
+		},
+		"difficulty": "hard",
+		"elapsed_us": 2215527,
+		"events": 5246,
+		"inputs": 681,
+		"memory_static_base_bytes": 44612952,
+		"memory_static_delta_bytes": 15329768,
+		"memory_static_peak_bytes": 59942720,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900102,
+		"summaries": {
+			"events": "2a8a5405f995e9e61439dc02d5c04e6cd236df9a7dd99c8b9e2056ec8111aa53",
+			"inputs": "4cbf52a1449f9a98c4201e9baab9ac547e9f14efa8803629b64f8debd6705fa9",
+			"state": "37dc98bde8ecc1f43e9f6226272830f8bdb3837ddb2b8f840a8fa7a1b26782e4"
+		},
+		"tick_us": {
+			"count": 681,
+			"max": 5663,
+			"mean": 1731.52863436123,
+			"p95": 2960
+		},
+		"ticks": 681,
+		"turns": 47,
+		"victory": {
+			"finished": true,
+			"reason_code": 4,
+			"reason_text": "反贼阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				3,
+				5,
+				6,
+				7
+			],
+			"trigger_seat_id": 4,
+			"winning_camp": "camp_rebel"
+		}
+	},
+	{
+		"decision_us": {
+			"count": 1715,
+			"max": 1786,
+			"mean": 183.969096209913,
+			"p95": 470
+		},
+		"difficulty": "hard",
+		"elapsed_us": 5914048,
+		"events": 17059,
+		"inputs": 1715,
+		"memory_static_base_bytes": 44636912,
+		"memory_static_delta_bytes": 44377076,
+		"memory_static_peak_bytes": 89013988,
+		"ok": true,
+		"participants": [
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 1
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 2
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 3
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 4
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "loyalist",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 5
+			},
+			{
+				"camp": "camp_lord",
+				"identity": "lord",
+				"policy": {
+					"decisions": 1,
+					"difficulty": "hard",
+					"event_cursor": 39,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 6
+			},
+			{
+				"camp": "camp_rebel",
+				"identity": "rebel",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 7
+			},
+			{
+				"camp": "camp_spy",
+				"identity": "spy",
+				"policy": {
+					"decisions": 0,
+					"difficulty": "hard",
+					"event_cursor": 0,
+					"lord_tendency": {},
+					"policy_id": "difficulty-visible",
+					"policy_version": "2",
+					"schema": "f6-ai-1",
+					"think_delay_ms": 0,
+					"type": "ai"
+				},
+				"seat": 8
+			}
+		],
+		"seats": 8,
+		"seed": 900103,
+		"summaries": {
+			"events": "48a5905d65d9f273e49d013cb6a345a598936e72ae5631a8738eaea5ef0101c6",
+			"inputs": "d2b19d53b87149b303400fc8ce8bc6a3a6508d02b67d28158d6b5cab131ab669",
+			"state": "0d65a0d2c4723173e7fb3923625df2d326e111df5b0216aceb6f83ad2c8d6734"
+		},
+		"tick_us": {
+			"count": 1715,
+			"max": 5538,
+			"mean": 1689.95626822157,
+			"p95": 2918
+		},
+		"ticks": 1715,
+		"turns": 213,
+		"victory": {
+			"finished": true,
+			"reason_code": 3,
+			"reason_text": "内奸阵营胜",
+			"revealed_identities": [
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 1
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 2
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 3
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 4
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "loyalist",
+					"seat_id": 5
+				},
+				{
+					"camp_id": "camp_lord",
+					"identity_id": "lord",
+					"seat_id": 6
+				},
+				{
+					"camp_id": "camp_rebel",
+					"identity_id": "rebel",
+					"seat_id": 7
+				},
+				{
+					"camp_id": "camp_spy",
+					"identity_id": "spy",
+					"seat_id": 8
+				}
+			],
+			"strategy_id": "classic_identity",
+			"surviving_members": [
+				8
+			],
+			"trigger_seat_id": 6,
+			"winning_camp": "camp_spy"
+		}
+	}
+]

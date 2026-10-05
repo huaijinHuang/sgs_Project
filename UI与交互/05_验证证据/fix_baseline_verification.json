@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-04",
+  "original_manifest_sha256": "8c504dcce0fdcaa0df71e4dbcfc6969da754cb66e3235c61d8c81ae56ae9ac67",
+  "checks": {
+    "sources": {
+      "checked": 207,
+      "changed": [
+        "src/presentation/ui/game_ui.gd",
+        "src/version_declaration.gd",
+        "tools/run_ui_capture.py",
+        "项目入口与版本索引.md"
+      ],
+      "missing": []
+    },
+    "references": {
+      "checked": 5,
+      "changed": [],
+      "missing": []
+    },
+    "deliverables": {
+      "checked": 153,
+      "changed": [
+        "UI与交互/README.md",
+        "UI与交互/试玩说明.md"
+      ],
+      "missing": []
+    }
+  },
+  "unexpected_changes": [],
+  "independent_review_files": [
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/environment_execution.json",
+      "bytes": 1613,
+      "sha256": "ac7b5c4f488d8aa8770cc02331bdc07ff9b824813de82c96a913e9f914af7494"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/fingerprint_verification.json",
+      "bytes": 706,
+      "sha256": "e733a58e33f238c4bff9beb71fd560c100be9bd403deaa73f39e6220b499c3d8"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/README.md",
+      "bytes": 371,
+      "sha256": "400d7c7e5800c4f3335b2d702d4b05fd2f0b991a880fa11d9e07140a83e530ef"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/UI-01_Gemini独立审查报告_v1.0.md",
+      "bytes": 21747,
+      "sha256": "fe6021ea9c8d1eaa80f0cdf4fd62cf4ca2d6b61f73b0234f7ae87137cdb752e5"
+    }
+  ],
+  "limitation": "Checked after repair against frozen original; does not prove uninterrupted pre-repair workspace continuity."
+}

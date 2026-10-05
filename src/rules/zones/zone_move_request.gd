@@ -19,6 +19,26 @@ var allow_equipment_replacement: bool = false
 var actor_seat_id: int = -1
 ## 上下文（不参与 F1 结算，只随日志留存）。
 var context: Dictionary = {}
+## 是否对**非本人观察者**遮蔽本次移动的实体牌关联（P-007 v1.1 变更 6 / B v1.2 14.6：
+## 拼点的面朝下移牌在公开观察入口遮蔽实体 ID、牌名、花色、点数与宝物类型）。
+## 权威完整日志与内部状态仍保存真实值；遮蔽只影响公共投影字段。
+var masked_public_projection: bool = false
+
+## ---- F4-A 增量（B v1.3.2 15.5 / 16.8 DEF-02：专属亮出池与实体标签的原子一致性）----
+## 本次移动同时作用的专属池 ID；0 表示与池无关。
+## 允许的模式：`create`（亮出进入处理区并登记池成员／标签，同一已提交步骤）、
+## `take`（取牌：移牌、剩余成员删除与标签清除原子完成）、
+## `extend`（五谷短牌堆重洗后，同一创建过程原子追加成员与标签）、
+## `clear`（清池：移走剩余成员、清除标签并关闭池）。
+var transient_pool_id: int = 0
+## 池操作模式；&"" 表示无池操作。
+var transient_pool_mode: StringName = &""
+## `create` 模式的初始成员（升序）与归属信息。
+var pool_initial_card_ids: Array = []
+var pool_owner_frame_id: int = -1
+var pool_source_card_id: int = -1
+var pool_source_seat_id: int = -1
+var pool_scope_id: int = -1
 
 
 ## 便捷构造。
@@ -47,4 +67,7 @@ func to_dict() -> Dictionary:
 		"reason": String(reason),
 		"allow_equipment_replacement": allow_equipment_replacement,
 		"actor_seat_id": actor_seat_id,
+		"masked_public_projection": masked_public_projection,
+		"transient_pool_id": transient_pool_id,
+		"transient_pool_mode": String(transient_pool_mode),
 	}

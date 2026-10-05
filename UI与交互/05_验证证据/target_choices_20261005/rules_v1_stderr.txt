@@ -1,0 +1,18 @@
+ERROR: Could not create directory: 'user://logs'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "request" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tests/unit/test_complete_action_targets.gd:62)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "request" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tests/unit/test_complete_action_targets.gd:85)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tools/headless/run_complete_target_tests.gd:0)
+ERROR: Failed to load script "res://tools/headless/run_complete_target_tests.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+   at: _initialize (res://tools/headless/run_complete_target_tests.gd:17)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tools/headless/run_complete_target_tests.gd:17)

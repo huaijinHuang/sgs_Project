@@ -1,0 +1,20 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f5_recheck.gd",
+    "--",
+    "res://.local/F6Opt/f5_regression.md"
+  ],
+  "elapsed_seconds": 117.45625050005037,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

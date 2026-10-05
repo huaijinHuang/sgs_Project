@@ -1,0 +1,2267 @@
+{
+  "schema": "f5-baselines-1",
+  "date": "2026-10-02",
+  "architecture": "B v1.3.5",
+  "gaps": "G v1.26",
+  "policy": "baseline-visible:1",
+  "content": "test-only / content-f3-1",
+  "provenance": {
+    "5": {
+      "path": ".local/F5/discovery5_verified.log",
+      "sha256": "7ba934494c4afbe8df82af60b8d2138876f4b5b5ef5e307b2e5f0f52265da7b5"
+    },
+    "8": {
+      "path": ".local/F5/discovery8_verified.log",
+      "sha256": "c03ced831b641ff151afa1a8f452f2eea6f246bfd00ba5bb15ca392578f65f3d"
+    }
+  },
+  "games": {
+    "5:500100": {
+      "summaries": {
+        "events": "3039d4dfb7d2757557e02c753792dd82fbbaef6631ed6146abf80e785813e87b",
+        "inputs": "862ccd74e29e2ca054bafd1bf995823af227c6a45c2cd0cd38c9c136c0819154",
+        "state": "c38d154c664986482c1f2b088e44bad2fe1591eca73c10be69f5b7fe1c7be914"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 25,
+      "input_count": 316,
+      "event_count": 2714
+    },
+    "5:500101": {
+      "summaries": {
+        "events": "4a7a8292e7da640de05d33f1f11e2b834cc70e8889d3edf81fe961f0f26cbf03",
+        "inputs": "956b42fc224f15395902ab155db252ec7631565d39299413524ebb514f0095a6",
+        "state": "593edbc2d42082d97716e528cb9e246139c051b6bb5b0ac106e23efe8a90b9b2"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 79,
+      "input_count": 690,
+      "event_count": 6881
+    },
+    "5:500102": {
+      "summaries": {
+        "events": "d40f5f370f984f32d0fb9935d1e784ace95af92d867c18adc63f2f8e685bd683",
+        "inputs": "6975b1e053b130ec94aba502ddd3d9ed04b6085a0fa0ac3d678b26cb8a603eb1",
+        "state": "658abaa0a9742745b332dffad3c67d4a3ea37a32575033b15332354f39773262"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 21,
+      "input_count": 222,
+      "event_count": 2076
+    },
+    "5:500103": {
+      "summaries": {
+        "events": "7713fd284f9b46bb57ae42212a894f7366ce15b2bb7ef3c04cf618ccb48e8d50",
+        "inputs": "35380a6724dd4b0fa227188e258ac0e19ee4e60db194aa7242be421787a9b9a9",
+        "state": "efbc1048c8e61b903b2d15e8bd28f8312bb9369f2ba1c5c2756a3ce9902c4aa6"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 15,
+      "input_count": 223,
+      "event_count": 1948
+    },
+    "5:500104": {
+      "summaries": {
+        "events": "73c2f000b98069aad587a5b6b399b432102b15d5a83b7f63f89ea110e4a038de",
+        "inputs": "ff5f9a60ec8c5ad15a8d4be0984145ed0a8b464c0b26ee30d9f8b921b0cceee2",
+        "state": "dcf90788a8243d1da9dc8d9b2681af0e35ba4153fe7699b3f194cfd28c573a04"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 31,
+      "input_count": 296,
+      "event_count": 2858
+    },
+    "5:500105": {
+      "summaries": {
+        "events": "e331567fd573ebe7cc4352685f3c313730b1204bf26b1db2449fa7f0614cd7db",
+        "inputs": "f8a0e473ff9b4d1340d64ec94edd106d5cb22bb96729f52d27d6e83a14e5cc9c",
+        "state": "0ac9f448e1de0dfe7f5da2f3b1ffe20758b2c260830d62228b9d828e13380926"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 56,
+      "input_count": 504,
+      "event_count": 4990
+    },
+    "5:500106": {
+      "summaries": {
+        "events": "73369c37c8e83bcb3333e1fcf077047adb52fd6e1f61984ef692f004c5b2a1d3",
+        "inputs": "19de0a1595742396e2a7a22f445f20bc90792d25018ac0d7df52de73947d44a9",
+        "state": "56ec117f24713d5a2a8d2731d739a6ac2ccfa69c3e486eaf39f98237bde53627"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          2
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 36,
+      "input_count": 354,
+      "event_count": 3362
+    },
+    "5:500107": {
+      "summaries": {
+        "events": "efc5d7a3ef4ecc62e989bcb759120ec91a786af9da4baedc9b263cad243cd855",
+        "inputs": "7c567a394bf30ae266baa999d19aa1085987884a1c06f7b619b599b5374ab723",
+        "state": "785f333f2ba03ee40685bc43c0ca39abb262b874bf2229996cfc28f910fe9eff"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 73,
+      "input_count": 619,
+      "event_count": 6346
+    },
+    "5:500108": {
+      "summaries": {
+        "events": "3485640142074408fd01e77e66098ef2c461f921419e561b95d731bc9a53c233",
+        "inputs": "ded0d777aa3961686084b26d6e4cfae7db1449800c4a93ef43a146e7c5273d48",
+        "state": "4718ee986584094bd3042d7319c14de2cdd11b9cab8b9851380d399b22467e92"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 58,
+      "input_count": 508,
+      "event_count": 5168
+    },
+    "5:500109": {
+      "summaries": {
+        "events": "c2d233e9be0052e37d6b87cbcdd61c4846de4b0da55108551bee5fc5451c0448",
+        "inputs": "199365dd56b2b5832eb6a17b0bcc78b933af6326823203a0ca901ac1c69747a7",
+        "state": "589f41d65066bbb9e45476b66626b8453096cc99af3a75ee4b1467a3880ba654"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3,
+          5
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 9,
+      "input_count": 186,
+      "event_count": 1373
+    },
+    "5:500110": {
+      "summaries": {
+        "events": "983b97f834fbe302c5b58ef714d57eb15e8be7b7cdef63177401a82a80fa6e05",
+        "inputs": "bd4334ec5f8195ede7370713f0c0141fd82382485dc1d193676943f204a59f97",
+        "state": "ad5403dd92988aa5f69b1d394234821198e575b09b34c83dc3737c892049d9dd"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 8,
+      "input_count": 163,
+      "event_count": 1209
+    },
+    "5:500111": {
+      "summaries": {
+        "events": "5d1bed0a0e0f291b2002374c80cdfccffdb7d4980746cd4517bc604b9c983078",
+        "inputs": "93addc0a73bee93981489852e2f58e3bef47f0b55d2775798ce0af4b9663eb3a",
+        "state": "5e094349b6b2773b03302ac8fd6b8a760fbb258512a8de453cb274b21146fa69"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          1,
+          4
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 82,
+      "input_count": 785,
+      "event_count": 7348
+    },
+    "5:500112": {
+      "summaries": {
+        "events": "33dca62a40724c8a923d3e34b821597d0425a9ad9e1a5b4b21052322238ca1d1",
+        "inputs": "190902c721af8398e1ed95b0ef9ebbf6e4fea0265a7311465e1374fbd90d7397",
+        "state": "435f5c1784a86b3a92fcd82925a6156d6a04e15d8ad469db4e0a28cf95eac0fb"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          5
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 12,
+      "input_count": 182,
+      "event_count": 1552
+    },
+    "5:500113": {
+      "summaries": {
+        "events": "d788c5fe82d7e2669b40f58fdb6c99bef7740ea909065d4fa1bf578090089091",
+        "inputs": "49d0ca1e0ce11f9acf0f12ad2cf2d8f36222d18475545d78702b4e4823110780",
+        "state": "12ad997aaca1a46e8c24359295782e985ecede62fdfb618a32760cd79f81602e"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 57,
+      "input_count": 404,
+      "event_count": 4457
+    },
+    "5:500114": {
+      "summaries": {
+        "events": "5b671e87e0bf1022d48b0c4b66f4df620bdacfb9a29b4958d4b1a8b090ed5c06",
+        "inputs": "4a4a0566c86820a733159e3e80e23064a117f862728a02f40f863bf25d00aaca",
+        "state": "342ed1c7e214fa361e96b44b76a9a21be6c30d784e6ee098fa715b7d563e54e4"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 46,
+      "input_count": 399,
+      "event_count": 4099
+    },
+    "5:500115": {
+      "summaries": {
+        "events": "d337153a3eaa1d13631f99f923123709d3e191c018d77e0ab032c085e1da9a59",
+        "inputs": "07e3ac88d8be080dd3477bbc42eacaaa13e0daa0d30695e77b649a4672847387",
+        "state": "a6a3126650ccc60cd94a7637843865df6d47ae8021a8f19369c274a14f9c84be"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 38,
+      "input_count": 292,
+      "event_count": 3106
+    },
+    "5:500116": {
+      "summaries": {
+        "events": "c5ca10e6b327362465976538ac97601962e17f7163d956a4658d8811bae60b10",
+        "inputs": "1153f8c077776b3ecff25e9bd34543df4629c153aa943746472751dd985d147b",
+        "state": "70baf4c3e0a8e7a368558754964c9f49f51d3bf3ad9ca27fa6d653ddbd5443ff"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 24,
+      "input_count": 245,
+      "event_count": 2389
+    },
+    "5:500117": {
+      "summaries": {
+        "events": "b18a8891120ae7b6394ac67e4d90673e1fcaba2e8e211a0aa5496eeaf0986adf",
+        "inputs": "92aee2e8dde4bedd5cee6f20800421910eb1bf23f0b233f2265f7dbc64b445c1",
+        "state": "ef6e60f6f62a23da900c1560225a35e515f4ec8eb72a31c60539b7f37492ec37"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 17,
+      "input_count": 231,
+      "event_count": 2053
+    },
+    "5:500118": {
+      "summaries": {
+        "events": "68e2b0e911829d05722b599c91f63d3c298e5005a27f384816d8ec4168e969aa",
+        "inputs": "e3980b6d7fd55ec3b5c1592125c97666fd7d28488d1fa10eb5e2ac7b04a88bcd",
+        "state": "abfc3948cd161e0ca29fef4b05864d6bcc5dc4502369b95ca52f9b9682272fd5"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 3,
+        "reason_text": "内奸阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_spy"
+      },
+      "turns": 22,
+      "input_count": 204,
+      "event_count": 2128
+    },
+    "5:500119": {
+      "summaries": {
+        "events": "8d24c4358ec321fd710ff34a3e73a9748273cd04d6c787c031c19f39a2ab5fb0",
+        "inputs": "60998709f98c991541527a8ef4b790887890d0c030b7ae6cf54af918cb586e73",
+        "state": "a471cb05bfdbae732ccb6e832022d77ec5160fddaa00bf31b79d9433b3282605"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          2,
+          4
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 17,
+      "input_count": 206,
+      "event_count": 1856
+    },
+    "8:800100": {
+      "summaries": {
+        "events": "1811c8726b7aea8c2fa20200fba13eb49cddffc5c9f6bb21f4ffbe3fe6f44be8",
+        "inputs": "3e5bf40e9d5ed6796ed464d27ff300af6694a662637a13de289be80ce0277653",
+        "state": "06a9849f76278d2f278ca840f056624da000943429d570785ff9f665c6d21b68"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3,
+          4
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 18,
+      "input_count": 523,
+      "event_count": 3495
+    },
+    "8:800101": {
+      "summaries": {
+        "events": "cca189f525fa21bcbc2ef958386d4781a5d6875242b8c6ec4032c5964134896b",
+        "inputs": "71d9b883dea9696969ead3be1272add330cac7156bb714f746cf49490bddb401",
+        "state": "1f494a6f0180cc2f9bf7da71c4c6f7519bb471a9885e443de913c6a35edccdb4"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          7,
+          8
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 60,
+      "input_count": 1060,
+      "event_count": 7909
+    },
+    "8:800102": {
+      "summaries": {
+        "events": "5c7baea326eadf0afc9b7923307480f74af93842dd31f38c0d7c28b3662620d3",
+        "inputs": "99b17ee4519edee2167ab8243f424c32dad0b7f259ae282d286f57335156303e",
+        "state": "4b0d628086f8fff0ae3cc2205bb77688514a421916c901eca47879f615b52433"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          3,
+          6,
+          8
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 49,
+      "input_count": 873,
+      "event_count": 6334
+    },
+    "8:800103": {
+      "summaries": {
+        "events": "c276b86b67cc7c66e56bb30065096bcf7147aac529afd76e180c48786ca04475",
+        "inputs": "5db9dda3f3e6d7b5beaf5517bd84d522a57747a584566ca3afb1d89405522844",
+        "state": "aa826372b54cd714a0fd0d17cacfea6173b6d6d5fbb60e094529e17ecb6d1df1"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          6,
+          7,
+          8
+        ],
+        "trigger_seat_id": 3,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 27,
+      "input_count": 714,
+      "event_count": 4780
+    },
+    "8:800104": {
+      "summaries": {
+        "events": "4a0edba50db66617861a433fe12c22e0c48345caac36c1ea3e6903f28c983929",
+        "inputs": "a4d62475b79922009ce423585a7273bdc633f181392c8e2153972575bb794cff",
+        "state": "5da27d0db14fbbdd4a8b9034cdde2706e6e3aa8ed1ce71d5fabd9b8a96f449f8"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5
+        ],
+        "trigger_seat_id": 6,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 104,
+      "input_count": 1166,
+      "event_count": 10195
+    },
+    "8:800105": {
+      "summaries": {
+        "events": "072e5aaf81116d421c216b4532d2205a5c9f5c15cbac53f9d1cc5fd838b1ebf0",
+        "inputs": "57eb819f1a894a9f9068cb4ee83e4c9511cecbd12329206023f5e3a25744cd94",
+        "state": "2aede6500db480eee8fffaa59b4eb06ed3e03a6126699a3c05f383cc6ac3085a"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5,
+          7
+        ],
+        "trigger_seat_id": 6,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 45,
+      "input_count": 712,
+      "event_count": 5611
+    },
+    "8:800106": {
+      "summaries": {
+        "events": "b0108e8e240f8c961489ed320946759134451038167b11911a898d2f98b55013",
+        "inputs": "d3f3a02230f9a5fe11d331e0f05dec8ff220e3889cfd897f6a38856c36a79457",
+        "state": "ebea5f3911e9cbfad139fa09113f31486babf3c26b76b8733c6c123d67bf647d"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          8
+        ],
+        "trigger_seat_id": 7,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 47,
+      "input_count": 704,
+      "event_count": 5745
+    },
+    "8:800107": {
+      "summaries": {
+        "events": "1313e7f2f6764c4b6a730c043062f859b5696662d0e2be0f5d7835a47ed9af98",
+        "inputs": "a3253d09f147c0ffc91cc55a44d803b7c8fbab5fb5b6d79dc106d42b911b2df8",
+        "state": "89793d76bef5260046adc3f8e77c1d83ae5b19ed33d98c475ee0c624f8d2684c"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          8
+        ],
+        "trigger_seat_id": 7,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 54,
+      "input_count": 963,
+      "event_count": 7188
+    },
+    "8:800108": {
+      "summaries": {
+        "events": "7d0ba4b1f07f364befc27f722f9d7e0c8b3c15cc52c6d2e244d81c25f26391a5",
+        "inputs": "e6e3ab3720479f375eaba37d096884fddaea0072875f94479e8d0bcc4bf2718d",
+        "state": "54ae055127fc96abe799aff911c0a2874a691a99b7a54bd3b5a78bc654f25338"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          6,
+          8
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 63,
+      "input_count": 927,
+      "event_count": 7442
+    },
+    "8:800109": {
+      "summaries": {
+        "events": "bcace42d05641ef002b588082afccc0d7f3abed19a55cf696fef7fd02ba444d6",
+        "inputs": "584c9f2079269b44e125db04c7c4440455934779827b66d54a6ad9ffa2e12e60",
+        "state": "abee824015cb44193ac0eeb6929f2789d75535ca62f8c3c66365df6dbc28cc31"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          6,
+          7,
+          8
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 16,
+      "input_count": 491,
+      "event_count": 3128
+    },
+    "8:800110": {
+      "summaries": {
+        "events": "3ea1523000b95721172abda2d538da1d4a199da1fb7227f1be74079b705904af",
+        "inputs": "c777dfa15460cd77e7132067864ce5c2b55dfdd35c4e0b550cff90093060e5e9",
+        "state": "b50ed3f4edf03a123e483e6a1df1387684939d9e6bfab8a20c289d386f3d2960"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          6,
+          7
+        ],
+        "trigger_seat_id": 8,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 48,
+      "input_count": 868,
+      "event_count": 6446
+    },
+    "8:800111": {
+      "summaries": {
+        "events": "08f611fdd63ac66479409d8bfb73a04afb46047a203573ad12fd2230405c8df5",
+        "inputs": "59a271e6654ca2e5ee5edc73728d95a9e01a22219bb2e95eaa71a93af36c3d76",
+        "state": "03807fd30341786180063f1159523dc80203556a9924b6cefd6ba92acb2fba21"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          7
+        ],
+        "trigger_seat_id": 8,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 81,
+      "input_count": 965,
+      "event_count": 8293
+    },
+    "8:800112": {
+      "summaries": {
+        "events": "87004c8b7cf8d54d38474034aa805e0179e319bc720b132c30898e7c27eb373d",
+        "inputs": "48241edbd4f1da841907acc4c6c05db3f8c249b4785a97c0f6f248138c1464b9",
+        "state": "e78cf14788b599d95a0157ad32f5733136eadf7e4e5f2195858644a5f59e84be"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          6,
+          7,
+          8
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 37,
+      "input_count": 775,
+      "event_count": 5380
+    },
+    "8:800113": {
+      "summaries": {
+        "events": "520464220cdc23c1db75473d7594c6d705a78873103cdc205c1e34c4a380d953",
+        "inputs": "fd74109acd9e90ed3e26e7af242c14af28d549f91db8119796966419dc530abb",
+        "state": "1b4be482f96190bfd5e106c2acd8cc7b56c88ef45b82b0b8b1cb0a73f6e763d6"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          7
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 80,
+      "input_count": 1099,
+      "event_count": 8857
+    },
+    "8:800114": {
+      "summaries": {
+        "events": "19eb8ea2e7be7e6ea3ab0130185c31d9bc770e483108c41d776e9b8f2374f7e9",
+        "inputs": "d9bb98f86b041454bff03d2fc232437c7dc0272fb1a09b086cad99fbdda46e71",
+        "state": "dd745a72486a50e33d5afd7a436d6a20b1e5042fd93fb7015964ee1dc2e6d124"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          4,
+          7,
+          8
+        ],
+        "trigger_seat_id": 5,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 29,
+      "input_count": 559,
+      "event_count": 4036
+    },
+    "8:800115": {
+      "summaries": {
+        "events": "e3086235fc5243299c78fb4633e409b92d5404a16238b24635c28a257785eff9",
+        "inputs": "c12a03248b3dac75d0f5d8f8a403bdf62fb9228fd6f891f81fe91c0843d332ca",
+        "state": "8348c58aac1613994699b9d52f5cb2bb492a9da527627df7a0bd32e84bbb47fa"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          6,
+          8
+        ],
+        "trigger_seat_id": 4,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 24,
+      "input_count": 518,
+      "event_count": 3701
+    },
+    "8:800116": {
+      "summaries": {
+        "events": "e6571b1d50c77f1e97c8e98c6ed96eb6b563f15d5c750bb9ad9dcadd0539979a",
+        "inputs": "f403ecb49d7f87b89dff69374fab79db92ed6403cdc1fafca3d7af0606c825cf",
+        "state": "a823f4fb72b9b5afa007d2a991d2f0f1430810936ee4339ddddca7b90299798a"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 1,
+        "reason_text": "主公阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          8
+        ],
+        "trigger_seat_id": 7,
+        "winning_camp": "camp_lord"
+      },
+      "turns": 51,
+      "input_count": 735,
+      "event_count": 5990
+    },
+    "8:800117": {
+      "summaries": {
+        "events": "e88592c997314f9bd9e34608884709f85df1cf2efba2adbb0d675ed877348e88",
+        "inputs": "542d3c2770e5a795dc9b65883f3d06452eede71abdda687b8671d5aee8f8e4a3",
+        "state": "b289e16bc13b579de69e97cc462cbe72187d044271014516e524057cff359333"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          5,
+          8
+        ],
+        "trigger_seat_id": 2,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 29,
+      "input_count": 745,
+      "event_count": 4892
+    },
+    "8:800118": {
+      "summaries": {
+        "events": "96259a17723766c6d5f8af2e4e51b6da788a92d31f5e8bee4af92e5a12156bb4",
+        "inputs": "2f0b08846d7b6c31892039829f3112b1829787177e5ed17072e935645f924ba1",
+        "state": "4e0a1a4c244e4d29bf4043d90a7e73ed035c75fd242a10e5d0a754daa61541b7"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          8
+        ],
+        "trigger_seat_id": 6,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 77,
+      "input_count": 918,
+      "event_count": 7892
+    },
+    "8:800119": {
+      "summaries": {
+        "events": "608b7a3a3084b3c1f521cb5836ceda8e3b55f136c847ee8ea5dd2e0cd3028cfb",
+        "inputs": "8b8754186347fbbe97eb83f9602a1775531a7fe49fd26baecb37b678dd95bc97",
+        "state": "d7bd91eeee1582cdf0de8a1864ad95f85147feef3c39ce0dafcf7b2817b3406f"
+      },
+      "victory": {
+        "finished": true,
+        "reason_code": 4,
+        "reason_text": "反贼阵营胜",
+        "revealed_identities": [
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "lord",
+            "seat_id": 1
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 2
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 3
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 4
+          },
+          {
+            "camp_id": "camp_spy",
+            "identity_id": "spy",
+            "seat_id": 5
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 6
+          },
+          {
+            "camp_id": "camp_rebel",
+            "identity_id": "rebel",
+            "seat_id": 7
+          },
+          {
+            "camp_id": "camp_lord",
+            "identity_id": "loyalist",
+            "seat_id": 8
+          }
+        ],
+        "strategy_id": "classic_identity",
+        "surviving_members": [
+          7
+        ],
+        "trigger_seat_id": 1,
+        "winning_camp": "camp_rebel"
+      },
+      "turns": 17,
+      "input_count": 561,
+      "event_count": 3563
+    }
+  }
+}

@@ -15,7 +15,7 @@ extends RefCounted
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const F2Enums = preload("res://src/data/f2_enums.gd")
 
-## 席位 ID。
+## 稳定席位 ID；面向玩家的一号／二号座次由内核从主公起沿回合方向编号。
 var seat_id: int = -1
 ## 席位的显示标签（正式武将与原创武将内容由需求方提供；见 GAP-008 的测试占位边界）。
 var label: StringName = &""

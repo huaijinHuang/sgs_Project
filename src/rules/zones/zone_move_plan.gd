@@ -22,6 +22,16 @@ var reason: StringName = &"unspecified"
 ## 发起者席位；-1 表示系统/测试发起。
 var actor_seat_id: int = -1
 
+## ---- F4-A 增量（B v1.3.2 15.5 / 16.8 DEF-02）----
+## 与本次移动原子提交的专属池操作。
+var transient_pool_id: int = 0
+var transient_pool_mode: StringName = &""
+var pool_initial_card_ids: Array = []
+var pool_owner_frame_id: int = -1
+var pool_source_card_id: int = -1
+var pool_source_seat_id: int = -1
+var pool_scope_id: int = -1
+
 
 ## 序列化（供日志与排查）。
 func to_dict() -> Dictionary:
@@ -33,4 +43,6 @@ func to_dict() -> Dictionary:
 		"displaced_target_zone_id": String(displaced_target_zone_id),
 		"reason": String(reason),
 		"actor_seat_id": actor_seat_id,
+		"transient_pool_id": transient_pool_id,
+		"transient_pool_mode": String(transient_pool_mode),
 	}

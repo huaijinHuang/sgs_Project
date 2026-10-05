@@ -1,0 +1,24 @@
+ERROR: Could not create directory: 'user://logs'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid access to property or key 'payload' on a base object of type 'Dictionary'.
+   at: _test_actual_turns (res://tests/unit/test_seat_numbering.gd:40)
+   GDScript backtrace (most recent call first):
+       [0] _test_actual_turns (res://tests/unit/test_seat_numbering.gd:40)
+       [1] run (res://tests/unit/test_seat_numbering.gd:10)
+       [2] _initialize (res://tools/headless/run_seat_numbering_tests.gd:17)
+SCRIPT ERROR: Invalid access to property or key 'payload' on a base object of type 'Dictionary'.
+   at: _test_actual_turns (res://tests/unit/test_seat_numbering.gd:40)
+   GDScript backtrace (most recent call first):
+       [0] _test_actual_turns (res://tests/unit/test_seat_numbering.gd:40)
+       [1] run (res://tests/unit/test_seat_numbering.gd:10)
+       [2] _initialize (res://tools/headless/run_seat_numbering_tests.gd:17)
+SCRIPT ERROR: Invalid call. Nonexistent function 'clear' in base 'RefCounted (settlement_stack.gd)'.
+   at: _test_missing_lord (res://tests/unit/test_seat_numbering.gd:97)
+   GDScript backtrace (most recent call first):
+       [0] _test_missing_lord (res://tests/unit/test_seat_numbering.gd:97)
+       [1] run (res://tests/unit/test_seat_numbering.gd:13)
+       [2] _initialize (res://tools/headless/run_seat_numbering_tests.gd:17)

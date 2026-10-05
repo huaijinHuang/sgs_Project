@@ -12,6 +12,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const ZoneStateScript = preload("res://src/rules/zones/zone_state.gd")
 const PlayerStateScript = preload("res://src/rules/state/player_state.gd")
+const TransientPoolScript = preload("res://src/rules/state/transient_pool.gd")
 
 ## 权威状态对象。
 var state: RefCounted
@@ -110,6 +111,8 @@ func place_initial_cards(instances: Array, zone_id: StringName) -> bool:
 
 
 ## 提交一个区域移动计划；计划不自洽时整体拒绝、不做任何修改。
+## F4-A（B v1.3.2 15.5 / 16.8 DEF-02）：池成员与实体标签的变更与移牌在同一提交内完成，
+## 因此不存在「牌已移动但池成员／标签未更新」或「标签已清但牌未移动」的中间态。
 func apply_move_plan(plan: RefCounted) -> bool:
 	if not _plan_is_consistent(plan):
 		return false
@@ -129,8 +132,44 @@ func apply_move_plan(plan: RefCounted) -> bool:
 			displaced_target.append_card(card_id)
 			card(card_id).current_zone_id = displaced_target.zone_id
 
+	_apply_pool_plan(plan)
 	state.revision += 1
 	return true
+
+
+## 池操作提交（与上面的移牌同属一次提交；调用前 _plan_is_consistent 已校验）。
+func _apply_pool_plan(plan: RefCounted) -> void:
+	var pool_id: int = int(plan.transient_pool_id)
+	if pool_id <= 0 or String(plan.transient_pool_mode) == "":
+		return
+	var mode := String(plan.transient_pool_mode)
+	if mode == "create":
+		var pool: RefCounted = TransientPoolScript.new()
+		pool.setup(
+			pool_id, int(plan.pool_owner_frame_id), int(plan.pool_source_card_id),
+			int(plan.pool_source_seat_id), Array(plan.pool_initial_card_ids)
+		)
+		pool.scope_id = int(plan.pool_scope_id)
+		state.transient_pools[pool_id] = pool
+		for card_id in plan.moved_card_ids:
+			card(int(card_id)).transient_pool_id = pool_id
+		return
+	var pool_existing: RefCounted = state.transient_pool(int(pool_id))
+	if pool_existing == null:
+		return
+	if mode == "extend":
+		for card_id in plan.moved_card_ids:
+			pool_existing.initial_card_ids.append(int(card_id))
+			pool_existing.remaining_card_ids.append(int(card_id))
+			card(int(card_id)).transient_pool_id = pool_id
+		pool_existing.initial_card_ids.sort()
+		pool_existing.remaining_card_ids.sort()
+		return
+	for card_id in plan.moved_card_ids:
+		pool_existing.remove_member(int(card_id))
+		card(int(card_id)).transient_pool_id = 0
+	if mode == "clear":
+		pool_existing.closed = true
 
 
 ## 提交前的自洽性检查：区域存在、来源含全部待移牌、目标含全部被顶替牌、无重复 ID。
@@ -169,6 +208,51 @@ func _plan_is_consistent(plan: RefCounted) -> bool:
 	if not plan.displaced_card_ids.is_empty() and zone(plan.displaced_target_zone_id) == null:
 		push_error("被顶替牌的处置区域不存在")
 		return false
+	return _pool_plan_is_consistent(plan)
+
+
+## 池操作的提交前自洽性检查（F4-A / B v1.3.2 15.5 DEF-02）。
+## 三重一致性：成员属于本池、当前区域为 processing、实体标签等于 pool_id；任一不符即整体拒绝。
+func _pool_plan_is_consistent(plan: RefCounted) -> bool:
+	var pool_id: int = int(plan.transient_pool_id)
+	var mode := String(plan.transient_pool_mode)
+	if pool_id <= 0 or mode == "":
+		return true
+	if plan.target_zone_id != ZoneIds.PROCESSING and mode == "create":
+		push_error("池创建只允许在亮出进入处理区时进行")
+		return false
+	if mode == "create":
+		if Array(plan.pool_initial_card_ids).size() != plan.moved_card_ids.size():
+			push_error("池创建时初始成员与本次移入的牌不一致")
+			return false
+		return true
+	var pool: RefCounted = state.transient_pool(pool_id)
+	if pool == null:
+		push_error("池不存在：%d" % pool_id)
+		return false
+	if bool(pool.closed):
+		push_error("池已关闭：%d" % pool_id)
+		return false
+	if mode == "extend":
+		if plan.source_zone_id != ZoneIds.MAIN_DECK or plan.target_zone_id != ZoneIds.PROCESSING or pool.initial_card_ids.size() != pool.remaining_card_ids.size(): return false
+		if pool.owner_frame_id != plan.pool_owner_frame_id or pool.source_card_id != plan.pool_source_card_id or pool.source_seat_id != plan.pool_source_seat_id or pool.scope_id != plan.pool_scope_id: return false
+		if plan.pool_initial_card_ids.size() != plan.moved_card_ids.size(): return false
+		for card_id in plan.moved_card_ids:
+			if pool.initial_card_ids.has(card_id) or card(card_id).transient_pool_id != 0 or not plan.pool_initial_card_ids.has(card_id): return false
+		return true
+	for card_id in plan.moved_card_ids:
+		if not pool.has_member(card_id):
+			push_error("实体牌 %d 不是池 %d 的剩余成员" % [card_id, pool_id])
+			return false
+		var instance := card(card_id)
+		if instance == null or int(instance.transient_pool_id) != pool_id:
+			push_error("实体牌 %d 的池标签与池 %d 不一致" % [card_id, pool_id])
+			return false
+	if mode == "take":
+		var target_player := zone(plan.target_zone_id)
+		if target_player == null or target_player.kind != CardEnums.ZoneKind.HAND:
+			push_error("取牌只能从池移入手牌区")
+			return false
 	return true
 
 

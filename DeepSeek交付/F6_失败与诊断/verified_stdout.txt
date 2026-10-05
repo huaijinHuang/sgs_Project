@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1641 object_delta=0 baseline_bytes=42779948 samples=[{ "cycle": 1, "objects": 1641.0, "memory_bytes": 43038508 }, { "cycle": 2, "objects": 1641.0, "memory_bytes": 43036196 }, { "cycle": 3, "objects": 1641.0, "memory_bytes": 43040272 }, { "cycle": 4, "objects": 1641.0, "memory_bytes": 43040448 }, { "cycle": 5, "objects": 1641.0, "memory_bytes": 43043920 }, { "cycle": 6, "objects": 1641.0, "memory_bytes": 43041636 }, { "cycle": 7, "objects": 1641.0, "memory_bytes": 43036268 }, { "cycle": 8, "objects": 1641.0, "memory_bytes": 43042944 }, { "cycle": 9, "objects": 1641.0, "memory_bytes": 43040576 }, { "cycle": 10, "objects": 1641.0, "memory_bytes": 43044228 }, { "cycle": 11, "objects": 1641.0, "memory_bytes": 43044784 }, { "cycle": 12, "objects": 1641.0, "memory_bytes": 43039344 }, { "cycle": 13, "objects": 1641.0, "memory_bytes": 43042996 }, { "cycle": 14, "objects": 1641.0, "memory_bytes": 43046720 }, { "cycle": 15, "objects": 1641.0, "memory_bytes": 43041276 }, { "cycle": 16, "objects": 1641.0, "memory_bytes": 43041872 }, { "cycle": 17, "objects": 1641.0, "memory_bytes": 43045532 }, { "cycle": 18, "objects": 1641.0, "memory_bytes": 43049580 }, { "cycle": 19, "objects": 1641.0, "memory_bytes": 43049696 }, { "cycle": 20, "objects": 1641.0, "memory_bytes": 43047576 }]
+---- F5 fixes ----

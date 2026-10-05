@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+SCREENSHOT seats=5 path=res://.local/GeminiQA_20261004_v1/table5_gemini_1440x900.png result=0 human_waiting=true

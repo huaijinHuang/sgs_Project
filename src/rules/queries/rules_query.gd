@@ -4,7 +4,9 @@
 ##       座位距离 = 两个方向座位数的最小值；距离下限恒为 1；攻击范围 = 当前武器攻击范围，
 ##       未装备武器时为 1）、2.9（阵亡角色不再参与任何结算，不能成为目标；座位仍在，
 ##       但距离按存活角色重新计算间隔）、2.2a（阵营由身份映射而来，技能不得硬编码身份比较）、
-##       2.4（宝物区与装备区类型隔离）、B v1.0 第 3 章 RuleQueryService（提供只读结果）。
+##       2.4（宝物区与装备区类型隔离）、3.5（装备效果按定义查询；武器攻击范围）、
+##       3.6.4（青釭剑等按「防具定义」判断，宝物牌不是防具）、
+##       B v1.2 第 3 章 RuleQueryService（提供只读结果）。
 ##
 ## 本服务不写入任何状态、不消耗随机、不产生日志。
 extends RefCounted
@@ -15,7 +17,13 @@ const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 ## 未装备武器时的攻击范围（A v1.6 2.7：攻击范围(A) = A 装备武器的攻击范围，未装备时为 1）。
 const DEFAULT_ATTACK_RANGE := 1
 
-var _host: RefCounted
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var _host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 func _init(host: RefCounted) -> void:
@@ -85,6 +93,51 @@ func weapon_card_id(seat_id: int) -> int:
 		if _host.catalog.equip_slot_of(instance.definition_id) == CardEnums.EquipSlot.WEAPON:
 			return card_id
 	return -1
+
+
+## 某席位当前武器的定义 ID；未装备武器（或武器实体牌缺失）返回 &""。
+## 依据：A v1.8 2.7（攻击范围取自当前武器）、3.5.1（武器效果按定义查询）。
+## 武器、防具等一切装备效果查询统一走「定义 ID」而不是实体牌 ID，避免技能重复遍历装备区。
+func weapon_definition_id(seat_id: int) -> StringName:
+	var card_id := weapon_card_id(seat_id)
+	if card_id < 0:
+		return &""
+	var instance: RefCounted = _host.store.card(card_id)
+	if instance == null:
+		return &""
+	return instance.definition_id
+
+
+## 某席位当前防具的定义 ID；未装备防具（或防具实体牌缺失）返回 &""。
+## 依据：A v1.8 3.5.2 防具、3.6.4（青釭剑无视防具类效果按「防具定义」查询，宝物牌不是防具）。
+func armor_definition_id(seat_id: int) -> StringName:
+	for card_id in equipment_card_ids(seat_id):
+		var instance: RefCounted = _host.store.card(card_id)
+		if instance == null:
+			continue
+		if _host.catalog.equip_slot_of(instance.definition_id) == CardEnums.EquipSlot.ARMOR:
+			return instance.definition_id
+	return &""
+
+
+## 某席位装备区的某个装备位上是否有牌（A v1.8 2.5：同类型装备只能有 1 张）。
+func has_equipment_slot_card(seat_id: int, slot: int) -> bool:
+	return count_equipment_in_slot(seat_id, slot) > 0
+
+
+## 某席位装备区全部装备牌的「定义 ID」，按字符串升序。
+## 依据：A v1.8 3.5（装备效果按定义查询）、3.6.4（装备区与宝物区类型隔离）；
+## 供技能与装备效果一次取全装备定义，避免每处重复遍历装备区。
+## 返回无类型 Array（元素为 StringName，定义 ID 在本工程统一用 StringName）；席位不存在或未装备时为空数组。
+func equipment_definition_ids(seat_id: int) -> Array:
+	var result: Array = []
+	for card_id in equipment_card_ids(seat_id):
+		var instance: RefCounted = _host.store.card(card_id)
+		if instance == null:
+			continue
+		result.append(instance.definition_id)
+	result.sort_custom(func(a, b): return String(a) < String(b))
+	return result
 
 
 ## 攻击范围（A v1.6 2.7）。未装备武器时为 1。

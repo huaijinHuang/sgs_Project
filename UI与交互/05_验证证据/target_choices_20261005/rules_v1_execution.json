@@ -1,0 +1,22 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_complete_target_tests.gd",
+    "--",
+    "res://.local/target-choice-fix/rules_v1_results.md"
+  ],
+  "elapsed_seconds": 71.74587789992802,
+  "exit": 4294967295,
+  "script_errors": 7,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to load script \"res://tools/headless/run_complete_target_tests.gd\" with error \"Compilation failed\".",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

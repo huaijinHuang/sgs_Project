@@ -1,0 +1,27 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_prototype.gd",
+    "--",
+    "8",
+    "res://.local/PrototypeQA/table8_min_final_v1.png",
+    "1100x800",
+    "3"
+  ],
+  "elapsed_seconds": 3.2374350000172853,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "image_exists": true,
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

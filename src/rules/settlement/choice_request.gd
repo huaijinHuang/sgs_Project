@@ -45,14 +45,35 @@ var can_pass: bool = false
 var context: Dictionary = {}
 ## 生成该请求时的状态修订号（B 第 4 章「所依据状态修订号」）。
 var revision: int = 0
+## 多值答复的附加字段（例如 JUDGMENT_CHOICE 需要点数时与花色一并提交；默认无）。
+## 该字段只在协议层传递，不参与候选投影（B 第 5 章：花色与点数必须在同一个答复中完整提交）。
+var protocol: Dictionary = {}
+## 辅助参数：借刀杀人的辅助杀目标（A 3.3 / B 14.5：动作的角色目标列表只含被借刀者，
+## 辅助参数为 forced_slash_target_seat_id，由借刀使用者在声明时指定）。
+var forced_slash_target_seat_id: int = -1
 ## 生成该请求时的过期校验令牌（由依赖卡牌与依赖席位的当前事实派生；
 ## 答复时重新计算，不一致即判定为过期答复）。
 var token: String = ""
+
+## ---- F4-A 增量（B v1.3.2 16.3：请求与答复协议）----
+## 会话 ID：答复必须属于同一会话，跨会话一律拒绝。
+var session_id: StringName = &""
+## 统一输入协议版本：与决策输入声明的版本不一致时拒绝，不做静默迁移。
+var protocol_version: String = ""
+## 本请求允许的 payload 字段白名单（按请求种类生成；白名单外的语义字段一律拒绝）。
+var payload_whitelist: Array = []
+## 依赖摘要（供外层定位「依赖已变」；与 token 同源，不暴露令牌派生材料）。
+var dependency_note: String = ""
 
 
 ## 请求种类的 Token。
 func kind_token() -> String:
 	return F2Enums.choice_kind_token(kind)
+
+## Public handle contains only public request identity; secret dependency facts remain internal.
+## The kernel separately recomputes the internal token when previewing/submitting.
+func public_dependency_token() -> String:
+	return ("%s|%s|%d|%d|%s" % [session_id, request_id, seq, revision, protocol_version]).sha256_text()
 
 
 ## 序列化（键排序，保证确定性输出；A v1.6 7.3 DT-03）。
@@ -61,7 +82,7 @@ func kind_token() -> String:
 ## （B v1.0 第 4 章：候选不得泄露本不允许查看的手牌、身份或牌堆顺序）。
 ## -1 表示权威视角（快照/调试/测试），返回完整内容。
 func to_dict(p_for_observer_seat_id: int = -1) -> Dictionary:
-	var owner_visible: bool = p_for_observer_seat_id < 0 \
+	var owner_visible: bool = p_for_observer_seat_id == -1 \
 		or p_for_observer_seat_id == seat_id
 	var result := {
 		"request_id": String(request_id),
@@ -72,6 +93,9 @@ func to_dict(p_for_observer_seat_id: int = -1) -> Dictionary:
 		"kind_token": kind_token(),
 		"can_pass": can_pass,
 		"revision": revision,
+		"session_id": String(session_id),
+		"protocol_version": protocol_version,
+		"payload_whitelist": Array(payload_whitelist),
 		"candidates_visible": owner_visible,
 		"action_count": actions.size(),
 		"card_candidate_count": card_candidates.size(),

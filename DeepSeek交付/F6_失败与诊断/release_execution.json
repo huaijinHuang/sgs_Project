@@ -1,0 +1,17 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f6_tests.gd",
+    "--",
+    "res://.local/F6/release_tests.md",
+    "res://.local/F6/release_games"
+  ],
+  "desktop": "winsta0\\default",
+  "elapsed_seconds": 560.3049172000028,
+  "exit": 1,
+  "script_errors": 0
+}

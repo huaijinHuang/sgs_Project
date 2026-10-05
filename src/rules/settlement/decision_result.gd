@@ -23,6 +23,9 @@ const ERROR_OPTION_NOT_CANDIDATE := &"OPTION_NOT_CANDIDATE"
 const ERROR_SEAT_NOT_ALIVE := &"SEAT_NOT_ALIVE"
 const ERROR_RULE_REJECTED := &"RULE_REJECTED"
 const ERROR_NO_ACTIVE_FRAME := &"NO_ACTIVE_FRAME"
+## F4-A：协议与会话校验（B v1.3.2 16.3／16.4）。
+const ERROR_PROTOCOL_MISMATCH := &"PROTOCOL_MISMATCH"
+const ERROR_CROSS_SESSION := &"CROSS_SESSION"
 
 ## 是否被接受。
 var accepted: bool = false
@@ -40,6 +43,8 @@ var seat_id: int = -1
 var revision_before: int = 0
 var revision_after: int = 0
 var input_seq: int = 0
+## 答复声明的依据修订号（`based_on_revision`／兼容字段 `revision` 的显式映射结果）。
+var based_on_revision: int = 0
 
 ## 规范化后的语义选择（只记录语义选择，不记录像素或动画时长；A v1.6 7.4）。
 ## {
@@ -80,6 +85,7 @@ func to_dict() -> Dictionary:
 		"seat_id": seat_id,
 		"revision_before": revision_before,
 		"revision_after": revision_after,
+		"based_on_revision": based_on_revision,
 		"input_seq": input_seq,
 		"decision": decision.duplicate(true),
 	}

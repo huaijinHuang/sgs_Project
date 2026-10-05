@@ -12,6 +12,7 @@
 extends RefCounted
 
 const F2Enums = preload("res://src/data/f2_enums.gd")
+const CardEnums = preload("res://src/data/card_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
 const SettlementStackScript = preload("res://src/rules/settlement/settlement_stack.gd")
@@ -21,10 +22,24 @@ const ChoiceRequestScript = preload("res://src/rules/settlement/choice_request.g
 const DecisionResultScript = preload("res://src/rules/settlement/decision_result.gd")
 const VictoryResultScript = preload("res://src/rules/victory/victory_result.gd")
 const DamageFrameScript = preload("res://src/rules/settlement/damage_frame.gd")
+const ChainConductionFrameScript = preload("res://src/rules/settlement/chain_conduction_frame.gd")
 const DyingFrameScript = preload("res://src/rules/settlement/dying_frame.gd")
 const DeathFrameScript = preload("res://src/rules/settlement/death_frame.gd")
 const TurnFrameScript = preload("res://src/rules/turns/turn_frame.gd")
 const ActionValidatorScript = preload("res://src/rules/actions/action_validator.gd")
+const EffectScopeScript = preload("res://src/rules/settlement/effect_scope.gd")
+const EffectRegistryScript = preload("res://src/rules/effects/effect_registry.gd")
+const NullifyFrameScript = preload("res://src/rules/settlement/nullify_frame.gd")
+const JudgmentFrameScript = preload("res://src/rules/settlement/judgment_frame.gd")
+const PinDianFrameScript = preload("res://src/rules/settlement/pin_dian_frame.gd")
+const SlashFrameScript = preload("res://src/rules/settlement/slash_frame.gd")
+const EffectChoiceFrameScript = preload("res://src/rules/settlement/effect_choice_frame.gd")
+const SkillRegistryScript = preload("res://src/rules/skills/skill_registry.gd")
+
+## 终局技术收尾状态（B v1.2 14.4：RUNNING / CLEANUP / FINISHED）。
+const TERMINATION_RUNNING := 0
+const TERMINATION_CLEANUP := 1
+const TERMINATION_FINISHED := 2
 
 ## 默认单次推进的步骤预算（B v1.0 第 5 章：可配置的计算步数预算；预算耗尽只让出执行）。
 const DEFAULT_STEP_BUDGET := 2000
@@ -49,13 +64,29 @@ var victory_strategy: RefCounted
 var stack: RefCounted
 ## 是否已结束。
 var finished: bool = false
+## 会话生命周期关闭与游戏规则终局分离（F4-L01 / B 16.9）。
+var _closed: bool = false
 ## 待执行的回合交接来源席位（-1 表示无）。
 ## 回合帧在结束步骤里登记，由推进循环在移除该回合帧之后再启动下一回合，
 ## 保证新回合帧的父帧不会指向已经消失的旧帧（B 第 4 章：父帧 ID 必须可校验）。
 var pending_next_turn_from_seat: int = -1
+## 已成功消费的输入记录（权威输入游标；B v1.3.2 16.4：合法答复只消费一次）。
+var _processed_inputs: Array = []
+
+func accepted_inputs() -> Array:
+	return _processed_inputs.duplicate(true)
+
+func restore_accepted_inputs(inputs: Array) -> void:
+	_processed_inputs = inputs.duplicate(true)
 
 ## 动作校验服务（延迟构造）。
 var _action_validator: RefCounted = null
+## 效果注册表（F3；延迟构造）。
+var _effect_registry: RefCounted = null
+## 技能注册表（F3；延迟构造）。
+var _skill_registry: RefCounted = null
+## 当前活动效果作用域 ID（F3：无懈提交校验与效果作用域引用）。
+var _active_scope_id: int = -1
 
 
 ## 绑定会话依赖。
@@ -80,6 +111,24 @@ func _init(
 	stack = SettlementStackScript.new(state)
 
 
+## 关闭只取消执行资源，不产生游戏效果、不清除终局结果或事件日志。
+## 返回宿主的引用为弱引用，未调用 close 的丢弃及失败恢复同样可自动回收。
+func close() -> void:
+	if _closed:
+		return
+	_closed = true
+	state.pending_request = null
+	state.frames.clear()
+	pending_next_turn_from_seat = -1
+	_action_validator = null
+	_skill_registry = null
+	_effect_registry = null
+
+
+func is_closed() -> bool:
+	return _closed
+
+
 # ============================================================
 # 基础访问与派发
 # ============================================================
@@ -91,6 +140,8 @@ func state_revision() -> int:
 
 ## 压栈并初始化一个帧；返回帧对象。
 func push_frame(frame: RefCounted) -> RefCounted:
+	if _closed:
+		return null
 	frame.initialize(self)
 	stack.push(frame)
 	return frame
@@ -115,7 +166,7 @@ func seat_count() -> int:
 	return state.players.size()
 
 
-## 顺时针座位环（座位号升序，从起始席位之后开始绕一圈）。
+## 顺时针席位环（内部 ID 升序，从起始席位本人开始绕一圈）。
 func seat_ring_clockwise(from_seat_id: int) -> Array:
 	var result: Array = []
 	var count := seat_count()
@@ -134,7 +185,7 @@ func seat_ring_clockwise(from_seat_id: int) -> Array:
 	return result
 
 
-## 逆时针座位环（从起始席位开始，按座位号递减方向绕一圈；
+## 逆时针席位环（从起始席位开始，按内部 ID 递减方向绕一圈；
 ## A v1.6 2.2 第 5 条：由主公开始行动，之后按逆时针方向依次轮流进行回合）。
 func seat_ring_counter_clockwise(from_seat_id: int) -> Array:
 	var result: Array = []
@@ -152,6 +203,22 @@ func seat_ring_counter_clockwise(from_seat_id: int) -> Array:
 	for offset in range(size):
 		result.append(int(values[(start_index - offset + size * size) % size]))
 	return result
+
+
+## 对局座次：主公为一号位，沿实际回合方向依次编号；保留阵亡者的座次。
+## seat_id 是稳定引用，seat_number 是主公起算的对局座次，二者不可混用。
+func numbered_seat_ids() -> Array:
+	var lord_seat_id := -1
+	for seat_id in state.seat_id_list():
+		var player: RefCounted = store.player(int(seat_id))
+		if player != null and player.is_lord:
+			if lord_seat_id != -1: return []
+			lord_seat_id = int(seat_id)
+	return seat_ring_counter_clockwise(lord_seat_id) if lord_seat_id != -1 else []
+
+
+func seat_number(seat_id: int) -> int:
+	return numbered_seat_ids().find(seat_id) + 1
 
 
 ## 逆时针顺序的存活席位（含起始席位本人，若其存活）。
@@ -191,16 +258,33 @@ func move_cards(request: RefCounted) -> RefCounted:
 	return zones.move_cards(request)
 
 
+## 构造区域移动请求（可附加「公开投影遮蔽」标记；P-007 变更 6 / B 14.6）。
+func make_masked_move_request(
+	source_zone_id: StringName,
+	target_zone_id: StringName,
+	card_ids: Array,
+	reason: StringName,
+	context: Dictionary = {}
+) -> RefCounted:
+	var request: RefCounted = make_move_request(
+		source_zone_id, target_zone_id, card_ids, reason, context
+	)
+	request.masked_public_projection = true
+	return request
+
+
 ## 构造区域移动请求。
+## p_allow_equipment_replacement 为 true 时允许同类型装备顶替（旧装备进入弃牌堆；A 2.4 / 2.5）。
 func make_move_request(
 	source_zone_id: StringName,
 	target_zone_id: StringName,
 	card_ids: Array,
 	reason: StringName = &"kernel",
-	context: Dictionary = {}
+	context: Dictionary = {},
+	allow_equipment_replacement: bool = false
 ) -> RefCounted:
 	var request: RefCounted = zones.make_request(
-		source_zone_id, target_zone_id, card_ids, reason, false
+		source_zone_id, target_zone_id, card_ids, reason, allow_equipment_replacement
 	)
 	request.context = context.duplicate(true)
 	return request
@@ -237,6 +321,904 @@ func action_validator() -> RefCounted:
 ## 规则查询服务（RuleQueryService；延迟构造）。
 func rules_query() -> RefCounted:
 	return action_validator().query()
+
+
+# ============================================================
+# F3：效果注册表、效果作用域与无懈校验
+# ============================================================
+
+## 效果注册表（B 第 3 章 EffectRegistry）：按 definition.effect_id 绑定处理器。
+## 首次访问时加载全部处理器并按内容清单绑定「一处理器多牌」的装备牌与宝物牌。
+func effect_registry() -> RefCounted:
+	if _effect_registry == null:
+		_effect_registry = EffectRegistryScript.new()
+		_effect_registry.load_all()
+		_effect_registry.bind_catalog_definitions(catalog)
+	return _effect_registry
+
+
+## 技能注册表（F3 技能基础接口；B 第 4 章 SkillInstance / 第 7 章时机分发）。
+## 只提供通用接口与测试技能桩入口，不注册任何正式武将技能效果。
+func skill_registry() -> RefCounted:
+	if _skill_registry == null:
+		_skill_registry = SkillRegistryScript.new()
+		_skill_registry.initialize(self)
+	return _skill_registry
+
+
+## 某个时机上按 B 第 7 章顺序排列的可触发技能实例（锁定技优先 → 席位逆时针 → 实例 ID）。
+func skills_at_timing(timing: String, event_context: Dictionary = {}) -> Array:
+	return skill_registry().triggered_instances(timing, event_context)
+
+
+## 建立并登记一个效果作用域（B 14.1）。
+func new_scope(
+	owner_frame_id: int,
+	parent_scope_id: int,
+	scope_kind: int,
+	source_card_id: int,
+	source_seat_id_value: int,
+	affected_seat_id: int,
+	anchor_seat_id: int,
+	ask_order: Array
+) -> RefCounted:
+	state.next_scope_id = int(state.next_scope_id) + 1
+	var scope: RefCounted = EffectScopeScript.new()
+	scope.setup(
+		int(state.next_scope_id), owner_frame_id, parent_scope_id, scope_kind,
+		source_card_id, source_seat_id_value, affected_seat_id, anchor_seat_id, ask_order
+	)
+	state.effect_scopes[int(scope.scope_id)] = scope
+	log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
+		"action": "effect_scope_opened",
+		"scope_id": int(scope.scope_id),
+		"scope_kind": scope.kind_token(),
+		"parent_scope_id": parent_scope_id,
+		"source_card_id": source_card_id,
+		"source_seat_id": source_seat_id_value,
+		"affected_seat_id": affected_seat_id,
+		"anchor_seat_id": anchor_seat_id,
+		"owner_frame_id": owner_frame_id,
+	})
+	return scope
+
+
+## 取效果作用域；不存在返回 null。
+func scope(scope_id: int) -> RefCounted:
+	return state.scope(scope_id)
+
+
+## 设置当前活动效果作用域（无懈询问期间由窗口帧设置；-1 表示无）。
+func set_active_scope(scope_id: int) -> void:
+	_active_scope_id = scope_id
+
+
+## 当前活动效果作用域 ID（无则 -1）。
+func active_scope_id() -> int:
+	return _active_scope_id
+
+
+## 效果作用域的确定性文本投影（供指纹与证据）。
+func scope_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	var keys: Array = state.effect_scopes.keys()
+	keys.sort()
+	for key in keys:
+		lines.append(state.effect_scopes[key].to_line())
+	return lines
+
+
+## 无懈可击在该作用域下的合法候选牌（A 3.3 / B 14.1：候选与提交共用数据化校验）。
+func nullify_candidates(seat_id: int, effect_scope_id: int) -> Array:
+	var result: Array = []
+	var player: RefCounted = store.player(seat_id)
+	if player == null or not player.alive:
+		return result
+	for card_id in zones.cards_in(player.hand_zone_id):
+		if nullify_problem(seat_id, int(card_id), effect_scope_id) == "":
+			result.append(int(card_id))
+	result.sort()
+	return result
+
+
+## 校验「席位 seat_id 用手牌 card_id 对当前活动效果作用域使用无懈可击」是否合法。
+## 返回空串表示合法；否则返回可定位原因。候选生成与提交校验共用本函数（B 14.1）。
+func nullify_problem(seat_id: int, card_id: int, effect_scope_id: int) -> String:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return "席位不存在：%d" % seat_id
+	if not player.alive:
+		return "已阵亡的角色不能使用无懈可击（A 2.9）：席位 %d" % seat_id
+	var instance: RefCounted = store.card(card_id)
+	if instance == null:
+		return "实体牌不存在：%d" % card_id
+	if not zones.cards_in(player.hand_zone_id).has(card_id):
+		return "无懈可击必须从本人手牌使用：牌 %d 不在席位 %d 的手牌区" % [card_id, seat_id]
+	var definition: RefCounted = catalog.definition(instance.definition_id)
+	if definition == null:
+		return "牌定义不存在：%s" % String(instance.definition_id)
+	if definition.effect_id != &"effect_wuxiekeji":
+		return "需要无懈可击，实际牌为「%s」" % String(instance.definition_id)
+	# 作用域引用：必须存在、属于当前活动作用域、状态仍在开放窗口（B 14.1）。
+	var scope: RefCounted = state.scope(effect_scope_id)
+	if scope == null:
+		return "效果作用域不存在：%d" % effect_scope_id
+	if effect_scope_id != _active_scope_id:
+		return "效果作用域不是当前活动作用域：收到 %d，当前 %d" % [
+			effect_scope_id, _active_scope_id,
+		]
+	if not scope.window_open():
+		return "效果作用域 %d 的无懈窗口已关闭（状态 %s）" % [
+			effect_scope_id, scope.state_token(),
+		]
+	return ""
+
+## 由某张实体牌取牌定义。
+func definition_of_card(card_id: int) -> RefCounted:
+	var instance: RefCounted = store.card(card_id)
+	if instance == null:
+		return null
+	return catalog.definition(instance.definition_id)
+
+
+## 延时锦囊的原使用者锚点（B 14.1：延时锦囊保存原始使用者席位作为无懈询问来源）。
+func effect_seat_id(card_id: int) -> int:
+	return int(state.effect_origins.get(card_id, -1)) if state.effect_origins.has(card_id) else -1
+
+
+## 登记延时锦囊的原使用者锚点。
+func note_effect_origin(card_id: int, seat_id: int) -> void:
+	state.effect_origins[card_id] = seat_id
+
+
+## 是否存在正在结算的会话终局（B 14.4：终局后停止后续牌效）。
+func is_finished_session() -> bool:
+	return finished or state.victory != null
+
+
+## 从某锚点席位起、逆时针方向的**存活**席位环（无懈询问顺序；含锚点本人）。
+## 与 alive_ring_counter_clockwise 语义相同，命名区分以便调用方按「存活环 + 跳过阵亡者」阅读。
+func alive_ring_for_window(from_seat_id: int) -> Array:
+	return alive_ring_counter_clockwise(from_seat_id)
+
+
+## 由规则统一随机源从给定实体牌中选一张（对手手牌的随机拆取；B v1.2 第 5 章）。
+## 随机只经 RngService（A 7.3 DT-01/DT-02），不调用全局随机函数。
+func pick_random_card(card_ids: Array) -> int:
+	if card_ids.is_empty():
+		return -1
+	var sorted: Array = []
+	sorted.assign(card_ids)
+	sorted.sort()
+	var index: int = rng.next_int_in_range(0, sorted.size() - 1)
+	return int(sorted[index])
+
+
+## 该帧当前是否位于结算栈顶（用于「子帧是否已返回」的判断）。
+func top_frame_is(frame: RefCounted) -> bool:
+	if frame == null:
+		return false
+	var top: RefCounted = stack.top()
+	if top == null:
+		return false
+	return int(top.frame_id) == int(frame.frame_id)
+
+
+## 某帧在栈内且未结束。
+func frame_active(frame: RefCounted) -> bool:
+	if frame == null:
+		return false
+	var found: RefCounted = stack.find(int(frame.frame_id))
+	if found == null:
+		return false
+	return not found.done
+
+
+# ============================================================
+# F3：酒（A v1.8 3.2 / B 14.2：增伤每回合 1 次；自救不限次数且不占增伤额度）
+# ============================================================
+
+## 本回合该席位是否已使用增伤酒（计数由当前回合标识与使用者标识索引）。
+func jiu_boost_used(seat_id: int) -> bool:
+	var used: Dictionary = state.jiu_boost_used
+	return used.has(_jiu_counter_key(seat_id))
+
+
+## 记录一次增伤酒使用。
+func note_jiu_boost(seat_id: int) -> void:
+	var used: Dictionary = state.jiu_boost_used
+	used[_jiu_counter_key(seat_id)] = true
+	state.jiu_boost_used = used
+	var player: RefCounted = store.player(seat_id)
+	if player != null:
+		player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, true)
+		player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, true)
+
+
+## 是否仍有待消耗的增伤标记（下一张杀伤害 +1）。
+func jiu_boost_pending(seat_id: int) -> bool:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return false
+	return player.has_flag(F2Enums.StateFlag.JIU_BOOST_READY)
+
+
+## 消耗增伤标记（该席位使用一张杀时调用）。
+func consume_jiu_boost(seat_id: int) -> bool:
+	if not jiu_boost_pending(seat_id):
+		return false
+	var player: RefCounted = store.player(seat_id)
+	player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, false)
+	return true
+
+
+## 额外回合独立重置：清除本回合的增伤计数与标记（A v1.8 / B 14.2）。
+func reset_jiu_boost_for_turn() -> void:
+	state.jiu_boost_used = {}
+	for seat_id in state.seat_id_list():
+		var player: RefCounted = store.player(int(seat_id))
+		if player == null:
+			continue
+		player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, false)
+		player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, false)
+
+
+func _jiu_counter_key(seat_id: int) -> String:
+	var turn_number := 0
+	if state.turn != null:
+		turn_number = int(state.turn.turn_number)
+	return "turn=%d:seat=%d" % [turn_number, seat_id]
+
+
+# ============================================================
+# F3：翻面与阶段跳过（A 2.5 / 2.11）
+# ============================================================
+
+## 设置某阶段在本次回合被跳过（乐不思蜀 / 兵粮寸断）。
+func add_skipped_phase(seat_id: int, phase: int) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return
+	var token := F2Enums.phase_skip_flag_token(phase)
+	if token == &"":
+		return
+	player.flags[token] = true
+	state.turn_skip_marks[token] = true
+
+
+## 该阶段是否被标记跳过。
+func phase_skipped(seat_id: int, phase: int) -> bool:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return false
+	var token := F2Enums.phase_skip_flag_token(phase)
+	if token == &"":
+		return false
+	return player.flags.has(token)
+
+
+## 清除某阶段的跳过标记（该阶段被跳过时消费）。
+func clear_skipped_phase(seat_id: int, phase: int) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return
+	var token := F2Enums.phase_skip_flag_token(phase)
+	player.flags.erase(token)
+	state.turn_skip_marks.erase(token)
+
+
+## 设置 / 清除翻面状态（A 2.11）。
+func set_flipped(seat_id: int, value: bool) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return
+	player.set_flag(F2Enums.StateFlag.FLIPPED, value)
+
+
+## 设置 / 清除横置（铁索）状态（A 2.11）。
+func set_chained(seat_id: int, value: bool) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return
+	player.set_flag(F2Enums.StateFlag.CHAINED, value)
+
+
+# ============================================================
+# F3：统一的「打出 / 使用后进入处理区」与牌张去处
+# ============================================================
+
+## 把一张牌从某人手牌移入处理区（打出 / 使用代价的统一入口；A 2.4 / 2.6）。
+func play_card(
+	card_id: int,
+	seat_id: int,
+	reason: StringName,
+	context: Dictionary = {}
+) -> RefCounted:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return zones.make_request(&"", &"", [], reason).duplicate()
+	var merged: Dictionary = context.duplicate(true)
+	merged["seat_id"] = seat_id
+	merged["frame_id"] = int(stack.top().frame_id) if stack.top() != null else -1
+	return zones.move_cards(make_move_request(
+		player.hand_zone_id, ZoneIds.PROCESSING, [card_id], reason, merged
+	))
+
+
+## 牌的处置目的地（A 3.1 / 2.4：装备牌到装备区、宝物牌到宝物区、延时锦囊到判定区，
+## 其余没有另行保留或转移效果的牌进入弃牌堆）。
+func card_destination_zone(definition_id: StringName, seat_id: int) -> StringName:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return ZoneIds.DISCARD_PILE
+	var definition: RefCounted = catalog.definition(definition_id)
+	if definition == null:
+		return ZoneIds.DISCARD_PILE
+	match int(definition.default_destination):
+		CardEnums.ZoneKind.EQUIPMENT:
+			return player.equipment_zone_id
+		CardEnums.ZoneKind.TREASURE:
+			return player.treasure_zone_id
+		CardEnums.ZoneKind.JUDGMENT:
+			return player.judgment_zone_id
+		_:
+			return ZoneIds.DISCARD_PILE
+
+
+## 按来源区域分组后逐组原子弃置（B 第 6 章：一组失败即停止，不做跨区域部分「假装成功」）。
+## 返回最后一次移动结果；全部成功时 result.ok 为 true。空输入返回一个显式成功的移动结果
+## （不是移动请求对象：请求对象没有 ok 字段）。
+func send_to_discard(
+	card_ids: Array,
+	reason: StringName,
+	context: Dictionary = {}
+) -> RefCounted:
+	var result: RefCounted = null
+	if card_ids.is_empty():
+		return zones.make_empty_success(ZoneIds.DISCARD_PILE, reason)
+	var groups: Dictionary = zones.group_by_source_zone(card_ids)
+	var keys: Array = groups.keys()
+	# StringName ordering depends on intern allocation; compare declared zone IDs as text.
+	keys.sort_custom(func(a, b): return String(a) < String(b))
+	for index in range(keys.size()):
+		var zone_id := StringName(str(keys[index]))
+		var batch: Array = groups[keys[index]]
+		var merged: Dictionary = context.duplicate(true)
+		merged["reason_detail"] = String(reason)
+		var move: RefCounted = zones.move_cards(make_move_request(
+			zone_id, ZoneIds.DISCARD_PILE, batch, reason, merged
+		))
+		result = move
+		if not move.ok:
+			log_event(EventJournalScript.EVENT_ACTION_REJECTED, {
+				"reason": "弃置失败",
+				"error_code": String(move.error_code),
+				"message": move.message,
+				"source_zone_id": String(zone_id),
+				"card_ids": Array(batch),
+				"completed_groups": index,
+			})
+			return result
+	return result
+
+
+# ============================================================
+# F3：帧构造工厂（避免帧之间循环 preload；由内核统一 new + push）
+# ============================================================
+
+## 构造并压入一个效果选择帧（效果与装备时机需要目标/使用者做出「选牌 / 选选项」时使用）。
+## p_context 支持 min_count / max_count / min_targets / max_targets / card_candidates /
+## target_candidates 等字段；其余键进入请求上下文。返回已压入的帧对象。
+func kernel_new_choice_frame(
+	seat_id: int,
+	choice_kind: int,
+	options: Array,
+	can_pass: bool,
+	p_context: Dictionary
+) -> RefCounted:
+	var frame: RefCounted = EffectChoiceFrameScript.new()
+	frame.source_seat_id = seat_id
+	frame.local["choice_kind"] = choice_kind
+	frame.local["seat_id"] = seat_id
+	frame.local["options"] = Array(options)
+	frame.local["can_pass"] = can_pass
+	frame.local["card_candidates"] = Array(p_context.get("card_candidates", []))
+	frame.local["target_candidates"] = Array(p_context.get("target_candidates", []))
+	frame.local["min_count"] = int(p_context.get("min_count", 1))
+	frame.local["max_count"] = int(p_context.get("max_count", 1))
+	frame.local["min_targets"] = int(p_context.get("min_targets", 0))
+	frame.local["max_targets"] = int(p_context.get("max_targets", 0))
+	var request_context := p_context.duplicate(true)
+	request_context.erase("card_candidates")
+	request_context.erase("target_candidates")
+	request_context.erase("min_count")
+	request_context.erase("max_count")
+	request_context.erase("min_targets")
+	request_context.erase("max_targets")
+	frame.local["context"] = request_context
+	push_frame(frame)
+	return frame
+
+
+## 「离开装备区」时机（B 第 7 章 AFTER_LEAVING_EQUIPMENT）。
+## A 3.5.2 白银狮子（锁定技）：当你失去装备区里的此牌后，回复 1 点体力。
+## 类型与区域双重隔离（A 3.6.2 TR-03）：宝物牌离开宝物区不触发本时机，反之亦然。
+## p_owner_seat_id 为该牌离开前所属的席位（由调用方在移动前记录）。
+## 返回是否触发了回复。
+func on_equipment_left(card_id: int, p_owner_seat_id: int) -> bool:
+	var instance: RefCounted = store.card(card_id)
+	if instance == null:
+		return false
+	if instance.definition_id != &"baiyinshizi":
+		# 其他装备牌目前没有已定义的「离开装备区」效果；只记录时机。
+		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"action": "after_leaving_equipment",
+			"card_id": card_id,
+			"definition_id": String(instance.definition_id),
+			"seat_id": p_owner_seat_id,
+			"timing": "AFTER_LEAVING_EQUIPMENT",
+			"effect": "none_defined",
+		})
+		return false
+	var player: RefCounted = store.player(p_owner_seat_id)
+	if player == null or not player.alive:
+		return false
+	var before: int = player.health
+	var restored: int = heal(p_owner_seat_id, 1)
+	log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+		"seat_id": p_owner_seat_id,
+		"action": "baiyinshizi_heal_on_leave",
+		"card_id": card_id,
+		"before": before,
+		"after": player.health,
+		"amount": restored,
+		"timing": "AFTER_LEAVING_EQUIPMENT",
+	})
+	return restored > 0
+## 由 DamageFrame 调用，避免伤害帧直接 preload 自身造成循环依赖（F4-A / P-009）。
+##
+## `push_chain_damage_frame`：创建并压入**恰好一个**传导子伤害帧。
+## 调度帧一次只调用它一次，子帧完整结算并出栈后调度帧才继续下一席，
+## 因此不存在「一次压入全体子帧再依赖 LIFO 反序结算」的路径（B v1.3.3 15.3 单目标推进）。
+##
+## 子帧携带的上下文（全部为不可变值，不回写基数、不重复加来源酒增伤）：
+##   - `chain_origin_frame_id` = 调度帧 ID（父子归属双向绑定；`frame.parent_frame_id`
+##     由压栈时的栈顶自动推导，即调度帧本身）；
+##   - `chain_origin_target_seat_id` = 最初横置目标席位；
+##   - `chain_base_amount` = 固定基数（最初目标最终实际伤害）；
+##   - `chain_origin_source_seat_id` = 原伤害来源（来源已阵亡也保留原 ID）。
+func push_chain_damage_frame(
+	origin_frame_id: int,
+	source_seat_id_value: int,
+	victim_seat_id: int,
+	amount: int,
+	attribute: int,
+	card_id: int,
+	origin_target_seat_id: int = -1
+) -> RefCounted:
+	var frame: RefCounted = DamageFrameScript.new()
+	frame.source_seat_id = source_seat_id_value
+	frame.target_seat_ids = [victim_seat_id]
+	frame.local["amount"] = amount
+	frame.local["attribute"] = attribute
+	frame.local["cause"] = "chain_conduction"
+	frame.local["card_id"] = card_id
+	frame.local["prevented"] = false
+	frame.local["chain_origin_frame_id"] = origin_frame_id
+	frame.local["chain_origin_target_seat_id"] = origin_target_seat_id
+	# 子帧只携带固定基数与来源上下文，不回写原帧基数，也不重新施加来源的酒增伤。
+	frame.local["chain_base_amount"] = amount
+	frame.local["chain_origin_source_seat_id"] = source_seat_id_value
+	return push_frame(frame)
+
+
+## 由 DamageFrame 在批次真正启动时调用（F4-A / P-009）：创建并压入**唯一**的传导批次调度帧。
+## 调度帧保存不可变批次上下文、回合锚点与启动时读取的完整逆时针检查环，
+## 之后每次只分派一个子伤害并逐席推进（见 ChainConductionFrame）。
+func push_chain_conduction_frame(
+	origin_frame_id: int,
+	origin_target_seat_id: int,
+	source_seat_id_value: int,
+	attribute: int,
+	chain_base_amount: int,
+	card_id: int,
+	anchor_seat_id: int,
+	seat_ring: Array
+) -> RefCounted:
+	var frame: RefCounted = ChainConductionFrameScript.new()
+	frame.source_seat_id = source_seat_id_value
+	frame.local["origin_frame_id"] = origin_frame_id
+	frame.local["origin_target_seat_id"] = origin_target_seat_id
+	frame.local["source_seat_id"] = source_seat_id_value
+	frame.local["attribute"] = attribute
+	frame.local["chain_base_amount"] = chain_base_amount
+	frame.local["card_id"] = card_id
+	frame.local["anchor_seat_id"] = anchor_seat_id
+	frame.local["seat_ring"] = Array(seat_ring)
+	frame.local["planned_seat_ids"] = Array(seat_ring)
+	frame.local["check_cursor"] = 0
+	frame.local["completed_seat_ids"] = []
+	frame.local["checked_seat_ids"] = []
+	frame.local["skipped_seat_ids"] = []
+	frame.local["current_child_frame_id"] = -1
+	frame.local["active_child_seat_id"] = -1
+	return push_frame(frame)
+
+
+## 传导子伤害帧完成其全部检查（伤害、救援、死亡奖惩、胜负判定与既有重置）时，
+## 把本次子伤害的真实结果交给所属调度帧固化（`DamageFrame._step_chain` 唯一调用点）。
+##
+## 为什么必须由子帧主动交接：子帧完成后会被推进循环立即出栈，调度帧随后才被推进；
+## 若调度帧此时再去栈内查找子帧，只能得到 `null`，完成记录就会退化为默认值，
+## 使「成功受伤」与「完全防止」在权威日志里没有区别（B v1.3.3 15.3 进度与事件要求
+## 两者有明确结果区别）。本方法只写入调度帧的 local，不改变任何结算顺序。
+func note_chain_child_result(
+	scheduler_frame_id: int,
+	seat_id: int,
+	applied_amount: int,
+	prevented: bool,
+	child_frame_id: int
+) -> void:
+	var scheduler: RefCounted = stack.find(scheduler_frame_id)
+	if scheduler == null:
+		return
+	if stack.find(scheduler_frame_id) != scheduler:
+		return
+	if str(scheduler.kind_token()) != "CHAIN_CONDUCTION":
+		return
+	scheduler.local["child_result_captured"] = true
+	scheduler.local["child_applied_amount"] = applied_amount
+	scheduler.local["child_prevented"] = prevented
+	scheduler.local["child_result_seat_id"] = seat_id
+	scheduler.local["child_result_frame_id"] = child_frame_id
+
+
+## 受传导者（含初始目标）实际受伤后的统一重置与记录（A 2.11；B v1.3.3 15.3）。
+## 只对**实际受到传导／初始伤害**的角色调用：完全防止者不重置，也不得伪造本记录。
+## `origin_frame_id` 为该角色所属子伤害帧 ID（初始目标为其原伤害帧 ID），供日志归属定位。
+func conduct_chain_reset(
+	seat_id: int,
+	source_seat_id_value: int,
+	attribute: int,
+	amount: int,
+	card_id: int,
+	origin_frame_id: int
+) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null:
+		return
+	set_chained(seat_id, false)
+	log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+		"seat_id": seat_id,
+		"action": "chain_damaged_and_reset",
+		"source_seat_id": source_seat_id_value,
+		"attribute": attribute,
+		"amount": amount,
+		"card_id": card_id,
+		"origin_frame_id": origin_frame_id,
+	})
+
+
+## 建立并压入一个无懈窗口帧。
+func new_nullify_frame(
+	anchor_seat_id: int,
+	affected_seat_id: int,
+	scope_id: int,
+	card_id: int
+) -> RefCounted:
+	var frame: RefCounted = NullifyFrameScript.new()
+	frame.source_seat_id = anchor_seat_id
+	frame.target_seat_ids = [affected_seat_id]
+	frame.local["scope_id"] = scope_id
+	frame.local["card_id"] = card_id
+	return push_frame(frame)
+
+
+## 建立并压入一个杀结算帧。
+func new_slash_frame(
+	source_seat_id_value: int,
+	targets: Array,
+	card_id: int,
+	extra: Dictionary = {}
+) -> RefCounted:
+	var frame: RefCounted = SlashFrameScript.new()
+	frame.source_seat_id = source_seat_id_value
+	frame.target_seat_ids = Array(targets)
+	frame.processing_card_ids = [card_id]
+	frame.local["card_id"] = card_id
+	for key in extra.keys():
+		frame.local[key] = extra[key]
+	return push_frame(frame)
+
+
+## 建立并压入一个判定帧；调用方通过返回的帧读取 judgment_result()。
+func new_judgment_frame(
+	judged_seat_id: int,
+	source_seat_id_value: int,
+	reason: String,
+	extra: Dictionary = {}
+) -> RefCounted:
+	var frame: RefCounted = JudgmentFrameScript.new()
+	frame.source_seat_id = source_seat_id_value
+	frame.target_seat_ids = [judged_seat_id]
+	frame.local["judged_seat_id"] = judged_seat_id
+	frame.local["reason"] = reason
+	for key in extra.keys():
+		frame.local[key] = extra[key]
+	return push_frame(frame)
+
+
+## 建立并压入一个拼点帧。
+func new_pin_dian_frame(
+	initiator_seat_id: int,
+	participants: Array,
+	reason: String
+) -> RefCounted:
+	var frame: RefCounted = PinDianFrameScript.new()
+	frame.source_seat_id = initiator_seat_id
+	frame.target_seat_ids = Array(participants)
+	frame.local["initiator_seat_id"] = initiator_seat_id
+	frame.local["participants"] = Array(participants)
+	frame.local["reason"] = reason
+	return push_frame(frame)
+
+
+## 无懈作用域是否已被有效抵消（供牌效帧在子帧返回后读取）。
+func scope_nullified(scope_id: int) -> bool:
+	var scope: RefCounted = state.scope(scope_id)
+	if scope == null:
+		return false
+	return bool(scope.nullified)
+
+
+## 五谷丰登的处理区共享牌池（F4-A：专属池 API，**不再扫描处理区推断成员**）。
+##
+## 依据：B v1.3.2 15.5 / 16.8 DEF-02 —— 会话内唯一 pool_id；成员／实体标签与亮出移动
+## 在同一已提交步骤完成；候选、答复与清池一律走三重一致性校验；禁止据区域 ID 反推池成员。
+##
+## 亮出并建立专属池：主牌堆 → 处理区（需要时先重洗弃牌堆），移牌与登记池成员／标签
+## 在同一次区域提交内完成。两堆皆空时不建立池（返回 pool_id=0）。
+func reveal_into_pool(
+	owner_frame_id: int,
+	source_card_id: int,
+	source_seat_id: int,
+	count: int,
+	scope_id: int = -1,
+	reason: StringName = &"harvest_reveal"
+) -> Dictionary:
+	var revealed: Array = []
+	var pool_id: int = 0
+	while revealed.size() < maxi(0, count):
+		var deck: RefCounted = store.zone(ZoneIds.MAIN_DECK)
+		if deck.size() == 0:
+			var reshuffle: RefCounted = zones.reshuffle_discard_into_main_deck(reason)
+			if not reshuffle.ok:
+				return {"ok": false, "error": reshuffle.message}
+			deck = store.zone(ZoneIds.MAIN_DECK)
+			if deck.size() == 0:
+				break
+		var take: int = mini(maxi(0, count) - revealed.size(), deck.size())
+		var batch: Array = Array(deck.peek_top(take))
+		var creating := pool_id == 0
+		var batch_pool_id := int(state.next_pool_id) + 1 if creating else pool_id
+		var request: RefCounted = make_move_request(
+			ZoneIds.MAIN_DECK, ZoneIds.PROCESSING, batch, reason,
+			{"seat_id": source_seat_id, "pool_id": batch_pool_id}
+		)
+		request.transient_pool_id = batch_pool_id
+		request.transient_pool_mode = &"create" if creating else &"extend"
+		request.pool_initial_card_ids = batch.duplicate()
+		request.pool_owner_frame_id = owner_frame_id
+		request.pool_source_card_id = source_card_id
+		request.pool_source_seat_id = source_seat_id
+		request.pool_scope_id = scope_id
+		request.actor_seat_id = source_seat_id
+		var move: RefCounted = zones.move_cards(request)
+		if not move.ok: return {"ok": false, "error": move.message}
+		if creating:
+			pool_id = batch_pool_id
+			state.next_pool_id = pool_id
+		revealed.append_array(Array(move.moved_card_ids))
+	if revealed.is_empty():
+		return {"ok": true, "pool_id": 0, "revealed_card_ids": []}
+	return {"ok": true, "pool_id": pool_id, "revealed_card_ids": revealed}
+
+
+## 取专属池；不存在返回 null。
+func transient_pool(pool_id: int) -> RefCounted:
+	return state.transient_pool(pool_id)
+
+
+## 三重一致性校验（成员属于本池、当前区域为 processing、标签等于 pool_id）。
+## 返回空串表示合法；候选生成与最终答复共用本函数。
+func pool_member_problem(pool_id: int, card_id: int) -> String:
+	var pool: RefCounted = state.transient_pool(pool_id)
+	if pool == null:
+		return "专属池不存在：%d（B 15.5：禁止扫描处理区推断成员）" % pool_id
+	if bool(pool.closed):
+		return "专属池已关闭：%d" % pool_id
+	if not pool.has_member(card_id):
+		return "实体牌 %d 不是池 %d 的剩余成员" % [card_id, pool_id]
+	var instance: RefCounted = store.card(card_id)
+	if instance == null:
+		return "实体牌 %d 不存在" % card_id
+	if int(instance.transient_pool_id) != pool_id:
+		return "实体牌 %d 的池标签 %d 与池 %d 不一致" % [
+			card_id, int(instance.transient_pool_id), pool_id,
+		]
+	if instance.current_zone_id != ZoneIds.PROCESSING:
+		return "池成员 %d 当前不在处理区：%s" % [card_id, String(instance.current_zone_id)]
+	return ""
+
+
+## 当前可选的池候选（升序；逐张通过三重一致性校验；不再补入任何池外牌）。
+func pool_choice_candidates(pool_id: int) -> Array:
+	var pool: RefCounted = state.transient_pool(pool_id)
+	var result: Array = []
+	if pool == null or bool(pool.closed):
+		return result
+	for value in pool.remaining_card_ids:
+		var card_id := int(value)
+		if pool_member_problem(pool_id, card_id) == "":
+			result.append(card_id)
+	result.sort()
+	return result
+
+
+## 目标从专属池取得一张：移牌（处理区 → 手牌区）、剩余成员删除与标签清除原子完成。
+func take_pool_card(
+	pool_id: int,
+	card_id: int,
+	target_seat_id: int,
+	reason: StringName = &"harvest_gain"
+) -> RefCounted:
+	var player: RefCounted = store.player(target_seat_id)
+	var target_zone: StringName = player.hand_zone_id if player != null else &"zone:missing_hand"
+	var request: RefCounted = make_move_request(
+		ZoneIds.PROCESSING, target_zone, [card_id], reason,
+		{"seat_id": target_seat_id, "pool_id": pool_id}
+	)
+	request.transient_pool_id = pool_id
+	request.transient_pool_mode = &"take"
+	request.actor_seat_id = target_seat_id
+	return zones.move_cards(request)
+
+
+## 清池：把仍在处理区且标签属于本池的剩余成员一次性移入弃牌堆并关闭池，
+## 清除标签；已取得的牌与已失标签的成员不重复移动（B 15.5 / 14.4）。
+func finalize_transient_pool(pool_id: int, reason: StringName = &"harvest_cleanup") -> RefCounted:
+	var pool: RefCounted = state.transient_pool(pool_id)
+	if pool == null or bool(pool.closed):
+		return zones.make_empty_success(ZoneIds.PROCESSING, reason)
+	var movable: Array = []
+	var stale: Array = []
+	for value in pool.remaining_card_ids:
+		var card_id := int(value)
+		var instance: RefCounted = store.card(card_id)
+		if instance != null and instance.current_zone_id == ZoneIds.PROCESSING \
+				and int(instance.transient_pool_id) == pool_id:
+			movable.append(card_id)
+		else:
+			stale.append(card_id)
+	if movable.is_empty():
+		# 没有可移动的剩余成员：只清除陈旧成员并关闭池，不产生任何移牌。
+		for card_id in stale:
+			pool.remove_member(card_id)
+			var instance: RefCounted = store.card(card_id)
+			if instance != null and int(instance.transient_pool_id) == pool_id:
+				instance.transient_pool_id = 0
+		pool.closed = true
+		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": pool.source_seat_id,
+			"action": "transient_pool_closed",
+			"pool_id": pool_id,
+			"card_id": pool.source_card_id,
+			"remaining_moved": 0,
+			"stale_members": stale,
+			"reason": String(reason),
+		})
+		return zones.make_empty_success(ZoneIds.PROCESSING, reason)
+	var request: RefCounted = make_move_request(
+		ZoneIds.PROCESSING, ZoneIds.DISCARD_PILE, movable, reason,
+		{"pool_id": pool_id, "stale_members": stale}
+	)
+	request.transient_pool_id = pool_id
+	request.transient_pool_mode = &"clear"
+	request.actor_seat_id = pool.source_seat_id
+	var move: RefCounted = zones.move_cards(request)
+	if move.ok:
+		for card_id in stale:
+			pool.remove_member(card_id)
+		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": pool.source_seat_id,
+			"action": "transient_pool_closed",
+			"pool_id": pool_id,
+			"card_id": pool.source_card_id,
+			"remaining_moved": move.moved_card_ids.size(),
+			"moved_card_ids": Array(move.moved_card_ids),
+			"stale_members": stale,
+			"reason": String(reason),
+		})
+	return move
+
+
+## 清理由某帧建立的全部专属池（帧收尾与终局收尾共用；幂等，不重复移动）。
+func finalize_pools_of_frame(frame_id: int, reason: StringName = &"frame_cleanup") -> Array:
+	var finalized: Array = []
+	var ids: Array = state.transient_pools.keys()
+	ids.sort()
+	for value in ids:
+		var pool: RefCounted = state.transient_pool(int(value))
+		if pool == null or bool(pool.closed):
+			continue
+		if int(pool.owner_frame_id) != frame_id:
+			continue
+		var move: RefCounted = finalize_transient_pool(int(value), reason)
+		finalized.append({
+			"pool_id": int(value),
+			"ok": move.ok,
+			"moved_card_ids": Array(move.moved_card_ids),
+		})
+	return finalized
+
+
+## 池一致性检查（供快照导出／导入的双向校验；B v1.3.2 16.8）。
+## 返回空数组表示一致。检查项：成员不重复且来自初始序列、均位于 processing 且标签一致、
+## 同一实体不属于多个池、每个带标签实体必须对应存活池的剩余成员、已取走的历史初始牌不残留标签。
+func collect_pool_consistency_problems() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var tagged := {}
+	var ids: Array = state.transient_pools.keys()
+	ids.sort()
+	for value in ids:
+		var pool_id := int(value)
+		var pool: RefCounted = state.transient_pool(pool_id)
+		if pool == null:
+			problems.append("池表引用了不存在的池对象：%d" % pool_id)
+			continue
+		var seen := {}
+		for raw in pool.remaining_card_ids:
+			var card_id := int(raw)
+			if seen.has(card_id):
+				problems.append("池 %d 的剩余成员重复：%d" % [pool_id, card_id])
+			seen[card_id] = true
+			if not pool.initial_card_ids.has(card_id):
+				problems.append("池 %d 的剩余成员 %d 不在初始亮出序列内" % [pool_id, card_id])
+			var instance: RefCounted = store.card(card_id)
+			if instance == null:
+				problems.append("池 %d 的成员 %d 不是已登记的实体牌" % [pool_id, card_id])
+				continue
+			if instance.current_zone_id != ZoneIds.PROCESSING:
+				problems.append("池 %d 的成员 %d 当前不在处理区：%s" % [
+					pool_id, card_id, String(instance.current_zone_id),
+				])
+			if int(instance.transient_pool_id) != pool_id:
+				problems.append("池 %d 的成员 %d 标签不一致：%d" % [
+					pool_id, card_id, int(instance.transient_pool_id),
+				])
+			if tagged.has(card_id):
+				problems.append("实体牌 %d 同时属于多个池：%d 与 %d" % [
+					card_id, int(tagged[card_id]), pool_id,
+				])
+			tagged[card_id] = pool_id
+	for card_id in state.cards.keys():
+		var instance: RefCounted = store.card(int(card_id))
+		if instance == null:
+			continue
+		var tag := int(instance.transient_pool_id)
+		if tag <= 0:
+			continue
+		var pool: RefCounted = state.transient_pool(tag)
+		if pool == null:
+			problems.append("实体牌 %d 带池标签 %d 但没有对应的池（禁止扫描处理区补齐）" % [card_id, tag])
+			continue
+		if bool(pool.closed):
+			problems.append("实体牌 %d 带池标签 %d 但该池已关闭" % [card_id, tag])
+			continue
+		if not tagged.has(int(card_id)):
+			problems.append("实体牌 %d 带池标签 %d 但不是该池的剩余成员" % [card_id, tag])
+	return problems
+
 
 
 ## 区域 ID 工具（供帧使用）。
@@ -319,6 +1301,15 @@ func publish_request(frame: RefCounted, request: RefCounted) -> RefCounted:
 	])
 	request.revision = state_revision()
 	request.token = request_token(frame, request)
+	# F4-A（B v1.3.2 16.3）：请求携带会话 ID、协议版本与 payload 白名单；
+	# 投影只含本人必要的选择参数，不暴露内部令牌派生材料。
+	request.session_id = state.session_id
+	request.protocol_version = state.protocol_version
+	request.payload_whitelist = payload_whitelist_for(request.kind)
+	request.dependency_note = "frame=%d;rev=%d;cards=%d;seats=%d" % [
+		request.frame_id, request.revision,
+		Array(request.card_candidates).size(), Array(request.target_candidates).size(),
+	]
 	state.pending_request = request
 	log_event(EventJournalScript.EVENT_CHOICE_REQUESTED, {
 		"request_id": String(request.request_id),
@@ -405,7 +1396,12 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 	var result: RefCounted = AdvanceResultScript.new()
 	result.revision = state_revision()
 	result.journal_seq = journal.size()
-	if finished:
+	if _closed:
+		result.status = AdvanceResultScript.STATUS_ERROR
+		result.error_code = &"SESSION_CLOSED"
+		result.message = "会话已关闭，不能继续推进"
+		return result
+	if finished and state.termination_state == TERMINATION_FINISHED:
 		result.status = AdvanceResultScript.STATUS_FINISHED
 		result.victory = state.victory
 		return result
@@ -417,17 +1413,28 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 			_finish_advance_result(result)
 			return result
 		budget -= 1
+		# B v1.2 14.4 / A v1.8 2.3：终局后只做技术收尾——不再产生任何游戏效果，
+		# 也不再返回 NEED_INPUT；清理完成前按计算预算让出执行。
+		if finished or state.victory != null:
+			if run_termination_cleanup():
+				result.status = AdvanceResultScript.STATUS_FINISHED
+				result.victory = state.victory
+			else:
+				result.status = AdvanceResultScript.STATUS_BUDGET_YIELD
+				result.message = "终局技术收尾未完成（CLEANUP），按计算预算让出执行；不返回 NEED_INPUT"
+			_finish_advance_result(result)
+			return result
 		if state.pending_request != null:
 			result.status = AdvanceResultScript.STATUS_NEED_INPUT
 			result.request = state.pending_request
 			_finish_advance_result(result)
 			return result
-		if finished:
-			result.status = AdvanceResultScript.STATUS_FINISHED
-			result.victory = state.victory
-			_finish_advance_result(result)
-			return result
 		var frame: RefCounted = stack.top()
+		if frame == null and pending_next_turn_from_seat >= 0:
+			var next_anchor: int = pending_next_turn_from_seat
+			pending_next_turn_from_seat = -1
+			begin_next_turn(next_anchor)
+			frame = stack.top()
 		if frame == null:
 			result.status = AdvanceResultScript.STATUS_ERROR
 			result.error_code = &"NO_ACTIVE_FRAME"
@@ -494,6 +1501,76 @@ func _finish_advance_result(result: RefCounted) -> void:
 	result.journal_seq = journal.size()
 
 
+# ============================================================
+# F3：终局技术收尾（B v1.2 14.4 / A v1.8 2.3）
+# ============================================================
+
+## 终局技术收尾：只清理处理区中已登记的牌、作废待答请求、移除剩余帧，
+## 不产生任何新的游戏效果（不再触发技能、伤害、回复、救援、奖惩或回合推进）。
+## 返回 true 表示收尾已完成（termination_state = FINISHED）。
+func run_termination_cleanup() -> bool:
+	if state.termination_state == TERMINATION_FINISHED:
+		return true
+	if state.termination_state == TERMINATION_RUNNING:
+		state.termination_state = TERMINATION_CLEANUP
+		log_event(EventJournalScript.EVENT_VICTORY_CHECK, {
+			"trigger_seat_id": -1,
+			"finished": true,
+			"action": "termination_cleanup_started",
+			"winning_camp": String(state.victory.winning_camp) if state.victory != null else "",
+			"reason": "game_finished_stop_remaining_effects",
+		})
+	# 1) 作废待答请求（不调用会重新询问的恢复回调）。
+	if state.pending_request != null:
+		var request: RefCounted = state.pending_request
+		log_event(EventJournalScript.EVENT_REQUEST_OVERTAKEN, {
+			"request_id": String(request.request_id),
+			"request_seq": int(request.seq),
+			"seat_id": int(request.seat_id),
+			"owner_frame_id": int(request.owner_frame_id),
+			"reason": "game_finished_cleanup",
+		})
+		state.pending_request = null
+	# 2) 处理区中已登记的牌按稳定实体 ID 次序移入弃牌堆（去重；不移动已被取得或已进入目标区域的牌）。
+	var processing: Array = zones.cards_in(ZoneIds.PROCESSING)
+	var unique: Array = []
+	for card_id in processing:
+		if not unique.has(int(card_id)):
+			unique.append(int(card_id))
+	unique.sort()
+	if not unique.is_empty():
+		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": -1,
+			"action": "termination_cleanup_processing_zone",
+			"card_ids": unique,
+			"count": unique.size(),
+		})
+		send_to_discard(unique, &"termination_cleanup", {"reason": "game_finished"})
+	# 3) 移除剩余结算帧（不再恢复普通游戏帧）。
+	if not state.frames.is_empty():
+		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": -1,
+			"action": "termination_cleanup_frames_removed",
+			"frame_count": state.frames.size(),
+		})
+		state.frames.clear()
+	# 4) 标记完成，只记录一次 GAME_FINISHED。
+	state.termination_state = TERMINATION_FINISHED
+	finished = true
+	if not state.game_finished_logged:
+		state.game_finished_logged = true
+		log_event(EventJournalScript.EVENT_GAME_FINISHED, {
+			"winning_camp": String(state.victory.winning_camp) if state.victory != null else "",
+			"surviving_members": Array(state.victory.surviving_members) if state.victory != null else [],
+			"reason_code": int(state.victory.reason_code) if state.victory != null else 0,
+			"reason_text": str(state.victory.reason_text) if state.victory != null else "",
+			"trigger_seat_id": int(state.victory.trigger_seat_id) if state.victory != null else -1,
+			"revealed_identities": state.victory.revealed_identities.duplicate(true) if state.victory != null else [],
+			"termination_state": "FINISHED",
+		})
+	return true
+
+
 ## 帧栈内容的紧凑描述（诊断输出用；不影响规则状态）。
 func _stack_ids() -> String:
 	var parts := PackedStringArray()
@@ -504,8 +1581,12 @@ func _stack_ids() -> String:
 
 ## 单步推进（调试与规则沙盒用；B v1.0 第 11 章「调试单步」接口）。
 func step_once() -> RefCounted:
+	if _closed:
+		return StepResultScript.make_error(&"SESSION_CLOSED", "会话已关闭，不能继续推进")
 	var frame: RefCounted = stack.top()
-	if finished or frame == null:
+	if finished or state.victory != null:
+		return advance_until_boundary(1)
+	if frame == null:
 		return advance_until_boundary(0)
 	var stepping_frame_id: int = frame.frame_id
 	var step_result: RefCounted = frame.step()
@@ -526,20 +1607,147 @@ func step_once() -> RefCounted:
 
 
 # ============================================================
+# 统一输入协议（B v1.3.2 16.3～16.4）
+# ============================================================
+
+## 答复信封字段白名单：任何请求种类都接受（协议、会话、请求归属与依据修订）。
+const DECISION_ENVELOPE_KEYS := [
+	"session_id", "protocol_version", "request_id", "request_seq", "seat_id",
+	"kind", "revision", "based_on_revision", "dependency_token", "submission_id",
+]
+
+## 各请求种类的语义 payload 白名单（仅接受当前请求允许的字段）。
+const DECISION_PAYLOAD_KEYS := {
+	"CHOOSE_ACTION": [
+		"action_kind", "card_id", "card_ids", "targets", "option", "pass",
+		"effect_scope_id", "forced_slash_target_seat_id",
+	],
+	"CHOOSE_CARDS": ["card_id", "card_ids", "pass"],
+	"CHOOSE_TARGETS": ["targets"],
+	"CHOOSE_OPTION": ["option", "pass"],
+	"CONFIRM_SKILL": ["option", "pass"],
+	"JUDGMENT_CHOICE": ["option", "rank"],
+}
+
+## 只能由权威端分配的字段：客户端提交即拒绝（B 16.3：不接受客户端指定权威序号）。
+const DECISION_AUTHORITY_ONLY_KEYS := ["input_seq"]
+
+
+## 某请求种类允许的 payload 字段（信封字段另行放行；未知种类返回空数组）。
+static func payload_whitelist_for(kind: int) -> Array:
+	var token := F2Enums.choice_kind_token(kind)
+	var keys: Array = DECISION_PAYLOAD_KEYS.get(token, [])
+	return Array(keys)
+
+
+## 协议与会话校验：拒绝跨会话、协议不匹配、非法的请求归属与未来修订。
+## 返回空串表示信封合法。**无副作用**（预览与提交共用）。
+func _decision_envelope_problem(request: RefCounted, raw: Dictionary, revision: int) -> String:
+	if raw.has("dependency_token") and (not raw.dependency_token is String or raw.dependency_token != request.public_dependency_token()):
+		return "请求依赖标识不匹配"
+	# 1) 会话：显式给出时必须与本会话一致（跨会话一律拒绝）。
+	var raw_session := str(raw.get("session_id", ""))
+	if raw_session != "" and raw_session != String(state.session_id):
+		return "答复来自其他会话：本会话 %s，收到 %s（B v1.3.2 16.4）" % [
+			String(state.session_id), raw_session,
+		]
+	# 2) 协议版本：显式给出时必须一致；不匹配的旧协议不做静默迁移。
+	var raw_protocol := str(raw.get("protocol_version", ""))
+	if raw_protocol != "" and raw_protocol != String(state.protocol_version):
+		return "协议版本不匹配：本会话 %s，收到 %s（B v1.3.2 16.4）" % [
+			String(state.protocol_version), raw_protocol,
+		]
+	# 3) 请求归属：ID、序号与接收席位。
+	var request_id_value := str(raw.get("request_id", ""))
+	if request_id_value != String(request.request_id):
+		return "请求 ID 不匹配：当前 %s，收到 %s" % [String(request.request_id), request_id_value]
+	if raw.has("request_seq") and int(raw.get("request_seq", -1)) != int(request.seq):
+		return "请求序号不匹配：当前 %d，收到 %d" % [int(request.seq), int(raw.get("request_seq", -1))]
+	var raw_seat := int(raw.get("seat_id", request.seat_id))
+	if raw_seat != int(request.seat_id):
+		return "请求 %s 属于席位 %d，收到席位 %d 的答复" % [
+			String(request.request_id), int(request.seat_id), raw_seat,
+		]
+	# 4) 依据修订：`based_on_revision` 与兼容字段 `revision` 的映射必须显式且一致；
+	#    未来修订拒绝；较旧修订只有当同一请求仍有效且依赖未变时才可接受（由令牌校验决定）。
+	if raw.has("based_on_revision") and raw.has("revision") \
+			and int(raw.get("based_on_revision", -1)) != int(raw.get("revision", -1)):
+		return "based_on_revision 与 revision 冲突：%d 与 %d（B v1.3.2 16.4：不允许静默取其一）" % [
+			int(raw.get("based_on_revision", -1)), int(raw.get("revision", -1)),
+		]
+	var submitted_revision := revision
+	if raw.has("based_on_revision"):
+		submitted_revision = int(raw.get("based_on_revision", revision))
+	elif raw.has("revision"):
+		submitted_revision = int(raw.get("revision", revision))
+	if submitted_revision > revision:
+		return "答复依据的修订号来自未来：当前 %d，收到 %d" % [revision, submitted_revision]
+	# 5) payload 白名单：不接受客户端指定权威序号；未知语义字段一律拒绝。
+	for key in raw.keys():
+		var key_text := String(key)
+		if DECISION_AUTHORITY_ONLY_KEYS.has(key_text):
+			return "客户端不得指定权威端分配的字段「%s」（B v1.3.2 16.3）" % key_text
+		if key_text == "payload":
+			continue
+		if DECISION_ENVELOPE_KEYS.has(key_text):
+			continue
+		if not request.payload_whitelist.has(key_text):
+			return "请求种类 %s 不接受字段「%s」（payload 白名单：%s）" % [
+				request.kind_token(), key_text, str(request.payload_whitelist),
+			]
+	return ""
+
+
+## 依据修订号的显式兼容映射（供日志与证据；不再各处重复解释）。
+func decision_based_on_revision(raw: Dictionary, revision: int) -> int:
+	if raw.has("based_on_revision"):
+		return int(raw.get("based_on_revision", revision))
+	if raw.has("revision"):
+		return int(raw.get("revision", revision))
+	return revision
+
+
+# ============================================================
 # 统一答复校验与消费
 # ============================================================
 
-## 校验并消费一次答复（B v1.0 第 5 章 submit_decision）。
+## 校验并消费一次答复（B v1.3.2 16.4 submit_decision）。
+## 固定校验次序：类型／枚举 → 协议与会话 → 请求 ID／序号／角色 → 活动栈帧与窗口 →
+## 依赖令牌 → payload 白名单／候选／数量／重复项／组合规则 → 最新存活、归属与时机构 → 一次性提交。
 ## 非法、重复或过期的答复一律拒绝，且不改变状态、随机状态与事件日志。
 func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 	var result: RefCounted = DecisionResultScript.new()
 	var revision := state_revision()
+	if _closed:
+		result.reject(&"SESSION_CLOSED", "会话已关闭，不能提交答复", revision)
+		return result
 	result.revision_before = revision
 	result.revision_after = revision
-	var request: RefCounted = state.pending_request
-	if request == null:
+	# 1) 类型：答复必须是字典（长度/枚举的进一步校验在规范化与种类校验中完成）。
+	if raw == null:
+		result.reject(DecisionResultScript.ERROR_MALFORMED_INPUT, "答复不是有效字典", revision)
+		return result
+	var pending: RefCounted = state.pending_request
+	# 2) 协议与会话、请求归属、依据修订（无副作用核心，与预览共用）。
+	var envelope_problem := ""
+	if pending != null:
+		envelope_problem = _decision_envelope_problem(pending, raw, revision)
+	if envelope_problem != "":
+		var envelope_code := DecisionResultScript.ERROR_MALFORMED_INPUT
+		if envelope_problem.begins_with("请求 ID"):
+			envelope_code = DecisionResultScript.ERROR_STALE_REQUEST_ID
+		elif envelope_problem.begins_with("答复来自其他会话") or envelope_problem.begins_with("协议版本"):
+			envelope_code = DecisionResultScript.ERROR_PROTOCOL_MISMATCH
+		elif envelope_problem.begins_with("答复依据的修订号"):
+			envelope_code = DecisionResultScript.ERROR_STALE_REVISION
+		elif envelope_problem.begins_with("请求 ") and envelope_problem.contains("席位"):
+			envelope_code = DecisionResultScript.ERROR_WRONG_SEAT
+		result.reject(envelope_code, envelope_problem, revision)
+		return result
+	if pending == null:
 		result.reject(DecisionResultScript.ERROR_NO_PENDING_REQUEST, "当前没有待答请求", revision)
 		return result
+	var request: RefCounted = pending
 	if seat_id != int(request.seat_id):
 		result.reject(
 			DecisionResultScript.ERROR_WRONG_SEAT,
@@ -549,35 +1757,8 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 			revision
 		)
 		return result
-	var request_id_value := String(raw.get("request_id", ""))
-	if request_id_value != String(request.request_id):
-		result.reject(
-			DecisionResultScript.ERROR_STALE_REQUEST_ID,
-			"请求 ID 不匹配：当前 %s，收到 %s" % [String(request.request_id), request_id_value],
-			revision
-		)
-		return result
-	var submitted_revision := int(raw.get("revision", revision))
-	if submitted_revision != revision:
-		result.reject(
-			DecisionResultScript.ERROR_STALE_REVISION,
-			"答复依据的修订号过期：当前 %d，收到 %d" % [revision, submitted_revision],
-			revision
-		)
-		return result
 
-	# 交由所属帧消费。语义选择里带上请求序号：帧据此判断答复是否属于当前询问
-	# （询问被插入结算越过并重新发布时，必须拒绝陈旧答复）。
-	var normalized := _normalize_decision(raw)
-	normalized["request_seq"] = int(request.seq)
-	var problem := _validate_decision(request, normalized)
-	if problem != "":
-		# 被拒绝的答复不得改变状态、随机状态或事件日志（B 第 6 章第 5 条）：
-		# 因此这里只把原因写回结果对象，不写事件日志。
-		result.reject(DecisionResultScript.ERROR_RULE_REJECTED, problem, revision)
-		return result
-
-	# 过期令牌：答复前重算一次，与请求发布时不一致即为过期答复。
+	# 3) 活动栈帧与窗口：请求所属帧必须仍在结算栈内。
 	var frame: RefCounted = stack.find(request.frame_id)
 	if frame == null:
 		result.reject(
@@ -586,6 +1767,21 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 			revision
 		)
 		return result
+
+	# 4) 候选、数量、重复与组合规则（与预览共用同一无副作用核心）。
+	var normalized := _normalize_decision(raw)
+	normalized["request_seq"] = int(request.seq)
+	# F4-A 定向修复（AUD-F4A-Q01）：把本次适用的杀多目标序列按既定座次规范化，
+	# 与预览共用同一函数，保证提交／结算／记录使用同一顺序（A 2.6 第 5 步 / B 15.2）。
+	_apply_canonical_slash_target_order(request, normalized)
+	var problem := _validate_decision(request, normalized)
+	if problem != "":
+		# 被拒绝的答复不得改变状态、随机状态或事件日志（B 第 6 章第 5 条）：
+		# 因此这里只把原因写回结果对象，不写事件日志。
+		result.reject(DecisionResultScript.ERROR_RULE_REJECTED, problem, revision)
+		return result
+
+	# 5) 依赖令牌：答复前重算一次，与请求发布时不一致即为过期答复。
 	var token := request_token(frame, request)
 	if token != request.token:
 		result.reject(
@@ -595,7 +1791,7 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 		)
 		return result
 
-	# 交由所属帧消费。
+	# 6) 一次性提交：交由所属帧消费。
 	var step_result: RefCounted = frame.handle_decision(normalized)
 	if step_result.status == StepResultScript.STATUS_ERROR:
 		result.reject(step_result.error_code, step_result.message, revision)
@@ -604,7 +1800,7 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 		result.reject(step_result.error_code, step_result.message, revision)
 		return result
 
-	# 消费成功：清空待答请求并推进输入序号与修订号。
+	# 消费成功：清空待答请求并推进输入序号与修订号（输入序号只由权威端分配）。
 	state.pending_request = null
 	state.input_seq = int(state.input_seq) + 1
 	state.revision = revision + 1
@@ -612,6 +1808,17 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 	result.decision = normalized
 	result.input_seq = int(state.input_seq)
 	result.revision_after = state_revision()
+	result.based_on_revision = decision_based_on_revision(raw, revision)
+	_processed_inputs.append({
+		"request_id": String(request.request_id),
+		"request_seq": int(request.seq),
+		"seat_id": seat_id,
+		"input_seq": result.input_seq,
+		"submission_id": str(raw.get("submission_id", "")),
+		"kind": request.kind_token(),
+		"decision": normalized.duplicate(true),
+		"based_on_revision": result.based_on_revision,
+	})
 	log_event(EventJournalScript.EVENT_DECISION_ACCEPTED, {
 		"request_id": String(result.request_id),
 		"request_seq": int(result.request_seq),
@@ -619,7 +1826,78 @@ func submit_decision(seat_id: int, raw: Dictionary) -> RefCounted:
 		"kind": request.kind_token(),
 		"decision": normalized.duplicate(true),
 		"input_seq": result.input_seq,
+		"based_on_revision": result.based_on_revision,
+		"submission_id": str(raw.get("submission_id", "")),
 	})
+	return result
+
+
+## 只读预览（B v1.3.2 16.3 SelectionModel.preview_decision）：
+## 复用与最终提交相同的无副作用校验核心，返回合法性、可确认状态与允许补选集合。
+## 不推进 RNG、区域、修订号、日志或输入游标；最终仍以提交时检查为准。
+func preview_decision(request_id: String, draft: Dictionary) -> Dictionary:
+	if _closed:
+		return {"ok": false, "code": "SESSION_CLOSED", "problem": "会话已关闭"}
+	var request: RefCounted = state.pending_request
+	if request == null:
+		return {"ok": false, "code": "NO_PENDING_REQUEST", "problem": "当前没有待答请求"}
+	if request_id != "" and request_id != String(request.request_id):
+		return {
+			"ok": false, "code": "STALE_REQUEST_ID",
+			"problem": "请求 ID 不匹配：当前 %s，收到 %s" % [String(request.request_id), request_id],
+		}
+	var revision := state_revision()
+	var envelope := _decision_envelope_problem(request, _with_request_id(draft, request), revision)
+	if envelope != "":
+		return {"ok": false, "code": "ENVELOPE_REJECTED", "problem": envelope}
+	var normalized := _normalize_decision(draft)
+	normalized["request_seq"] = int(request.seq)
+	# F4-A 定向修复（AUD-F4A-Q01）：预览回显与最终提交必须给出同一目标顺序（B 16.3）。
+	_apply_canonical_slash_target_order(request, normalized)
+	var problem := _validate_decision(request, normalized)
+	if problem != "":
+		return {"ok": false, "code": "RULE_REJECTED", "problem": problem, "can_confirm": false}
+	var preview_frame: RefCounted = stack.find(request.frame_id)
+	if preview_frame == null:
+		return {
+			"ok": false, "code": "NO_ACTIVE_FRAME",
+			"problem": "请求所属帧 %d 已不在结算栈内" % request.frame_id, "can_confirm": false,
+		}
+	if request_token(preview_frame, request) != request.token:
+		return {"ok": false, "code": "STALE_TOKEN", "problem": "请求所依赖的状态已变化", "can_confirm": false}
+	return {
+		"ok": true,
+		"code": "",
+		"problem": "",
+		"can_confirm": true,
+		"request_id": String(request.request_id),
+		"kind": request.kind_token(),
+		"selected_card_ids": Array(normalized.get("card_ids", [])),
+		"selected_targets": Array(normalized.get("targets", [])),
+		"allowed_additional_cards": _remaining_candidates(request.card_candidates, normalized.get("card_ids", [])),
+		"allowed_additional_targets": _remaining_candidates(request.target_candidates, normalized.get("targets", [])),
+		"revision": revision,
+	}
+
+
+## 预览辅助：在草稿缺少 request_id 时补上当前请求 ID（不修改调用方字典）。
+func _with_request_id(draft: Dictionary, request: RefCounted) -> Dictionary:
+	var copy := draft.duplicate(true)
+	if not copy.has("request_id"):
+		copy["request_id"] = String(request.request_id)
+	return copy
+
+
+## 候选池与已选集合的差集（升序；只读）。
+func _remaining_candidates(candidates: Array, chosen: Array) -> Array:
+	var picked := {}
+	for value in chosen:
+		picked[int(value)] = true
+	var result: Array = []
+	for value in candidates:
+		if not picked.has(int(value)):
+			result.append(int(value))
+	result.sort()
 	return result
 
 
@@ -633,7 +1911,14 @@ func _normalize_decision(raw: Dictionary) -> Dictionary:
 		"targets": [],
 		"option": str(raw.get("option", "")),
 		"pass": bool(raw.get("pass", false)),
+		# JUDGMENT_CHOICE（宝物判定需要点数时，花色与点数在同一个答复中提交，A 3.6.6 / B 第 5 章）。
+		"rank": int(raw.get("rank", CardEnums.RANK_NONE)),
+		# 效果作用域引用（无懈可击；B 14.1：作用域引用为 effect_scope_id，角色目标列表必须为空）。
+		"effect_scope_id": int(raw.get("effect_scope_id", -1)),
 	}
+	# 借刀的第二目标属于本次显式选择，不能在规范化时丢失。
+	if raw.has("forced_slash_target_seat_id"):
+		decision["forced_slash_target_seat_id"] = int(raw["forced_slash_target_seat_id"])
 	var raw_cards: Variant = raw.get("card_ids", null)
 	if raw_cards is Array:
 		for card_id in raw_cards:
@@ -649,10 +1934,65 @@ func _normalize_decision(raw: Dictionary) -> Dictionary:
 	return decision
 
 
+## F4-A 定向修复（AUD-F4A-Q01；A v1.9 2.6 第 5 步 / B v1.3.2 15.2）：
+## 本次**适用的杀多目标序列**按既定回合座次规范化——从使用者席位开始沿逆时针方向
+## （`alive_ring_counter_clockwise`；A 2.2 第 5 条「由主公开始行动，之后按逆时针依次进行回合」）
+## 依次排列使用者所选的目标，原始点击顺序不改变规则。
+##
+## 适用范围严格限定为「CHOOSE_ACTION + use_card + 该实体牌属于杀（普通／火／雷）+ 声明目标数 ≥ 2」：
+## 只重排这一序列，不对所有 `targets` 做全局排序，避免破坏借刀杀人辅助目标、
+## 铁索连环等位置具有语义的目标组合（T45 只把杀的声明上限由 1 扩为 3）。
+##
+## 只重排既有元素（保留集合、数量与重复项，重复项仍由后续合法性校验拒绝），
+## 不新增、不补齐、不放宽任何目标；预览与提交共用本函数，因此预览回显、
+## 提交结果、实际结算顺序与事件记录四者一致。
+func _apply_canonical_slash_target_order(request: RefCounted, decision: Dictionary) -> void:
+	if request == null or request.kind != F2Enums.ChoiceKind.CHOOSE_ACTION:
+		return
+	var action_kind := str(decision.get("action_kind", ""))
+	if action_kind == "" and bool(decision.get("pass", false)):
+		action_kind = "pass"
+	if action_kind != "use_card":
+		return
+	var targets: Array = decision.get("targets", [])
+	if targets.size() < 2:
+		return
+	var instance: RefCounted = store.card(int(decision.get("card_id", -1)))
+	if instance == null:
+		return
+	if not action_validator().is_slash_definition(instance.definition_id):
+		return
+	decision["targets"] = _order_targets_counter_clockwise(int(request.seat_id), targets)
+
+
+## 按逆时针座次重排目标数组：保留全部元素（含重复项，重复仍交合法性校验拒绝），
+## 不在座位环内的元素按原顺序追加到末尾（防御性；合法目标必然在存活环内）。
+func _order_targets_counter_clockwise(from_seat_id: int, targets: Array) -> Array:
+	var ordered: Array = []
+	var ring_seats := {}
+	for seat_id in alive_ring_counter_clockwise(from_seat_id):
+		var seat_value := int(seat_id)
+		ring_seats[seat_value] = true
+		for value in targets:
+			if int(value) == seat_value:
+				ordered.append(int(value))
+	for value in targets:
+		if not ring_seats.has(int(value)):
+			ordered.append(int(value))
+	return ordered
+
+
 ## 校验语义选择是否落在请求的合法范围内（不合法一律拒绝，不产生任何副作用）。
 ## 返回空串表示合法；否则返回可定位的原因（所有分支都必须显式返回）。
 func _validate_decision(request: RefCounted, decision: Dictionary) -> String:
 	var problem := ""
+	# 答复种类必须与请求种类一致（B v1.2 第 5 章统一输入协议：请求种类与答复语义一一对应）。
+	# 允许客户端省略 kind（由请求种类推断），但显式给出时必须匹配。
+	var declared_kind := str(decision.get("kind", ""))
+	if declared_kind != "" and declared_kind != request.kind_token():
+		return "答复种类与请求不符：请求 %s，收到 %s（B v1.2 第 5 章）" % [
+			request.kind_token(), declared_kind,
+		]
 	match request.kind:
 		F2Enums.ChoiceKind.CHOOSE_ACTION:
 			problem = _validate_choose_action(request, decision)
@@ -662,9 +2002,46 @@ func _validate_decision(request: RefCounted, decision: Dictionary) -> String:
 			problem = _validate_choose_targets(request, decision)
 		F2Enums.ChoiceKind.CHOOSE_OPTION:
 			problem = _validate_choose_option(request, decision)
+		F2Enums.ChoiceKind.JUDGMENT_CHOICE:
+			problem = _validate_judgment_choice(request, decision)
+		F2Enums.ChoiceKind.CONFIRM_SKILL:
+			problem = _validate_confirm_skill(request, decision)
 		_:
-			problem = "F2 未实现的请求种类：%s（属 F3 机制，见 F2 交接单）" % request.kind_token()
+			problem = "未实现的请求种类：%s" % request.kind_token()
 	return problem
+
+
+## 判定选择（JUDGMENT_CHOICE）：宝物判定的花色（与点数）由判定对象一次性提交
+## （A 3.6.6 / B 第 5 章「宝物判定若需要点数，花色与点数必须在同一个 JUDGMENT_CHOICE 答复中完整提交」）。
+func _validate_judgment_choice(request: RefCounted, decision: Dictionary) -> String:
+	if str(request.context.get("reason", "")) != "treasure_judgment_choice":
+		return "判定选择请求的上下文不是宝物判定：%s" % str(request.context.get("reason", ""))
+	var option := str(decision["option"])
+	if option == "":
+		return "判定选择必须提交一种花色（A 3.6.6）"
+	if not request.options.has(option):
+		return "花色不在合法候选内：%s" % option
+	var need_rank: bool = bool(request.context.get("need_rank", false))
+	if need_rank:
+		var rank := int(decision.get("rank", CardEnums.RANK_NONE))
+		var rank_min := int(request.context.get("rank_min", CardEnums.RANK_MIN))
+		var rank_max := int(request.context.get("rank_max", CardEnums.RANK_MAX))
+		if rank < rank_min or rank > rank_max:
+			return "点数不在合法范围内：%d（允许 %d..%d）" % [rank, rank_min, rank_max]
+	return ""
+
+
+## 技能确认（CONFIRM_SKILL）：F3 只提供统一接口，不注册任何正式武将技能。
+func _validate_confirm_skill(request: RefCounted, decision: Dictionary) -> String:
+	var option := str(decision["option"])
+	if option == "" and bool(decision["pass"]):
+		option = "pass"
+	if not request.options.has(option):
+		return "技能确认选项不在合法候选内：%s" % option
+	if option == "pass" and not request.can_pass:
+		return "本次技能询问不允许放弃"
+	decision["option"] = option
+	return ""
 
 
 func _validate_choose_action(request: RefCounted, decision: Dictionary) -> String:
@@ -678,6 +2055,21 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 		return "动作不在合法候选内：%s" % chosen
 	if chosen == "pass" and not request.can_pass:
 		return "本次询问不允许放弃"
+	if chosen == "recast":
+		# 重铸动作（A 2.11 / 3.3）：牌必须在候选内。
+		var recast_card_id := int(decision["card_id"])
+		if not request.card_candidates.has(recast_card_id):
+			return "重铸的牌 %d 不在合法候选内" % recast_card_id
+		return action_validator().validate_recast(request.seat_id, recast_card_id)
+	if chosen == "use_vision_slash":
+		# 视为技（丈八蛇矛；A 3.5.1）：没有实体来源牌，目标必须恰为 1 个且在候选池内。
+		var vision_targets: Array = decision["targets"]
+		if vision_targets.size() != 1:
+			return "视为杀必须恰指定 1 个目标（A 3.5.1）：收到 %d 个" % vision_targets.size()
+		if not request.target_candidates.has(int(vision_targets[0])):
+			return "视为杀的目标 %d 不在合法候选内" % int(vision_targets[0])
+		# The request pool is a union of all actions; use the vision rule for this action.
+		return action_validator().validate_vision_slash(request.seat_id, vision_targets)
 	if chosen != "use_card":
 		return ""
 	var card_id := int(decision["card_id"])
@@ -688,10 +2080,139 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 		return "目标数量不合法：%d（允许 %d..%d）" % [
 			targets.size(), request.min_targets, request.max_targets,
 		]
-	for target in targets:
-		if not request.target_candidates.has(int(target)):
-			return "目标 %d 不在合法候选内" % int(target)
+	# 逐牌校验：请求的 target_candidates 是本次询问内**全部候选动作**的目标并集，
+	# 不能作为单张牌的目标合法性依据。此处按选中牌的合法动作候选逐项比对，
+	# 保证「越界目标（距离不足 / 指定自己 / 目标数超出该牌规则）」在提交阶段即被拒绝，
+	# 而不是先接受再在牌使用帧的声明步骤失败（B v1.2 第 3 章 ActionValidator）。
+	for action in request.actions:
+		if str(action.get("name", "")) != "use_card":
+			continue
+		if int(action.get("card_id", -1)) != card_id:
+			continue
+		return _targets_against_action(action, targets, request, decision)
+	return "目标 %s 不在合法候选内" % str(targets)
+
+
+## 逐牌校验：请求的 target_candidates 是本次询问内**全部候选动作**的目标并集，
+## 不能作为单张牌的目标合法性依据。这里按「该牌 + 其数据化 target_rule」重新判定：
+##   1. 每个提交的目标必须属于该牌的合法目标集合（距离 / 自己 / 目标状态）；
+##   2. 目标数量必须在**该牌自己的** target_rule 区间内（而不是本次询问的全局 max_targets）。
+## 因此「距离不足 / 指定自己 / 超出该牌目标数」都会被拒绝，而选择同一张牌的另一个合法目标
+## （例如攻击范围内有两个目标时选择第二个）仍然合法——目标条件一律来自数据（B 第 3 章）。
+## 借刀杀人（B 14.5）的辅助参数按被借刀者挑选：角色目标只有 1 个，因此可唯一确定动作。
+func _targets_against_action(
+	action: Dictionary, targets: Array, request: RefCounted, decision: Dictionary
+) -> String:
+	var seat_id := int(request.seat_id)
+	var card_id := int(action.get("card_id", -1))
+	var definition: RefCounted = definition_of_card(card_id)
+	if definition == null:
+		return "实体牌 %d 的定义不存在" % card_id
+	# 借刀杀人：在动作候选里找回「角色目标与提交一致」的那个动作（辅助参数随动作声明）。
+	if definition.effect_id == &"effect_jiedaosharen":
+		for candidate in request.actions:
+			if str(candidate.get("name", "")) != "use_card":
+				continue
+			if int(candidate.get("card_id", -1)) != card_id:
+				continue
+			if str(Array(candidate.get("targets", []))) != str(targets):
+				continue
+			if decision.has("forced_slash_target_seat_id") and int(candidate.get("forced_slash_target_seat_id", -1)) != int(decision["forced_slash_target_seat_id"]):
+				continue
+			return _targets_against_action_core(candidate, targets, seat_id, card_id, decision)
+		return "借刀杀人的提交目标不在本次动作候选内（A 3.3 / B 14.5）"
+	return _targets_against_action_core(action, targets, seat_id, card_id, decision)
+
+
+## 逐牌目标校验主体（目标集合、数量、self／借刀／无懈的附加约束）。
+func _targets_against_action_core(
+	action: Dictionary, targets: Array, seat_id: int, card_id: int, decision: Dictionary
+) -> String:
+	var definition: RefCounted = definition_of_card(card_id)
+	var evaluator: RefCounted = action_validator().target_rule_evaluator()
+	var parsed: Dictionary = evaluator.parse(definition.target_rule)
+	if not evaluator.is_supported(parsed):
+		return "牌「%s」的目标规则未支持：%s" % [
+			String(instance_definition_id(card_id)), str(parsed.get("reason", "")),
+		]
+	var legal: Array = action_validator().legal_targets(
+		seat_id, card_id, F2Enums.ActionKind.USE_CARD
+	)
+	# F4-A（B v1.3.2 15.2）：目标必须互不重复；重复项一律拒绝（生成、预览与提交共用）。
+	var seen_targets := {}
+	for value in targets:
+		var seat_value := int(value)
+		if seen_targets.has(seat_value):
+			return "目标重复：席位 %d 在本次声明中出现多次（A 2.6 / B 15.2）" % seat_value
+		seen_targets[seat_value] = true
+	for value in targets:
+		if not legal.has(int(value)):
+			return "目标 %d 不是该牌的合法目标（合法目标：%s；A 2.6 / 2.7）" % [
+				int(value), str(legal),
+			]
+	var count_max := int(parsed.get("count_max", 0))
+	if count_max < 0:
+		count_max = action_validator().max_declarable_targets(parsed)
+	# F4-A（A v1.9 3.5.1 / B v1.3.2 15.2 GAP-F3-008）：方天画戟在「该杀为使用者最后一张手牌」
+	# 时把本次上限由 1 扩为 3。此处与动作候选生成、CardUseFrame 声明校验共用同一数据化事实
+	# （实体杀仍在使用者手牌区），不再由内核自动补齐目标；目标本身仍须逐项合法。
+	if count_max >= 0 and action_validator().fangtian_target_limit_applies(seat_id, card_id):
+		var widened: int = action_validator().fangtian_declarable_max(parsed)
+		if widened > count_max:
+			count_max = widened
+	if targets.size() > count_max:
+		return "目标数量超过该牌允许的最大值：%d > %d（A 2.6 / 3.3 / 3.5.1）" % [
+			targets.size(), count_max,
+		]
+	# 效果对象目标（无懈可击）不允许携带角色目标，且必须带有效的作用域引用。
+	if evaluator.is_effect_object(parsed):
+		if not targets.is_empty():
+			return "无懈可击的角色目标列表必须为空（B 14.1）"
+		var scope_value := int((decision.get("effect_scope_id", -1)))
+		if scope_value < 0:
+			return "无懈可击必须携带 effect_scope_id（B 14.1：作用域引用为 effect_scope_id）"
+		return ""
+	# kind=self：只能指定使用者本人（A 3.1 / A 3.3 无中生有 / 3.4 闪电 / 3.2 酒）。
+	if StringName(str(parsed.get("kind", ""))) == &"self":
+		for value in targets:
+			if int(value) != seat_id:
+				return "该牌 target_rule.kind=self：只能指定使用者本人（A 3.1）：收到席位 %d" % int(value)
+	# 借刀杀人（A 3.3 / B 14.5）：辅助杀目标必须属于被借刀者的合法杀目标集合。
+	if String(instance_definition_id(card_id)) == "jiedaosharen":
+		var forced := int(action.get("forced_slash_target_seat_id", -1))
+		if forced < 0:
+			return "借刀杀人的动作缺少辅助杀目标参数（A 3.3 / B 14.5）"
+		if targets.size() != 1:
+			return "借刀杀人的角色目标必须恰为被借刀者一人（A 3.3 / B 14.5）"
+		var forced_problem: String = action_validator().forced_slash_target_problem(
+			int(targets[0]), forced
+		)
+		if forced_problem != "":
+			return forced_problem
+		return ""
+	# 全体类目标（count -1/-1）：目标集合必须与规则推得的一致（南蛮 / 万箭 / 桃园 / 五谷）。
+	if int(parsed.get("count_min", 0)) == -1 and int(parsed.get("count_max", 0)) == -1:
+		var expected: Array = evaluator.resolve_targets(parsed, seat_id, targets)
+		var normalized: Array = []
+		for value in targets:
+			normalized.append(int(value))
+		normalized.sort()
+		if str(normalized) != str(expected):
+			return "全体类目标集合与规则推得的集合不一致：提交 %s，规则推得 %s" % [
+				str(normalized), str(expected),
+			]
+		return ""
+	if targets.size() < int(parsed.get("count_min", 0)):
+		return "目标数量不足：%d < %d（A 2.6）" % [targets.size(), int(parsed.get("count_min", 0))]
 	return ""
+
+
+## 实体牌的牌名定义 ID（诊断用）。
+func instance_definition_id(card_id: int) -> StringName:
+	var instance: RefCounted = store.card(card_id)
+	if instance == null:
+		return &""
+	return instance.definition_id
 
 
 func _validate_choose_cards(request: RefCounted, decision: Dictionary) -> String:
@@ -731,8 +2252,41 @@ func _validate_choose_option(request: RefCounted, decision: Dictionary) -> Strin
 		return "选项不在合法候选内：%s" % option
 	if option == "pass" and not request.can_pass:
 		return "本次询问不允许放弃"
+	# 数据化附加条件（B v1.2 14.1：候选生成与提交校验必须共同校验，不能只在生成阶段过滤）。
+	var requirement_problem := option_requirement_problem(request.context, option)
+	if requirement_problem != "":
+		return requirement_problem
 	decision["option"] = option
 	return ""
+
+
+## 选项类请求的数据化附加条件（B v1.2 14.1 / F-SPEC-001 S-02 的同一原则）：
+## 请求上下文可声明 `context["option_requirements"] = {"<选项>": {"seat_id": int, "hand_min": int}}`。
+## 生成阶段用 feasible_options() 过滤候选，提交阶段在本文件 `_validate_choose_option()` 用
+## 同一函数复核；否则只在生成阶段过滤时会留下「伪造答复绕过代价」的口子（AUD-F3-Q02）。
+## 返回空串表示该选项当前满足条件。
+func option_requirement_problem(p_context: Dictionary, option: String) -> String:
+	var requirements: Dictionary = p_context.get("option_requirements", {})
+	if not requirements.has(option):
+		return ""
+	var rule: Dictionary = requirements[option]
+	var seat_id := int(rule.get("seat_id", -1))
+	var hand_min := int(rule.get("hand_min", 0))
+	if hand_min > 0 and hand_count(seat_id) < hand_min:
+		return "选项「%s」要求席位 %d 至少有 %d 张手牌，当前 %d 张" % [
+			option, seat_id, hand_min, hand_count(seat_id),
+		]
+	return ""
+
+
+## 按 option_requirement_problem() 过滤出当前可行的选项（候选生成与提交校验共用同一条件）。
+func feasible_options(p_context: Dictionary, options: Array) -> Array:
+	var result: Array = []
+	for value in options:
+		var option := str(value)
+		if option_requirement_problem(p_context, option) == "":
+			result.append(option)
+	return result
 
 
 ## 取当前待答请求。
@@ -745,8 +2299,11 @@ func pending_request() -> RefCounted:
 # ============================================================
 
 ## 构造「使用牌」动作候选。
-func make_use_card_action(card_id: int, targets: Array = []) -> Dictionary:
-	return {
+## p_forced_slash_target_seat_id 供借刀杀人使用（A 3.3 / B 14.5：辅助杀目标参数）。
+func make_use_card_action(
+	card_id: int, targets: Array = [], p_forced_slash_target_seat_id: int = -1
+) -> Dictionary:
+	var action := {
 		"name": "use_card",
 		"kind": F2Enums.ActionKind.USE_CARD,
 		"card_id": card_id,
@@ -754,11 +2311,41 @@ func make_use_card_action(card_id: int, targets: Array = []) -> Dictionary:
 		"display_name": _display_name_of(card_id),
 		"targets": Array(targets),
 	}
+	if p_forced_slash_target_seat_id >= 0:
+		action["forced_slash_target_seat_id"] = p_forced_slash_target_seat_id
+	return action
 
 
 ## 构造「放弃 / 结束出牌阶段」动作候选。
 func make_pass_action(label: String = "结束出牌阶段") -> Dictionary:
 	return {"name": "pass", "kind": F2Enums.ActionKind.PASS, "label": label}
+
+
+## 构造「重铸」动作候选（A 2.11 / 3.3：弃置此牌并摸一张牌，不产生任何效果结算）。
+func make_recast_action(card_id: int) -> Dictionary:
+	return {
+		"name": "recast",
+		"kind": F2Enums.ActionKind.RECAST,
+		"card_id": card_id,
+		"definition_id": String(_definition_of(card_id)),
+		"display_name": _display_name_of(card_id),
+		"targets": [],
+		"label": "重铸",
+	}
+
+
+## 构造「视为杀」动作候选（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1 视为技）。
+## 该动作没有实体来源牌（card_id = -1），目标为杀的一个合法目标。
+func make_vision_slash_action(target_seat_id: int) -> Dictionary:
+	return {
+		"name": "use_vision_slash",
+		"kind": F2Enums.ActionKind.VISION_SLASH,
+		"card_id": -1,
+		"definition_id": "sha",
+		"display_name": "杀（丈八蛇矛·视为）",
+		"targets": [target_seat_id],
+		"label": "丈八蛇矛：两张手牌当杀",
+	}
 
 
 ## 牌的定义 ID；牌不存在返回空。
@@ -928,45 +2515,55 @@ func apply_death_rewards(victim_seat_id: int, killer_seat_id: int) -> Array:
 		})
 	elif victim_camp == &"camp_lord" and killer.is_lord:
 		# 主公杀死忠臣：主公弃置所有手牌、装备区与宝物区的牌（A 2.13 第 16 问）。
-		var to_discard: Array = []
+		# B v1.2 14.3 / P-007 变更 2：真实区域移动保留各条 ZONE_MOVE，并携带所属死亡帧、
+		# 主公和阵亡者的上下文；成功完成后以**一次** DEATH_REWARD 聚合记录牌集合与总数；
+		# 三区域全空也记录总数 0 的摘要，不生成空移动。
+		var moved: Array = []
+		var failed := false
 		for zone_id in [killer.hand_zone_id, killer.equipment_zone_id, killer.treasure_zone_id]:
+			var batch: Array = []
 			for card_id in zones.cards_in(zone_id):
-				to_discard.append(card_id)
-		to_discard.sort()
-		if not to_discard.is_empty():
-			var request := make_move_request(
-				&"", ZoneIds.DISCARD_PILE, to_discard, &"lord_punish", {}
-			)
-			# 主公惩罚涉及三个不同区域，逐区域原子提交，且不产生部分修改。
-			var moved: Array = []
-			var failed := false
-			for zone_id in [killer.hand_zone_id, killer.equipment_zone_id, killer.treasure_zone_id]:
-				var batch: Array = []
-				for card_id in zones.cards_in(zone_id):
-					batch.append(card_id)
-				if batch.is_empty():
-					continue
-				var move: RefCounted = zones.move_cards(
-					make_move_request(zone_id, ZoneIds.DISCARD_PILE, batch, &"lord_punish", {})
-				)
-				if not move.ok:
-					failed = true
-					break
-				for card_id in move.moved_card_ids:
-					moved.append(card_id)
-			if not failed:
-				deeds.append({
-					"kind": "lord_kill_loyalist",
-					"killer_seat_id": killer_seat_id,
-					"discarded_card_ids": moved,
-				})
-				log_event(EventJournalScript.EVENT_DEATH_REWARD, {
+				batch.append(card_id)
+			if batch.is_empty():
+				continue
+			var move: RefCounted = zones.move_cards(
+				make_move_request(zone_id, ZoneIds.DISCARD_PILE, batch, &"lord_punish", {
+					"death_frame_id": -1,
+					"lord_seat_id": killer_seat_id,
 					"victim_seat_id": victim_seat_id,
-					"killer_seat_id": killer_seat_id,
 					"rule": "lord_kill_loyalist_discard_all",
-					"discarded": moved.size(),
-					"discarded_card_ids": moved,
 				})
+			)
+			if not move.ok:
+				failed = true
+				break
+			for card_id in move.moved_card_ids:
+				moved.append(card_id)
+		if failed:
+			# 区域操作失败时不得记录「全部弃置成功」的摘要（B 14.3 第 3 条）。
+			log_event(EventJournalScript.EVENT_ACTION_REJECTED, {
+				"seat_id": killer_seat_id,
+				"victim_seat_id": victim_seat_id,
+				"reason": "主公惩罚弃牌的区域移动失败，未记录全部弃置成功的摘要",
+				"error_code": "LORD_PUNISH_MOVE_FAILED",
+			})
+			return deeds
+		moved.sort()
+		deeds.append({
+			"kind": "lord_kill_loyalist",
+			"killer_seat_id": killer_seat_id,
+			"discarded_card_ids": moved,
+		})
+		# 单条业务摘要：展示与统计以本摘要表示一次惩罚；状态重建仍依据实际 ZONE_MOVE。
+		log_event(EventJournalScript.EVENT_DEATH_REWARD, {
+			"victim_seat_id": victim_seat_id,
+			"killer_seat_id": killer_seat_id,
+			"rule": "lord_kill_loyalist_discard_all",
+			"discarded": moved.size(),
+			"discarded_card_ids": moved,
+			"empty": moved.is_empty(),
+			"note": "三区域全空时也记录总数 0 的摘要，不生成空移动（B v1.2 14.3）",
+		})
 	return deeds
 
 
@@ -1030,17 +2627,20 @@ func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 	result.strategy_id = StringName(str(raw.get("strategy_id", ""))) if raw.has("strategy_id") \
 		else victory_strategy.strategy_id
 	result.trigger_seat_id = trigger_seat_id
-	# 终局结果由统一出口产生。
+	# 终局结果由统一出口产生（A 2.3）：权威胜负结果在首次判定时固定，不因收尾重新计算。
 	state.victory = result
-	consume_pending_request()
+	# B v1.2 14.4：进入 CLEANUP 后禁止新的游戏输入与牌效；清理完成时只记录一次 GAME_FINISHED。
+	# 待答请求、处理区与结算栈由 run_termination_cleanup() 统一收尾，此处不重复处理。
+	state.termination_state = TERMINATION_CLEANUP
 	finished = true
-	log_event(EventJournalScript.EVENT_GAME_FINISHED, {
+	log_event(EventJournalScript.EVENT_VICTORY_CHECK, {
+		"trigger_seat_id": trigger_seat_id,
+		"finished": true,
 		"winning_camp": String(result.winning_camp),
-		"surviving_members": Array(result.surviving_members),
 		"reason_code": result.reason_code,
 		"reason_text": result.reason_text,
-		"trigger_seat_id": trigger_seat_id,
-		"revealed_identities": result.revealed_identities.duplicate(true),
+		"termination_state": "CLEANUP",
+		"note": "终局后停止后续牌效，仅作技术收尾（A v1.8 2.3 / B v1.2 14.4）",
 	})
 	return result
 
@@ -1052,24 +2652,21 @@ func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 ## 开始首个回合（主公开始行动；A v1.6 5.2.3 第 5 条）。
 ## 返回是否成功压入回合帧。
 func begin_first_turn() -> bool:
+	if _closed:
+		return false
 	if stack.top() != null:
 		return false
-	var lord_seat_id := -1
-	for seat_id in state.seat_id_list():
-		var player: RefCounted = store.player(int(seat_id))
-		if player != null and player.is_lord:
-			lord_seat_id = int(seat_id)
-			break
-	if lord_seat_id < 0:
-		lord_seat_id = _first_alive_seat()
-	if lord_seat_id < 0:
+	var order := numbered_seat_ids()
+	if order.is_empty():
 		return false
-	start_turn(lord_seat_id)
+	start_turn(int(order[0]))
 	return true
 
 
 ## 压入一个回合帧。
 func start_turn(seat_id: int) -> RefCounted:
+	if _closed:
+		return null
 	var frame: RefCounted = TurnFrameScript.new()
 	frame.source_seat_id = seat_id
 	frame.local["seat_id"] = seat_id
@@ -1111,47 +2708,4 @@ func _first_alive_seat() -> int:
 ## 输出某个观察者允许查看的信息（B v1.0 第 5 章 get_observation；F2 简化实现）。
 ## 只返回公开信息与该观察者自己的手牌；不返回其他角色的手牌、身份或牌堆顺序。
 func get_observation(observer_seat_id: int) -> Dictionary:
-	var players_public: Array = []
-	for seat_id in state.seat_id_list():
-		var player: RefCounted = store.player(int(seat_id))
-		if player == null:
-			continue
-		var identity_visible: bool = (
-			player.identity_reveal != F2Enums.IdentityReveal.HIDDEN
-			or int(seat_id) == observer_seat_id
-		)
-		var entry := {
-			"seat_id": int(seat_id),
-			"label": String(player.label),
-			"hero_id": String(player.hero_id),
-			"health": player.health,
-			"max_health": player.max_health,
-			"alive": player.alive,
-			"dying": player.dying,
-			"hand_count": hand_count(int(seat_id)),
-			"equipment_count": zones.cards_in(player.equipment_zone_id).size(),
-			"treasure_count": zones.cards_in(player.treasure_zone_id).size(),
-			"judgment_count": zones.cards_in(player.judgment_zone_id).size(),
-			"is_lord": player.is_lord,
-			"identity_reveal": player.identity_reveal,
-			"identity_id": String(player.identity_id) if identity_visible else "",
-			"camp_id": String(player.camp_id) if identity_visible else "",
-		}
-		players_public.append(entry)
-	var own_hand: Array = []
-	var observer: RefCounted = store.player(observer_seat_id)
-	if observer != null:
-		own_hand = zones.cards_in(observer.hand_zone_id)
-	var observation := {
-		"observer_seat_id": observer_seat_id,
-		"revision": state_revision(),
-		"mode_id": String(state.mode_id),
-		"turn": state.turn.to_dict() if state.turn != null else {},
-		"players": players_public,
-		"own_hand_card_ids": Array(own_hand),
-		"main_deck_count": zones.cards_in(ZoneIds.MAIN_DECK).size(),
-		"discard_pile_count": zones.cards_in(ZoneIds.DISCARD_PILE).size(),
-		"pending_request": state.pending_request.to_dict(observer_seat_id) if state.pending_request != null else {},
-		"victory": state.victory.to_dict() if state.victory != null else {},
-	}
-	return observation
+	return load("res://src/rules/observation/observation_builder.gd").build(self, observer_seat_id)

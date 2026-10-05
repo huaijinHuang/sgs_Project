@@ -1,0 +1,3750 @@
+{
+  "date": "2026-10-02 America/New_York",
+  "executor": "GPT/Codex reception and acceptance evidence verification; no new Godot run",
+  "user_instruction": "gemini审查完毕，开始F5的验收阶段吧",
+  "status": "recommend acceptance; final user decision pending",
+  "sections": {
+    "engineering_files": 159,
+    "delivery_files": 177,
+    "input_documents": 7
+  },
+  "original_manifest_verified_records": 344,
+  "original_manifest_distinct_paths": 344,
+  "changed_from_preimplementation": [
+    "src/version_declaration.gd",
+    "src/ai/sessions/session_runner.gd",
+    "src/rules/effects/handlers/instant_tricks.gd",
+    "src/rules/records/event_journal.gd",
+    "src/rules/records/record_writer.gd",
+    "src/rules/state/session_kernel.gd",
+    "src/rules/turns/play_frame.gd",
+    "src/rules/turns/turn_frame.gd",
+    "tests/unit/test_f4a_chain_conduction.gd"
+  ],
+  "new_engineering_files": 10,
+  "report_hash_rows": 37,
+  "report_notes": [
+    {
+      "reported_path": "DeepSeek交付/F5_失败反例/迁移前原基线.json",
+      "resolved_path": "DeepSeek交付/F5_失败反例/迁移前原冻结基线.json",
+      "bytes": 63431,
+      "sha256": "801637bc140f7cf9ba2f6ae9fd65c72aff8e886e1cae9765540befdaa6a0d3a2",
+      "classification": "non-blocking report path typo; original report preserved"
+    },
+    {
+      "classification": "non-blocking inherited test heading",
+      "path": "Gemini交付/F5_证据_测试结果_Gemini实跑.md",
+      "heading": "# F5 整局与全部既有回归：GPT/Codex自验",
+      "interpretation": "Report and independent output paths establish Gemini run identity; heading inherited from shared harness, not a new GPT run."
+    }
+  ],
+  "independent_test_counts": {
+    "suites": 30,
+    "tests": 316,
+    "assertions": 7927,
+    "failures": 0
+  },
+  "fixed_seeds": [
+    {
+      "seats": 5,
+      "seed": 500100
+    },
+    {
+      "seats": 5,
+      "seed": 500101
+    },
+    {
+      "seats": 5,
+      "seed": 500102
+    },
+    {
+      "seats": 5,
+      "seed": 500103
+    },
+    {
+      "seats": 5,
+      "seed": 500104
+    },
+    {
+      "seats": 5,
+      "seed": 500105
+    },
+    {
+      "seats": 5,
+      "seed": 500106
+    },
+    {
+      "seats": 5,
+      "seed": 500107
+    },
+    {
+      "seats": 5,
+      "seed": 500108
+    },
+    {
+      "seats": 5,
+      "seed": 500109
+    },
+    {
+      "seats": 5,
+      "seed": 500110
+    },
+    {
+      "seats": 5,
+      "seed": 500111
+    },
+    {
+      "seats": 5,
+      "seed": 500112
+    },
+    {
+      "seats": 5,
+      "seed": 500113
+    },
+    {
+      "seats": 5,
+      "seed": 500114
+    },
+    {
+      "seats": 5,
+      "seed": 500115
+    },
+    {
+      "seats": 5,
+      "seed": 500116
+    },
+    {
+      "seats": 5,
+      "seed": 500117
+    },
+    {
+      "seats": 5,
+      "seed": 500118
+    },
+    {
+      "seats": 5,
+      "seed": 500119
+    },
+    {
+      "seats": 8,
+      "seed": 800100
+    },
+    {
+      "seats": 8,
+      "seed": 800101
+    },
+    {
+      "seats": 8,
+      "seed": 800102
+    },
+    {
+      "seats": 8,
+      "seed": 800103
+    },
+    {
+      "seats": 8,
+      "seed": 800104
+    },
+    {
+      "seats": 8,
+      "seed": 800105
+    },
+    {
+      "seats": 8,
+      "seed": 800106
+    },
+    {
+      "seats": 8,
+      "seed": 800107
+    },
+    {
+      "seats": 8,
+      "seed": 800108
+    },
+    {
+      "seats": 8,
+      "seed": 800109
+    },
+    {
+      "seats": 8,
+      "seed": 800110
+    },
+    {
+      "seats": 8,
+      "seed": 800111
+    },
+    {
+      "seats": 8,
+      "seed": 800112
+    },
+    {
+      "seats": 8,
+      "seed": 800113
+    },
+    {
+      "seats": 8,
+      "seed": 800114
+    },
+    {
+      "seats": 8,
+      "seed": 800115
+    },
+    {
+      "seats": 8,
+      "seed": 800116
+    },
+    {
+      "seats": 8,
+      "seed": 800117
+    },
+    {
+      "seats": 8,
+      "seed": 800118
+    },
+    {
+      "seats": 8,
+      "seed": 800119
+    }
+  ],
+  "artifact_matches": [
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500100_record.json",
+        "bytes": 451485,
+        "sha256": "4e57afa4e024488d08a66f274271f759de30296c76a6ae8d72a7f0d98e80ea37"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500100_record.json",
+        "bytes": 451485,
+        "sha256": "4e57afa4e024488d08a66f274271f759de30296c76a6ae8d72a7f0d98e80ea37"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500100_save.json",
+        "bytes": 96481,
+        "sha256": "79fea76a8c492e9aa0d9408d88b0d12fd0da6305e70e8ec70b89248c7231d242"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500100_save.json",
+        "bytes": 96481,
+        "sha256": "79fea76a8c492e9aa0d9408d88b0d12fd0da6305e70e8ec70b89248c7231d242"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500100_events.log",
+        "bytes": 858773,
+        "sha256": "a7cdd284f75950d41b9e81f6e08a81060f66c47f33f6e291e1f39119ec693dee"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500100_events.log",
+        "bytes": 858773,
+        "sha256": "a7cdd284f75950d41b9e81f6e08a81060f66c47f33f6e291e1f39119ec693dee"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500101_record.json",
+        "bytes": 911683,
+        "sha256": "874a6fd1475153919a3cf58cd0731840b97121ea1921bac060f8c333d81605c2"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500101_record.json",
+        "bytes": 911683,
+        "sha256": "874a6fd1475153919a3cf58cd0731840b97121ea1921bac060f8c333d81605c2"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500101_save.json",
+        "bytes": 91940,
+        "sha256": "0cd9d8a185f38cba104fe2a96b9e2d1d0fc41f8b56323dfa49d5ae4c811f4234"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500101_save.json",
+        "bytes": 91940,
+        "sha256": "0cd9d8a185f38cba104fe2a96b9e2d1d0fc41f8b56323dfa49d5ae4c811f4234"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500101_events.log",
+        "bytes": 2081741,
+        "sha256": "ef61023d7ea3e99a8a682d205cbd43f07566577a3e51d968b8b26f10fdcf2fcf"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500101_events.log",
+        "bytes": 2081741,
+        "sha256": "ef61023d7ea3e99a8a682d205cbd43f07566577a3e51d968b8b26f10fdcf2fcf"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500102_record.json",
+        "bytes": 337185,
+        "sha256": "e2a8392df61d1d655cf48a1cd371bafc0fc50e97d42c686b946a8c8886beac2e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500102_record.json",
+        "bytes": 337185,
+        "sha256": "e2a8392df61d1d655cf48a1cd371bafc0fc50e97d42c686b946a8c8886beac2e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500102_save.json",
+        "bytes": 90202,
+        "sha256": "a19f44e80a46fa3aa75475afcb63a8d0261796b42aafef92d8ce4c5282a4bd79"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500102_save.json",
+        "bytes": 90202,
+        "sha256": "a19f44e80a46fa3aa75475afcb63a8d0261796b42aafef92d8ce4c5282a4bd79"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500102_events.log",
+        "bytes": 637328,
+        "sha256": "445ec363ab119ee442b9739202919c482a418dba6a548913932a78cf5c4fb46c"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500102_events.log",
+        "bytes": 637328,
+        "sha256": "445ec363ab119ee442b9739202919c482a418dba6a548913932a78cf5c4fb46c"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500103_record.json",
+        "bytes": 337667,
+        "sha256": "39f6bbebef8630f1809f1d2f5af3500e7e02736218d7d3192d54f4fc28ee1577"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500103_record.json",
+        "bytes": 337667,
+        "sha256": "39f6bbebef8630f1809f1d2f5af3500e7e02736218d7d3192d54f4fc28ee1577"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500103_save.json",
+        "bytes": 90948,
+        "sha256": "e2886f38994865d19ac21723035695c401b45f1bcf3e0e84d4f7ba845a2b4506"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500103_save.json",
+        "bytes": 90948,
+        "sha256": "e2886f38994865d19ac21723035695c401b45f1bcf3e0e84d4f7ba845a2b4506"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500103_events.log",
+        "bytes": 618208,
+        "sha256": "7bd16d74f6314b872393671b7620e5388b353cb5f405f66b4390088fc5247739"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500103_events.log",
+        "bytes": 618208,
+        "sha256": "7bd16d74f6314b872393671b7620e5388b353cb5f405f66b4390088fc5247739"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500104_record.json",
+        "bytes": 427634,
+        "sha256": "7a5d8e0c90f675309a29d7d0e1f83e9f4715bfc0f450a700ea7373eac55ca6a7"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500104_record.json",
+        "bytes": 427634,
+        "sha256": "7a5d8e0c90f675309a29d7d0e1f83e9f4715bfc0f450a700ea7373eac55ca6a7"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500104_save.json",
+        "bytes": 97014,
+        "sha256": "3d38aa93cac5b5d60d04b09a080f4d1f5156b4914a1e94c20ac4642bd6b6a826"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500104_save.json",
+        "bytes": 97014,
+        "sha256": "3d38aa93cac5b5d60d04b09a080f4d1f5156b4914a1e94c20ac4642bd6b6a826"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500104_events.log",
+        "bytes": 872624,
+        "sha256": "616abb91260a6cf11d4e2bb7d4fbdef34de6e9d30c2f54e6f38d29e0b2e0e232"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500104_events.log",
+        "bytes": 872624,
+        "sha256": "616abb91260a6cf11d4e2bb7d4fbdef34de6e9d30c2f54e6f38d29e0b2e0e232"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500105_record.json",
+        "bytes": 683837,
+        "sha256": "78443ef8ae3aff4ad48927813ef676ac0f20b3acd60d12f0565535b6f36f0c7d"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500105_record.json",
+        "bytes": 683837,
+        "sha256": "78443ef8ae3aff4ad48927813ef676ac0f20b3acd60d12f0565535b6f36f0c7d"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500105_save.json",
+        "bytes": 91244,
+        "sha256": "4692801c7c4eb0b5535e7c1ee3c80ef0fea880f6c6d2782858128708ba3371ad"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500105_save.json",
+        "bytes": 91244,
+        "sha256": "4692801c7c4eb0b5535e7c1ee3c80ef0fea880f6c6d2782858128708ba3371ad"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500105_events.log",
+        "bytes": 1510507,
+        "sha256": "ebbf398a627db7caf1ae87cc4dec5a9834332d7a28dbb0502169c7e88a7059f1"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500105_events.log",
+        "bytes": 1510507,
+        "sha256": "ebbf398a627db7caf1ae87cc4dec5a9834332d7a28dbb0502169c7e88a7059f1"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500106_record.json",
+        "bytes": 498841,
+        "sha256": "52d0c7568ca868efafe3cce5c6bdfa05f9d91e717a45489f3c2ae82b084cca6e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500106_record.json",
+        "bytes": 498841,
+        "sha256": "52d0c7568ca868efafe3cce5c6bdfa05f9d91e717a45489f3c2ae82b084cca6e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500106_save.json",
+        "bytes": 90929,
+        "sha256": "b7f8722c1be836f765dba98b090a2540592aa4d5510f01ce29e8997b58e7abff"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500106_save.json",
+        "bytes": 90929,
+        "sha256": "b7f8722c1be836f765dba98b090a2540592aa4d5510f01ce29e8997b58e7abff"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500106_events.log",
+        "bytes": 1027885,
+        "sha256": "6393bafc1409b2dbfd927c37eb13ac59aa3430cf1f052abbb0e7b24459d44234"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500106_events.log",
+        "bytes": 1027885,
+        "sha256": "6393bafc1409b2dbfd927c37eb13ac59aa3430cf1f052abbb0e7b24459d44234"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500107_record.json",
+        "bytes": 826344,
+        "sha256": "007453cd4db037ec9566b7c130886bd2065db95effd30268f6a760941bc90212"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500107_record.json",
+        "bytes": 826344,
+        "sha256": "007453cd4db037ec9566b7c130886bd2065db95effd30268f6a760941bc90212"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500107_save.json",
+        "bytes": 96971,
+        "sha256": "02342b732e2cc9b8ddc7f0b401337033b1417be15b5419898b960d5066e8e385"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500107_save.json",
+        "bytes": 96971,
+        "sha256": "02342b732e2cc9b8ddc7f0b401337033b1417be15b5419898b960d5066e8e385"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500107_events.log",
+        "bytes": 1911611,
+        "sha256": "bb698183f49f0831a1bb4923a0aa89b70774894d195aa9717bf9fca0b3725bf7"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500107_events.log",
+        "bytes": 1911611,
+        "sha256": "bb698183f49f0831a1bb4923a0aa89b70774894d195aa9717bf9fca0b3725bf7"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500108_record.json",
+        "bytes": 689102,
+        "sha256": "c42eaf300c7ef1b5ddc2648c75805876476b790f55a8db8e0d823573395bfbcc"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500108_record.json",
+        "bytes": 689102,
+        "sha256": "c42eaf300c7ef1b5ddc2648c75805876476b790f55a8db8e0d823573395bfbcc"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500108_save.json",
+        "bytes": 96979,
+        "sha256": "6bffa2895cbf7c5033e293fdb045f9e735a02fa168bf6bab9b7a5068dab036d3"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500108_save.json",
+        "bytes": 96979,
+        "sha256": "6bffa2895cbf7c5033e293fdb045f9e735a02fa168bf6bab9b7a5068dab036d3"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500108_events.log",
+        "bytes": 1557723,
+        "sha256": "fdc44e8cccd74377ad3c8b7f9d68080ccc3b0f0ba0e928e1e40104de9fb4072a"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500108_events.log",
+        "bytes": 1557723,
+        "sha256": "fdc44e8cccd74377ad3c8b7f9d68080ccc3b0f0ba0e928e1e40104de9fb4072a"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500109_record.json",
+        "bytes": 291150,
+        "sha256": "f2a0e64d351158d32df795a5e873b992465084b40d936e0643dc839442f7bbf8"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500109_record.json",
+        "bytes": 291150,
+        "sha256": "f2a0e64d351158d32df795a5e873b992465084b40d936e0643dc839442f7bbf8"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500109_save.json",
+        "bytes": 90331,
+        "sha256": "462738b76b677a92a79e9c53d13bd80a3ef3478ea423caffa1d42d9b36c9631b"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500109_save.json",
+        "bytes": 90331,
+        "sha256": "462738b76b677a92a79e9c53d13bd80a3ef3478ea423caffa1d42d9b36c9631b"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500109_events.log",
+        "bytes": 454865,
+        "sha256": "f164e1d26f089760b434cd9216249750014d69c1a82ef9d1509e8a1e5864e777"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500109_events.log",
+        "bytes": 454865,
+        "sha256": "f164e1d26f089760b434cd9216249750014d69c1a82ef9d1509e8a1e5864e777"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500110_record.json",
+        "bytes": 263889,
+        "sha256": "dd9e41a7a1fe11beba6200d731ef7d7df7e1013eb4a0947eb9781f4b86f6a34c"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500110_record.json",
+        "bytes": 263889,
+        "sha256": "dd9e41a7a1fe11beba6200d731ef7d7df7e1013eb4a0947eb9781f4b86f6a34c"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500110_save.json",
+        "bytes": 92934,
+        "sha256": "6a80377250110205be17752d50d3d68fe2eb5a7be298ef6e39b86d3d7955c7a4"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500110_save.json",
+        "bytes": 92934,
+        "sha256": "6a80377250110205be17752d50d3d68fe2eb5a7be298ef6e39b86d3d7955c7a4"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500110_events.log",
+        "bytes": 398701,
+        "sha256": "9dedece7cb18166c089ddd4148d12ef6a0c289a0fee9e5714dc8e8d837484498"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500110_events.log",
+        "bytes": 398701,
+        "sha256": "9dedece7cb18166c089ddd4148d12ef6a0c289a0fee9e5714dc8e8d837484498"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500111_record.json",
+        "bytes": 1024743,
+        "sha256": "1fb33408785e4ec83fb8fdba4ee2db2623601badfda9dc84b8d616b7e300a954"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500111_record.json",
+        "bytes": 1024743,
+        "sha256": "1fb33408785e4ec83fb8fdba4ee2db2623601badfda9dc84b8d616b7e300a954"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500111_save.json",
+        "bytes": 90361,
+        "sha256": "fdbbe7156f4a8b08be6b3ec950111a0da000bda8b2a951d3a9981332b279bb4a"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500111_save.json",
+        "bytes": 90361,
+        "sha256": "fdbbe7156f4a8b08be6b3ec950111a0da000bda8b2a951d3a9981332b279bb4a"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500111_events.log",
+        "bytes": 2266067,
+        "sha256": "8eaaba9195bb7953b1ae59698d67b51734dafce7a8b8f0d109144db74bd80611"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500111_events.log",
+        "bytes": 2266067,
+        "sha256": "8eaaba9195bb7953b1ae59698d67b51734dafce7a8b8f0d109144db74bd80611"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500112_record.json",
+        "bytes": 287946,
+        "sha256": "1312559209bd238a397b9d3cf894ccecbc0c45ca2ae8253edb3f9718f8471e00"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500112_record.json",
+        "bytes": 287946,
+        "sha256": "1312559209bd238a397b9d3cf894ccecbc0c45ca2ae8253edb3f9718f8471e00"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500112_save.json",
+        "bytes": 97589,
+        "sha256": "5c1bc536542691d24aa2c7f107b3654b7aca36b64fb4743f9fa3bbb3acbd23d8"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500112_save.json",
+        "bytes": 97589,
+        "sha256": "5c1bc536542691d24aa2c7f107b3654b7aca36b64fb4743f9fa3bbb3acbd23d8"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500112_events.log",
+        "bytes": 492959,
+        "sha256": "2dde36a39fb0e56e245b95e04fa714677f8f936bf0863ecde7bd5d387edd3c0c"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500112_events.log",
+        "bytes": 492959,
+        "sha256": "2dde36a39fb0e56e245b95e04fa714677f8f936bf0863ecde7bd5d387edd3c0c"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500113_record.json",
+        "bytes": 563058,
+        "sha256": "05a820637d77f2ebbafe6ba9f5c686cda2b44cde0aa256fc7ce147d76183bd20"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500113_record.json",
+        "bytes": 563058,
+        "sha256": "05a820637d77f2ebbafe6ba9f5c686cda2b44cde0aa256fc7ce147d76183bd20"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500113_save.json",
+        "bytes": 89381,
+        "sha256": "70d8d3962c2a30905a07ecfbc3b92cc557d8ef6f0c0890151886a9a954308529"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500113_save.json",
+        "bytes": 89381,
+        "sha256": "70d8d3962c2a30905a07ecfbc3b92cc557d8ef6f0c0890151886a9a954308529"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500113_events.log",
+        "bytes": 1307948,
+        "sha256": "081e253cee1acc23194f74e85de1dba51711e329dd05f3c7c21af61178891d25"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500113_events.log",
+        "bytes": 1307948,
+        "sha256": "081e253cee1acc23194f74e85de1dba51711e329dd05f3c7c21af61178891d25"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500114_record.json",
+        "bytes": 554308,
+        "sha256": "76a85407ce6dbbba770e26ffb530796946502457e361077482a9030200236620"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500114_record.json",
+        "bytes": 554308,
+        "sha256": "76a85407ce6dbbba770e26ffb530796946502457e361077482a9030200236620"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500114_save.json",
+        "bytes": 97535,
+        "sha256": "91e5cd3082c1f5d52f909921ba9dad37a19a089ec4f7b1fedfd41a99b075c995"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500114_save.json",
+        "bytes": 97535,
+        "sha256": "91e5cd3082c1f5d52f909921ba9dad37a19a089ec4f7b1fedfd41a99b075c995"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500114_events.log",
+        "bytes": 1232555,
+        "sha256": "8e8f36c5a2a5ac8ef908c12fdf7ce738cd1cd9a9492cd093b6038f2f8bf4f965"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500114_events.log",
+        "bytes": 1232555,
+        "sha256": "8e8f36c5a2a5ac8ef908c12fdf7ce738cd1cd9a9492cd093b6038f2f8bf4f965"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500115_record.json",
+        "bytes": 424291,
+        "sha256": "acc077e1e8bce1a576d01a59a0330748ec1b4ab7827629643dfd1ce468bb9e1e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500115_record.json",
+        "bytes": 424291,
+        "sha256": "acc077e1e8bce1a576d01a59a0330748ec1b4ab7827629643dfd1ce468bb9e1e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500115_save.json",
+        "bytes": 89358,
+        "sha256": "782383a062ffd0da2c7e4c21deb5663d20d9712242577bd2fed59bbbdf31def2"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500115_save.json",
+        "bytes": 89358,
+        "sha256": "782383a062ffd0da2c7e4c21deb5663d20d9712242577bd2fed59bbbdf31def2"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500115_events.log",
+        "bytes": 924625,
+        "sha256": "813fe428fb351a0e54071e005328da280f2fc270eb7f4bd09083d7490cc49bb6"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500115_events.log",
+        "bytes": 924625,
+        "sha256": "813fe428fb351a0e54071e005328da280f2fc270eb7f4bd09083d7490cc49bb6"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500116_record.json",
+        "bytes": 365850,
+        "sha256": "9266247bc39c068b05e44551528e81b09a48a69efbfbeb3c165eb3a776e766f8"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500116_record.json",
+        "bytes": 365850,
+        "sha256": "9266247bc39c068b05e44551528e81b09a48a69efbfbeb3c165eb3a776e766f8"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500116_save.json",
+        "bytes": 92619,
+        "sha256": "07e5203f87558fe57a5b1be04ba2c4d499f2edd7ae21cdbbd5930ee8e8c05cdc"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500116_save.json",
+        "bytes": 92619,
+        "sha256": "07e5203f87558fe57a5b1be04ba2c4d499f2edd7ae21cdbbd5930ee8e8c05cdc"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500116_events.log",
+        "bytes": 730269,
+        "sha256": "6aca5579ae30f83175efce59a01f7d5c818a8fd1cda2726d46bb84845b427c89"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500116_events.log",
+        "bytes": 730269,
+        "sha256": "6aca5579ae30f83175efce59a01f7d5c818a8fd1cda2726d46bb84845b427c89"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500117_record.json",
+        "bytes": 348190,
+        "sha256": "3f1bf2c74716a416b6fa99c53a8a7296ba71ab4a338ffdb32eaf4ae6330e39ad"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500117_record.json",
+        "bytes": 348190,
+        "sha256": "3f1bf2c74716a416b6fa99c53a8a7296ba71ab4a338ffdb32eaf4ae6330e39ad"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500117_save.json",
+        "bytes": 92097,
+        "sha256": "57370c8bfc67874a821c8a69a5d02b083f1a29cd553775f5e92498f687660fb2"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500117_save.json",
+        "bytes": 92097,
+        "sha256": "57370c8bfc67874a821c8a69a5d02b083f1a29cd553775f5e92498f687660fb2"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500117_events.log",
+        "bytes": 645276,
+        "sha256": "9e5718fc1363b3b0a5761494e72ef7a0815cae50a3ccc1b84eef5f77f312b3dc"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500117_events.log",
+        "bytes": 645276,
+        "sha256": "9e5718fc1363b3b0a5761494e72ef7a0815cae50a3ccc1b84eef5f77f312b3dc"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500118_record.json",
+        "bytes": 316173,
+        "sha256": "89b6552bb3518990283780092f5a4f2bbc28ac0e6dbfc7b9bf7a14e3f52dd69e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500118_record.json",
+        "bytes": 316173,
+        "sha256": "89b6552bb3518990283780092f5a4f2bbc28ac0e6dbfc7b9bf7a14e3f52dd69e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500118_save.json",
+        "bytes": 97166,
+        "sha256": "5e3e89631898e3b243239d8a7e14c666f38874fb8f899fb42316fbbc86753100"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500118_save.json",
+        "bytes": 97166,
+        "sha256": "5e3e89631898e3b243239d8a7e14c666f38874fb8f899fb42316fbbc86753100"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500118_events.log",
+        "bytes": 632632,
+        "sha256": "a9dd3ee0be0c856e3a4be6e3a2ccafdfe745b8b83d2ec64bde5cf9b0e74a0b36"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500118_events.log",
+        "bytes": 632632,
+        "sha256": "a9dd3ee0be0c856e3a4be6e3a2ccafdfe745b8b83d2ec64bde5cf9b0e74a0b36"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500119_record.json",
+        "bytes": 317221,
+        "sha256": "0aa40e2446863d008618642fd43c3fcd3fbf5ef2b5f8e71a67ed429f8f5aa966"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500119_record.json",
+        "bytes": 317221,
+        "sha256": "0aa40e2446863d008618642fd43c3fcd3fbf5ef2b5f8e71a67ed429f8f5aa966"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500119_save.json",
+        "bytes": 91068,
+        "sha256": "cf726fc7bda9ad6a38a2882d546bfcb63df28bcf98adba17d02c88fa884939f4"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500119_save.json",
+        "bytes": 91068,
+        "sha256": "cf726fc7bda9ad6a38a2882d546bfcb63df28bcf98adba17d02c88fa884939f4"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/5_500119_events.log",
+        "bytes": 580317,
+        "sha256": "1ba6cf3ca310f965567164d4d003dbea35f8d92a1af7e611bd1ba529abdd168f"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/5_500119_events.log",
+        "bytes": 580317,
+        "sha256": "1ba6cf3ca310f965567164d4d003dbea35f8d92a1af7e611bd1ba529abdd168f"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800100_record.json",
+        "bytes": 706991,
+        "sha256": "153584dc3b7f5441d0495d621096403e9ea901de0fafc28ba8d4c9c1ce856484"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800100_record.json",
+        "bytes": 706991,
+        "sha256": "153584dc3b7f5441d0495d621096403e9ea901de0fafc28ba8d4c9c1ce856484"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800100_save.json",
+        "bytes": 100405,
+        "sha256": "0dbf34b61ad82db3cb4ba4afc78bed5a65cb9172a2b8071441d0082fb90a33ff"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800100_save.json",
+        "bytes": 100405,
+        "sha256": "0dbf34b61ad82db3cb4ba4afc78bed5a65cb9172a2b8071441d0082fb90a33ff"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800100_events.log",
+        "bytes": 1200237,
+        "sha256": "94a1d28cfcbb889c27354e0df830e6b384023982746acb51def9efa027a5506b"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800100_events.log",
+        "bytes": 1200237,
+        "sha256": "94a1d28cfcbb889c27354e0df830e6b384023982746acb51def9efa027a5506b"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800101_record.json",
+        "bytes": 1360442,
+        "sha256": "d0e3e974da96e5c450b0a945657fb942b3854613542e2ef8e979957d098b9f2d"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800101_record.json",
+        "bytes": 1360442,
+        "sha256": "d0e3e974da96e5c450b0a945657fb942b3854613542e2ef8e979957d098b9f2d"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800101_save.json",
+        "bytes": 105979,
+        "sha256": "9d1f2f47934f5ecb1d4873927b1886d06e6755621c67718f7ad3e2a9edb8409b"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800101_save.json",
+        "bytes": 105979,
+        "sha256": "9d1f2f47934f5ecb1d4873927b1886d06e6755621c67718f7ad3e2a9edb8409b"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800101_events.log",
+        "bytes": 2623635,
+        "sha256": "30e95031f21ffc400b6b035606b953305e4b07e122f79f47bd01495293bf9905"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800101_events.log",
+        "bytes": 2623635,
+        "sha256": "30e95031f21ffc400b6b035606b953305e4b07e122f79f47bd01495293bf9905"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800102_record.json",
+        "bytes": 1132018,
+        "sha256": "0bf283f82acf8ddeaabe5d0e4f7df749dd944f91589a4c710a93310414508e72"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800102_record.json",
+        "bytes": 1132018,
+        "sha256": "0bf283f82acf8ddeaabe5d0e4f7df749dd944f91589a4c710a93310414508e72"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800102_save.json",
+        "bytes": 100912,
+        "sha256": "03c921e5ee0db7fe8870798a22f587dde3ffad3928ffd11839f353e4fb3f6603"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800102_save.json",
+        "bytes": 100912,
+        "sha256": "03c921e5ee0db7fe8870798a22f587dde3ffad3928ffd11839f353e4fb3f6603"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800102_events.log",
+        "bytes": 2110631,
+        "sha256": "9e27affc9743d857d7f37973e4d7e74588fdaca17f3739b7357f84916b961aa9"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800102_events.log",
+        "bytes": 2110631,
+        "sha256": "9e27affc9743d857d7f37973e4d7e74588fdaca17f3739b7357f84916b961aa9"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800103_record.json",
+        "bytes": 938468,
+        "sha256": "3aa8e25059263d80eec101a32a0dfc81daffd45ef235efe2f9012686a15a6f72"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800103_record.json",
+        "bytes": 938468,
+        "sha256": "3aa8e25059263d80eec101a32a0dfc81daffd45ef235efe2f9012686a15a6f72"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800103_save.json",
+        "bytes": 104771,
+        "sha256": "20975abb85789c595bb5c8b0c1366ec62fb2b830d18f8a1631db08d4da3efc6a"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800103_save.json",
+        "bytes": 104771,
+        "sha256": "20975abb85789c595bb5c8b0c1366ec62fb2b830d18f8a1631db08d4da3efc6a"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800103_events.log",
+        "bytes": 1640373,
+        "sha256": "13dcd6090e130c9e4a84dd85520bf8efa99e73008476eeb2800a67f138e4d2d2"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800103_events.log",
+        "bytes": 1640373,
+        "sha256": "13dcd6090e130c9e4a84dd85520bf8efa99e73008476eeb2800a67f138e4d2d2"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800104_record.json",
+        "bytes": 1497779,
+        "sha256": "67547982d95363697a94905891edbe9fbc23d0680aa2b49109149947b1c22e7d"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800104_record.json",
+        "bytes": 1497779,
+        "sha256": "67547982d95363697a94905891edbe9fbc23d0680aa2b49109149947b1c22e7d"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800104_save.json",
+        "bytes": 98668,
+        "sha256": "d90422ed5a9203e1a6087e884a4c3a70371bc0943a0201f3726af602586de23b"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800104_save.json",
+        "bytes": 98668,
+        "sha256": "d90422ed5a9203e1a6087e884a4c3a70371bc0943a0201f3726af602586de23b"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800104_events.log",
+        "bytes": 3207457,
+        "sha256": "5b5e91ab8f11c010b90cc2dfdf2a1db090cc4e2e21762cdfa02c18c9eeed629a"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800104_events.log",
+        "bytes": 3207457,
+        "sha256": "5b5e91ab8f11c010b90cc2dfdf2a1db090cc4e2e21762cdfa02c18c9eeed629a"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800105_record.json",
+        "bytes": 938829,
+        "sha256": "683e6a46cd567585396952afc78d529423665cd4ca0b1c295ed828d45b0f19cd"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800105_record.json",
+        "bytes": 938829,
+        "sha256": "683e6a46cd567585396952afc78d529423665cd4ca0b1c295ed828d45b0f19cd"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800105_save.json",
+        "bytes": 98296,
+        "sha256": "d9cf2f7be5f0173fcff5b77a9777fb8d17d9eacdbc7e70599cb8e91d8f0256a4"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800105_save.json",
+        "bytes": 98296,
+        "sha256": "d9cf2f7be5f0173fcff5b77a9777fb8d17d9eacdbc7e70599cb8e91d8f0256a4"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800105_events.log",
+        "bytes": 1829044,
+        "sha256": "c7d446c2f2c3eea14a2c51ac7c18cfe82231c9fdaf9c604ba48546bbda3cfe58"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800105_events.log",
+        "bytes": 1829044,
+        "sha256": "c7d446c2f2c3eea14a2c51ac7c18cfe82231c9fdaf9c604ba48546bbda3cfe58"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800106_record.json",
+        "bytes": 930529,
+        "sha256": "e016c7764a744472ba540975d111175d842c8d15511d9ea31bbe19a676ebc0ea"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800106_record.json",
+        "bytes": 930529,
+        "sha256": "e016c7764a744472ba540975d111175d842c8d15511d9ea31bbe19a676ebc0ea"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800106_save.json",
+        "bytes": 104605,
+        "sha256": "989c7bc90aa8b09e1a3fc963fc027cb7e090c4191066a93ae9aef0e3c4987303"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800106_save.json",
+        "bytes": 104605,
+        "sha256": "989c7bc90aa8b09e1a3fc963fc027cb7e090c4191066a93ae9aef0e3c4987303"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800106_events.log",
+        "bytes": 1853909,
+        "sha256": "2438847e89fadee7bb5de285fc961d2484177ae9114b702b60f67f10e88ed1ac"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800106_events.log",
+        "bytes": 1853909,
+        "sha256": "2438847e89fadee7bb5de285fc961d2484177ae9114b702b60f67f10e88ed1ac"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800107_record.json",
+        "bytes": 1241751,
+        "sha256": "d6669ddd796e85fe1954c2526d8cdfdcb4d7bf89182bf82930917b5b95e03ae3"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800107_record.json",
+        "bytes": 1241751,
+        "sha256": "d6669ddd796e85fe1954c2526d8cdfdcb4d7bf89182bf82930917b5b95e03ae3"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800107_save.json",
+        "bytes": 104560,
+        "sha256": "e93b1b8843b135dcb9ebe37ec0fa59c2c031777382767a2e047c8c8afb275a02"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800107_save.json",
+        "bytes": 104560,
+        "sha256": "e93b1b8843b135dcb9ebe37ec0fa59c2c031777382767a2e047c8c8afb275a02"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800107_events.log",
+        "bytes": 2387848,
+        "sha256": "bf3d7c1a666ccc118bb6e331e7bed307a134e8dace2dd69f45bf518eb67485fc"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800107_events.log",
+        "bytes": 2387848,
+        "sha256": "bf3d7c1a666ccc118bb6e331e7bed307a134e8dace2dd69f45bf518eb67485fc"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800108_record.json",
+        "bytes": 1200300,
+        "sha256": "b92077ca81186c37fd7274b1b486770c88d7b9821d5a58251836d2418970e56f"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800108_record.json",
+        "bytes": 1200300,
+        "sha256": "b92077ca81186c37fd7274b1b486770c88d7b9821d5a58251836d2418970e56f"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800108_save.json",
+        "bytes": 98993,
+        "sha256": "a11ab26b19f015af7e46278f8caff5c0e135883e03fba6a6ad619f2e32c1c4a8"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800108_save.json",
+        "bytes": 98993,
+        "sha256": "a11ab26b19f015af7e46278f8caff5c0e135883e03fba6a6ad619f2e32c1c4a8"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800108_events.log",
+        "bytes": 2412586,
+        "sha256": "41b5ea7d4f4c63a3f7f911c719a5e5b3e932e9ecc28527ac3cde39852c98f4cf"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800108_events.log",
+        "bytes": 2412586,
+        "sha256": "41b5ea7d4f4c63a3f7f911c719a5e5b3e932e9ecc28527ac3cde39852c98f4cf"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800109_record.json",
+        "bytes": 668032,
+        "sha256": "0a5ad2896f8fe84aeefb451d5799796f0077cd13c51018519c9bc9f3f3eca7ad"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800109_record.json",
+        "bytes": 668032,
+        "sha256": "0a5ad2896f8fe84aeefb451d5799796f0077cd13c51018519c9bc9f3f3eca7ad"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800109_save.json",
+        "bytes": 105042,
+        "sha256": "7455641eacc92feabc180f9179a80f168a1c3f3c32024a6ffc1d712544aec523"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800109_save.json",
+        "bytes": 105042,
+        "sha256": "7455641eacc92feabc180f9179a80f168a1c3f3c32024a6ffc1d712544aec523"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800109_events.log",
+        "bytes": 1092303,
+        "sha256": "4a2887885233f7c71b174e4ff3d44d0763858e6457847a084fbec090495fe8ec"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800109_events.log",
+        "bytes": 1092303,
+        "sha256": "4a2887885233f7c71b174e4ff3d44d0763858e6457847a084fbec090495fe8ec"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800110_record.json",
+        "bytes": 1124959,
+        "sha256": "b3e37b1fd9e28179a14bbebd3b7f27f6072a2ff09fd15fb0925429386a8797ff"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800110_record.json",
+        "bytes": 1124959,
+        "sha256": "b3e37b1fd9e28179a14bbebd3b7f27f6072a2ff09fd15fb0925429386a8797ff"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800110_save.json",
+        "bytes": 98595,
+        "sha256": "771a9540075219eae6397c7bb4856fddf95bccff76bec64eefbc9cd78bcfc335"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800110_save.json",
+        "bytes": 98595,
+        "sha256": "771a9540075219eae6397c7bb4856fddf95bccff76bec64eefbc9cd78bcfc335"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800110_events.log",
+        "bytes": 2145110,
+        "sha256": "71328ee3c666f2e05a7b79f07ca364afeb36d873b35badcb43df9bdc07844227"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800110_events.log",
+        "bytes": 2145110,
+        "sha256": "71328ee3c666f2e05a7b79f07ca364afeb36d873b35badcb43df9bdc07844227"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800111_record.json",
+        "bytes": 1241168,
+        "sha256": "48a8611f4bd887f1c9f9f52a853796ee2ed39b124881f120fe66653437daa1f1"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800111_record.json",
+        "bytes": 1241168,
+        "sha256": "48a8611f4bd887f1c9f9f52a853796ee2ed39b124881f120fe66653437daa1f1"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800111_save.json",
+        "bytes": 99496,
+        "sha256": "5af60d1cfd2eb471ed7a2d1560e041d50108ab6f1f6b15b9596d537b34f80820"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800111_save.json",
+        "bytes": 99496,
+        "sha256": "5af60d1cfd2eb471ed7a2d1560e041d50108ab6f1f6b15b9596d537b34f80820"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800111_events.log",
+        "bytes": 2601493,
+        "sha256": "f5909a0feea2168dc028cf6d6caa403293bc3a9e01fdd02ea5d0e3397a473004"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800111_events.log",
+        "bytes": 2601493,
+        "sha256": "f5909a0feea2168dc028cf6d6caa403293bc3a9e01fdd02ea5d0e3397a473004"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800112_record.json",
+        "bytes": 1012919,
+        "sha256": "86fd39e65a5268eb1b4c9905a3f24c8e37874c3341c0064884bf1884faf22621"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800112_record.json",
+        "bytes": 1012919,
+        "sha256": "86fd39e65a5268eb1b4c9905a3f24c8e37874c3341c0064884bf1884faf22621"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800112_save.json",
+        "bytes": 105242,
+        "sha256": "cc3d56986d73de37dc18ee65e547a69a638cfcbf974753dd4896fcd483fefe34"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800112_save.json",
+        "bytes": 105242,
+        "sha256": "cc3d56986d73de37dc18ee65e547a69a638cfcbf974753dd4896fcd483fefe34"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800112_events.log",
+        "bytes": 1816602,
+        "sha256": "edf492b7cd0aa132f0cd8c2d5ff8b38989e25208a27afd44273d756ba8f26c0e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800112_events.log",
+        "bytes": 1816602,
+        "sha256": "edf492b7cd0aa132f0cd8c2d5ff8b38989e25208a27afd44273d756ba8f26c0e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800113_record.json",
+        "bytes": 1410617,
+        "sha256": "acd72f8df93412c0d7a109310b6fabe1885ac2c84d09dd5eaaa3edf4d6c02d4f"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800113_record.json",
+        "bytes": 1410617,
+        "sha256": "acd72f8df93412c0d7a109310b6fabe1885ac2c84d09dd5eaaa3edf4d6c02d4f"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800113_save.json",
+        "bytes": 98936,
+        "sha256": "28b8b8b07ea5ca461929d93aa8163f94bff95f7e0e4e383c11ed0bde030eda83"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800113_save.json",
+        "bytes": 98936,
+        "sha256": "28b8b8b07ea5ca461929d93aa8163f94bff95f7e0e4e383c11ed0bde030eda83"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800113_events.log",
+        "bytes": 2863110,
+        "sha256": "cba8f4ef457692309b6c3fd88cd86db72427f4da83475303dff3ffa333726700"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800113_events.log",
+        "bytes": 2863110,
+        "sha256": "cba8f4ef457692309b6c3fd88cd86db72427f4da83475303dff3ffa333726700"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800114_record.json",
+        "bytes": 750410,
+        "sha256": "c320afc118ec54e9dad84e2dc67c7fe6643933efe956ca21bde0bfa4a3669e7d"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800114_record.json",
+        "bytes": 750410,
+        "sha256": "c320afc118ec54e9dad84e2dc67c7fe6643933efe956ca21bde0bfa4a3669e7d"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800114_save.json",
+        "bytes": 97504,
+        "sha256": "d9019f51398b0f462d3a7a9b924bd404fdbf4ca681ffd4adcccba2a49dde4192"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800114_save.json",
+        "bytes": 97504,
+        "sha256": "d9019f51398b0f462d3a7a9b924bd404fdbf4ca681ffd4adcccba2a49dde4192"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800114_events.log",
+        "bytes": 1348797,
+        "sha256": "f7032d220ad7e1eec509cfd53ab3423a3dd642bda528ef7ccaeda0aaa0baa513"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800114_events.log",
+        "bytes": 1348797,
+        "sha256": "f7032d220ad7e1eec509cfd53ab3423a3dd642bda528ef7ccaeda0aaa0baa513"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800115_record.json",
+        "bytes": 701540,
+        "sha256": "0b21c42b4130b9f433935eaa4e436c16b2f8ef222978aa5c2df5edca64abde66"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800115_record.json",
+        "bytes": 701540,
+        "sha256": "0b21c42b4130b9f433935eaa4e436c16b2f8ef222978aa5c2df5edca64abde66"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800115_save.json",
+        "bytes": 100427,
+        "sha256": "bd9e03b587b2b8509df16617c594828e5e15bff453ee418a2b14a95784453b6e"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800115_save.json",
+        "bytes": 100427,
+        "sha256": "bd9e03b587b2b8509df16617c594828e5e15bff453ee418a2b14a95784453b6e"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800115_events.log",
+        "bytes": 1241747,
+        "sha256": "0924dd967ea2eced42b08801e205b320ba3dfa0b915ae3279de3a0dd0b0ba449"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800115_events.log",
+        "bytes": 1241747,
+        "sha256": "0924dd967ea2eced42b08801e205b320ba3dfa0b915ae3279de3a0dd0b0ba449"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800116_record.json",
+        "bytes": 968447,
+        "sha256": "2339ddb13d98ec48c1597e97c867fa7337899d4adae13238aeb25b32b19e2656"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800116_record.json",
+        "bytes": 968447,
+        "sha256": "2339ddb13d98ec48c1597e97c867fa7337899d4adae13238aeb25b32b19e2656"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800116_save.json",
+        "bytes": 104607,
+        "sha256": "1c8d069423612b62cce442256b8ba8cc7f02faea42988aa6102a4b53164636d1"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800116_save.json",
+        "bytes": 104607,
+        "sha256": "1c8d069423612b62cce442256b8ba8cc7f02faea42988aa6102a4b53164636d1"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800116_events.log",
+        "bytes": 1927007,
+        "sha256": "b663da2f50c38065c1816ed483f5a7d16c8049908ff5a4657fe1594e3b34acc8"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800116_events.log",
+        "bytes": 1927007,
+        "sha256": "b663da2f50c38065c1816ed483f5a7d16c8049908ff5a4657fe1594e3b34acc8"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800117_record.json",
+        "bytes": 974762,
+        "sha256": "29da40c7922774cc87d758502880352930cd0fc0cd698e5cb0d944a3bbade487"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800117_record.json",
+        "bytes": 974762,
+        "sha256": "29da40c7922774cc87d758502880352930cd0fc0cd698e5cb0d944a3bbade487"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800117_save.json",
+        "bytes": 99264,
+        "sha256": "8535471eb4d3149d92dd7736df2a5f0680f33e90bd288b5b7014c8b83a325c94"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800117_save.json",
+        "bytes": 99264,
+        "sha256": "8535471eb4d3149d92dd7736df2a5f0680f33e90bd288b5b7014c8b83a325c94"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800117_events.log",
+        "bytes": 1692328,
+        "sha256": "8403e513eac7672991228d5d0616d7c55675cc11f28cfdd10f037cb3019ef11f"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800117_events.log",
+        "bytes": 1692328,
+        "sha256": "8403e513eac7672991228d5d0616d7c55675cc11f28cfdd10f037cb3019ef11f"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800118_record.json",
+        "bytes": 1193103,
+        "sha256": "e52dc228e29fbbdfbe2fae77d307b236fbc493197f5cc18570ea2a3291056980"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800118_record.json",
+        "bytes": 1193103,
+        "sha256": "e52dc228e29fbbdfbe2fae77d307b236fbc493197f5cc18570ea2a3291056980"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800118_save.json",
+        "bytes": 105636,
+        "sha256": "8ceb47f3a12c2e3bd4b3ea4e70d5530d045272761f0fc7d2ae286e14bf2ab08c"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800118_save.json",
+        "bytes": 105636,
+        "sha256": "8ceb47f3a12c2e3bd4b3ea4e70d5530d045272761f0fc7d2ae286e14bf2ab08c"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800118_events.log",
+        "bytes": 2494920,
+        "sha256": "1448ac4d4911b2ad380b18acdb64dde5bc11220fafbf7ce223df1477f29eb546"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800118_events.log",
+        "bytes": 2494920,
+        "sha256": "1448ac4d4911b2ad380b18acdb64dde5bc11220fafbf7ce223df1477f29eb546"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800119_record.json",
+        "bytes": 750465,
+        "sha256": "0b7ee23f7fda137483afe416679c67c1eb1e97fde26c7c79c3366c0f45b72394"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800119_record.json",
+        "bytes": 750465,
+        "sha256": "0b7ee23f7fda137483afe416679c67c1eb1e97fde26c7c79c3366c0f45b72394"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800119_save.json",
+        "bytes": 104095,
+        "sha256": "665031c0515f9dc46a22ffd0af36e29d0cee9654159bb8d09f1690d2ba70abba"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800119_save.json",
+        "bytes": 104095,
+        "sha256": "665031c0515f9dc46a22ffd0af36e29d0cee9654159bb8d09f1690d2ba70abba"
+      },
+      "identical": true
+    },
+    {
+      "independent": {
+        "path": ".local/F5/gemini/8_800119_events.log",
+        "bytes": 1249766,
+        "sha256": "1fd9dd8ea489e1076b072b61f8b0ea55a9d88c249f56cfc7253d088e3ccb5bfc"
+      },
+      "implementation_archive": {
+        "path": "DeepSeek交付/F5_整局证据/8_800119_events.log",
+        "bytes": 1249766,
+        "sha256": "1fd9dd8ea489e1076b072b61f8b0ea55a9d88c249f56cfc7253d088e3ccb5bfc"
+      },
+      "identical": true
+    }
+  ],
+  "migration": {
+    "changed_games": [
+      "5:500106",
+      "8:800111",
+      "8:800114"
+    ],
+    "unchanged_games": 37,
+    "original": {
+      "path": "DeepSeek交付/F5_失败反例/迁移前原冻结基线.json",
+      "bytes": 63431,
+      "sha256": "801637bc140f7cf9ba2f6ae9fd65c72aff8e886e1cae9765540befdaa6a0d3a2"
+    },
+    "evidence": {
+      "path": "DeepSeek交付/F5_证据_三局基线迁移独立对照.log",
+      "bytes": 5034,
+      "sha256": "b37f5d579be5a64b841184656b9590a8e5d227b669896d5c46c5d283df31a84c"
+    }
+  },
+  "lifecycle_samples": [
+    {
+      "game": 1,
+      "objects_delta": 0,
+      "static_bytes": 42935952
+    },
+    {
+      "game": 2,
+      "objects_delta": 0,
+      "static_bytes": 42949472
+    },
+    {
+      "game": 3,
+      "objects_delta": 0,
+      "static_bytes": 42958052
+    },
+    {
+      "game": 4,
+      "objects_delta": 0,
+      "static_bytes": 42966656
+    },
+    {
+      "game": 5,
+      "objects_delta": 0,
+      "static_bytes": 42975212
+    },
+    {
+      "game": 6,
+      "objects_delta": 0,
+      "static_bytes": 42983840
+    },
+    {
+      "game": 7,
+      "objects_delta": 0,
+      "static_bytes": 42992396
+    },
+    {
+      "game": 8,
+      "objects_delta": 0,
+      "static_bytes": 43000952
+    },
+    {
+      "game": 9,
+      "objects_delta": 0,
+      "static_bytes": 43009604
+    },
+    {
+      "game": 10,
+      "objects_delta": 0,
+      "static_bytes": 43018160
+    },
+    {
+      "game": 11,
+      "objects_delta": 0,
+      "static_bytes": 43026716
+    },
+    {
+      "game": 12,
+      "objects_delta": 0,
+      "static_bytes": 43035272
+    },
+    {
+      "game": 13,
+      "objects_delta": 0,
+      "static_bytes": 43043972
+    },
+    {
+      "game": 14,
+      "objects_delta": 0,
+      "static_bytes": 43052528
+    },
+    {
+      "game": 15,
+      "objects_delta": 0,
+      "static_bytes": 43061084
+    },
+    {
+      "game": 16,
+      "objects_delta": 0,
+      "static_bytes": 43069640
+    },
+    {
+      "game": 17,
+      "objects_delta": 0,
+      "static_bytes": 43078196
+    },
+    {
+      "game": 18,
+      "objects_delta": 0,
+      "static_bytes": 43086752
+    },
+    {
+      "game": 19,
+      "objects_delta": 0,
+      "static_bytes": 43095524
+    },
+    {
+      "game": 20,
+      "objects_delta": 0,
+      "static_bytes": 43104080
+    },
+    {
+      "game": 21,
+      "objects_delta": 0,
+      "static_bytes": 43109728
+    },
+    {
+      "game": 22,
+      "objects_delta": 0,
+      "static_bytes": 43124912
+    },
+    {
+      "game": 23,
+      "objects_delta": 0,
+      "static_bytes": 43135352
+    },
+    {
+      "game": 24,
+      "objects_delta": 0,
+      "static_bytes": 43145792
+    },
+    {
+      "game": 25,
+      "objects_delta": 0,
+      "static_bytes": 43156208
+    },
+    {
+      "game": 26,
+      "objects_delta": 0,
+      "static_bytes": 43166624
+    },
+    {
+      "game": 27,
+      "objects_delta": 0,
+      "static_bytes": 43177040
+    },
+    {
+      "game": 28,
+      "objects_delta": 0,
+      "static_bytes": 43187792
+    },
+    {
+      "game": 29,
+      "objects_delta": 0,
+      "static_bytes": 43198208
+    },
+    {
+      "game": 30,
+      "objects_delta": 0,
+      "static_bytes": 43208672
+    },
+    {
+      "game": 31,
+      "objects_delta": 0,
+      "static_bytes": 43219088
+    },
+    {
+      "game": 32,
+      "objects_delta": 0,
+      "static_bytes": 43229504
+    },
+    {
+      "game": 33,
+      "objects_delta": 0,
+      "static_bytes": 43239944
+    },
+    {
+      "game": 34,
+      "objects_delta": 0,
+      "static_bytes": 43250360
+    },
+    {
+      "game": 35,
+      "objects_delta": 0,
+      "static_bytes": 43260800
+    },
+    {
+      "game": 36,
+      "objects_delta": 0,
+      "static_bytes": 43271216
+    },
+    {
+      "game": 37,
+      "objects_delta": 0,
+      "static_bytes": 43281632
+    },
+    {
+      "game": 38,
+      "objects_delta": 0,
+      "static_bytes": 43292048
+    },
+    {
+      "game": 39,
+      "objects_delta": 0,
+      "static_bytes": 43302464
+    },
+    {
+      "game": 40,
+      "objects_delta": 0,
+      "static_bytes": 43312880
+    }
+  ],
+  "engine_errors_preserved": [
+    "ERROR: Failed to read the root certificate store."
+  ],
+  "exit_code": {
+    "reported_by_Gemini": 0,
+    "new_process_started_by_GPT": false
+  },
+  "inputs": [
+    {
+      "path": ".gitignore",
+      "bytes": 625,
+      "sha256": "297af8c446c1a86de18a549653104e3285399b63d26e53312d36aa9842681ed8"
+    },
+    {
+      "path": ".local/F5/gemini/results.json",
+      "bytes": 81891,
+      "sha256": "cd755528682610d46317f77b32135359f535cbfa6e73a57d68b6c5a6376c626a"
+    },
+    {
+      "path": "DeepSeek交付/F5_交付报告_v1.0.md",
+      "bytes": 7655,
+      "sha256": "d849411fd1ae09b893281f99efcfc2651744df886b88dbf8dccfbfaed598fb79"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/5_500106_record.json",
+      "bytes": 498725,
+      "sha256": "a7d1eb9e8b05777ce479321333b376a534f77fc6c6b542ba8cc0ffb5954bdd6b"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/5_500106_terminal.json",
+      "bytes": 2802537,
+      "sha256": "aeb6bbe71f0ca14179e776e9b6db42d9dc5713f6219fe16f06dc02cbd4d2ad93"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/8_800111_record.json",
+      "bytes": 1241052,
+      "sha256": "7180be38e0d13f39a9f63e680310419e208442eb28e7006d7540384690e38772"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/8_800111_terminal.json",
+      "bytes": 7010714,
+      "sha256": "82a08851e62aff46b4a1eebbec3343321ae9e88500ad071064d3fe250d535042"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/8_800114_record.json",
+      "bytes": 750294,
+      "sha256": "689b56de85fca91f298e77932e11b455fd19edd3b90fd1570e0d0783410e6715"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/8_800114_terminal.json",
+      "bytes": 3687156,
+      "sha256": "a4c4eac6ecfec6a1ca8bc62e246b5ef86400294470d1d8a3a749bce687c343af"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/order_migration_audit.gd",
+      "bytes": 1653,
+      "sha256": "fa7be7913d7a10540315b20c753fc9565f2e140b64b0b4ac6ea96a31b70da511"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移证据/results.json",
+      "bytes": 5749,
+      "sha256": "4866df93c3815e9a25ee14564a53494b168c215209a9dce9c18c0e11e5fdc68d"
+    },
+    {
+      "path": "DeepSeek交付/F5_基线迁移说明.md",
+      "bytes": 2015,
+      "sha256": "c84b1db978eee2f58e124831990ef5058664a7295676cc33b84a975b48f0fece"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500101.json",
+      "bytes": 584241,
+      "sha256": "a0049e4436c38292bdf4137a05b392e6f6e1b983c2b77e9f1b7a0e2f45eb22e7"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500101_events.log",
+      "bytes": 1236600,
+      "sha256": "c2120565e50568138dd1eaa0dc15b7ff24c8e259c937215f148252b1a76043db"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500102.json",
+      "bytes": 263076,
+      "sha256": "31cb897915f65b6b4ba9b4a19e1fc695cb1e22f05abff67347b9f2f3a517b958"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500102_events.log",
+      "bytes": 439214,
+      "sha256": "cdd058a134720532ad1ec429354ebafb770ea87171a1523b41c0980211df5fd4"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500105.json",
+      "bytes": 534689,
+      "sha256": "1661e58943a9474d643d6a16d0ec0778a8ac53f6e143104d30e7cf6edb46426d"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/failed_500105_events.log",
+      "bytes": 1120911,
+      "sha256": "c1de6975222814e3638c1f4a6d393524edb4f639a2cadb389253bdef1ac0bdef"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/5_500102_record.json",
+      "bytes": 337185,
+      "sha256": "a15a53440242a73d360ca8d0eb8d357f8e8d9ea90021401f8f8b9f975261a79a"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/5_500106_record.json",
+      "bytes": 498841,
+      "sha256": "52d0c7568ca868efafe3cce5c6bdfa05f9d91e717a45489f3c2ae82b084cca6e"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/5_500107_record.json",
+      "bytes": 826344,
+      "sha256": "007453cd4db037ec9566b7c130886bd2065db95effd30268f6a760941bc90212"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/5_500111_record.json",
+      "bytes": 1024743,
+      "sha256": "2c0e8f15b88df05b281057bd280e37d4065e9ae5a6f468c0141b469e518fc322"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/5_500118_record.json",
+      "bytes": 316173,
+      "sha256": "7d50ae7403013802e6db954f5c289c99c2058fdb197034e66d864f7656106660"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/跨区域顺序/8_800111_record.json",
+      "bytes": 1241168,
+      "sha256": "48a8611f4bd887f1c9f9f52a853796ee2ed39b124881f120fe66653437daa1f1"
+    },
+    {
+      "path": "DeepSeek交付/F5_失败反例/迁移前原冻结基线.json",
+      "bytes": 63431,
+      "sha256": "801637bc140f7cf9ba2f6ae9fd65c72aff8e886e1cae9765540befdaa6a0d3a2"
+    },
+    {
+      "path": "DeepSeek交付/F5_实施记录.md",
+      "bytes": 1797,
+      "sha256": "f333ce0405ddb2e348493fed6b4cc774490a430b6d3473546ade77fdcbee6385"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500100_events.log",
+      "bytes": 858773,
+      "sha256": "a7cdd284f75950d41b9e81f6e08a81060f66c47f33f6e291e1f39119ec693dee"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500100_record.json",
+      "bytes": 451485,
+      "sha256": "4e57afa4e024488d08a66f274271f759de30296c76a6ae8d72a7f0d98e80ea37"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500100_save.json",
+      "bytes": 96481,
+      "sha256": "79fea76a8c492e9aa0d9408d88b0d12fd0da6305e70e8ec70b89248c7231d242"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500101_events.log",
+      "bytes": 2081741,
+      "sha256": "ef61023d7ea3e99a8a682d205cbd43f07566577a3e51d968b8b26f10fdcf2fcf"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500101_record.json",
+      "bytes": 911683,
+      "sha256": "874a6fd1475153919a3cf58cd0731840b97121ea1921bac060f8c333d81605c2"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500101_save.json",
+      "bytes": 91940,
+      "sha256": "0cd9d8a185f38cba104fe2a96b9e2d1d0fc41f8b56323dfa49d5ae4c811f4234"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500102_events.log",
+      "bytes": 637328,
+      "sha256": "445ec363ab119ee442b9739202919c482a418dba6a548913932a78cf5c4fb46c"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500102_record.json",
+      "bytes": 337185,
+      "sha256": "e2a8392df61d1d655cf48a1cd371bafc0fc50e97d42c686b946a8c8886beac2e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500102_save.json",
+      "bytes": 90202,
+      "sha256": "a19f44e80a46fa3aa75475afcb63a8d0261796b42aafef92d8ce4c5282a4bd79"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500103_events.log",
+      "bytes": 618208,
+      "sha256": "7bd16d74f6314b872393671b7620e5388b353cb5f405f66b4390088fc5247739"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500103_record.json",
+      "bytes": 337667,
+      "sha256": "39f6bbebef8630f1809f1d2f5af3500e7e02736218d7d3192d54f4fc28ee1577"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500103_save.json",
+      "bytes": 90948,
+      "sha256": "e2886f38994865d19ac21723035695c401b45f1bcf3e0e84d4f7ba845a2b4506"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500104_events.log",
+      "bytes": 872624,
+      "sha256": "616abb91260a6cf11d4e2bb7d4fbdef34de6e9d30c2f54e6f38d29e0b2e0e232"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500104_record.json",
+      "bytes": 427634,
+      "sha256": "7a5d8e0c90f675309a29d7d0e1f83e9f4715bfc0f450a700ea7373eac55ca6a7"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500104_save.json",
+      "bytes": 97014,
+      "sha256": "3d38aa93cac5b5d60d04b09a080f4d1f5156b4914a1e94c20ac4642bd6b6a826"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500105_events.log",
+      "bytes": 1510507,
+      "sha256": "ebbf398a627db7caf1ae87cc4dec5a9834332d7a28dbb0502169c7e88a7059f1"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500105_record.json",
+      "bytes": 683837,
+      "sha256": "78443ef8ae3aff4ad48927813ef676ac0f20b3acd60d12f0565535b6f36f0c7d"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500105_save.json",
+      "bytes": 91244,
+      "sha256": "4692801c7c4eb0b5535e7c1ee3c80ef0fea880f6c6d2782858128708ba3371ad"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500106_events.log",
+      "bytes": 1027885,
+      "sha256": "6393bafc1409b2dbfd927c37eb13ac59aa3430cf1f052abbb0e7b24459d44234"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500106_record.json",
+      "bytes": 498841,
+      "sha256": "52d0c7568ca868efafe3cce5c6bdfa05f9d91e717a45489f3c2ae82b084cca6e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500106_save.json",
+      "bytes": 90929,
+      "sha256": "b7f8722c1be836f765dba98b090a2540592aa4d5510f01ce29e8997b58e7abff"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500107_events.log",
+      "bytes": 1911611,
+      "sha256": "bb698183f49f0831a1bb4923a0aa89b70774894d195aa9717bf9fca0b3725bf7"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500107_record.json",
+      "bytes": 826344,
+      "sha256": "007453cd4db037ec9566b7c130886bd2065db95effd30268f6a760941bc90212"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500107_save.json",
+      "bytes": 96971,
+      "sha256": "02342b732e2cc9b8ddc7f0b401337033b1417be15b5419898b960d5066e8e385"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500108_events.log",
+      "bytes": 1557723,
+      "sha256": "fdc44e8cccd74377ad3c8b7f9d68080ccc3b0f0ba0e928e1e40104de9fb4072a"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500108_record.json",
+      "bytes": 689102,
+      "sha256": "c42eaf300c7ef1b5ddc2648c75805876476b790f55a8db8e0d823573395bfbcc"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500108_save.json",
+      "bytes": 96979,
+      "sha256": "6bffa2895cbf7c5033e293fdb045f9e735a02fa168bf6bab9b7a5068dab036d3"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500109_events.log",
+      "bytes": 454865,
+      "sha256": "f164e1d26f089760b434cd9216249750014d69c1a82ef9d1509e8a1e5864e777"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500109_record.json",
+      "bytes": 291150,
+      "sha256": "f2a0e64d351158d32df795a5e873b992465084b40d936e0643dc839442f7bbf8"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500109_save.json",
+      "bytes": 90331,
+      "sha256": "462738b76b677a92a79e9c53d13bd80a3ef3478ea423caffa1d42d9b36c9631b"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500110_events.log",
+      "bytes": 398701,
+      "sha256": "9dedece7cb18166c089ddd4148d12ef6a0c289a0fee9e5714dc8e8d837484498"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500110_record.json",
+      "bytes": 263889,
+      "sha256": "dd9e41a7a1fe11beba6200d731ef7d7df7e1013eb4a0947eb9781f4b86f6a34c"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500110_save.json",
+      "bytes": 92934,
+      "sha256": "6a80377250110205be17752d50d3d68fe2eb5a7be298ef6e39b86d3d7955c7a4"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500111_events.log",
+      "bytes": 2266067,
+      "sha256": "8eaaba9195bb7953b1ae59698d67b51734dafce7a8b8f0d109144db74bd80611"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500111_record.json",
+      "bytes": 1024743,
+      "sha256": "1fb33408785e4ec83fb8fdba4ee2db2623601badfda9dc84b8d616b7e300a954"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500111_save.json",
+      "bytes": 90361,
+      "sha256": "fdbbe7156f4a8b08be6b3ec950111a0da000bda8b2a951d3a9981332b279bb4a"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500112_events.log",
+      "bytes": 492959,
+      "sha256": "2dde36a39fb0e56e245b95e04fa714677f8f936bf0863ecde7bd5d387edd3c0c"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500112_record.json",
+      "bytes": 287946,
+      "sha256": "1312559209bd238a397b9d3cf894ccecbc0c45ca2ae8253edb3f9718f8471e00"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500112_save.json",
+      "bytes": 97589,
+      "sha256": "5c1bc536542691d24aa2c7f107b3654b7aca36b64fb4743f9fa3bbb3acbd23d8"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500113_events.log",
+      "bytes": 1307948,
+      "sha256": "081e253cee1acc23194f74e85de1dba51711e329dd05f3c7c21af61178891d25"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500113_record.json",
+      "bytes": 563058,
+      "sha256": "05a820637d77f2ebbafe6ba9f5c686cda2b44cde0aa256fc7ce147d76183bd20"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500113_save.json",
+      "bytes": 89381,
+      "sha256": "70d8d3962c2a30905a07ecfbc3b92cc557d8ef6f0c0890151886a9a954308529"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500114_events.log",
+      "bytes": 1232555,
+      "sha256": "8e8f36c5a2a5ac8ef908c12fdf7ce738cd1cd9a9492cd093b6038f2f8bf4f965"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500114_record.json",
+      "bytes": 554308,
+      "sha256": "76a85407ce6dbbba770e26ffb530796946502457e361077482a9030200236620"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500114_save.json",
+      "bytes": 97535,
+      "sha256": "91e5cd3082c1f5d52f909921ba9dad37a19a089ec4f7b1fedfd41a99b075c995"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500115_events.log",
+      "bytes": 924625,
+      "sha256": "813fe428fb351a0e54071e005328da280f2fc270eb7f4bd09083d7490cc49bb6"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500115_record.json",
+      "bytes": 424291,
+      "sha256": "acc077e1e8bce1a576d01a59a0330748ec1b4ab7827629643dfd1ce468bb9e1e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500115_save.json",
+      "bytes": 89358,
+      "sha256": "782383a062ffd0da2c7e4c21deb5663d20d9712242577bd2fed59bbbdf31def2"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500116_events.log",
+      "bytes": 730269,
+      "sha256": "6aca5579ae30f83175efce59a01f7d5c818a8fd1cda2726d46bb84845b427c89"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500116_record.json",
+      "bytes": 365850,
+      "sha256": "9266247bc39c068b05e44551528e81b09a48a69efbfbeb3c165eb3a776e766f8"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500116_save.json",
+      "bytes": 92619,
+      "sha256": "07e5203f87558fe57a5b1be04ba2c4d499f2edd7ae21cdbbd5930ee8e8c05cdc"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500117_events.log",
+      "bytes": 645276,
+      "sha256": "9e5718fc1363b3b0a5761494e72ef7a0815cae50a3ccc1b84eef5f77f312b3dc"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500117_record.json",
+      "bytes": 348190,
+      "sha256": "3f1bf2c74716a416b6fa99c53a8a7296ba71ab4a338ffdb32eaf4ae6330e39ad"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500117_save.json",
+      "bytes": 92097,
+      "sha256": "57370c8bfc67874a821c8a69a5d02b083f1a29cd553775f5e92498f687660fb2"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500118_events.log",
+      "bytes": 632632,
+      "sha256": "a9dd3ee0be0c856e3a4be6e3a2ccafdfe745b8b83d2ec64bde5cf9b0e74a0b36"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500118_record.json",
+      "bytes": 316173,
+      "sha256": "89b6552bb3518990283780092f5a4f2bbc28ac0e6dbfc7b9bf7a14e3f52dd69e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500118_save.json",
+      "bytes": 97166,
+      "sha256": "5e3e89631898e3b243239d8a7e14c666f38874fb8f899fb42316fbbc86753100"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500119_events.log",
+      "bytes": 580317,
+      "sha256": "1ba6cf3ca310f965567164d4d003dbea35f8d92a1af7e611bd1ba529abdd168f"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500119_record.json",
+      "bytes": 317221,
+      "sha256": "0aa40e2446863d008618642fd43c3fcd3fbf5ef2b5f8e71a67ed429f8f5aa966"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/5_500119_save.json",
+      "bytes": 91068,
+      "sha256": "cf726fc7bda9ad6a38a2882d546bfcb63df28bcf98adba17d02c88fa884939f4"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800100_events.log",
+      "bytes": 1200237,
+      "sha256": "94a1d28cfcbb889c27354e0df830e6b384023982746acb51def9efa027a5506b"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800100_record.json",
+      "bytes": 706991,
+      "sha256": "153584dc3b7f5441d0495d621096403e9ea901de0fafc28ba8d4c9c1ce856484"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800100_save.json",
+      "bytes": 100405,
+      "sha256": "0dbf34b61ad82db3cb4ba4afc78bed5a65cb9172a2b8071441d0082fb90a33ff"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800101_events.log",
+      "bytes": 2623635,
+      "sha256": "30e95031f21ffc400b6b035606b953305e4b07e122f79f47bd01495293bf9905"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800101_record.json",
+      "bytes": 1360442,
+      "sha256": "d0e3e974da96e5c450b0a945657fb942b3854613542e2ef8e979957d098b9f2d"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800101_save.json",
+      "bytes": 105979,
+      "sha256": "9d1f2f47934f5ecb1d4873927b1886d06e6755621c67718f7ad3e2a9edb8409b"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800102_events.log",
+      "bytes": 2110631,
+      "sha256": "9e27affc9743d857d7f37973e4d7e74588fdaca17f3739b7357f84916b961aa9"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800102_record.json",
+      "bytes": 1132018,
+      "sha256": "0bf283f82acf8ddeaabe5d0e4f7df749dd944f91589a4c710a93310414508e72"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800102_save.json",
+      "bytes": 100912,
+      "sha256": "03c921e5ee0db7fe8870798a22f587dde3ffad3928ffd11839f353e4fb3f6603"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800103_events.log",
+      "bytes": 1640373,
+      "sha256": "13dcd6090e130c9e4a84dd85520bf8efa99e73008476eeb2800a67f138e4d2d2"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800103_record.json",
+      "bytes": 938468,
+      "sha256": "3aa8e25059263d80eec101a32a0dfc81daffd45ef235efe2f9012686a15a6f72"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800103_save.json",
+      "bytes": 104771,
+      "sha256": "20975abb85789c595bb5c8b0c1366ec62fb2b830d18f8a1631db08d4da3efc6a"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800104_events.log",
+      "bytes": 3207457,
+      "sha256": "5b5e91ab8f11c010b90cc2dfdf2a1db090cc4e2e21762cdfa02c18c9eeed629a"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800104_record.json",
+      "bytes": 1497779,
+      "sha256": "67547982d95363697a94905891edbe9fbc23d0680aa2b49109149947b1c22e7d"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800104_save.json",
+      "bytes": 98668,
+      "sha256": "d90422ed5a9203e1a6087e884a4c3a70371bc0943a0201f3726af602586de23b"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800105_events.log",
+      "bytes": 1829044,
+      "sha256": "c7d446c2f2c3eea14a2c51ac7c18cfe82231c9fdaf9c604ba48546bbda3cfe58"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800105_record.json",
+      "bytes": 938829,
+      "sha256": "683e6a46cd567585396952afc78d529423665cd4ca0b1c295ed828d45b0f19cd"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800105_save.json",
+      "bytes": 98296,
+      "sha256": "d9cf2f7be5f0173fcff5b77a9777fb8d17d9eacdbc7e70599cb8e91d8f0256a4"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800106_events.log",
+      "bytes": 1853909,
+      "sha256": "2438847e89fadee7bb5de285fc961d2484177ae9114b702b60f67f10e88ed1ac"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800106_record.json",
+      "bytes": 930529,
+      "sha256": "e016c7764a744472ba540975d111175d842c8d15511d9ea31bbe19a676ebc0ea"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800106_save.json",
+      "bytes": 104605,
+      "sha256": "989c7bc90aa8b09e1a3fc963fc027cb7e090c4191066a93ae9aef0e3c4987303"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800107_events.log",
+      "bytes": 2387848,
+      "sha256": "bf3d7c1a666ccc118bb6e331e7bed307a134e8dace2dd69f45bf518eb67485fc"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800107_record.json",
+      "bytes": 1241751,
+      "sha256": "d6669ddd796e85fe1954c2526d8cdfdcb4d7bf89182bf82930917b5b95e03ae3"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800107_save.json",
+      "bytes": 104560,
+      "sha256": "e93b1b8843b135dcb9ebe37ec0fa59c2c031777382767a2e047c8c8afb275a02"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800108_events.log",
+      "bytes": 2412586,
+      "sha256": "41b5ea7d4f4c63a3f7f911c719a5e5b3e932e9ecc28527ac3cde39852c98f4cf"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800108_record.json",
+      "bytes": 1200300,
+      "sha256": "b92077ca81186c37fd7274b1b486770c88d7b9821d5a58251836d2418970e56f"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800108_save.json",
+      "bytes": 98993,
+      "sha256": "a11ab26b19f015af7e46278f8caff5c0e135883e03fba6a6ad619f2e32c1c4a8"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800109_events.log",
+      "bytes": 1092303,
+      "sha256": "4a2887885233f7c71b174e4ff3d44d0763858e6457847a084fbec090495fe8ec"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800109_record.json",
+      "bytes": 668032,
+      "sha256": "0a5ad2896f8fe84aeefb451d5799796f0077cd13c51018519c9bc9f3f3eca7ad"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800109_save.json",
+      "bytes": 105042,
+      "sha256": "7455641eacc92feabc180f9179a80f168a1c3f3c32024a6ffc1d712544aec523"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800110_events.log",
+      "bytes": 2145110,
+      "sha256": "71328ee3c666f2e05a7b79f07ca364afeb36d873b35badcb43df9bdc07844227"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800110_record.json",
+      "bytes": 1124959,
+      "sha256": "b3e37b1fd9e28179a14bbebd3b7f27f6072a2ff09fd15fb0925429386a8797ff"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800110_save.json",
+      "bytes": 98595,
+      "sha256": "771a9540075219eae6397c7bb4856fddf95bccff76bec64eefbc9cd78bcfc335"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800111_events.log",
+      "bytes": 2601493,
+      "sha256": "f5909a0feea2168dc028cf6d6caa403293bc3a9e01fdd02ea5d0e3397a473004"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800111_record.json",
+      "bytes": 1241168,
+      "sha256": "48a8611f4bd887f1c9f9f52a853796ee2ed39b124881f120fe66653437daa1f1"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800111_save.json",
+      "bytes": 99496,
+      "sha256": "5af60d1cfd2eb471ed7a2d1560e041d50108ab6f1f6b15b9596d537b34f80820"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800112_events.log",
+      "bytes": 1816602,
+      "sha256": "edf492b7cd0aa132f0cd8c2d5ff8b38989e25208a27afd44273d756ba8f26c0e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800112_record.json",
+      "bytes": 1012919,
+      "sha256": "86fd39e65a5268eb1b4c9905a3f24c8e37874c3341c0064884bf1884faf22621"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800112_save.json",
+      "bytes": 105242,
+      "sha256": "cc3d56986d73de37dc18ee65e547a69a638cfcbf974753dd4896fcd483fefe34"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800113_events.log",
+      "bytes": 2863110,
+      "sha256": "cba8f4ef457692309b6c3fd88cd86db72427f4da83475303dff3ffa333726700"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800113_record.json",
+      "bytes": 1410617,
+      "sha256": "acd72f8df93412c0d7a109310b6fabe1885ac2c84d09dd5eaaa3edf4d6c02d4f"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800113_save.json",
+      "bytes": 98936,
+      "sha256": "28b8b8b07ea5ca461929d93aa8163f94bff95f7e0e4e383c11ed0bde030eda83"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800114_events.log",
+      "bytes": 1348797,
+      "sha256": "f7032d220ad7e1eec509cfd53ab3423a3dd642bda528ef7ccaeda0aaa0baa513"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800114_record.json",
+      "bytes": 750410,
+      "sha256": "c320afc118ec54e9dad84e2dc67c7fe6643933efe956ca21bde0bfa4a3669e7d"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800114_save.json",
+      "bytes": 97504,
+      "sha256": "d9019f51398b0f462d3a7a9b924bd404fdbf4ca681ffd4adcccba2a49dde4192"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800115_events.log",
+      "bytes": 1241747,
+      "sha256": "0924dd967ea2eced42b08801e205b320ba3dfa0b915ae3279de3a0dd0b0ba449"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800115_record.json",
+      "bytes": 701540,
+      "sha256": "0b21c42b4130b9f433935eaa4e436c16b2f8ef222978aa5c2df5edca64abde66"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800115_save.json",
+      "bytes": 100427,
+      "sha256": "bd9e03b587b2b8509df16617c594828e5e15bff453ee418a2b14a95784453b6e"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800116_events.log",
+      "bytes": 1927007,
+      "sha256": "b663da2f50c38065c1816ed483f5a7d16c8049908ff5a4657fe1594e3b34acc8"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800116_record.json",
+      "bytes": 968447,
+      "sha256": "2339ddb13d98ec48c1597e97c867fa7337899d4adae13238aeb25b32b19e2656"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800116_save.json",
+      "bytes": 104607,
+      "sha256": "1c8d069423612b62cce442256b8ba8cc7f02faea42988aa6102a4b53164636d1"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800117_events.log",
+      "bytes": 1692328,
+      "sha256": "8403e513eac7672991228d5d0616d7c55675cc11f28cfdd10f037cb3019ef11f"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800117_record.json",
+      "bytes": 974762,
+      "sha256": "29da40c7922774cc87d758502880352930cd0fc0cd698e5cb0d944a3bbade487"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800117_save.json",
+      "bytes": 99264,
+      "sha256": "8535471eb4d3149d92dd7736df2a5f0680f33e90bd288b5b7014c8b83a325c94"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800118_events.log",
+      "bytes": 2494920,
+      "sha256": "1448ac4d4911b2ad380b18acdb64dde5bc11220fafbf7ce223df1477f29eb546"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800118_record.json",
+      "bytes": 1193103,
+      "sha256": "e52dc228e29fbbdfbe2fae77d307b236fbc493197f5cc18570ea2a3291056980"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800118_save.json",
+      "bytes": 105636,
+      "sha256": "8ceb47f3a12c2e3bd4b3ea4e70d5530d045272761f0fc7d2ae286e14bf2ab08c"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800119_events.log",
+      "bytes": 1249766,
+      "sha256": "1fd9dd8ea489e1076b072b61f8b0ea55a9d88c249f56cfc7253d088e3ccb5bfc"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800119_record.json",
+      "bytes": 750465,
+      "sha256": "0b7ee23f7fda137483afe416679c67c1eb1e97fde26c7c79c3366c0f45b72394"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/8_800119_save.json",
+      "bytes": 104095,
+      "sha256": "665031c0515f9dc46a22ffd0af36e29d0cee9654159bb8d09f1690d2ba70abba"
+    },
+    {
+      "path": "DeepSeek交付/F5_整局证据/results.json",
+      "bytes": 81810,
+      "sha256": "378b6bb5ceb2fa171e9968d9d0c232ba70bd3c5a04c2a24ad06932f32c8fc06c"
+    },
+    {
+      "path": "DeepSeek交付/F5_规格缺口清单.md",
+      "bytes": 698,
+      "sha256": "ad62c4c4f1450292f9a8805c7e0a8247946ec1527ed363af15cb31f32ab036fb"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_三局基线迁移独立对照.log",
+      "bytes": 5034,
+      "sha256": "b37f5d579be5a64b841184656b9590a8e5d227b669896d5c46c5d283df31a84c"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_临时迁移探针解析失败_不计通过.log",
+      "bytes": 424,
+      "sha256": "0c1420d55bf39e3a6806524a622c9b7cdbcc437f082009318f57e7203dfa53aa"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_五人基线探索.log",
+      "bytes": 20436,
+      "sha256": "7ba934494c4afbe8df82af60b8d2138876f4b5b5ef5e307b2e5f0f52265da7b5"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_八人基线探索.log",
+      "bytes": 28682,
+      "sha256": "c03ced831b641ff151afa1a8f452f2eea6f246bfd00ba5bb15ca392578f65f3d"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_内存定位探针.log",
+      "bytes": 1636,
+      "sha256": "b9a383f102ef48f1db8c30b1a70dea4fc0f6760b61accd4b16226417e579cb3a"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_冻结JSON类型与旧夹具失败_不计通过.log",
+      "bytes": 142860,
+      "sha256": "86279dc0948fb075c6293df9d36512bd251d2c99828a29d08ae96ed20991c31f"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_冻结JSON类型修复对照.log",
+      "bytes": 420,
+      "sha256": "39d8195105307ef0ea0275261f14653aa4bb8858921e785f83924604c67e46df"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_完整记录耗时探针.log",
+      "bytes": 1097,
+      "sha256": "fcde24007cdf2d4ed4160ad74e219b806094bdf85c1b232ca2056ab3c18364c5"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_实施前F4-B基线.log",
+      "bytes": 2231,
+      "sha256": "541cdd26ad160cbf3c608dc743a7294faf1f3ff74ab8237ae39a0f03d375922c"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_实施前F4-B基线.md",
+      "bytes": 31224,
+      "sha256": "21fafc0188f5da56b577315f42a1d73919e14a15fe14648fca48f4932118ed31"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_引擎输出.log",
+      "bytes": 82418,
+      "sha256": "846c75cd5e10c6dff8b6b57e69fb2d359564aab9c8fe5b4cf0a615028cf1758d"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_日志修复前中止运行.log",
+      "bytes": 43810,
+      "sha256": "cad40cabb121aeec2430978e5c7b9ebcf4b9323d52264af50996e06d5d64c565"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_日志顺序差异与修复.log",
+      "bytes": 1222,
+      "sha256": "6e60dce9fae712ce16dbbaeeed701edbb4ea9502cd1d65834caf0b022ca7b2e6"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_最终源码定向复验.log",
+      "bytes": 1775,
+      "sha256": "5156a94a66f9af5813fcf2d79e94bcffcef605eba4d0b233a5f0adfd36e3ff15"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_最终源码定向复验.md",
+      "bytes": 34501,
+      "sha256": "3904042146a7abcb60c068f82d7fe9645a66f1dced486509d8aba9db0d7fefb2"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_测试结果.md",
+      "bytes": 34639,
+      "sha256": "e9f7fce0daa1a3f3d3c3040cb22ff7fedad1d7db09164bfa4aa04de95ae7b130"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_编译修复前探索_不计通过.log",
+      "bytes": 21189,
+      "sha256": "c6ca37ec27f112b87fd06fc18626e6b0735527d2262404470b1b242310e38276"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_跨区域顺序修复前失败_不计通过.log",
+      "bytes": 4379,
+      "sha256": "8b213a7f8f9f0c31d7c8c5fac7d6bd3237a9426d21019017987a52cf62954c9e"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_跨区域顺序修复对照.log",
+      "bytes": 2369,
+      "sha256": "984e1ff6cf9969514900c0e8c1ce4174199d7219f027b9dab0fbad241b816beb"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_跨区域顺序新进程对照.log",
+      "bytes": 979,
+      "sha256": "42534efe930e73a3124095d6d9a2802fdf0aa7059fb52af99692dc2f53e17a06"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_跨区域顺序旧测试后对照.log",
+      "bytes": 2369,
+      "sha256": "4ddd389ab51a67700d8a563ce26bd3a5d4d8f06a5b250ea87b2e653dd994e3e5"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_迁移前40基线对照失败_不计通过.log",
+      "bytes": 16083,
+      "sha256": "48c68f262e5bcd01dd4f98b4296e8a6ab0cf550d6fc794124d604d650295d478"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_逐局结果索引.md",
+      "bytes": 7420,
+      "sha256": "628d33606cfa24f7e56b262512de61fc960e794281eb167261ebe02a83c62951"
+    },
+    {
+      "path": "DeepSeek交付/F5_证据_静态检查.md",
+      "bytes": 301,
+      "sha256": "84bfa51a722549a29a44baafb8d1ec772409f8bcec220b8a8be61a5004f5b6d9"
+    },
+    {
+      "path": "GPT交付/F5_实施前工程指纹_2026-10-02.json",
+      "bytes": 26084,
+      "sha256": "d581b21ef18fed3d1729344d679c29cba1f306f3a1b5f8e7658b02108886a038"
+    },
+    {
+      "path": "GPT交付/F5_工程与交付证据指纹_2026-10-02.json",
+      "bytes": 91043,
+      "sha256": "ae9b8e9d62651b55488b7ee28171e911e34fa2d0ac8dbc3abf60ed6cc029dee0"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F4-B架构实施增量_B_v1.3.4.md",
+      "bytes": 5562,
+      "sha256": "bcde23d09fb7ae3d7d9a6a26f58646f9e43134241a1f513df3e458ceee0372df"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F4-B阶段验收单_v1.0.md",
+      "bytes": 5062,
+      "sha256": "1831c9e61e1a589984a464671201e436c48b64e8dd7eae3b5bc6dce9a9860096"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F5一次性特许与权责边界记录_v1.0.md",
+      "bytes": 1868,
+      "sha256": "97c8cd36bf4871c79b5a83c7401b2010225c38b94ec5a3154e0692698b9f8a01"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F5架构与代码审查交接_v1.0.md",
+      "bytes": 6381,
+      "sha256": "90115c2435103b79d02475560a0dae5485a153509bfa9d77dab29561190609c3"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F5架构实施增量_B_v1.3.5.md",
+      "bytes": 6716,
+      "sha256": "4f5e924b69390de8ebf28d9849c1649d81fdd6eceabbec447184e571d85701a9"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_技术架构设计_B_v1.3.3.md",
+      "bytes": 71361,
+      "sha256": "f273764b8ace4d167f4326a45b7e06c43c75b1cc8e851ee7e0939b372318377f"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.25.md",
+      "bytes": 82434,
+      "sha256": "818c733ed150c372d22c95262f10659cd0f0bedd78c99dfd7ea87b5a25f84edd"
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.26.md",
+      "bytes": 87595,
+      "sha256": "e4c872667e93ee437415f6a3bde12fa64ba4b6653a35571d655489a64dcf75aa"
+    },
+    {
+      "path": "Gemini交付/F5_证据_引擎输出_Gemini实跑.log",
+      "bytes": 81767,
+      "sha256": "fc5f74db08594060aa3290a4fa83d57504e29356faeb5bff663fbc237b0f8036"
+    },
+    {
+      "path": "Gemini交付/F5_证据_测试结果_Gemini实跑.md",
+      "bytes": 34639,
+      "sha256": "e9f7fce0daa1a3f3d3c3040cb22ff7fedad1d7db09164bfa4aa04de95ae7b130"
+    },
+    {
+      "path": "Gemini交付/F5_证据_静态检查_Gemini实跑.md",
+      "bytes": 543,
+      "sha256": "2dfe3fd565ce0e6c8c5d74ad8e79eb75833bbcffaaa9886baef40efed00313e1"
+    },
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F4-B架构与代码审查报告_v1.0.md",
+      "bytes": 24435,
+      "sha256": "4cd4223458df0f13238ce679ccdbd8aabfabb37b21b94c365b275154c585a726"
+    },
+    {
+      "path": "Gemini交付/三国杀游戏创新与复刻_F5架构与代码审查报告_v1.0.md",
+      "bytes": 26150,
+      "sha256": "80c9ef9b9be9d3b587bf40143966bd1bfa41d7062864257bd2c14503cb1fde1b"
+    },
+    {
+      "path": "data/cards/basic_deck_160.json",
+      "bytes": 17894,
+      "sha256": "e0de0f089a87ec6b98bfdce210ac569feb08042e0336324238e453788b51f05b"
+    },
+    {
+      "path": "data/cards/card_definitions.json",
+      "bytes": 19196,
+      "sha256": "0673d2b74528a3d587ec8a7c6291488716b62e8ffd974f75705c0bad62ebc9a4"
+    },
+    {
+      "path": "data/text/card_text_zh.json",
+      "bytes": 1872,
+      "sha256": "d011bf0f0d7a55e2056d108430a414a634b9852c0d51e6729239d96b3a97cc7c"
+    },
+    {
+      "path": "project.godot",
+      "bytes": 972,
+      "sha256": "652b111324a9fb5f5fa1bcdb49a5909cfe5a53b13bca266ba3984dc03c7044fb"
+    },
+    {
+      "path": "src/ai/controllers/baseline_ai_controller.gd",
+      "bytes": 3243,
+      "sha256": "56ef0f2a0e734da16b09fa4149ec99b907854d550936b2a488619d250d70d311"
+    },
+    {
+      "path": "src/ai/controllers/compact_replay_controller.gd",
+      "bytes": 3178,
+      "sha256": "f9bcfbbc325e84311f292d0aef5713e9a55028b921e4a6d7376c6f1bb671c5b3"
+    },
+    {
+      "path": "src/ai/controllers/replay_controller.gd",
+      "bytes": 3835,
+      "sha256": "f5688eaaf9c8f7b04bdf201fcd1457cd413ccd528eb13d084d572dbaee3f65a0"
+    },
+    {
+      "path": "src/ai/controllers/scripted_controller.gd",
+      "bytes": 790,
+      "sha256": "992c1e6fd25b882747de5d964dc12fb4e21eccbe436754d0bd4eda238c2b2668"
+    },
+    {
+      "path": "src/ai/sessions/controller_registry.gd",
+      "bytes": 1373,
+      "sha256": "4b21ced317dbe4d14d54e21b4367eed6e55c3d7139d324cce7f043dbb5e76c5e"
+    },
+    {
+      "path": "src/ai/sessions/headless_regression.gd",
+      "bytes": 2926,
+      "sha256": "22450b7de2a591713159fbf1d0c4b399149c1bfe19a1ffeaf79039da3e55872b"
+    },
+    {
+      "path": "src/ai/sessions/session_runner.gd",
+      "bytes": 5801,
+      "sha256": "4b918caf2ad952f84a7c8c4193864ecd5857f24eea78701be0238650f12b8a00"
+    },
+    {
+      "path": "src/data/card_definition.gd",
+      "bytes": 5753,
+      "sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796"
+    },
+    {
+      "path": "src/data/card_enums.gd",
+      "bytes": 7204,
+      "sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4"
+    },
+    {
+      "path": "src/data/card_instance.gd",
+      "bytes": 3788,
+      "sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e"
+    },
+    {
+      "path": "src/data/content_catalog.gd",
+      "bytes": 5161,
+      "sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153"
+    },
+    {
+      "path": "src/data/content_loader.gd",
+      "bytes": 6142,
+      "sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b"
+    },
+    {
+      "path": "src/data/content_validator.gd",
+      "bytes": 27237,
+      "sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee"
+    },
+    {
+      "path": "src/data/f2_enums.gd",
+      "bytes": 10949,
+      "sha256": "f6da1bb8bc2bdb65615e7eaca26a158035896ea1c2333d3efb4d42715f8ae815"
+    },
+    {
+      "path": "src/data/mode_config.gd",
+      "bytes": 7493,
+      "sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251"
+    },
+    {
+      "path": "src/data/mode_repository.gd",
+      "bytes": 5185,
+      "sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b"
+    },
+    {
+      "path": "src/data/validation_report.gd",
+      "bytes": 3414,
+      "sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf"
+    },
+    {
+      "path": "src/presentation/controllers/decision_codec.gd",
+      "bytes": 593,
+      "sha256": "6f90e52ee9d739bd2c7caf1377176d58340258a2d711e6a60c65daee748ddf78"
+    },
+    {
+      "path": "src/presentation/controllers/player_controller.gd",
+      "bytes": 817,
+      "sha256": "635e24cf24ba68f449e1ee36e0ec2b4e831e808902b3822e812095c1b58c567b"
+    },
+    {
+      "path": "src/presentation/controllers/selection_model.gd",
+      "bytes": 1036,
+      "sha256": "574cc4d801bc3f200d1b3b246fa4a77ab6b9ee3a88bb20e48217750e78340747"
+    },
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "bytes": 30084,
+      "sha256": "05a630b01c6170888763186712f345b95fb91c185937e2dfdaf4b6fed9a216e6"
+    },
+    {
+      "path": "src/rules/actions/target_rule_evaluator.gd",
+      "bytes": 16870,
+      "sha256": "15f8fa9cfd06af41afa1c321b4c9c0ac8cbdfc7c3ebd0e07577056b4dc9e2653"
+    },
+    {
+      "path": "src/rules/effects/effect_handler.gd",
+      "bytes": 5943,
+      "sha256": "0d8edf50d298c8bf402cfbd01f885604c9de085a13bc7a8c755d1857332eec92"
+    },
+    {
+      "path": "src/rules/effects/effect_registry.gd",
+      "bytes": 10202,
+      "sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd"
+    },
+    {
+      "path": "src/rules/effects/handlers/basic_cards.gd",
+      "bytes": 5649,
+      "sha256": "343441b9ca7cfb19e655385e985732c42d876271510b4dcc60b31403c00312a7"
+    },
+    {
+      "path": "src/rules/effects/handlers/delayed_tricks.gd",
+      "bytes": 10089,
+      "sha256": "d7d596765d2cac5ca833fb7e5815c3f3e5fedd337be05563143a43ea4ed67bb3"
+    },
+    {
+      "path": "src/rules/effects/handlers/equipment.gd",
+      "bytes": 2380,
+      "sha256": "3660550c0a14a7aef7a83931da9f980614557c479f214ac66b5e4df94014acec"
+    },
+    {
+      "path": "src/rules/effects/handlers/instant_tricks.gd",
+      "bytes": 25334,
+      "sha256": "cc50302fb9fe976300e71340faa9c1ff8ac206fe7d7433d63b9a426985bfe4d3"
+    },
+    {
+      "path": "src/rules/effects/handlers/treasure.gd",
+      "bytes": 2035,
+      "sha256": "274c3485a6c179f726cf2f9e8a3709c324d5c43e57b3d961d786fd55d2ea5f37"
+    },
+    {
+      "path": "src/rules/effects/pick_one_support.gd",
+      "bytes": 5369,
+      "sha256": "664137c3f945e7ca72c53c8a8256cc6c342ba470751f5d164b7da8d39c18dc6a"
+    },
+    {
+      "path": "src/rules/observation/event_projector.gd",
+      "bytes": 3224,
+      "sha256": "415e4e7f9707ed3440127487cbb67018fbbfe7f82cf6a910d611556a10f644dc"
+    },
+    {
+      "path": "src/rules/observation/observation_builder.gd",
+      "bytes": 4761,
+      "sha256": "f4f407278f6a9dc88592d87aaefb7c93a07fd0f7627337502a480217c7dfbf19"
+    },
+    {
+      "path": "src/rules/queries/rules_query.gd",
+      "bytes": 8085,
+      "sha256": "5351b860248860680502dfb5dc151ab2bbfc33a1b3d0626cd019bc758b69fb8c"
+    },
+    {
+      "path": "src/rules/randomness/rng_service.gd",
+      "bytes": 3660,
+      "sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b"
+    },
+    {
+      "path": "src/rules/records/canonical_codec.gd",
+      "bytes": 2467,
+      "sha256": "d96c4e20f69e2b4a33c92805c8c00d855b2d2281c27be0295acdb9d1d917389d"
+    },
+    {
+      "path": "src/rules/records/compact_record_writer.gd",
+      "bytes": 1234,
+      "sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be"
+    },
+    {
+      "path": "src/rules/records/event_journal.gd",
+      "bytes": 4513,
+      "sha256": "82fbcf29e6b071be807102e349cc65c239a1959764aff2347a9af8a9afb25b0b"
+    },
+    {
+      "path": "src/rules/records/full_session_snapshot.gd",
+      "bytes": 13424,
+      "sha256": "acffe8ba36b1e3293659cd7b3703ca8a077a2949ccf26884d2c7397376628592"
+    },
+    {
+      "path": "src/rules/records/record_writer.gd",
+      "bytes": 1441,
+      "sha256": "25b366088b254714d9983391fd979ca99ab567df77ff48632815ee2d66777ee1"
+    },
+    {
+      "path": "src/rules/records/runtime_graph_codec.gd",
+      "bytes": 8473,
+      "sha256": "61f74a0dfb4ea56ac6eb7f579e52f848b96d94f5be89db8f76d49c6badc9a4dd"
+    },
+    {
+      "path": "src/rules/records/snapshot_codec.gd",
+      "bytes": 1816,
+      "sha256": "3863194b2f6f50f264920f1734ef4249ca1716155577482211d60d523f7697d0"
+    },
+    {
+      "path": "src/rules/settlement/advance_result.gd",
+      "bytes": 2646,
+      "sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d"
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "bytes": 23046,
+      "sha256": "b173ea23bfd95a3b458e3dcf01fb7e0aa1855e414e524d060f78b7de4116e09b"
+    },
+    {
+      "path": "src/rules/settlement/chain_conduction_frame.gd",
+      "bytes": 26965,
+      "sha256": "71a497e75e292c9a628e8d856748c7f7886751891c6ed65dca2b261baa911c28"
+    },
+    {
+      "path": "src/rules/settlement/choice_request.gd",
+      "bytes": 6030,
+      "sha256": "f3b439197d5602b8c056a738a11932befc0563461a54656f59a61870cadccfaf"
+    },
+    {
+      "path": "src/rules/settlement/damage_frame.gd",
+      "bytes": 34106,
+      "sha256": "ef7c6e5eea5b1fd091d09d5e1918592285d85bc29d314d514b36345bcce2c2b9"
+    },
+    {
+      "path": "src/rules/settlement/death_frame.gd",
+      "bytes": 8585,
+      "sha256": "7e5832112c9d2407a851b67475045529207a550de761b8982d489dadabaec129"
+    },
+    {
+      "path": "src/rules/settlement/decision_result.gd",
+      "bytes": 3260,
+      "sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96"
+    },
+    {
+      "path": "src/rules/settlement/delayed_trick_frame.gd",
+      "bytes": 7389,
+      "sha256": "b891ceba5b3218b2700988c44f2cbc64b97b4a8f82da4c07786ea85d865acb3c"
+    },
+    {
+      "path": "src/rules/settlement/dying_frame.gd",
+      "bytes": 16568,
+      "sha256": "254b35714d6ff41094d928fdb0b305963a63818c73c4cbc82b4c5cf300914588"
+    },
+    {
+      "path": "src/rules/settlement/effect_choice_frame.gd",
+      "bytes": 5656,
+      "sha256": "613c1c2d859b048a73da9ea67ab513374c3c65f70e6e5322b8aae80b44c2e543"
+    },
+    {
+      "path": "src/rules/settlement/effect_frame.gd",
+      "bytes": 4239,
+      "sha256": "8c170b76dc6448c8b85c17679bbe16d5301afc1639ed9cbb4703d429aef051fc"
+    },
+    {
+      "path": "src/rules/settlement/effect_scope.gd",
+      "bytes": 4940,
+      "sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e"
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "bytes": 11075,
+      "sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a"
+    },
+    {
+      "path": "src/rules/settlement/judgment_frame.gd",
+      "bytes": 16929,
+      "sha256": "06615d1efe82897a0df08e9abe1122c32bafe57f1628e58718c78bf93a220180"
+    },
+    {
+      "path": "src/rules/settlement/multi_effect_frame.gd",
+      "bytes": 8285,
+      "sha256": "ded0c5c44b80b16a28370eda8121504fe0010406e0951d5bffabf38797183ee1"
+    },
+    {
+      "path": "src/rules/settlement/nullify_frame.gd",
+      "bytes": 17390,
+      "sha256": "70f768437d649335da4f0166f0d222b0dd0ef160fdcdad2a576aa2c7474adf1a"
+    },
+    {
+      "path": "src/rules/settlement/pin_dian_frame.gd",
+      "bytes": 18311,
+      "sha256": "d4e32410d6e72f559cb3f5529039db5a4ba30f7800598569aa28532bd9e3a746"
+    },
+    {
+      "path": "src/rules/settlement/recast_frame.gd",
+      "bytes": 5016,
+      "sha256": "445a5f3488c3cf9d8ebe3f3978cff6433fccf380cd4587b3583be07eaaac2bc3"
+    },
+    {
+      "path": "src/rules/settlement/resolution_frame.gd",
+      "bytes": 6445,
+      "sha256": "08079071f95b4d89d7634317ff96a0d63b908d2bca54560b4320ee7ee656a12d"
+    },
+    {
+      "path": "src/rules/settlement/settlement_stack.gd",
+      "bytes": 2984,
+      "sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36"
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "bytes": 35161,
+      "sha256": "61c6c01a1a83d16df2a1d717f4d4297422ede86d293078d22034c060c579b792"
+    },
+    {
+      "path": "src/rules/settlement/step_result.gd",
+      "bytes": 1758,
+      "sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839"
+    },
+    {
+      "path": "src/rules/settlement/trick_frame.gd",
+      "bytes": 30251,
+      "sha256": "9cd6b791c442902a3726da61eee05723a5a48d06118e8999809b5476ba9d5b58"
+    },
+    {
+      "path": "src/rules/settlement/vision_frame.gd",
+      "bytes": 8503,
+      "sha256": "bbca8143278ad64a005104abe702d0df33193c6319b6baec4b98009ed027a17b"
+    },
+    {
+      "path": "src/rules/skills/skill_definition.gd",
+      "bytes": 7260,
+      "sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43"
+    },
+    {
+      "path": "src/rules/skills/skill_registry.gd",
+      "bytes": 11716,
+      "sha256": "e4ce805b3fefd6a1797755e110b9c6e0267cbf4683ac409f39d1da60794bdd30"
+    },
+    {
+      "path": "src/rules/state/game_session.gd",
+      "bytes": 19589,
+      "sha256": "26595bc034fe1306c77f8dee885495a923813ca062fda7a1ec7292b0e11ae079"
+    },
+    {
+      "path": "src/rules/state/game_state.gd",
+      "bytes": 7413,
+      "sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a"
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "bytes": 4572,
+      "sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0"
+    },
+    {
+      "path": "src/rules/state/session_bootstrap_result.gd",
+      "bytes": 1598,
+      "sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16"
+    },
+    {
+      "path": "src/rules/state/session_factory.gd",
+      "bytes": 10586,
+      "sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4"
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "bytes": 110679,
+      "sha256": "cbb40454acf24e052e632855ac43e7c95cc5c3de4f911f07c6e96bda38171fd3"
+    },
+    {
+      "path": "src/rules/state/session_snapshot.gd",
+      "bytes": 46261,
+      "sha256": "7f6898adeb3a878fb05e8022cbad8eb179b45fbc65baa714b8c9c0931635194f"
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "bytes": 9347,
+      "sha256": "8e661e45f3907194261b1cf1c5d05b5bb94d7e2b01999aef1b1a4015c4d3ab68"
+    },
+    {
+      "path": "src/rules/state/transient_pool.gd",
+      "bytes": 4370,
+      "sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f"
+    },
+    {
+      "path": "src/rules/state/turn_state.gd",
+      "bytes": 1706,
+      "sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442"
+    },
+    {
+      "path": "src/rules/turns/discard_frame.gd",
+      "bytes": 8298,
+      "sha256": "039b938e3ad9f34f716145cc067f17d92fd35e78f672bbc30e2282a0dea4a803"
+    },
+    {
+      "path": "src/rules/turns/phase_frame.gd",
+      "bytes": 8855,
+      "sha256": "aae20a0793e9f0c567687de150ecefc5c71a22de2239db5e87b7d72e9ce49cb9"
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "bytes": 11270,
+      "sha256": "488b4abe1d7c3d219b9e72c0d9454e76502c40b690b525990aea9506bfbe41c7"
+    },
+    {
+      "path": "src/rules/turns/turn_frame.gd",
+      "bytes": 12213,
+      "sha256": "b1fae0358eeb3e72a91d45ec0fb0fc2826b903c824f6ad6358ee1d3443cc9f19"
+    },
+    {
+      "path": "src/rules/victory/classic_identity_victory.gd",
+      "bytes": 8270,
+      "sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848"
+    },
+    {
+      "path": "src/rules/victory/victory_result.gd",
+      "bytes": 1719,
+      "sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d"
+    },
+    {
+      "path": "src/rules/zones/draw_result.gd",
+      "bytes": 1120,
+      "sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206"
+    },
+    {
+      "path": "src/rules/zones/zone_ids.gd",
+      "bytes": 1805,
+      "sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022"
+    },
+    {
+      "path": "src/rules/zones/zone_move_plan.gd",
+      "bytes": 2022,
+      "sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5"
+    },
+    {
+      "path": "src/rules/zones/zone_move_request.gd",
+      "bytes": 3097,
+      "sha256": "2db7759b8f62c0ae59a5bbd319499e7273fd7bc36d632ace041f6107a2f1cf9f"
+    },
+    {
+      "path": "src/rules/zones/zone_move_result.gd",
+      "bytes": 2455,
+      "sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3"
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "bytes": 28735,
+      "sha256": "c3928fa579b67c92d8541a88b52e89735c0cad26d43edb33fda47be42a6e0e3f"
+    },
+    {
+      "path": "src/rules/zones/zone_state.gd",
+      "bytes": 3069,
+      "sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3"
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "bytes": 1051,
+      "sha256": "77a823b28e16063c13e1bc56e0d69c8f539450979fc1b4f1eb13c3cc5887b0fa"
+    },
+    {
+      "path": "tests/fixtures/deck_expectation_from_a.json",
+      "bytes": 6282,
+      "sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f"
+    },
+    {
+      "path": "tests/fixtures/f1_fixture.gd",
+      "bytes": 3465,
+      "sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5"
+    },
+    {
+      "path": "tests/fixtures/f2_fixture.gd",
+      "bytes": 12688,
+      "sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d"
+    },
+    {
+      "path": "tests/fixtures/f3_fixture.gd",
+      "bytes": 42724,
+      "sha256": "ed55d7bf6370926e57fd7a1fba8b5c8e9a5ba4976f8d8e7044f4a942d5d327fe"
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_scheduler_stage.gd",
+      "bytes": 14317,
+      "sha256": "af9e25a3d2ff84e4a226b816c479d10541101da4926fe0a3f252f787bcd0661a"
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_stage.gd",
+      "bytes": 6357,
+      "sha256": "20d05a947d5801965d91761b820019c1505f844b442133da6165441007b3a708"
+    },
+    {
+      "path": "tests/fixtures/f4a_fixture.gd",
+      "bytes": 7341,
+      "sha256": "690e4a8ebaa0fcbce0f54a3ddf4a3a1a439708870e4d98f14fc74010cb517068"
+    },
+    {
+      "path": "tests/fixtures/f5_fixture.gd",
+      "bytes": 1006,
+      "sha256": "367958e5fc4c7737f48a30e9cc1313a9e11ac7193eb6dded1f4e24ff1ccfc157"
+    },
+    {
+      "path": "tests/fixtures/f5_terminal_baselines.json",
+      "bytes": 75378,
+      "sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe"
+    },
+    {
+      "path": "tests/fixtures/treasure_test_cards.json",
+      "bytes": 3317,
+      "sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f"
+    },
+    {
+      "path": "tests/framework/test_context.gd",
+      "bytes": 8123,
+      "sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d"
+    },
+    {
+      "path": "tests/unit/test_card_model.gd",
+      "bytes": 7620,
+      "sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2"
+    },
+    {
+      "path": "tests/unit/test_content_validator.gd",
+      "bytes": 11748,
+      "sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3"
+    },
+    {
+      "path": "tests/unit/test_deck_flow.gd",
+      "bytes": 10280,
+      "sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf"
+    },
+    {
+      "path": "tests/unit/test_determinism.gd",
+      "bytes": 4839,
+      "sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577"
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "bytes": 34326,
+      "sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be"
+    },
+    {
+      "path": "tests/unit/test_f2_damage_dying.gd",
+      "bytes": 14750,
+      "sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac"
+    },
+    {
+      "path": "tests/unit/test_f2_death_victory.gd",
+      "bytes": 17261,
+      "sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a"
+    },
+    {
+      "path": "tests/unit/test_f2_resolution.gd",
+      "bytes": 34918,
+      "sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323"
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "bytes": 17381,
+      "sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd"
+    },
+    {
+      "path": "tests/unit/test_f3_basic_cards.gd",
+      "bytes": 24306,
+      "sha256": "9f1127343d671c3cfae9bdda779fd281b7300f90a0bd8828aa9a9a3d5bd2ecd3"
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "bytes": 54847,
+      "sha256": "7930bcb54999deef74f84e8ed3c1c1bf041526e022d1729c6b8fc6470fad6f7e"
+    },
+    {
+      "path": "tests/unit/test_f3_resolution.gd",
+      "bytes": 42109,
+      "sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a"
+    },
+    {
+      "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+      "bytes": 31971,
+      "sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4"
+    },
+    {
+      "path": "tests/unit/test_f3_tricks.gd",
+      "bytes": 49614,
+      "sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3"
+    },
+    {
+      "path": "tests/unit/test_f4a_chain_conduction.gd",
+      "bytes": 125289,
+      "sha256": "19bdf34cf4b4649fe3e1b20280313618c7eede77c6a32a9513d21cc1427cac61"
+    },
+    {
+      "path": "tests/unit/test_f4a_dual_sword.gd",
+      "bytes": 13201,
+      "sha256": "118d3482edaca4e448e227e57b1f3f7bbd6f890a4e0d3a221d018bebd5e7d3a7"
+    },
+    {
+      "path": "tests/unit/test_f4a_frame_codec.gd",
+      "bytes": 9067,
+      "sha256": "c21fe964f5a5dfd7526458373506fef4969f72f9c881c638eeae29ac6fc1caa9"
+    },
+    {
+      "path": "tests/unit/test_f4a_halberd_targets.gd",
+      "bytes": 27219,
+      "sha256": "b75e491dde3da02bcd1d113e57286b859fbeb18387546b91ff00fb5ed5a98610"
+    },
+    {
+      "path": "tests/unit/test_f4a_harvest_pool.gd",
+      "bytes": 24704,
+      "sha256": "ba6097b1c62c84a2b075414665307b2ad10cb1756d9c0e83a24e9f0e752bbf4a"
+    },
+    {
+      "path": "tests/unit/test_f4a_input_protocol.gd",
+      "bytes": 13068,
+      "sha256": "73736709ac599233e2a3e57c398fc55ab374f8216b35c0c3537e85fcebbe4cd7"
+    },
+    {
+      "path": "tests/unit/test_f4a_judgment_no_result.gd",
+      "bytes": 12226,
+      "sha256": "296e55096eff2be5cf78009667a7c80c5574b06bab00f6eb94770bc6adf702db"
+    },
+    {
+      "path": "tests/unit/test_f4b_control_records.gd",
+      "bytes": 13938,
+      "sha256": "d8658908d20a75eca3607db628b5c7bfe0aa4475a55c73f7f8e11cb609abdf16"
+    },
+    {
+      "path": "tests/unit/test_f4b_snapshot.gd",
+      "bytes": 15097,
+      "sha256": "840fda4deee04822ca5cc79282b5a1956d975dd65e5c807353a596e296f90cad"
+    },
+    {
+      "path": "tests/unit/test_f5_full_games.gd",
+      "bytes": 9434,
+      "sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6"
+    },
+    {
+      "path": "tests/unit/test_f5_integration_fixes.gd",
+      "bytes": 5912,
+      "sha256": "75125a32dde0b5eac40fdd84789c433349fd39371f5ab82aec66e35979e4d7e8"
+    },
+    {
+      "path": "tests/unit/test_invariants.gd",
+      "bytes": 5928,
+      "sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce"
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "bytes": 7635,
+      "sha256": "9127ba5d759320b4cf5d1b8a4e101f150864ce8206961f16f273a9003db5df39"
+    },
+    {
+      "path": "tests/unit/test_session_lifecycle.gd",
+      "bytes": 13926,
+      "sha256": "e7244721acf20924506cccff6e4813ad1c067401f1aadf46931dd9d89b8cb29d"
+    },
+    {
+      "path": "tests/unit/test_treasure_isolation.gd",
+      "bytes": 11881,
+      "sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351"
+    },
+    {
+      "path": "tests/unit/test_zone_move.gd",
+      "bytes": 13593,
+      "sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae"
+    },
+    {
+      "path": "tools/checks/check_gdscript_api.py",
+      "bytes": 10192,
+      "sha256": "dab38be37e3579dafd6e601cd2ad4af9e02166f6bb57c22b22aef28619dcd128"
+    },
+    {
+      "path": "tools/checks/lint_gdscript_structure.py",
+      "bytes": 4672,
+      "sha256": "dad27f7ddc4ee54af82539eb1cefabf4e581abc3eae1c4f4c2812da242d67c4e"
+    },
+    {
+      "path": "tools/checks/run_headless_check.ps1",
+      "bytes": 2836,
+      "sha256": "99b8737d8eb184e42e9dcc569d84c461f3c5f87123e6c3006d78ce662f00717a"
+    },
+    {
+      "path": "tools/checks/verify_deck_data.py",
+      "bytes": 20792,
+      "sha256": "e8b00552ced03bea89fc3f7b904555f8775e43df0b61eb9da84e29e743e1fc91"
+    },
+    {
+      "path": "tools/commit_messages/stage1.txt",
+      "bytes": 2069,
+      "sha256": "2d460ff3c43429d863d510ea884c271b160cd7d96f418b92befb6364e026cf9f"
+    },
+    {
+      "path": "tools/commit_messages/stage2.txt",
+      "bytes": 2376,
+      "sha256": "9ef140915d4142e188db0132488f99a2c2a7b1e7bc9fe7834199665ea6af100d"
+    },
+    {
+      "path": "tools/commit_messages/stage3.txt",
+      "bytes": 2695,
+      "sha256": "37ad08411c0d92b24c24fafdd3248656a2418075a9dd28a4fcd1349bdceab255"
+    },
+    {
+      "path": "tools/commit_messages/stage4.txt",
+      "bytes": 1889,
+      "sha256": "55166a9a9c13c260bad211dccc03f428225ee87812728e204bbf51917026381a"
+    },
+    {
+      "path": "tools/commit_messages/stage5.txt",
+      "bytes": 734,
+      "sha256": "7bd1d6af46e69d1024f1f39d81e1c95a893eb47bcdaf61024b2e537f18c9ec15"
+    },
+    {
+      "path": "tools/commit_messages/stage6.txt",
+      "bytes": 3890,
+      "sha256": "758f2ad63a4d4516f45f17b21a78157bb5c0bfaa97f4d42876b83fd7100d238c"
+    },
+    {
+      "path": "tools/commit_messages/stage7.txt",
+      "bytes": 321,
+      "sha256": "bd3f79b372f4355947fa0e4be2dabf273c981315427e1ad2a3897b96001d4ae3"
+    },
+    {
+      "path": "tools/commit_messages/stage8.txt",
+      "bytes": 2946,
+      "sha256": "051ee219bb82bcf6ff69680d589728c498d49bdd050943b3d204a521c081e3f4"
+    },
+    {
+      "path": "tools/git_commit_f1.ps1",
+      "bytes": 2708,
+      "sha256": "453f76eb677455b5232427e42c57f7e43dfea9cac3fb1bfd425c401a9ded7f7d"
+    },
+    {
+      "path": "tools/godot.cmd",
+      "bytes": 339,
+      "sha256": "20d6892959a05019522010b6d61cf6f0d0b4b06c959150a22514532c7ceec526"
+    },
+    {
+      "path": "tools/headless/probe_f5.gd",
+      "bytes": 1550,
+      "sha256": "0403a70e283e742597917755f6ab54c2264b71ecb0861a1f830b67b760528d48"
+    },
+    {
+      "path": "tools/headless/run_deck_check.gd",
+      "bytes": 7215,
+      "sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb"
+    },
+    {
+      "path": "tools/headless/run_f1_tests.gd",
+      "bytes": 3906,
+      "sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c"
+    },
+    {
+      "path": "tools/headless/run_f2_tests.gd",
+      "bytes": 4825,
+      "sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b"
+    },
+    {
+      "path": "tools/headless/run_f3_tests.gd",
+      "bytes": 5707,
+      "sha256": "5e278a30cd54ca775aa8b66535d65830ecbcb747ae576a7ec8ea52a47f645fea"
+    },
+    {
+      "path": "tools/headless/run_f4a_tests.gd",
+      "bytes": 5997,
+      "sha256": "42803d1f8d52fea9e8bcfd4c3beb5505a47c8ec5e9f37f282f37f89eb6b91237"
+    },
+    {
+      "path": "tools/headless/run_f4b_tests.gd",
+      "bytes": 6801,
+      "sha256": "651e17b2d2306353aa2ef97354e6b246b393194292de8664dba11cc3d4ba1a83"
+    },
+    {
+      "path": "tools/headless/run_f5_recheck.gd",
+      "bytes": 2352,
+      "sha256": "2c4d8298fd8a70849d58de5a153e0d4eec637fecdc6d2f1c80678a5797d111a1"
+    },
+    {
+      "path": "tools/headless/run_f5_tests.gd",
+      "bytes": 2300,
+      "sha256": "afa1b8b1e905c5e4bbca7fe07202195ea13ecc15ee57f8ffec94dca68b729925"
+    },
+    {
+      "path": "三国杀游戏创新与复刻_三方协作手册_v1.1.md",
+      "bytes": 42138,
+      "sha256": "26c798a2cb3852c9fb8228274e701fdf6efc9974159221e4ee9db428fb607565"
+    },
+    {
+      "path": "三国杀游戏创新与复刻_规则与需求设定集_v1.10.md",
+      "bytes": 126193,
+      "sha256": "fd65cda1769b7ae98b2821d841a7c9f0aa5f2d29f7b53027dc07782e027f9adb"
+    },
+    {
+      "path": "检查F5整局.cmd",
+      "bytes": 407,
+      "sha256": "e8be74690fcf4293df6e353ed34f266053164d3793702e8649cda1a4f28dd493"
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "bytes": 36481,
+      "sha256": "d26b528aeaa387b21e444b6b6343f28605d2557ec3992a759b6980a539334af8"
+    }
+  ]
+}

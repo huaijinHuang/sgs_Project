@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1635 object_delta=0 baseline_bytes=42266423 samples=[{ "cycle": 1, "objects": 1635.0, "memory_bytes": 42524983 }, { "cycle": 2, "objects": 1635.0, "memory_bytes": 42522671 }, { "cycle": 3, "objects": 1635.0, "memory_bytes": 42526747 }, { "cycle": 4, "objects": 1635.0, "memory_bytes": 42526923 }, { "cycle": 5, "objects": 1635.0, "memory_bytes": 42530395 }, { "cycle": 6, "objects": 1635.0, "memory_bytes": 42528111 }, { "cycle": 7, "objects": 1635.0, "memory_bytes": 42522743 }, { "cycle": 8, "objects": 1635.0, "memory_bytes": 42529419 }, { "cycle": 9, "objects": 1635.0, "memory_bytes": 42527051 }, { "cycle": 10, "objects": 1635.0, "memory_bytes": 42530703 }, { "cycle": 11, "objects": 1635.0, "memory_bytes": 42531259 }, { "cycle": 12, "objects": 1635.0, "memory_bytes": 42525819 }, { "cycle": 13, "objects": 1635.0, "memory_bytes": 42529471 }, { "cycle": 14, "objects": 1635.0, "memory_bytes": 42533195 }, { "cycle": 15, "objects": 1635.0, "memory_bytes": 42527751 }, { "cycle": 16, "objects": 1635.0, "memory_bytes": 42528347 }, { "cycle": 17, "objects": 1635.0, "memory_bytes": 42532007 }, { "cycle": 18, "objects": 1635.0, "memory_bytes": 42536055 }, { "cycle": 19, "objects": 1635.0, "memory_bytes": 42536171 }, { "cycle": 20, "objects": 1635.0, "memory_bytes": 42534051 }]
+---- F5 final fixes ----
+套件数：30，用例数：313，断言数：6389
+通过用例：313，失败用例：0，失败断言：0
+运行期错误：0
+结论：全部通过

@@ -1,0 +1,937 @@
+{
+  "schema": "f6-random-block-analysis-1",
+  "stage": "validation",
+  "source_sha256": "27a0bab6712f0e77ad7f892f97c12ecebe81c2a273fe49b28296558666ee5da2",
+  "plan_sha256": "b141bace8402dd48d18fd9fd0fbcd972a626fd61b9adadccf4d6480025172b33",
+  "complete": true,
+  "valid": true,
+  "games": 208,
+  "failures": 0,
+  "illegal_inputs": 0,
+  "objects_delta": 0,
+  "elapsed_seconds": 358.929143,
+  "acceptance": "No automatic S3 acceptance; small sample, bootstrap approximate, sign test targets typical block gain",
+  "sizes": [
+    {
+      "seats": 5,
+      "seed_blocks": 8,
+      "paired_focal_comparisons": 40,
+      "macro_difference": 0.109375,
+      "approximate_bootstrap_95_ci": [
+        0.03125,
+        0.1875
+      ],
+      "positive_blocks": 4,
+      "negative_blocks": 0,
+      "zero_blocks": 4,
+      "sign_test_one_sided_p": 0.0625,
+      "roles": {
+        "lord": {
+          "hard_wins": 6,
+          "uniform_wins": 4,
+          "pairs": 8
+        },
+        "loyalist": {
+          "hard_wins": 5,
+          "uniform_wins": 4,
+          "pairs": 8
+        },
+        "rebel": {
+          "hard_wins": 9,
+          "uniform_wins": 4,
+          "pairs": 16
+        },
+        "spy": {
+          "hard_wins": 0,
+          "uniform_wins": 2,
+          "pairs": 8
+        }
+      },
+      "paired_outcomes": {
+        "hard_only": 9,
+        "uniform_only": 3,
+        "both_win": 11,
+        "both_lose": 17
+      },
+      "blocks": [
+        {
+          "seed": 671000.0,
+          "macro_difference": 0.125,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.5,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 1
+            }
+          ]
+        },
+        {
+          "seed": 671001.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": -1.0,
+            "rebel": 1.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 2,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 671002.0,
+          "macro_difference": 0.25,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 1.0,
+            "rebel": 0.0,
+            "spy": -1.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 1
+            }
+          ]
+        },
+        {
+          "seed": 671003.0,
+          "macro_difference": 0.25,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 1.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 2,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 671004.0,
+          "macro_difference": 0.25,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 1.0,
+            "rebel": 0.0,
+            "spy": -1.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 671005.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "lord",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 671006.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 1
+            }
+          ]
+        },
+        {
+          "seed": 671007.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "lord",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        }
+      ],
+      "total_seconds": 84.387618,
+      "controller_mean_us": 343.15989392694405,
+      "controller_max_us": 2016,
+      "maximum_game_controller_p95_us": 816,
+      "maximum_tick_us": 4564,
+      "maximum_game_tick_p95_us": 2774,
+      "holm_p": 0.125,
+      "small_batch_supports_advantage": false
+    },
+    {
+      "seats": 8,
+      "seed_blocks": 8,
+      "paired_focal_comparisons": 64,
+      "macro_difference": 0.109375,
+      "approximate_bootstrap_95_ci": [
+        -0.0390625,
+        0.265625
+      ],
+      "positive_blocks": 4,
+      "negative_blocks": 2,
+      "zero_blocks": 2,
+      "sign_test_one_sided_p": 0.34375,
+      "roles": {
+        "lord": {
+          "hard_wins": 5,
+          "uniform_wins": 2,
+          "pairs": 8
+        },
+        "loyalist": {
+          "hard_wins": 3,
+          "uniform_wins": 4,
+          "pairs": 16
+        },
+        "rebel": {
+          "hard_wins": 28,
+          "uniform_wins": 24,
+          "pairs": 32
+        },
+        "spy": {
+          "hard_wins": 0,
+          "uniform_wins": 0,
+          "pairs": 8
+        }
+      },
+      "paired_outcomes": {
+        "hard_only": 14,
+        "uniform_only": 8,
+        "both_win": 22,
+        "both_lose": 20
+      },
+      "blocks": [
+        {
+          "seed": 971000.0,
+          "macro_difference": -0.25,
+          "role_differences": {
+            "lord": -1.0,
+            "loyalist": -1.0,
+            "rebel": 1.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "lord",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 6,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 7,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 8,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971001.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 2,
+              "identity": "lord",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 6,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 7,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 8,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971002.0,
+          "macro_difference": 0.125,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 0.0,
+            "rebel": -0.5,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 6,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 7,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 8,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971003.0,
+          "macro_difference": 0.375,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 0.5,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 2,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 6,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 7,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 8,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971004.0,
+          "macro_difference": 0.0,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": 0.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 6,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 7,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 8,
+              "identity": "lord",
+              "hard_win": 0,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971005.0,
+          "macro_difference": 0.5,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 1.0,
+            "rebel": 0.0,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 6,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 7,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 8,
+              "identity": "loyalist",
+              "hard_win": 1,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971006.0,
+          "macro_difference": -0.0625,
+          "role_differences": {
+            "lord": 0.0,
+            "loyalist": -1.0,
+            "rebel": 0.75,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 3,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 5,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 6,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 7,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 8,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 0
+            }
+          ]
+        },
+        {
+          "seed": 971007.0,
+          "macro_difference": 0.1875,
+          "role_differences": {
+            "lord": 1.0,
+            "loyalist": 0.0,
+            "rebel": -0.25,
+            "spy": 0.0
+          },
+          "pairs": [
+            {
+              "focal_seat": 1,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 2,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 3,
+              "identity": "loyalist",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 4,
+              "identity": "rebel",
+              "hard_win": 0,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 5,
+              "identity": "spy",
+              "hard_win": 0,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 6,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            },
+            {
+              "focal_seat": 7,
+              "identity": "lord",
+              "hard_win": 1,
+              "uniform_win": 0
+            },
+            {
+              "focal_seat": 8,
+              "identity": "rebel",
+              "hard_win": 1,
+              "uniform_win": 1
+            }
+          ]
+        }
+      ],
+      "total_seconds": 271.421098,
+      "controller_mean_us": 329.4596145739886,
+      "controller_max_us": 2409,
+      "maximum_game_controller_p95_us": 780,
+      "maximum_tick_us": 6105,
+      "maximum_game_tick_p95_us": 3020,
+      "holm_p": 0.34375,
+      "small_batch_supports_advantage": false
+    }
+  ],
+  "supports_advantage_both_sizes": false
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_target_choices.gd",
+    "--",
+    "res://.local/target-choice-fix/ui_v1",
+    "capture"
+  ],
+  "elapsed_seconds": 7.427466499968432,
+  "exit": 1,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "target5.png",
+    "target8.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_ui_interaction.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/soft_preview_v1"
+  ],
+  "elapsed_seconds": 22.248885600012727,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "ai_waiting.png",
+    "failed_load_retains_table.png",
+    "hero_pool.png",
+    "lobby.png",
+    "lobby_min.png",
+    "public_log.png",
+    "selected_card_target.png",
+    "settings_match.png",
+    "settings_operation.png",
+    "table5.png",
+    "table5_min.png",
+    "table8.png",
+    "table8_min.png",
+    "terminal8.png",
+    "three_cards_response.png",
+    "tracker.png",
+    "tracker_after_play.png",
+    "transition8_min.png",
+    "transition_selected.png",
+    "transition_unselected.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

@@ -1,0 +1,89 @@
+extends "res://src/presentation/prototype/prototype_session.gd"
+const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+const Observe = preload("res://src/rules/observation/observation_builder.gd")
+var opening: Dictionary = {}
+var candidates: Array = []
+var selected_hero: String = ""
+var speed: int = 3
+const DELAYS := [1800, 1400, 1000, 650, 350]
+const SETTINGS_PATH := "res://.local/UIInteraction/settings.json"
+
+func _init() -> void:
+	delay_ms = DELAYS[2]
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+		if value is Dictionary: set_speed(int(value.get("ai_speed", 3)), false)
+
+func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
+	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
+	var rows := Pool.shuffled(seed_value)
+	if rows.size() < maxi(5, seats): return false
+	var probe := Session.new()
+	if not probe.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats)):
+		probe.close()
+		return false
+	var projection := Observe.build(probe.kernel, 1)
+	var own: Dictionary = projection.players[0]
+	var lord: Dictionary = {}
+	for player in projection.players:
+		if player.is_lord: lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
+	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
+		"identity": own.identity_id, "seat_number": own.seat_number, "lord": lord, "rows": rows}
+	candidates = rows.slice(0, 5)
+	selected_hero = ""
+	probe.close()
+	return true
+
+func choose_hero(id: String) -> bool:
+	for hero in candidates:
+		if hero.hero_id == id:
+			selected_hero = id
+			return true
+	return false
+
+func confirm_hero() -> bool:
+	if opening.is_empty() or selected_hero == "": return false
+	var chosen := Pool.find(selected_hero)
+	if chosen.is_empty(): return false
+	var heroes: Array = []
+	var others: Array = opening.rows.duplicate(true)
+	for index in range(others.size() - 1, -1, -1):
+		if others[index].hero_id == selected_hero: others.remove_at(index)
+	for seat in range(1, int(opening.seats) + 1):
+		var hero: Dictionary = chosen if seat == 1 else others[seat - 2]
+		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health})
+	# Reconstruct via the existing factory, with the SAME seed and no RNG consumed by UI selection.
+	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes)
+	if result:
+		opening.clear()
+		candidates.clear()
+		selected_hero = ""
+	return result
+
+func cancel_opening() -> void:
+	opening.clear()
+	candidates.clear()
+	selected_hero = ""
+
+func view() -> Dictionary:
+	var observation: Dictionary = super.view()
+	var victory: Dictionary = observation.get("victory", {})
+	if victory.get("finished", false):
+		# The terminal result already publicly reveals everyone. Apply it to the
+		# detached UI rows, without changing rule-owned identity_reveal flags.
+		var revealed := {}
+		for row in victory.get("revealed_identities", []): revealed[int(row.seat_id)] = row
+		for player in observation.get("players", []):
+			if revealed.has(int(player.seat_id)):
+				player.identity_id = revealed[int(player.seat_id)].identity_id
+				player.camp_id = revealed[int(player.seat_id)].camp_id
+	return observation
+
+func set_speed(value: int, persist: bool = true) -> void:
+	speed = clampi(value, 1, 5)
+	delay_ms = DELAYS[speed - 1]
+	if runner != null: runner.set_presentation_delay(delay_ms)
+	if persist:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
+		var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+		if file != null: file.store_string(JSON.stringify({"ai_speed": speed}))

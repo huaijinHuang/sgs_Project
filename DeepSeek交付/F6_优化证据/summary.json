@@ -1,0 +1,1469 @@
+{
+  "date": "2026-10-03 America/New_York",
+  "actor": "GPT/Codex implementation and self-test, not independent audit",
+  "before_statistics": ".local/F6/gemini/statistics/results.json",
+  "after_statistics": ".local/F6Opt/statistics/results.json",
+  "new_game_count": 64,
+  "failures": 0,
+  "objects_delta": 0,
+  "cold_objects": 1568,
+  "primed_objects": 1597,
+  "cold_resources": 87,
+  "primed_resources": 92,
+  "before_batch_us": 345149703,
+  "after_batch_us": 179836885,
+  "batch_speedup": 1.9192375524075609,
+  "tiers": [
+    {
+      "seats": 5,
+      "level": "easy",
+      "n": 2,
+      "before_total_us": 4755073.0,
+      "after_total_us": 2499538.0,
+      "before_games_per_minute": 25.23620562712707,
+      "after_games_per_minute": 48.00887203955291,
+      "speedup": 1.9023807599644413
+    },
+    {
+      "seats": 5,
+      "level": "hard",
+      "n": 2,
+      "before_total_us": 6134850.0,
+      "after_total_us": 3140135.0,
+      "before_games_per_minute": 19.56038044939974,
+      "after_games_per_minute": 38.21491751150826,
+      "speedup": 1.9536898891289707
+    },
+    {
+      "seats": 5,
+      "level": "normal",
+      "n": 2,
+      "before_total_us": 5309975.0,
+      "after_total_us": 2908136.0,
+      "before_games_per_minute": 22.598976454691407,
+      "after_games_per_minute": 41.263544758567,
+      "speedup": 1.825903258994765
+    },
+    {
+      "seats": 8,
+      "level": "easy",
+      "n": 2,
+      "before_total_us": 7527076.0,
+      "after_total_us": 3645983.0,
+      "before_games_per_minute": 15.942445645560108,
+      "after_games_per_minute": 32.91293459130226,
+      "speedup": 2.064484667098009
+    },
+    {
+      "seats": 8,
+      "level": "hard",
+      "n": 2,
+      "before_total_us": 19275752.0,
+      "after_total_us": 9926584.0,
+      "before_games_per_minute": 6.225438052948595,
+      "after_games_per_minute": 12.088750772672654,
+      "speedup": 1.9418313490320538
+    },
+    {
+      "seats": 8,
+      "level": "normal",
+      "n": 2,
+      "before_total_us": 11427664.0,
+      "after_total_us": 5914489.0,
+      "before_games_per_minute": 10.500833766201037,
+      "after_games_per_minute": 20.289157693927574,
+      "speedup": 1.9321473080768263
+    }
+  ],
+  "games": [
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "easy",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 1199420,
+      "after_us": 619831
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "normal",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2324585,
+      "after_us": 1202825
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hard",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 1931496,
+      "after_us": 986000
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4608644,
+      "after_us": 2344591
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5362000,
+      "after_us": 2763679
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4359484,
+      "after_us": 2220198
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5405089,
+      "after_us": 2719278
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 1689408,
+      "after_us": 881438
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5288569,
+      "after_us": 2712143
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 1548829,
+      "after_us": 776130
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5349329,
+      "after_us": 2888335
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2248976,
+      "after_us": 1382334
+    },
+    {
+      "seats": 5,
+      "seed": 650000,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5316882,
+      "after_us": 2724208
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "easy",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 3555653,
+      "after_us": 1879707
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "normal",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2985390,
+      "after_us": 1705311
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hard",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4203354,
+      "after_us": 2154135
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4031747,
+      "after_us": 2082650
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2744382,
+      "after_us": 1354875
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6479078,
+      "after_us": 2853857
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2831012,
+      "after_us": 1342926
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4565563,
+      "after_us": 2047487
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2802761,
+      "after_us": 1246164
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2022268,
+      "after_us": 964022
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2794012,
+      "after_us": 1263670
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 3106766,
+      "after_us": 1315817
+    },
+    {
+      "seats": 5,
+      "seed": 650001,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2833135,
+      "after_us": 1269290
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "easy",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5501712,
+      "after_us": 2571669
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "normal",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4379705,
+      "after_us": 2064880
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hard",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 8739582,
+      "after_us": 4181932
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7861866,
+      "after_us": 3712215
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6387325,
+      "after_us": 3081601
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7301231,
+      "after_us": 3724046
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6337411,
+      "after_us": 3245311
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4721974,
+      "after_us": 2221179
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6295842,
+      "after_us": 3091854
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6343561,
+      "after_us": 3212338
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6319223,
+      "after_us": 3049653
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6430056,
+      "after_us": 3211470
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6297878,
+      "after_us": 3122595
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 6,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 4147407,
+      "after_us": 2232309
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 6,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6345711,
+      "after_us": 3982549
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 7,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6214511,
+      "after_us": 3759006
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 7,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6339049,
+      "after_us": 3762074
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 8,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 9773921,
+      "after_us": 5299143
+    },
+    {
+      "seats": 8,
+      "seed": 950000,
+      "level": "hash",
+      "focal_seat": 8,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6290474,
+      "after_us": 3536777
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "easy",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 2025364,
+      "after_us": 1074314
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "normal",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7047959,
+      "after_us": 3849609
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hard",
+      "focal_seat": -1,
+      "focal_policy": null,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 10536170,
+      "after_us": 5744652
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 5390124,
+      "after_us": 3062200
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 1,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6459206,
+      "after_us": 3601902
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7814325,
+      "after_us": 4262870
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 2,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6426799,
+      "after_us": 3694652
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 8583810,
+      "after_us": 4593600
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 3,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6446221,
+      "after_us": 3391380
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7103600,
+      "after_us": 3760728
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 4,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6399499,
+      "after_us": 3404203
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 8753128,
+      "after_us": 5029026
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 5,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6370012,
+      "after_us": 3534885
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 6,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 3990869,
+      "after_us": 2117367
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 6,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6568509,
+      "after_us": 3377918
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 7,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 10118526,
+      "after_us": 5472043
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 7,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6398137,
+      "after_us": 3365106
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 8,
+      "focal_policy": "hard",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 7227074,
+      "after_us": 3828459
+    },
+    {
+      "seats": 8,
+      "seed": 950001,
+      "level": "hash",
+      "focal_seat": 8,
+      "focal_policy": "hash",
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true,
+      "victory_match": true,
+      "before_us": 6439499,
+      "after_us": 3371801
+    }
+  ],
+  "formal_comparison": {
+    "date": "2026-10-03 America/New_York",
+    "formal_games": [
+      {
+        "seats": 5,
+        "difficulty": "easy",
+        "seed": 600100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "easy",
+        "seed": 600101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "easy",
+        "seed": 600102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "easy",
+        "seed": 600103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "normal",
+        "seed": 600100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "normal",
+        "seed": 600101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "normal",
+        "seed": 600102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "normal",
+        "seed": 600103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "hard",
+        "seed": 600100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "hard",
+        "seed": 600101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "hard",
+        "seed": 600102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 5,
+        "difficulty": "hard",
+        "seed": 600103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "easy",
+        "seed": 900100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "easy",
+        "seed": 900101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "easy",
+        "seed": 900102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "easy",
+        "seed": 900103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "normal",
+        "seed": 900100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "normal",
+        "seed": 900101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "normal",
+        "seed": 900102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "normal",
+        "seed": 900103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "hard",
+        "seed": 900100,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "hard",
+        "seed": 900101,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "hard",
+        "seed": 900102,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      },
+      {
+        "seats": 8,
+        "difficulty": "hard",
+        "seed": 900103,
+        "summary_match": true,
+        "input_match": true,
+        "events_match": true
+      }
+    ],
+    "save_record_artifacts": [
+      {
+        "path": "5_easy_600100_record.json",
+        "bytes": 535659,
+        "sha256": "0f18a096ccf8c6a9bfe71e81ae6346e397368accc5df040d6975b86bcc87b90c",
+        "match": true
+      },
+      {
+        "path": "5_easy_600100_save.json",
+        "bytes": 92828,
+        "sha256": "c473930bfe88cb49f47ebef56fa92fee1bf2583c3b25ee4b96df8f5dcb44a59d",
+        "match": true
+      },
+      {
+        "path": "5_easy_600101_record.json",
+        "bytes": 437023,
+        "sha256": "2cddc626649675c992003708c9fe79fb7551abb7ab4d736fa9d68f6e02c9c6e4",
+        "match": true
+      },
+      {
+        "path": "5_easy_600101_save.json",
+        "bytes": 93809,
+        "sha256": "8c4a2a889a3d827d047f99298aa9fc1be31b2b02f6904c3933a0be627c4e09ad",
+        "match": true
+      },
+      {
+        "path": "5_easy_600102_record.json",
+        "bytes": 616446,
+        "sha256": "60a6c8153196758ec644e493641269b50f0e55788e01e6d11ae01fbb9c040ef9",
+        "match": true
+      },
+      {
+        "path": "5_easy_600102_save.json",
+        "bytes": 90343,
+        "sha256": "e58ff734204378ec1068b22de924e10426ff4c4f9a217e6bc33c20bc6b7f4195",
+        "match": true
+      },
+      {
+        "path": "5_easy_600103_record.json",
+        "bytes": 188067,
+        "sha256": "859741458eeb7b6ab42c323c6651d7bc79f683a5e7d708a9d048ce6ab97b6f15",
+        "match": true
+      },
+      {
+        "path": "5_easy_600103_save.json",
+        "bytes": 93645,
+        "sha256": "55000d44cf91c2a807bce651f46f55a0b4e83727d6774a6fa4168355c9eae26b",
+        "match": true
+      },
+      {
+        "path": "5_hard_600100_record.json",
+        "bytes": 8774885,
+        "sha256": "88197c89133bd8ab52fc029b1532b541291186ddffcd54ea625807e65002d0e6",
+        "match": true
+      },
+      {
+        "path": "5_hard_600100_save.json",
+        "bytes": 94047,
+        "sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a",
+        "match": true
+      },
+      {
+        "path": "5_hard_600101_record.json",
+        "bytes": 1577609,
+        "sha256": "9c2f084d339483d2839c77882a414a98fcec85ebe794243b6d879877b0cd2008",
+        "match": true
+      },
+      {
+        "path": "5_hard_600101_save.json",
+        "bytes": 93896,
+        "sha256": "a47ff3e5ce4632f3849545a1e5d3f6d79cc03347e9e1916c14bd264e9c510ca3",
+        "match": true
+      },
+      {
+        "path": "5_hard_600102_record.json",
+        "bytes": 2854673,
+        "sha256": "a05da4894090e037dc54d00dacf4faf2349b1a80c563b894b549455c6db7223d",
+        "match": true
+      },
+      {
+        "path": "5_hard_600102_save.json",
+        "bytes": 92359,
+        "sha256": "c7011641061f168d0d32c3e9a20106a3c82df101ee4b6086ab02df59806c5f4e",
+        "match": true
+      },
+      {
+        "path": "5_hard_600103_record.json",
+        "bytes": 1771244,
+        "sha256": "0e43c539373228ca00531e0f7e58bfd04214051ecfe5e2e615b042085da0b251",
+        "match": true
+      },
+      {
+        "path": "5_hard_600103_save.json",
+        "bytes": 94432,
+        "sha256": "63aa42fdf773df63e230f8557f6baa019e2390d478268e75bfd75ab994dc9e85",
+        "match": true
+      },
+      {
+        "path": "5_normal_600100_record.json",
+        "bytes": 1229783,
+        "sha256": "93ab8c41147573dd2cd8f406cb06216b81b095a6ecad8d1e99e7bfe465b86cb5",
+        "match": true
+      },
+      {
+        "path": "5_normal_600100_save.json",
+        "bytes": 94057,
+        "sha256": "6572599f8f5cca451cb557adca657365438481eb5197ae5aa3285ed0dcb81b25",
+        "match": true
+      },
+      {
+        "path": "5_normal_600101_record.json",
+        "bytes": 841368,
+        "sha256": "4b938e823228419309caafa912ba92fa6dd60504f7f83a34251570350ca71208",
+        "match": true
+      },
+      {
+        "path": "5_normal_600101_save.json",
+        "bytes": 93906,
+        "sha256": "f028af03da3dd80bc91f753673601721fcdef394af616d6c9b74774583f0f8f4",
+        "match": true
+      },
+      {
+        "path": "5_normal_600102_record.json",
+        "bytes": 924066,
+        "sha256": "2dd4368d4b8c74b9adb395cd48dcbd65962bfa47aa82bb0f392dcf34b2a5a952",
+        "match": true
+      },
+      {
+        "path": "5_normal_600102_save.json",
+        "bytes": 92369,
+        "sha256": "e324c4c85635c7f1c02532c1813771e83888abc220dcdd76ab817307d8211545",
+        "match": true
+      },
+      {
+        "path": "5_normal_600103_record.json",
+        "bytes": 1052522,
+        "sha256": "00fe044c2e3bfaa1ccabd144e6fb2e1aba22af98aa835ab1cf3493ca7f127bca",
+        "match": true
+      },
+      {
+        "path": "5_normal_600103_save.json",
+        "bytes": 94442,
+        "sha256": "f50bccc9462aa497ec77b47c392d010b188346448ce20efd6a73355cf36a73bc",
+        "match": true
+      },
+      {
+        "path": "8_easy_900100_record.json",
+        "bytes": 1045631,
+        "sha256": "99cd137705442a0638ca5e820cefce1a1bf6686403f2804c0c2ac1d8013ed5c5",
+        "match": true
+      },
+      {
+        "path": "8_easy_900100_save.json",
+        "bytes": 100613,
+        "sha256": "db7c4ea7e5e8ce9fe8604dcc8024ea01379264d66f8ecfe69781982b9eb91ffc",
+        "match": true
+      },
+      {
+        "path": "8_easy_900101_record.json",
+        "bytes": 1141621,
+        "sha256": "701a40d6fbf6c85a9cd72defe0eb425d28cad22e6248ddcf3efd88e19782a113",
+        "match": true
+      },
+      {
+        "path": "8_easy_900101_save.json",
+        "bytes": 106739,
+        "sha256": "749fc9165d4b68102020759cf98cb99f74d91a65ecbba6e2bb35d82a7f21808c",
+        "match": true
+      },
+      {
+        "path": "8_easy_900102_record.json",
+        "bytes": 829001,
+        "sha256": "c94383389d7a8da691f8beecdedbcda9277364d769da7f9edd403c6fd6c223ae",
+        "match": true
+      },
+      {
+        "path": "8_easy_900102_save.json",
+        "bytes": 102511,
+        "sha256": "3fcb5ea6aa04a0961f23ecdace21afd3d676e44afb374116f773925fb8647963",
+        "match": true
+      },
+      {
+        "path": "8_easy_900103_record.json",
+        "bytes": 1003749,
+        "sha256": "42c661d000c11726b706ca5e09cd59d256cef8e16eafddfc6c223df0a30a8958",
+        "match": true
+      },
+      {
+        "path": "8_easy_900103_save.json",
+        "bytes": 99725,
+        "sha256": "5e8756d8c7f567690672f49be4d49b5a0bf50373b436f299fd1da413e04b1c8b",
+        "match": true
+      },
+      {
+        "path": "8_hard_900100_record.json",
+        "bytes": 576731,
+        "sha256": "9dfd5aadfcd51b47551f3bcece1c14901b965e3d14ece0d0bbacbe9f25c78d6b",
+        "match": true
+      },
+      {
+        "path": "8_hard_900100_save.json",
+        "bytes": 106687,
+        "sha256": "e4d96506812218530d2b6efb215e53ab39ba0b6c8001990c46819ad1d6ffcfd8",
+        "match": true
+      },
+      {
+        "path": "8_hard_900101_record.json",
+        "bytes": 1020389,
+        "sha256": "d1293e7ffed7e18b316264001d5a4a3bc69a12074fca9246d0689a1319a6b53b",
+        "match": true
+      },
+      {
+        "path": "8_hard_900101_save.json",
+        "bytes": 106782,
+        "sha256": "c62ead595031ee96a36f699ad330680fe94ee4b4eccc66c2feb8771a52e26ab0",
+        "match": true
+      },
+      {
+        "path": "8_hard_900102_record.json",
+        "bytes": 903197,
+        "sha256": "83647019325bc10baae4b49ddcb3d7e2b31ac3da100117b38a7c19d2d3675a7d",
+        "match": true
+      },
+      {
+        "path": "8_hard_900102_save.json",
+        "bytes": 102511,
+        "sha256": "7dd5c58da852867d319df2f66e294e72b5a1d17ce19711d2bd736c6244ffa76a",
+        "match": true
+      },
+      {
+        "path": "8_hard_900103_record.json",
+        "bytes": 2181245,
+        "sha256": "c1c7e830c2610a38171c1a6e9c812e5ae2fa4ea90dc8a2b47da04ed3255d1330",
+        "match": true
+      },
+      {
+        "path": "8_hard_900103_save.json",
+        "bytes": 101450,
+        "sha256": "cdd94138a806d6bf1a1e4cc15141d15c7c0d0cc528cb6510cee968fa597e26b7",
+        "match": true
+      },
+      {
+        "path": "8_normal_900100_record.json",
+        "bytes": 579288,
+        "sha256": "cdecc5b1cd4dc70aeb9fea7a18d10a86ba8c7c53b2fd180031f43ab6f27a9713",
+        "match": true
+      },
+      {
+        "path": "8_normal_900100_save.json",
+        "bytes": 106703,
+        "sha256": "275b00f453279a5d6ff51ed8cbf574b8ad6eb7346a43ed866dacce23f84ea2cd",
+        "match": true
+      },
+      {
+        "path": "8_normal_900101_record.json",
+        "bytes": 2127140,
+        "sha256": "d9d5d11b1399a8eefb9d755a913bbe10a3cf78f0634c68e1d662569ca91a416d",
+        "match": true
+      },
+      {
+        "path": "8_normal_900101_save.json",
+        "bytes": 106798,
+        "sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7",
+        "match": true
+      },
+      {
+        "path": "8_normal_900102_record.json",
+        "bytes": 766485,
+        "sha256": "4a846ab5c43d8a9e06656d82e1a7bf3326881ecc6b5ff27d14428cfc64247745",
+        "match": true
+      },
+      {
+        "path": "8_normal_900102_save.json",
+        "bytes": 102527,
+        "sha256": "9d01f23e5db557f8c984b66ee8966fbbae17f417e19c23725607206d4630018a",
+        "match": true
+      },
+      {
+        "path": "8_normal_900103_record.json",
+        "bytes": 1750686,
+        "sha256": "a288aeee30c65f587413da2e593fab6c20e53f4c8b92d85304f8f673b5afb4cd",
+        "match": true
+      },
+      {
+        "path": "8_normal_900103_save.json",
+        "bytes": 101466,
+        "sha256": "d243b528160968563423d9e658cdb998c930fb66ea7fbf7f8a878cf52d18f266",
+        "match": true
+      }
+    ]
+  },
+  "first_paired_comparison": [
+    {
+      "seats": 5,
+      "level": "easy",
+      "seed": 650000,
+      "before_us": 1449734,
+      "after_us": 601960,
+      "speedup": 2.4083560369459764,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    },
+    {
+      "seats": 5,
+      "level": "normal",
+      "seed": 650000,
+      "before_us": 2826672,
+      "after_us": 1214317,
+      "speedup": 2.3277875546500626,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    },
+    {
+      "seats": 5,
+      "level": "hard",
+      "seed": 650000,
+      "before_us": 2418956,
+      "after_us": 983832,
+      "speedup": 2.4587083973686563,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    },
+    {
+      "seats": 8,
+      "level": "easy",
+      "seed": 950000,
+      "before_us": 6943090,
+      "after_us": 2919450,
+      "speedup": 2.3782185000599427,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    },
+    {
+      "seats": 8,
+      "level": "normal",
+      "seed": 950000,
+      "before_us": 5134304,
+      "after_us": 2364505,
+      "speedup": 2.1714075461883144,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    },
+    {
+      "seats": 8,
+      "level": "hard",
+      "seed": 950000,
+      "before_us": 10128897,
+      "after_us": 4574637,
+      "speedup": 2.214142236859449,
+      "summary_match": true,
+      "input_match": true,
+      "events_match": true
+    }
+  ],
+  "performance_status": "100 games/minute not achieved; PERF-F5-001 OPEN",
+  "s3_status": "not newly implemented or proven; STAT-F6-001 OPEN"
+}

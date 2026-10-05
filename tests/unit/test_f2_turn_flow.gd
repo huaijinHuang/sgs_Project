@@ -229,7 +229,7 @@ func _test_turn_rotation_counter_clockwise(ctx: RefCounted) -> void:
 	ctx.check(seen_seats.size() >= 3, "应至少经历三名角色的回合，实际 %s" % str(seen_seats))
 	if seen_seats.size() >= 3:
 		ctx.eq(int(seen_seats[0]), 1, "首个回合应为主公席位 1")
-		# 座位号递减方向即逆时针：1 → 5 → 4
+		# 内部 ID 的逆时针环为 1 → 5 → 4，对应实际对局座次 1 → 2 → 3。
 		ctx.eq(int(seen_seats[1]), 5, "主公之后应轮到席位 5")
 		ctx.eq(int(seen_seats[2]), 4, "席位 5 之后应轮到席位 4")
 	var turn_starts: Array = session.journal.by_type(&"TURN_STARTED")

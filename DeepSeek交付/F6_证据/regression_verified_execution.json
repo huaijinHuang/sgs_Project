@@ -1,0 +1,16 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "D:\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f5_recheck.gd",
+    "--",
+    "res://.local/F6/regression_verified_tests.md"
+  ],
+  "desktop": "winsta0\\default",
+  "elapsed_seconds": 164.12231330003124,
+  "exit": 0,
+  "script_errors": 0
+}

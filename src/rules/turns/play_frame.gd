@@ -16,6 +16,8 @@ const F2Enums = preload("res://src/data/f2_enums.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
 const StepResultScript = preload("res://src/rules/settlement/step_result.gd")
 const CardUseFrameScript = preload("res://src/rules/settlement/card_use_frame.gd")
+const RecastFrameScript = preload("res://src/rules/settlement/recast_frame.gd")
+const VisionFrameScript = preload("res://src/rules/settlement/vision_frame.gd")
 
 var frame_id: int = -1
 var kind: int = F2Enums.FrameKind.PHASE
@@ -29,7 +31,13 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 func initialize(p_host: RefCounted) -> void:
@@ -38,6 +46,12 @@ func initialize(p_host: RefCounted) -> void:
 
 func kind_token() -> String:
 	return F2Enums.frame_kind_token(F2Enums.FrameKind.PHASE)
+
+
+## 持久化用的稳定帧类型字符串（F4-A）：出牌阶段帧与通用阶段帧都以 PHASE 记录日志，
+## 但重建时必须区分，因此快照保存 PLAY，避免把出牌阶段帧恢复成通用阶段帧。
+func frame_type() -> String:
+	return "PLAY"
 
 
 func step_name() -> String:
@@ -60,6 +74,8 @@ func play_seat_id() -> int:
 
 
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	match step_cursor:
 		0:
 			host.log_event(EventJournalScript.EVENT_PHASE_STARTED, {
@@ -104,15 +120,17 @@ func _step_ask_action() -> RefCounted:
 	choice.card_candidates = _card_candidates_of(actions)
 	choice.target_candidates = _target_candidates_of(actions)
 	choice.min_targets = 0
-	choice.max_targets = 1
+	# 目标上限按候选动作里最大的目标数给出（A 3.3：铁索连环可选择一至两名角色）。
+	choice.max_targets = maxi(1, _max_targets_of(actions))
 	choice.can_pass = true
 	choice.context = {
 		"phase": "PLAY",
 		"slash_used_this_turn": host.slash_used_this_turn(),
-		"slash_limit": 1,
+		"slash_limit": host.action_validator().slash_limit_per_turn(seat_id),
 	}
 	host.publish_request(self, choice)
 	local["reask_required"] = false
+	local["actions_snapshot"] = actions
 	step_cursor = 2
 	return StepResultScript.make_input(choice)
 
@@ -133,12 +151,59 @@ func _apply_decision() -> RefCounted:
 		})
 		step_cursor = 3
 		return StepResultScript.make_ok()
+	if action_name == "use_vision_slash":
+		# 视为技（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1）：由视为技帧完成选牌与结算。
+		var vision_targets: Array = decision.get("targets", [])
+		var vision_frame: RefCounted = VisionFrameScript.new()
+		vision_frame.source_seat_id = play_seat_id()
+		vision_frame.target_seat_ids = Array(vision_targets)
+		vision_frame.local["targets"] = Array(vision_targets)
+		host.push_frame(vision_frame)
+		host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
+			"frame_id": vision_frame.frame_id,
+			"frame_kind": vision_frame.kind_token(),
+			"targets": Array(vision_targets),
+			"depth_after": host.stack.resolution_depth(),
+		})
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name == "recast":
+		# 重铸（A 2.11 / 3.3）：弃置此牌并摸一张牌，不产生任何效果结算，也没有无懈窗口。
+		var recast_card_id := int(decision.get("card_id", -1))
+		var recast_frame: RefCounted = RecastFrameScript.new()
+		recast_frame.source_seat_id = play_seat_id()
+		recast_frame.local["card_id"] = recast_card_id
+		host.push_frame(recast_frame)
+		host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
+			"frame_id": recast_frame.frame_id,
+			"frame_kind": recast_frame.kind_token(),
+			"card_id": recast_card_id,
+			"depth_after": host.stack.resolution_depth(),
+		})
+		step_cursor = 1
+		return StepResultScript.make_ok()
 	var card_id := int(decision.get("card_id", -1))
 	var targets: Array = decision.get("targets", [])
+	# 借刀杀人（A 3.3 / B 14.5）：辅助杀目标参数随动作声明。候选动作快照保存在
+	# local["actions_snapshot"]（每次重新发布询问时刷新），据此取回该动作的辅助参数。
+	var forced_slash_target := -1
+	for action in local.get("actions_snapshot", []):
+		if str(action.get("name", "")) != "use_card":
+			continue
+		if int(action.get("card_id", -1)) != card_id:
+			continue
+		if str(Array(action.get("targets", []))) != str(targets):
+			continue
+		if decision.has("forced_slash_target_seat_id") and int(action.get("forced_slash_target_seat_id", -1)) != int(decision["forced_slash_target_seat_id"]):
+			continue
+		forced_slash_target = int(action.get("forced_slash_target_seat_id", -1))
+		break
 	var card_frame: RefCounted = CardUseFrameScript.new()
 	card_frame.source_seat_id = play_seat_id()
 	card_frame.local["card_id"] = card_id
 	card_frame.local["targets"] = Array(targets)
+	if forced_slash_target >= 0:
+		card_frame.local["forced_slash_target_seat_id"] = forced_slash_target
 	host.push_frame(card_frame)
 	host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
 		"frame_id": card_frame.frame_id,
@@ -154,6 +219,8 @@ func _apply_decision() -> RefCounted:
 
 ## 接收答复（由内核调用）。
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	local["decision"] = decision.duplicate(true)
 	return StepResultScript.make_ok()
 
@@ -173,7 +240,7 @@ func needs_reask() -> bool:
 func _card_candidates_of(actions: Array) -> Array:
 	var result: Array = []
 	for action in actions:
-		if str(action.get("name", "")) == "use_card":
+		if str(action.get("name", "")) in ["use_card", "recast"]:
 			var card_id := int(action.get("card_id", -1))
 			if card_id >= 0 and not result.has(card_id):
 				result.append(card_id)
@@ -184,7 +251,7 @@ func _card_candidates_of(actions: Array) -> Array:
 func _target_candidates_of(actions: Array) -> Array:
 	var result: Array = []
 	for action in actions:
-		if str(action.get("name", "")) != "use_card":
+		if str(action.get("name", "")) not in ["use_card", "use_vision_slash"]:
 			continue
 		var targets: Variant = action.get("targets", [])
 		if targets is Array:
@@ -193,6 +260,20 @@ func _target_candidates_of(actions: Array) -> Array:
 					result.append(int(target))
 	result.sort()
 	return result
+
+
+## 候选动作里最大的目标数（用于 CHOOSE_ACTION 请求的 max_targets）。
+## 消费数据化 target_rule 的 count_max（A 3.3：铁索连环可选择一至两名角色）；
+## 为 0 时退化为 1（装备牌 / self 目标仍算一个目标）。
+func _max_targets_of(actions: Array) -> int:
+	var maximum := 1
+	var validator: RefCounted = host.action_validator()
+	for action in actions:
+		if str(action.get("name", "")) != "use_card":
+			continue
+		var card_id := int(action.get("card_id", -1))
+		maximum = maxi(maximum, validator.max_targets_for_card(play_seat_id(), card_id))
+	return maximum
 
 
 func cursor_state() -> Dictionary:

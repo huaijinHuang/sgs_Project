@@ -1,0 +1,3597 @@
+{
+  "date": "2026-10-03 America/New_York",
+  "actor": "GPT/Codex receipt verification; no new Godot run",
+  "manifest_files": [
+    {
+      "path": ".gitignore",
+      "expected_bytes": 704,
+      "actual_bytes": 704,
+      "expected_sha256": "77e3b9974d0b60126f8ebe752703da7a02f62ec49a21bdfde9b9a508cbf24022",
+      "actual_sha256": "77e3b9974d0b60126f8ebe752703da7a02f62ec49a21bdfde9b9a508cbf24022",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_交付报告_v1.0.md",
+      "expected_bytes": 5399,
+      "actual_bytes": 5399,
+      "expected_sha256": "55c9592ed67702d1a13c9c8d726cfdc161cc485db5fb9e55855cc39e1c759827",
+      "actual_sha256": "55c9592ed67702d1a13c9c8d726cfdc161cc485db5fb9e55855cc39e1c759827",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/5_hard_600100_record.json",
+      "expected_bytes": 5419821,
+      "actual_bytes": 5419821,
+      "expected_sha256": "7f359fe99532170c394e331e7d0998a39a1c8ca4cc32b191633b6c2c175c2fe6",
+      "actual_sha256": "7f359fe99532170c394e331e7d0998a39a1c8ca4cc32b191633b6c2c175c2fe6",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/5_hard_600100_save.json",
+      "expected_bytes": 94047,
+      "actual_bytes": 94047,
+      "expected_sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a",
+      "actual_sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/8_normal_900101_record.json",
+      "expected_bytes": 1454685,
+      "actual_bytes": 1454685,
+      "expected_sha256": "b50d168b2b5b2fb6bf35fb21c365d8c97733b085382cd1a8045028047dbdf329",
+      "actual_sha256": "b50d168b2b5b2fb6bf35fb21c365d8c97733b085382cd1a8045028047dbdf329",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/8_normal_900101_save.json",
+      "expected_bytes": 106798,
+      "actual_bytes": 106798,
+      "expected_sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7",
+      "actual_sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/cold_statistics_results.json",
+      "expected_bytes": 274344,
+      "actual_bytes": 274344,
+      "expected_sha256": "f15990f998e49a835e22cb048f62a532320d02fdb6ef56127b01c0453fc7e129",
+      "actual_sha256": "f15990f998e49a835e22cb048f62a532320d02fdb6ef56127b01c0453fc7e129",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_execution.json",
+      "expected_bytes": 349,
+      "actual_bytes": 349,
+      "expected_sha256": "ab6c3c4b449590787aacf0fba3049810a06e6ca559c08849000ea58a54776f80",
+      "actual_sha256": "ab6c3c4b449590787aacf0fba3049810a06e6ca559c08849000ea58a54776f80",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/failure_probe_stdout.txt",
+      "expected_bytes": 5300,
+      "actual_bytes": 5300,
+      "expected_sha256": "3f54257b2f26ac27d4e166a810d6143f65909f75af932271195cb385abbeea7d",
+      "actual_sha256": "3f54257b2f26ac27d4e166a810d6143f65909f75af932271195cb385abbeea7d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_execution.json",
+      "expected_bytes": 421,
+      "actual_bytes": 421,
+      "expected_sha256": "9ffda1ced8640432a98310c5815a5e7cff9818c53b6f4e4448993a6abed7047c",
+      "actual_sha256": "9ffda1ced8640432a98310c5815a5e7cff9818c53b6f4e4448993a6abed7047c",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_stdout.txt",
+      "expected_bytes": 3416,
+      "actual_bytes": 3416,
+      "expected_sha256": "ac35f4f635b78f1ec53647b9a82e0886be148bb1647719bc36365b52b2e23396",
+      "actual_sha256": "ac35f4f635b78f1ec53647b9a82e0886be148bb1647719bc36365b52b2e23396",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/final_tests.md",
+      "expected_bytes": 35973,
+      "actual_bytes": 35973,
+      "expected_sha256": "871c31e2551cfaa699424161e584469666483b1df8a8edecd6bec6ff265a6726",
+      "actual_sha256": "871c31e2551cfaa699424161e584469666483b1df8a8edecd6bec6ff265a6726",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_execution.json",
+      "expected_bytes": 354,
+      "actual_bytes": 354,
+      "expected_sha256": "db41acaf706c09d0473a85c58640600f35da2ab9881e483a39cf22dce70f96e2",
+      "actual_sha256": "db41acaf706c09d0473a85c58640600f35da2ab9881e483a39cf22dce70f96e2",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_detail_stdout.txt",
+      "expected_bytes": 6556,
+      "actual_bytes": 6556,
+      "expected_sha256": "94dc05a3a82e6bf43cd5011b7fddbd05d51f9e2e0a58f2e87eba71e3d9dc9ea9",
+      "actual_sha256": "94dc05a3a82e6bf43cd5011b7fddbd05d51f9e2e0a58f2e87eba71e3d9dc9ea9",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_execution.json",
+      "expected_bytes": 353,
+      "actual_bytes": 353,
+      "expected_sha256": "bd5e2a15452d4e6d07374f18e52986c1c76871e2793f396eda557345b2e63c54",
+      "actual_sha256": "bd5e2a15452d4e6d07374f18e52986c1c76871e2793f396eda557345b2e63c54",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/harvest_stdout.txt",
+      "expected_bytes": 497,
+      "actual_bytes": 497,
+      "expected_sha256": "f08cbf2549ebe7d0de3bc6ebd3e87c49f0ce4a04a630a9b2eebaf622511cf755",
+      "actual_sha256": "f08cbf2549ebe7d0de3bc6ebd3e87c49f0ce4a04a630a9b2eebaf622511cf755",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/pre_harvest_fix_24_results.json",
+      "expected_bytes": 84290,
+      "actual_bytes": 84290,
+      "expected_sha256": "c3e9c78011ba5327378236e93d450474a73ee39b05c43c9865cc2fb96e053e7f",
+      "actual_sha256": "c3e9c78011ba5327378236e93d450474a73ee39b05c43c9865cc2fb96e053e7f",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_5_normal_600100.json",
+      "expected_bytes": 2988,
+      "actual_bytes": 2988,
+      "expected_sha256": "5f49497c8af5769f47c76c591f9f31dfd0dfaa149e5b2b75bdc1bb9f3e5adbcb",
+      "actual_sha256": "5f49497c8af5769f47c76c591f9f31dfd0dfaa149e5b2b75bdc1bb9f3e5adbcb",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_execution.json",
+      "expected_bytes": 382,
+      "actual_bytes": 382,
+      "expected_sha256": "13eca46b49ea8ee480106574b27730246c9000ea9f69bf3278b682446b658c5a",
+      "actual_sha256": "13eca46b49ea8ee480106574b27730246c9000ea9f69bf3278b682446b658c5a",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_stderr.txt",
+      "expected_bytes": 16537,
+      "actual_bytes": 16537,
+      "expected_sha256": "f2f8209f08ed8262f286c65f8a46e567479aaca6b68ca7121d3ebaa4452d2ddb",
+      "actual_sha256": "f2f8209f08ed8262f286c65f8a46e567479aaca6b68ca7121d3ebaa4452d2ddb",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/probe_stdout.txt",
+      "expected_bytes": 2370,
+      "actual_bytes": 2370,
+      "expected_sha256": "130fa26499a1e1c237e7d53576270244af28aab3cebe7b31324802461ec686f3",
+      "actual_sha256": "130fa26499a1e1c237e7d53576270244af28aab3cebe7b31324802461ec686f3",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_execution.json",
+      "expected_bytes": 398,
+      "actual_bytes": 398,
+      "expected_sha256": "19bf60f750f6b603c37c7164faacd5d2fd0b6fd485ac427c38f2d5bba0844a42",
+      "actual_sha256": "19bf60f750f6b603c37c7164faacd5d2fd0b6fd485ac427c38f2d5bba0844a42",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_stdout.txt",
+      "expected_bytes": 2061,
+      "actual_bytes": 2061,
+      "expected_sha256": "cbaec0d95176c75712e2bf4a2561f9463aa082a9aa7142b26c519361ab62005f",
+      "actual_sha256": "cbaec0d95176c75712e2bf4a2561f9463aa082a9aa7142b26c519361ab62005f",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/regression_final_tests.md",
+      "expected_bytes": 34937,
+      "actual_bytes": 34937,
+      "expected_sha256": "23f2741cbc3dc7bfa3152dd4ab6d6665f13c4556f8933f52970c18bcc643524d",
+      "actual_sha256": "23f2741cbc3dc7bfa3152dd4ab6d6665f13c4556f8933f52970c18bcc643524d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_execution.json",
+      "expected_bytes": 424,
+      "actual_bytes": 424,
+      "expected_sha256": "8f6896a47f932366f600f45f69bce416e1e56f78b567d7b51ee262b87e324fb9",
+      "actual_sha256": "8f6896a47f932366f600f45f69bce416e1e56f78b567d7b51ee262b87e324fb9",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_stdout.txt",
+      "expected_bytes": 3534,
+      "actual_bytes": 3534,
+      "expected_sha256": "38a32ed988ecaa3a1bd02f902c4294cb4fe7e7448d17273855ff346464f89516",
+      "actual_sha256": "38a32ed988ecaa3a1bd02f902c4294cb4fe7e7448d17273855ff346464f89516",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/release_tests.md",
+      "expected_bytes": 36316,
+      "actual_bytes": 36316,
+      "expected_sha256": "7e3ff15b0f35b7ca59319fd821808f0d95adcf86c39713e0b97191c72abb8ee9",
+      "actual_sha256": "7e3ff15b0f35b7ca59319fd821808f0d95adcf86c39713e0b97191c72abb8ee9",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_execution.json",
+      "expected_bytes": 394,
+      "actual_bytes": 394,
+      "expected_sha256": "180566d282dce675a239353967eaa2d1c51f7d465981771146264fbc40583979",
+      "actual_sha256": "180566d282dce675a239353967eaa2d1c51f7d465981771146264fbc40583979",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_sources.json",
+      "expected_bytes": 15444,
+      "actual_bytes": 15444,
+      "expected_sha256": "96b317cd01b315a5861e524378bfc048f11ac579fe212e420d8fb20171b4a938",
+      "actual_sha256": "96b317cd01b315a5861e524378bfc048f11ac579fe212e420d8fb20171b4a938",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/statistics_stdout.txt",
+      "expected_bytes": 5445,
+      "actual_bytes": 5445,
+      "expected_sha256": "520dc5c36c19b743d7f0d15d2e43f755551a0235f7ba68a6d99e6600424c7fa4",
+      "actual_sha256": "520dc5c36c19b743d7f0d15d2e43f755551a0235f7ba68a6d99e6600424c7fa4",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_execution.json",
+      "expected_bytes": 438,
+      "actual_bytes": 438,
+      "expected_sha256": "d19f6d700af314d6f6b5e861c7ea6fce43ba78e1a54ce6fb3e265fd8963a5c28",
+      "actual_sha256": "d19f6d700af314d6f6b5e861c7ea6fce43ba78e1a54ce6fb3e265fd8963a5c28",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_stderr.txt",
+      "expected_bytes": 979,
+      "actual_bytes": 979,
+      "expected_sha256": "b44b0bb4a0b2ed9b5cb521528c8187b66891e57a468f66cc3a92c52e379a86b3",
+      "actual_sha256": "b44b0bb4a0b2ed9b5cb521528c8187b66891e57a468f66cc3a92c52e379a86b3",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_失败与诊断/verified_stdout.txt",
+      "expected_bytes": 1487,
+      "actual_bytes": 1487,
+      "expected_sha256": "4c489ded0b11d8c316b74cfd15cacffd9dcd44073c3984884a20971cd531103e",
+      "actual_sha256": "4c489ded0b11d8c316b74cfd15cacffd9dcd44073c3984884a20971cd531103e",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_实施记录.md",
+      "expected_bytes": 2175,
+      "actual_bytes": 2175,
+      "expected_sha256": "f6d033be0026a9572b687caeeb0b1fdc1f581ae11729d9b43085ae770bdd9830",
+      "actual_sha256": "f6d033be0026a9572b687caeeb0b1fdc1f581ae11729d9b43085ae770bdd9830",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_规格缺口清单.md",
+      "expected_bytes": 2189,
+      "actual_bytes": 2189,
+      "expected_sha256": "2efe9c8e8a02af211c011ed6a3a4a9b1d3a84ff3a719228f744623606e28bb08",
+      "actual_sha256": "2efe9c8e8a02af211c011ed6a3a4a9b1d3a84ff3a719228f744623606e28bb08",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/api_release.txt",
+      "expected_bytes": 35,
+      "actual_bytes": 35,
+      "expected_sha256": "b494c26fdbb28719344751660fd4311699eb3b20883a24b23d7165464246b548",
+      "actual_sha256": "b494c26fdbb28719344751660fd4311699eb3b20883a24b23d7165464246b548",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_execution.json",
+      "expected_bytes": 390,
+      "actual_bytes": 390,
+      "expected_sha256": "cf812b7479c4a9c13bf55f2143349e615b81e584af5aaa32d12a6bdd3526f513",
+      "actual_sha256": "cf812b7479c4a9c13bf55f2143349e615b81e584af5aaa32d12a6bdd3526f513",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_stdout.txt",
+      "expected_bytes": 1648,
+      "actual_bytes": 1648,
+      "expected_sha256": "eb691a29a62d31861befaa224d6340f967a8e7d77d43367e089009a99f57683e",
+      "actual_sha256": "eb691a29a62d31861befaa224d6340f967a8e7d77d43367e089009a99f57683e",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/baseline_tests.md",
+      "expected_bytes": 34501,
+      "actual_bytes": 34501,
+      "expected_sha256": "3904042146a7abcb60c068f82d7fe9645a66f1dced486509d8aba9db0d7fefb2",
+      "actual_sha256": "3904042146a7abcb60c068f82d7fe9645a66f1dced486509d8aba9db0d7fefb2",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/before.json",
+      "expected_bytes": 25541,
+      "actual_bytes": 25541,
+      "expected_sha256": "f32f6cde693932472cd9e18b9cb72b9090f1ce88cbc8c4c042be19d5ccb099a5",
+      "actual_sha256": "f32f6cde693932472cd9e18b9cb72b9090f1ce88cbc8c4c042be19d5ccb099a5",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/hardware_cpu.json",
+      "expected_bytes": 127,
+      "actual_bytes": 127,
+      "expected_sha256": "23a36274c4f85b6f5a5c22271c2907e0f3dca2db94da71601ec57a17cc0410b0",
+      "actual_sha256": "23a36274c4f85b6f5a5c22271c2907e0f3dca2db94da71601ec57a17cc0410b0",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/hardware_memory.json",
+      "expected_bytes": 44,
+      "actual_bytes": 44,
+      "expected_sha256": "217a43e095b845b73729266ed139008a5af311c07930f595ab406230021d3e76",
+      "actual_sha256": "217a43e095b845b73729266ed139008a5af311c07930f595ab406230021d3e76",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_execution.json",
+      "expected_bytes": 354,
+      "actual_bytes": 354,
+      "expected_sha256": "3d67b06f5296f34b07516852c2106dd6b963cb53fc1a2d39077e6a2933f5b28d",
+      "actual_sha256": "3d67b06f5296f34b07516852c2106dd6b963cb53fc1a2d39077e6a2933f5b28d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/harvest_final_stdout.txt",
+      "expected_bytes": 200,
+      "actual_bytes": 200,
+      "expected_sha256": "8bb62178eb7755be58ab550434db7324587bdaeba4d5b310e0d51d587fa6f6fc",
+      "actual_sha256": "8bb62178eb7755be58ab550434db7324587bdaeba4d5b310e0d51d587fa6f6fc",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle.json",
+      "expected_bytes": 94,
+      "actual_bytes": 94,
+      "expected_sha256": "1dfb76409a662a119cf6e118f0da05184c1ea814677425aaa3e7cc3a3a344fbc",
+      "actual_sha256": "1dfb76409a662a119cf6e118f0da05184c1ea814677425aaa3e7cc3a3a344fbc",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_execution.json",
+      "expected_bytes": 352,
+      "actual_bytes": 352,
+      "expected_sha256": "9fdec1d0e373571a90bc06b900e4247d968ad271fc33fd23e749466cadfa1c2f",
+      "actual_sha256": "9fdec1d0e373571a90bc06b900e4247d968ad271fc33fd23e749466cadfa1c2f",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/lifecycle_stdout.txt",
+      "expected_bytes": 156,
+      "actual_bytes": 156,
+      "expected_sha256": "f783be1e348057f357008f774bb7ad3b11753bf70e34bd998cdebd3af8b71af3",
+      "actual_sha256": "f783be1e348057f357008f774bb7ad3b11753bf70e34bd998cdebd3af8b71af3",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_execution.json",
+      "expected_bytes": 401,
+      "actual_bytes": 401,
+      "expected_sha256": "30f8ba1ba34eb85d54dd735a9e1beefd5af2053a0b97ffd82e18ed2f47aa3381",
+      "actual_sha256": "30f8ba1ba34eb85d54dd735a9e1beefd5af2053a0b97ffd82e18ed2f47aa3381",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_stdout.txt",
+      "expected_bytes": 1648,
+      "actual_bytes": 1648,
+      "expected_sha256": "e1e5a878d7de56cf4ee13897c53c6623e91862b2c11c62744e433561ab61d9f6",
+      "actual_sha256": "e1e5a878d7de56cf4ee13897c53c6623e91862b2c11c62744e433561ab61d9f6",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/regression_verified_tests.md",
+      "expected_bytes": 34625,
+      "actual_bytes": 34625,
+      "expected_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "actual_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/run_engine.py",
+      "expected_bytes": 1599,
+      "actual_bytes": 1599,
+      "expected_sha256": "df4d4668c08b2d08a853331f02fa74bcaba69efca47cb2e28d641d9c2dc02ad0",
+      "actual_sha256": "df4d4668c08b2d08a853331f02fa74bcaba69efca47cb2e28d641d9c2dc02ad0",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final/results.json",
+      "expected_bytes": 277592,
+      "actual_bytes": 277592,
+      "expected_sha256": "fa3757af7629af3c09fa021a3aad38525a7108903fca55964d79d7dda5ed0ad6",
+      "actual_sha256": "fa3757af7629af3c09fa021a3aad38525a7108903fca55964d79d7dda5ed0ad6",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_execution.json",
+      "expected_bytes": 400,
+      "actual_bytes": 400,
+      "expected_sha256": "5b60f5b2c51c6091ce33c409cf5783092bd99d2e9039dcdfc98573760563b13e",
+      "actual_sha256": "5b60f5b2c51c6091ce33c409cf5783092bd99d2e9039dcdfc98573760563b13e",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_final_stdout.txt",
+      "expected_bytes": 5443,
+      "actual_bytes": 5443,
+      "expected_sha256": "cc78da1f025b60dd2d741f35965c1342f5c6da045309a4c66e7ef737a496adc1",
+      "actual_sha256": "cc78da1f025b60dd2d741f35965c1342f5c6da045309a4c66e7ef737a496adc1",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/statistics_summary.json",
+      "expected_bytes": 5195,
+      "actual_bytes": 5195,
+      "expected_sha256": "0f62485151b4f46b6adcb3bc4a2770a3019c82bf7d2d0479c44a31702b6dfef2",
+      "actual_sha256": "0f62485151b4f46b6adcb3bc4a2770a3019c82bf7d2d0479c44a31702b6dfef2",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/structure_release.txt",
+      "expected_bytes": 34,
+      "actual_bytes": 34,
+      "expected_sha256": "e1fb5ae09216ebbbdcee08c883c5b5a8ff4a1299f57eab57003f40b169621f3b",
+      "actual_sha256": "e1fb5ae09216ebbbdcee08c883c5b5a8ff4a1299f57eab57003f40b169621f3b",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/summarize.py",
+      "expected_bytes": 3517,
+      "actual_bytes": 3517,
+      "expected_sha256": "152afe1f9579426d4308e095715294c2ec9def6297000f27c3a47583cb4e3035",
+      "actual_sha256": "152afe1f9579426d4308e095715294c2ec9def6297000f27c3a47583cb4e3035",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_execution.json",
+      "expected_bytes": 441,
+      "actual_bytes": 441,
+      "expected_sha256": "b06671e5128f275d4f840963a31a00a90fb1fa28dc3d9e2546fe544b04a1098f",
+      "actual_sha256": "b06671e5128f275d4f840963a31a00a90fb1fa28dc3d9e2546fe544b04a1098f",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_record.json",
+      "expected_bytes": 535659,
+      "actual_bytes": 535659,
+      "expected_sha256": "0f18a096ccf8c6a9bfe71e81ae6346e397368accc5df040d6975b86bcc87b90c",
+      "actual_sha256": "0f18a096ccf8c6a9bfe71e81ae6346e397368accc5df040d6975b86bcc87b90c",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_save.json",
+      "expected_bytes": 92828,
+      "actual_bytes": 92828,
+      "expected_sha256": "c473930bfe88cb49f47ebef56fa92fee1bf2583c3b25ee4b96df8f5dcb44a59d",
+      "actual_sha256": "c473930bfe88cb49f47ebef56fa92fee1bf2583c3b25ee4b96df8f5dcb44a59d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_record.json",
+      "expected_bytes": 437023,
+      "actual_bytes": 437023,
+      "expected_sha256": "2cddc626649675c992003708c9fe79fb7551abb7ab4d736fa9d68f6e02c9c6e4",
+      "actual_sha256": "2cddc626649675c992003708c9fe79fb7551abb7ab4d736fa9d68f6e02c9c6e4",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_save.json",
+      "expected_bytes": 93809,
+      "actual_bytes": 93809,
+      "expected_sha256": "8c4a2a889a3d827d047f99298aa9fc1be31b2b02f6904c3933a0be627c4e09ad",
+      "actual_sha256": "8c4a2a889a3d827d047f99298aa9fc1be31b2b02f6904c3933a0be627c4e09ad",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_record.json",
+      "expected_bytes": 616446,
+      "actual_bytes": 616446,
+      "expected_sha256": "60a6c8153196758ec644e493641269b50f0e55788e01e6d11ae01fbb9c040ef9",
+      "actual_sha256": "60a6c8153196758ec644e493641269b50f0e55788e01e6d11ae01fbb9c040ef9",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_save.json",
+      "expected_bytes": 90343,
+      "actual_bytes": 90343,
+      "expected_sha256": "e58ff734204378ec1068b22de924e10426ff4c4f9a217e6bc33c20bc6b7f4195",
+      "actual_sha256": "e58ff734204378ec1068b22de924e10426ff4c4f9a217e6bc33c20bc6b7f4195",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_record.json",
+      "expected_bytes": 188067,
+      "actual_bytes": 188067,
+      "expected_sha256": "859741458eeb7b6ab42c323c6651d7bc79f683a5e7d708a9d048ce6ab97b6f15",
+      "actual_sha256": "859741458eeb7b6ab42c323c6651d7bc79f683a5e7d708a9d048ce6ab97b6f15",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_save.json",
+      "expected_bytes": 93645,
+      "actual_bytes": 93645,
+      "expected_sha256": "55000d44cf91c2a807bce651f46f55a0b4e83727d6774a6fa4168355c9eae26b",
+      "actual_sha256": "55000d44cf91c2a807bce651f46f55a0b4e83727d6774a6fa4168355c9eae26b",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_record.json",
+      "expected_bytes": 8774885,
+      "actual_bytes": 8774885,
+      "expected_sha256": "88197c89133bd8ab52fc029b1532b541291186ddffcd54ea625807e65002d0e6",
+      "actual_sha256": "88197c89133bd8ab52fc029b1532b541291186ddffcd54ea625807e65002d0e6",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_save.json",
+      "expected_bytes": 94047,
+      "actual_bytes": 94047,
+      "expected_sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a",
+      "actual_sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_record.json",
+      "expected_bytes": 1577609,
+      "actual_bytes": 1577609,
+      "expected_sha256": "9c2f084d339483d2839c77882a414a98fcec85ebe794243b6d879877b0cd2008",
+      "actual_sha256": "9c2f084d339483d2839c77882a414a98fcec85ebe794243b6d879877b0cd2008",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_save.json",
+      "expected_bytes": 93896,
+      "actual_bytes": 93896,
+      "expected_sha256": "a47ff3e5ce4632f3849545a1e5d3f6d79cc03347e9e1916c14bd264e9c510ca3",
+      "actual_sha256": "a47ff3e5ce4632f3849545a1e5d3f6d79cc03347e9e1916c14bd264e9c510ca3",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_record.json",
+      "expected_bytes": 2854673,
+      "actual_bytes": 2854673,
+      "expected_sha256": "a05da4894090e037dc54d00dacf4faf2349b1a80c563b894b549455c6db7223d",
+      "actual_sha256": "a05da4894090e037dc54d00dacf4faf2349b1a80c563b894b549455c6db7223d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_save.json",
+      "expected_bytes": 92359,
+      "actual_bytes": 92359,
+      "expected_sha256": "c7011641061f168d0d32c3e9a20106a3c82df101ee4b6086ab02df59806c5f4e",
+      "actual_sha256": "c7011641061f168d0d32c3e9a20106a3c82df101ee4b6086ab02df59806c5f4e",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_record.json",
+      "expected_bytes": 1771244,
+      "actual_bytes": 1771244,
+      "expected_sha256": "0e43c539373228ca00531e0f7e58bfd04214051ecfe5e2e615b042085da0b251",
+      "actual_sha256": "0e43c539373228ca00531e0f7e58bfd04214051ecfe5e2e615b042085da0b251",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_save.json",
+      "expected_bytes": 94432,
+      "actual_bytes": 94432,
+      "expected_sha256": "63aa42fdf773df63e230f8557f6baa019e2390d478268e75bfd75ab994dc9e85",
+      "actual_sha256": "63aa42fdf773df63e230f8557f6baa019e2390d478268e75bfd75ab994dc9e85",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_record.json",
+      "expected_bytes": 1229783,
+      "actual_bytes": 1229783,
+      "expected_sha256": "93ab8c41147573dd2cd8f406cb06216b81b095a6ecad8d1e99e7bfe465b86cb5",
+      "actual_sha256": "93ab8c41147573dd2cd8f406cb06216b81b095a6ecad8d1e99e7bfe465b86cb5",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_save.json",
+      "expected_bytes": 94057,
+      "actual_bytes": 94057,
+      "expected_sha256": "6572599f8f5cca451cb557adca657365438481eb5197ae5aa3285ed0dcb81b25",
+      "actual_sha256": "6572599f8f5cca451cb557adca657365438481eb5197ae5aa3285ed0dcb81b25",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_record.json",
+      "expected_bytes": 841368,
+      "actual_bytes": 841368,
+      "expected_sha256": "4b938e823228419309caafa912ba92fa6dd60504f7f83a34251570350ca71208",
+      "actual_sha256": "4b938e823228419309caafa912ba92fa6dd60504f7f83a34251570350ca71208",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_save.json",
+      "expected_bytes": 93906,
+      "actual_bytes": 93906,
+      "expected_sha256": "f028af03da3dd80bc91f753673601721fcdef394af616d6c9b74774583f0f8f4",
+      "actual_sha256": "f028af03da3dd80bc91f753673601721fcdef394af616d6c9b74774583f0f8f4",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_record.json",
+      "expected_bytes": 924066,
+      "actual_bytes": 924066,
+      "expected_sha256": "2dd4368d4b8c74b9adb395cd48dcbd65962bfa47aa82bb0f392dcf34b2a5a952",
+      "actual_sha256": "2dd4368d4b8c74b9adb395cd48dcbd65962bfa47aa82bb0f392dcf34b2a5a952",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_save.json",
+      "expected_bytes": 92369,
+      "actual_bytes": 92369,
+      "expected_sha256": "e324c4c85635c7f1c02532c1813771e83888abc220dcdd76ab817307d8211545",
+      "actual_sha256": "e324c4c85635c7f1c02532c1813771e83888abc220dcdd76ab817307d8211545",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_record.json",
+      "expected_bytes": 1052522,
+      "actual_bytes": 1052522,
+      "expected_sha256": "00fe044c2e3bfaa1ccabd144e6fb2e1aba22af98aa835ab1cf3493ca7f127bca",
+      "actual_sha256": "00fe044c2e3bfaa1ccabd144e6fb2e1aba22af98aa835ab1cf3493ca7f127bca",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_save.json",
+      "expected_bytes": 94442,
+      "actual_bytes": 94442,
+      "expected_sha256": "f50bccc9462aa497ec77b47c392d010b188346448ce20efd6a73355cf36a73bc",
+      "actual_sha256": "f50bccc9462aa497ec77b47c392d010b188346448ce20efd6a73355cf36a73bc",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_record.json",
+      "expected_bytes": 1045631,
+      "actual_bytes": 1045631,
+      "expected_sha256": "99cd137705442a0638ca5e820cefce1a1bf6686403f2804c0c2ac1d8013ed5c5",
+      "actual_sha256": "99cd137705442a0638ca5e820cefce1a1bf6686403f2804c0c2ac1d8013ed5c5",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_save.json",
+      "expected_bytes": 100613,
+      "actual_bytes": 100613,
+      "expected_sha256": "db7c4ea7e5e8ce9fe8604dcc8024ea01379264d66f8ecfe69781982b9eb91ffc",
+      "actual_sha256": "db7c4ea7e5e8ce9fe8604dcc8024ea01379264d66f8ecfe69781982b9eb91ffc",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_record.json",
+      "expected_bytes": 1141621,
+      "actual_bytes": 1141621,
+      "expected_sha256": "701a40d6fbf6c85a9cd72defe0eb425d28cad22e6248ddcf3efd88e19782a113",
+      "actual_sha256": "701a40d6fbf6c85a9cd72defe0eb425d28cad22e6248ddcf3efd88e19782a113",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_save.json",
+      "expected_bytes": 106739,
+      "actual_bytes": 106739,
+      "expected_sha256": "749fc9165d4b68102020759cf98cb99f74d91a65ecbba6e2bb35d82a7f21808c",
+      "actual_sha256": "749fc9165d4b68102020759cf98cb99f74d91a65ecbba6e2bb35d82a7f21808c",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_record.json",
+      "expected_bytes": 829001,
+      "actual_bytes": 829001,
+      "expected_sha256": "c94383389d7a8da691f8beecdedbcda9277364d769da7f9edd403c6fd6c223ae",
+      "actual_sha256": "c94383389d7a8da691f8beecdedbcda9277364d769da7f9edd403c6fd6c223ae",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_save.json",
+      "expected_bytes": 102511,
+      "actual_bytes": 102511,
+      "expected_sha256": "3fcb5ea6aa04a0961f23ecdace21afd3d676e44afb374116f773925fb8647963",
+      "actual_sha256": "3fcb5ea6aa04a0961f23ecdace21afd3d676e44afb374116f773925fb8647963",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_record.json",
+      "expected_bytes": 1003749,
+      "actual_bytes": 1003749,
+      "expected_sha256": "42c661d000c11726b706ca5e09cd59d256cef8e16eafddfc6c223df0a30a8958",
+      "actual_sha256": "42c661d000c11726b706ca5e09cd59d256cef8e16eafddfc6c223df0a30a8958",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_save.json",
+      "expected_bytes": 99725,
+      "actual_bytes": 99725,
+      "expected_sha256": "5e8756d8c7f567690672f49be4d49b5a0bf50373b436f299fd1da413e04b1c8b",
+      "actual_sha256": "5e8756d8c7f567690672f49be4d49b5a0bf50373b436f299fd1da413e04b1c8b",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_record.json",
+      "expected_bytes": 576731,
+      "actual_bytes": 576731,
+      "expected_sha256": "9dfd5aadfcd51b47551f3bcece1c14901b965e3d14ece0d0bbacbe9f25c78d6b",
+      "actual_sha256": "9dfd5aadfcd51b47551f3bcece1c14901b965e3d14ece0d0bbacbe9f25c78d6b",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_save.json",
+      "expected_bytes": 106687,
+      "actual_bytes": 106687,
+      "expected_sha256": "e4d96506812218530d2b6efb215e53ab39ba0b6c8001990c46819ad1d6ffcfd8",
+      "actual_sha256": "e4d96506812218530d2b6efb215e53ab39ba0b6c8001990c46819ad1d6ffcfd8",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_record.json",
+      "expected_bytes": 1020389,
+      "actual_bytes": 1020389,
+      "expected_sha256": "d1293e7ffed7e18b316264001d5a4a3bc69a12074fca9246d0689a1319a6b53b",
+      "actual_sha256": "d1293e7ffed7e18b316264001d5a4a3bc69a12074fca9246d0689a1319a6b53b",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_save.json",
+      "expected_bytes": 106782,
+      "actual_bytes": 106782,
+      "expected_sha256": "c62ead595031ee96a36f699ad330680fe94ee4b4eccc66c2feb8771a52e26ab0",
+      "actual_sha256": "c62ead595031ee96a36f699ad330680fe94ee4b4eccc66c2feb8771a52e26ab0",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_record.json",
+      "expected_bytes": 903197,
+      "actual_bytes": 903197,
+      "expected_sha256": "83647019325bc10baae4b49ddcb3d7e2b31ac3da100117b38a7c19d2d3675a7d",
+      "actual_sha256": "83647019325bc10baae4b49ddcb3d7e2b31ac3da100117b38a7c19d2d3675a7d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_save.json",
+      "expected_bytes": 102511,
+      "actual_bytes": 102511,
+      "expected_sha256": "7dd5c58da852867d319df2f66e294e72b5a1d17ce19711d2bd736c6244ffa76a",
+      "actual_sha256": "7dd5c58da852867d319df2f66e294e72b5a1d17ce19711d2bd736c6244ffa76a",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_record.json",
+      "expected_bytes": 2181245,
+      "actual_bytes": 2181245,
+      "expected_sha256": "c1c7e830c2610a38171c1a6e9c812e5ae2fa4ea90dc8a2b47da04ed3255d1330",
+      "actual_sha256": "c1c7e830c2610a38171c1a6e9c812e5ae2fa4ea90dc8a2b47da04ed3255d1330",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_save.json",
+      "expected_bytes": 101450,
+      "actual_bytes": 101450,
+      "expected_sha256": "cdd94138a806d6bf1a1e4cc15141d15c7c0d0cc528cb6510cee968fa597e26b7",
+      "actual_sha256": "cdd94138a806d6bf1a1e4cc15141d15c7c0d0cc528cb6510cee968fa597e26b7",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_record.json",
+      "expected_bytes": 579288,
+      "actual_bytes": 579288,
+      "expected_sha256": "cdecc5b1cd4dc70aeb9fea7a18d10a86ba8c7c53b2fd180031f43ab6f27a9713",
+      "actual_sha256": "cdecc5b1cd4dc70aeb9fea7a18d10a86ba8c7c53b2fd180031f43ab6f27a9713",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_save.json",
+      "expected_bytes": 106703,
+      "actual_bytes": 106703,
+      "expected_sha256": "275b00f453279a5d6ff51ed8cbf574b8ad6eb7346a43ed866dacce23f84ea2cd",
+      "actual_sha256": "275b00f453279a5d6ff51ed8cbf574b8ad6eb7346a43ed866dacce23f84ea2cd",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_record.json",
+      "expected_bytes": 2127140,
+      "actual_bytes": 2127140,
+      "expected_sha256": "d9d5d11b1399a8eefb9d755a913bbe10a3cf78f0634c68e1d662569ca91a416d",
+      "actual_sha256": "d9d5d11b1399a8eefb9d755a913bbe10a3cf78f0634c68e1d662569ca91a416d",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_save.json",
+      "expected_bytes": 106798,
+      "actual_bytes": 106798,
+      "expected_sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7",
+      "actual_sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_record.json",
+      "expected_bytes": 766485,
+      "actual_bytes": 766485,
+      "expected_sha256": "4a846ab5c43d8a9e06656d82e1a7bf3326881ecc6b5ff27d14428cfc64247745",
+      "actual_sha256": "4a846ab5c43d8a9e06656d82e1a7bf3326881ecc6b5ff27d14428cfc64247745",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_save.json",
+      "expected_bytes": 102527,
+      "actual_bytes": 102527,
+      "expected_sha256": "9d01f23e5db557f8c984b66ee8966fbbae17f417e19c23725607206d4630018a",
+      "actual_sha256": "9d01f23e5db557f8c984b66ee8966fbbae17f417e19c23725607206d4630018a",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_record.json",
+      "expected_bytes": 1750686,
+      "actual_bytes": 1750686,
+      "expected_sha256": "a288aeee30c65f587413da2e593fab6c20e53f4c8b92d85304f8f673b5afb4cd",
+      "actual_sha256": "a288aeee30c65f587413da2e593fab6c20e53f4c8b92d85304f8f673b5afb4cd",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_save.json",
+      "expected_bytes": 101466,
+      "actual_bytes": 101466,
+      "expected_sha256": "d243b528160968563423d9e658cdb998c930fb66ea7fbf7f8a878cf52d18f266",
+      "actual_sha256": "d243b528160968563423d9e658cdb998c930fb66ea7fbf7f8a878cf52d18f266",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/results.json",
+      "expected_bytes": 7621,
+      "actual_bytes": 7621,
+      "expected_sha256": "f52bcbcaa2908b5a41259545a28937d38cf0e3f52456a04c453e9139163ca741",
+      "actual_sha256": "f52bcbcaa2908b5a41259545a28937d38cf0e3f52456a04c453e9139163ca741",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_games/trace_index.json",
+      "expected_bytes": 9598,
+      "actual_bytes": 9598,
+      "expected_sha256": "a0ec98defae40dc891adf341ad069c04f7418d7d2ad1e1bdb7f20e67e8ba8211",
+      "actual_sha256": "a0ec98defae40dc891adf341ad069c04f7418d7d2ad1e1bdb7f20e67e8ba8211",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_stderr.txt",
+      "expected_bytes": 237,
+      "actual_bytes": 237,
+      "expected_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "actual_sha256": "ba734cfbb6106ffde1fbee870dc14f800764bca2df48094b04009e193a8d7541",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_stdout.txt",
+      "expected_bytes": 1735,
+      "actual_bytes": 1735,
+      "expected_sha256": "8e95b6779341cc27fcb6a2a0e1d0e192ed6d7e44be948b24586e350363ad8856",
+      "actual_sha256": "8e95b6779341cc27fcb6a2a0e1d0e192ed6d7e44be948b24586e350363ad8856",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据/verified_final_tests.md",
+      "expected_bytes": 36360,
+      "actual_bytes": 36360,
+      "expected_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "actual_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_测试结果.md",
+      "expected_bytes": 107148,
+      "actual_bytes": 107148,
+      "expected_sha256": "afe920625f0fb20a11685f2098faf1db1fbc533822e1f76751ef1c508f4c0614",
+      "actual_sha256": "afe920625f0fb20a11685f2098faf1db1fbc533822e1f76751ef1c508f4c0614",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_自对战与性能.md",
+      "expected_bytes": 4075,
+      "actual_bytes": 4075,
+      "expected_sha256": "9df2b4e38611691bc8a62f57b66c83637566c4b6685c9ff084e8e1ddfe91e352",
+      "actual_sha256": "9df2b4e38611691bc8a62f57b66c83637566c4b6685c9ff084e8e1ddfe91e352",
+      "match": true
+    },
+    {
+      "path": "DeepSeek交付/F6_证据_静态检查.md",
+      "expected_bytes": 210,
+      "actual_bytes": 210,
+      "expected_sha256": "366993f7305b07ad9f9a47be02230d3b77a3d799eaee60f7a88240188f431d3d",
+      "actual_sha256": "366993f7305b07ad9f9a47be02230d3b77a3d799eaee60f7a88240188f431d3d",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构与代码审查交接_v1.0.md",
+      "expected_bytes": 4772,
+      "actual_bytes": 4772,
+      "expected_sha256": "8620fac8611e5a2db46020dc2a3468eb878ccfaee74aba12c467d5b3db89753c",
+      "actual_sha256": "8620fac8611e5a2db46020dc2a3468eb878ccfaee74aba12c467d5b3db89753c",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构实施增量_B_v1.3.6.md",
+      "expected_bytes": 7366,
+      "actual_bytes": 7366,
+      "expected_sha256": "5bae044a14499b9d55f956489c6012d4a844a2cf334e6d96fd1037c05c169100",
+      "actual_sha256": "5bae044a14499b9d55f956489c6012d4a844a2cf334e6d96fd1037c05c169100",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_架构B阶段性特许与权责边界记录_v1.0.md",
+      "expected_bytes": 4187,
+      "actual_bytes": 4187,
+      "expected_sha256": "13ffeb4f76962546be45ea6d5d704b4aa013aecfbe911d2a7aa8732ab9af7c8e",
+      "actual_sha256": "13ffeb4f76962546be45ea6d5d704b4aa013aecfbe911d2a7aa8732ab9af7c8e",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.30.md",
+      "expected_bytes": 2792,
+      "actual_bytes": 2792,
+      "expected_sha256": "3cd26d282d72f20c9258ad1aed2f6bfde2307b14e7abfc5ba1ae812197dcd1da",
+      "actual_sha256": "3cd26d282d72f20c9258ad1aed2f6bfde2307b14e7abfc5ba1ae812197dcd1da",
+      "match": true
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_阶段交接单_F6三档AI_v1.0.md",
+      "expected_bytes": 2661,
+      "actual_bytes": 2661,
+      "expected_sha256": "17ec5ecc3382d0f31999b0853b28af15bbf78ad0eb28a9fd8a03b1df38130507",
+      "actual_sha256": "17ec5ecc3382d0f31999b0853b28af15bbf78ad0eb28a9fd8a03b1df38130507",
+      "match": true
+    },
+    {
+      "path": "project.godot",
+      "expected_bytes": 972,
+      "actual_bytes": 972,
+      "expected_sha256": "652b111324a9fb5f5fa1bcdb49a5909cfe5a53b13bca266ba3984dc03c7044fb",
+      "actual_sha256": "652b111324a9fb5f5fa1bcdb49a5909cfe5a53b13bca266ba3984dc03c7044fb",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/baseline_ai_controller.gd",
+      "expected_bytes": 3243,
+      "actual_bytes": 3243,
+      "expected_sha256": "56ef0f2a0e734da16b09fa4149ec99b907854d550936b2a488619d250d70d311",
+      "actual_sha256": "56ef0f2a0e734da16b09fa4149ec99b907854d550936b2a488619d250d70d311",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/compact_replay_controller.gd",
+      "expected_bytes": 3178,
+      "actual_bytes": 3178,
+      "expected_sha256": "f9bcfbbc325e84311f292d0aef5713e9a55028b921e4a6d7376c6f1bb671c5b3",
+      "actual_sha256": "f9bcfbbc325e84311f292d0aef5713e9a55028b921e4a6d7376c6f1bb671c5b3",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/difficulty_ai_controller.gd",
+      "expected_bytes": 13957,
+      "actual_bytes": 13957,
+      "expected_sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+      "actual_sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/replay_controller.gd",
+      "expected_bytes": 3835,
+      "actual_bytes": 3835,
+      "expected_sha256": "f5688eaaf9c8f7b04bdf201fcd1457cd413ccd528eb13d084d572dbaee3f65a0",
+      "actual_sha256": "f5688eaaf9c8f7b04bdf201fcd1457cd413ccd528eb13d084d572dbaee3f65a0",
+      "match": true
+    },
+    {
+      "path": "src/ai/controllers/scripted_controller.gd",
+      "expected_bytes": 790,
+      "actual_bytes": 790,
+      "expected_sha256": "992c1e6fd25b882747de5d964dc12fb4e21eccbe436754d0bd4eda238c2b2668",
+      "actual_sha256": "992c1e6fd25b882747de5d964dc12fb4e21eccbe436754d0bd4eda238c2b2668",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/controller_registry.gd",
+      "expected_bytes": 1638,
+      "actual_bytes": 1638,
+      "expected_sha256": "cc0b8ccfffdf734638fdd99895027228a9c2ad60c1aac5df64de0efd967a4fe2",
+      "actual_sha256": "cc0b8ccfffdf734638fdd99895027228a9c2ad60c1aac5df64de0efd967a4fe2",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/headless_regression.gd",
+      "expected_bytes": 2926,
+      "actual_bytes": 2926,
+      "expected_sha256": "22450b7de2a591713159fbf1d0c4b399149c1bfe19a1ffeaf79039da3e55872b",
+      "actual_sha256": "22450b7de2a591713159fbf1d0c4b399149c1bfe19a1ffeaf79039da3e55872b",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/self_play_lab.gd",
+      "expected_bytes": 3572,
+      "actual_bytes": 3572,
+      "expected_sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+      "actual_sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+      "match": true
+    },
+    {
+      "path": "src/ai/sessions/session_runner.gd",
+      "expected_bytes": 7589,
+      "actual_bytes": 7589,
+      "expected_sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+      "actual_sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+      "match": true
+    },
+    {
+      "path": "src/data/card_definition.gd",
+      "expected_bytes": 5753,
+      "actual_bytes": 5753,
+      "expected_sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796",
+      "actual_sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796",
+      "match": true
+    },
+    {
+      "path": "src/data/card_enums.gd",
+      "expected_bytes": 7204,
+      "actual_bytes": 7204,
+      "expected_sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4",
+      "actual_sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4",
+      "match": true
+    },
+    {
+      "path": "src/data/card_instance.gd",
+      "expected_bytes": 3788,
+      "actual_bytes": 3788,
+      "expected_sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e",
+      "actual_sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e",
+      "match": true
+    },
+    {
+      "path": "src/data/content_catalog.gd",
+      "expected_bytes": 5161,
+      "actual_bytes": 5161,
+      "expected_sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153",
+      "actual_sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153",
+      "match": true
+    },
+    {
+      "path": "src/data/content_loader.gd",
+      "expected_bytes": 6142,
+      "actual_bytes": 6142,
+      "expected_sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b",
+      "actual_sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b",
+      "match": true
+    },
+    {
+      "path": "src/data/content_validator.gd",
+      "expected_bytes": 27237,
+      "actual_bytes": 27237,
+      "expected_sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee",
+      "actual_sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee",
+      "match": true
+    },
+    {
+      "path": "src/data/f2_enums.gd",
+      "expected_bytes": 10949,
+      "actual_bytes": 10949,
+      "expected_sha256": "f6da1bb8bc2bdb65615e7eaca26a158035896ea1c2333d3efb4d42715f8ae815",
+      "actual_sha256": "f6da1bb8bc2bdb65615e7eaca26a158035896ea1c2333d3efb4d42715f8ae815",
+      "match": true
+    },
+    {
+      "path": "src/data/mode_config.gd",
+      "expected_bytes": 7493,
+      "actual_bytes": 7493,
+      "expected_sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251",
+      "actual_sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251",
+      "match": true
+    },
+    {
+      "path": "src/data/mode_repository.gd",
+      "expected_bytes": 5185,
+      "actual_bytes": 5185,
+      "expected_sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b",
+      "actual_sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b",
+      "match": true
+    },
+    {
+      "path": "src/data/validation_report.gd",
+      "expected_bytes": 3414,
+      "actual_bytes": 3414,
+      "expected_sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf",
+      "actual_sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/decision_codec.gd",
+      "expected_bytes": 593,
+      "actual_bytes": 593,
+      "expected_sha256": "6f90e52ee9d739bd2c7caf1377176d58340258a2d711e6a60c65daee748ddf78",
+      "actual_sha256": "6f90e52ee9d739bd2c7caf1377176d58340258a2d711e6a60c65daee748ddf78",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/player_controller.gd",
+      "expected_bytes": 817,
+      "actual_bytes": 817,
+      "expected_sha256": "635e24cf24ba68f449e1ee36e0ec2b4e831e808902b3822e812095c1b58c567b",
+      "actual_sha256": "635e24cf24ba68f449e1ee36e0ec2b4e831e808902b3822e812095c1b58c567b",
+      "match": true
+    },
+    {
+      "path": "src/presentation/controllers/selection_model.gd",
+      "expected_bytes": 1036,
+      "actual_bytes": 1036,
+      "expected_sha256": "574cc4d801bc3f200d1b3b246fa4a77ab6b9ee3a88bb20e48217750e78340747",
+      "actual_sha256": "574cc4d801bc3f200d1b3b246fa4a77ab6b9ee3a88bb20e48217750e78340747",
+      "match": true
+    },
+    {
+      "path": "src/rules/actions/action_validator.gd",
+      "expected_bytes": 30084,
+      "actual_bytes": 30084,
+      "expected_sha256": "05a630b01c6170888763186712f345b95fb91c185937e2dfdaf4b6fed9a216e6",
+      "actual_sha256": "05a630b01c6170888763186712f345b95fb91c185937e2dfdaf4b6fed9a216e6",
+      "match": true
+    },
+    {
+      "path": "src/rules/actions/target_rule_evaluator.gd",
+      "expected_bytes": 16870,
+      "actual_bytes": 16870,
+      "expected_sha256": "15f8fa9cfd06af41afa1c321b4c9c0ac8cbdfc7c3ebd0e07577056b4dc9e2653",
+      "actual_sha256": "15f8fa9cfd06af41afa1c321b4c9c0ac8cbdfc7c3ebd0e07577056b4dc9e2653",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/effect_handler.gd",
+      "expected_bytes": 5943,
+      "actual_bytes": 5943,
+      "expected_sha256": "0d8edf50d298c8bf402cfbd01f885604c9de085a13bc7a8c755d1857332eec92",
+      "actual_sha256": "0d8edf50d298c8bf402cfbd01f885604c9de085a13bc7a8c755d1857332eec92",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/effect_registry.gd",
+      "expected_bytes": 10202,
+      "actual_bytes": 10202,
+      "expected_sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd",
+      "actual_sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/basic_cards.gd",
+      "expected_bytes": 5649,
+      "actual_bytes": 5649,
+      "expected_sha256": "343441b9ca7cfb19e655385e985732c42d876271510b4dcc60b31403c00312a7",
+      "actual_sha256": "343441b9ca7cfb19e655385e985732c42d876271510b4dcc60b31403c00312a7",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/delayed_tricks.gd",
+      "expected_bytes": 10089,
+      "actual_bytes": 10089,
+      "expected_sha256": "d7d596765d2cac5ca833fb7e5815c3f3e5fedd337be05563143a43ea4ed67bb3",
+      "actual_sha256": "d7d596765d2cac5ca833fb7e5815c3f3e5fedd337be05563143a43ea4ed67bb3",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/equipment.gd",
+      "expected_bytes": 2380,
+      "actual_bytes": 2380,
+      "expected_sha256": "3660550c0a14a7aef7a83931da9f980614557c479f214ac66b5e4df94014acec",
+      "actual_sha256": "3660550c0a14a7aef7a83931da9f980614557c479f214ac66b5e4df94014acec",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/instant_tricks.gd",
+      "expected_bytes": 25334,
+      "actual_bytes": 25334,
+      "expected_sha256": "cc50302fb9fe976300e71340faa9c1ff8ac206fe7d7433d63b9a426985bfe4d3",
+      "actual_sha256": "cc50302fb9fe976300e71340faa9c1ff8ac206fe7d7433d63b9a426985bfe4d3",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/handlers/treasure.gd",
+      "expected_bytes": 2035,
+      "actual_bytes": 2035,
+      "expected_sha256": "274c3485a6c179f726cf2f9e8a3709c324d5c43e57b3d961d786fd55d2ea5f37",
+      "actual_sha256": "274c3485a6c179f726cf2f9e8a3709c324d5c43e57b3d961d786fd55d2ea5f37",
+      "match": true
+    },
+    {
+      "path": "src/rules/effects/pick_one_support.gd",
+      "expected_bytes": 5369,
+      "actual_bytes": 5369,
+      "expected_sha256": "664137c3f945e7ca72c53c8a8256cc6c342ba470751f5d164b7da8d39c18dc6a",
+      "actual_sha256": "664137c3f945e7ca72c53c8a8256cc6c342ba470751f5d164b7da8d39c18dc6a",
+      "match": true
+    },
+    {
+      "path": "src/rules/observation/event_projector.gd",
+      "expected_bytes": 3224,
+      "actual_bytes": 3224,
+      "expected_sha256": "415e4e7f9707ed3440127487cbb67018fbbfe7f82cf6a910d611556a10f644dc",
+      "actual_sha256": "415e4e7f9707ed3440127487cbb67018fbbfe7f82cf6a910d611556a10f644dc",
+      "match": true
+    },
+    {
+      "path": "src/rules/observation/observation_builder.gd",
+      "expected_bytes": 4809,
+      "actual_bytes": 4809,
+      "expected_sha256": "75c5b4ccaa658ce94f55fd56f4efb3e54c114f8871f6ff568341c4af50606372",
+      "actual_sha256": "75c5b4ccaa658ce94f55fd56f4efb3e54c114f8871f6ff568341c4af50606372",
+      "match": true
+    },
+    {
+      "path": "src/rules/queries/rules_query.gd",
+      "expected_bytes": 8085,
+      "actual_bytes": 8085,
+      "expected_sha256": "5351b860248860680502dfb5dc151ab2bbfc33a1b3d0626cd019bc758b69fb8c",
+      "actual_sha256": "5351b860248860680502dfb5dc151ab2bbfc33a1b3d0626cd019bc758b69fb8c",
+      "match": true
+    },
+    {
+      "path": "src/rules/randomness/rng_service.gd",
+      "expected_bytes": 3660,
+      "actual_bytes": 3660,
+      "expected_sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b",
+      "actual_sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/canonical_codec.gd",
+      "expected_bytes": 2467,
+      "actual_bytes": 2467,
+      "expected_sha256": "d96c4e20f69e2b4a33c92805c8c00d855b2d2281c27be0295acdb9d1d917389d",
+      "actual_sha256": "d96c4e20f69e2b4a33c92805c8c00d855b2d2281c27be0295acdb9d1d917389d",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/compact_record_writer.gd",
+      "expected_bytes": 1234,
+      "actual_bytes": 1234,
+      "expected_sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+      "actual_sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/event_journal.gd",
+      "expected_bytes": 4513,
+      "actual_bytes": 4513,
+      "expected_sha256": "82fbcf29e6b071be807102e349cc65c239a1959764aff2347a9af8a9afb25b0b",
+      "actual_sha256": "82fbcf29e6b071be807102e349cc65c239a1959764aff2347a9af8a9afb25b0b",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/full_session_snapshot.gd",
+      "expected_bytes": 13424,
+      "actual_bytes": 13424,
+      "expected_sha256": "acffe8ba36b1e3293659cd7b3703ca8a077a2949ccf26884d2c7397376628592",
+      "actual_sha256": "acffe8ba36b1e3293659cd7b3703ca8a077a2949ccf26884d2c7397376628592",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/record_writer.gd",
+      "expected_bytes": 1441,
+      "actual_bytes": 1441,
+      "expected_sha256": "25b366088b254714d9983391fd979ca99ab567df77ff48632815ee2d66777ee1",
+      "actual_sha256": "25b366088b254714d9983391fd979ca99ab567df77ff48632815ee2d66777ee1",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/runtime_graph_codec.gd",
+      "expected_bytes": 8473,
+      "actual_bytes": 8473,
+      "expected_sha256": "61f74a0dfb4ea56ac6eb7f579e52f848b96d94f5be89db8f76d49c6badc9a4dd",
+      "actual_sha256": "61f74a0dfb4ea56ac6eb7f579e52f848b96d94f5be89db8f76d49c6badc9a4dd",
+      "match": true
+    },
+    {
+      "path": "src/rules/records/snapshot_codec.gd",
+      "expected_bytes": 1816,
+      "actual_bytes": 1816,
+      "expected_sha256": "3863194b2f6f50f264920f1734ef4249ca1716155577482211d60d523f7697d0",
+      "actual_sha256": "3863194b2f6f50f264920f1734ef4249ca1716155577482211d60d523f7697d0",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/advance_result.gd",
+      "expected_bytes": 2646,
+      "actual_bytes": 2646,
+      "expected_sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d",
+      "actual_sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "expected_bytes": 23046,
+      "actual_bytes": 23046,
+      "expected_sha256": "b173ea23bfd95a3b458e3dcf01fb7e0aa1855e414e524d060f78b7de4116e09b",
+      "actual_sha256": "b173ea23bfd95a3b458e3dcf01fb7e0aa1855e414e524d060f78b7de4116e09b",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/chain_conduction_frame.gd",
+      "expected_bytes": 26965,
+      "actual_bytes": 26965,
+      "expected_sha256": "71a497e75e292c9a628e8d856748c7f7886751891c6ed65dca2b261baa911c28",
+      "actual_sha256": "71a497e75e292c9a628e8d856748c7f7886751891c6ed65dca2b261baa911c28",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/choice_request.gd",
+      "expected_bytes": 6030,
+      "actual_bytes": 6030,
+      "expected_sha256": "f3b439197d5602b8c056a738a11932befc0563461a54656f59a61870cadccfaf",
+      "actual_sha256": "f3b439197d5602b8c056a738a11932befc0563461a54656f59a61870cadccfaf",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/damage_frame.gd",
+      "expected_bytes": 34106,
+      "actual_bytes": 34106,
+      "expected_sha256": "ef7c6e5eea5b1fd091d09d5e1918592285d85bc29d314d514b36345bcce2c2b9",
+      "actual_sha256": "ef7c6e5eea5b1fd091d09d5e1918592285d85bc29d314d514b36345bcce2c2b9",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/death_frame.gd",
+      "expected_bytes": 8585,
+      "actual_bytes": 8585,
+      "expected_sha256": "7e5832112c9d2407a851b67475045529207a550de761b8982d489dadabaec129",
+      "actual_sha256": "7e5832112c9d2407a851b67475045529207a550de761b8982d489dadabaec129",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/decision_result.gd",
+      "expected_bytes": 3260,
+      "actual_bytes": 3260,
+      "expected_sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96",
+      "actual_sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/delayed_trick_frame.gd",
+      "expected_bytes": 7389,
+      "actual_bytes": 7389,
+      "expected_sha256": "b891ceba5b3218b2700988c44f2cbc64b97b4a8f82da4c07786ea85d865acb3c",
+      "actual_sha256": "b891ceba5b3218b2700988c44f2cbc64b97b4a8f82da4c07786ea85d865acb3c",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/dying_frame.gd",
+      "expected_bytes": 16568,
+      "actual_bytes": 16568,
+      "expected_sha256": "254b35714d6ff41094d928fdb0b305963a63818c73c4cbc82b4c5cf300914588",
+      "actual_sha256": "254b35714d6ff41094d928fdb0b305963a63818c73c4cbc82b4c5cf300914588",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_choice_frame.gd",
+      "expected_bytes": 5656,
+      "actual_bytes": 5656,
+      "expected_sha256": "613c1c2d859b048a73da9ea67ab513374c3c65f70e6e5322b8aae80b44c2e543",
+      "actual_sha256": "613c1c2d859b048a73da9ea67ab513374c3c65f70e6e5322b8aae80b44c2e543",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_frame.gd",
+      "expected_bytes": 4239,
+      "actual_bytes": 4239,
+      "expected_sha256": "8c170b76dc6448c8b85c17679bbe16d5301afc1639ed9cbb4703d429aef051fc",
+      "actual_sha256": "8c170b76dc6448c8b85c17679bbe16d5301afc1639ed9cbb4703d429aef051fc",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/effect_scope.gd",
+      "expected_bytes": 4940,
+      "actual_bytes": 4940,
+      "expected_sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e",
+      "actual_sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "expected_bytes": 11075,
+      "actual_bytes": 11075,
+      "expected_sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+      "actual_sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/judgment_frame.gd",
+      "expected_bytes": 16929,
+      "actual_bytes": 16929,
+      "expected_sha256": "06615d1efe82897a0df08e9abe1122c32bafe57f1628e58718c78bf93a220180",
+      "actual_sha256": "06615d1efe82897a0df08e9abe1122c32bafe57f1628e58718c78bf93a220180",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/multi_effect_frame.gd",
+      "expected_bytes": 8285,
+      "actual_bytes": 8285,
+      "expected_sha256": "ded0c5c44b80b16a28370eda8121504fe0010406e0951d5bffabf38797183ee1",
+      "actual_sha256": "ded0c5c44b80b16a28370eda8121504fe0010406e0951d5bffabf38797183ee1",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/nullify_frame.gd",
+      "expected_bytes": 17390,
+      "actual_bytes": 17390,
+      "expected_sha256": "70f768437d649335da4f0166f0d222b0dd0ef160fdcdad2a576aa2c7474adf1a",
+      "actual_sha256": "70f768437d649335da4f0166f0d222b0dd0ef160fdcdad2a576aa2c7474adf1a",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/pin_dian_frame.gd",
+      "expected_bytes": 18311,
+      "actual_bytes": 18311,
+      "expected_sha256": "d4e32410d6e72f559cb3f5529039db5a4ba30f7800598569aa28532bd9e3a746",
+      "actual_sha256": "d4e32410d6e72f559cb3f5529039db5a4ba30f7800598569aa28532bd9e3a746",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/recast_frame.gd",
+      "expected_bytes": 5016,
+      "actual_bytes": 5016,
+      "expected_sha256": "445a5f3488c3cf9d8ebe3f3978cff6433fccf380cd4587b3583be07eaaac2bc3",
+      "actual_sha256": "445a5f3488c3cf9d8ebe3f3978cff6433fccf380cd4587b3583be07eaaac2bc3",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/resolution_frame.gd",
+      "expected_bytes": 6445,
+      "actual_bytes": 6445,
+      "expected_sha256": "08079071f95b4d89d7634317ff96a0d63b908d2bca54560b4320ee7ee656a12d",
+      "actual_sha256": "08079071f95b4d89d7634317ff96a0d63b908d2bca54560b4320ee7ee656a12d",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/settlement_stack.gd",
+      "expected_bytes": 2984,
+      "actual_bytes": 2984,
+      "expected_sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36",
+      "actual_sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "expected_bytes": 35161,
+      "actual_bytes": 35161,
+      "expected_sha256": "61c6c01a1a83d16df2a1d717f4d4297422ede86d293078d22034c060c579b792",
+      "actual_sha256": "61c6c01a1a83d16df2a1d717f4d4297422ede86d293078d22034c060c579b792",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/step_result.gd",
+      "expected_bytes": 1758,
+      "actual_bytes": 1758,
+      "expected_sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839",
+      "actual_sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/trick_frame.gd",
+      "expected_bytes": 30251,
+      "actual_bytes": 30251,
+      "expected_sha256": "9cd6b791c442902a3726da61eee05723a5a48d06118e8999809b5476ba9d5b58",
+      "actual_sha256": "9cd6b791c442902a3726da61eee05723a5a48d06118e8999809b5476ba9d5b58",
+      "match": true
+    },
+    {
+      "path": "src/rules/settlement/vision_frame.gd",
+      "expected_bytes": 8503,
+      "actual_bytes": 8503,
+      "expected_sha256": "bbca8143278ad64a005104abe702d0df33193c6319b6baec4b98009ed027a17b",
+      "actual_sha256": "bbca8143278ad64a005104abe702d0df33193c6319b6baec4b98009ed027a17b",
+      "match": true
+    },
+    {
+      "path": "src/rules/skills/skill_definition.gd",
+      "expected_bytes": 7260,
+      "actual_bytes": 7260,
+      "expected_sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43",
+      "actual_sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43",
+      "match": true
+    },
+    {
+      "path": "src/rules/skills/skill_registry.gd",
+      "expected_bytes": 11716,
+      "actual_bytes": 11716,
+      "expected_sha256": "e4ce805b3fefd6a1797755e110b9c6e0267cbf4683ac409f39d1da60794bdd30",
+      "actual_sha256": "e4ce805b3fefd6a1797755e110b9c6e0267cbf4683ac409f39d1da60794bdd30",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/game_session.gd",
+      "expected_bytes": 19589,
+      "actual_bytes": 19589,
+      "expected_sha256": "26595bc034fe1306c77f8dee885495a923813ca062fda7a1ec7292b0e11ae079",
+      "actual_sha256": "26595bc034fe1306c77f8dee885495a923813ca062fda7a1ec7292b0e11ae079",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/game_state.gd",
+      "expected_bytes": 7413,
+      "actual_bytes": 7413,
+      "expected_sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a",
+      "actual_sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/player_state.gd",
+      "expected_bytes": 4572,
+      "actual_bytes": 4572,
+      "expected_sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0",
+      "actual_sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_bootstrap_result.gd",
+      "expected_bytes": 1598,
+      "actual_bytes": 1598,
+      "expected_sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16",
+      "actual_sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_factory.gd",
+      "expected_bytes": 10586,
+      "actual_bytes": 10586,
+      "expected_sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4",
+      "actual_sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "expected_bytes": 110864,
+      "actual_bytes": 110864,
+      "expected_sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+      "actual_sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/session_snapshot.gd",
+      "expected_bytes": 46261,
+      "actual_bytes": 46261,
+      "expected_sha256": "7f6898adeb3a878fb05e8022cbad8eb179b45fbc65baa714b8c9c0931635194f",
+      "actual_sha256": "7f6898adeb3a878fb05e8022cbad8eb179b45fbc65baa714b8c9c0931635194f",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "expected_bytes": 10338,
+      "actual_bytes": 10338,
+      "expected_sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+      "actual_sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/transient_pool.gd",
+      "expected_bytes": 4370,
+      "actual_bytes": 4370,
+      "expected_sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f",
+      "actual_sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f",
+      "match": true
+    },
+    {
+      "path": "src/rules/state/turn_state.gd",
+      "expected_bytes": 1706,
+      "actual_bytes": 1706,
+      "expected_sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442",
+      "actual_sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/discard_frame.gd",
+      "expected_bytes": 8298,
+      "actual_bytes": 8298,
+      "expected_sha256": "039b938e3ad9f34f716145cc067f17d92fd35e78f672bbc30e2282a0dea4a803",
+      "actual_sha256": "039b938e3ad9f34f716145cc067f17d92fd35e78f672bbc30e2282a0dea4a803",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/phase_frame.gd",
+      "expected_bytes": 8855,
+      "actual_bytes": 8855,
+      "expected_sha256": "aae20a0793e9f0c567687de150ecefc5c71a22de2239db5e87b7d72e9ce49cb9",
+      "actual_sha256": "aae20a0793e9f0c567687de150ecefc5c71a22de2239db5e87b7d72e9ce49cb9",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/play_frame.gd",
+      "expected_bytes": 11270,
+      "actual_bytes": 11270,
+      "expected_sha256": "488b4abe1d7c3d219b9e72c0d9454e76502c40b690b525990aea9506bfbe41c7",
+      "actual_sha256": "488b4abe1d7c3d219b9e72c0d9454e76502c40b690b525990aea9506bfbe41c7",
+      "match": true
+    },
+    {
+      "path": "src/rules/turns/turn_frame.gd",
+      "expected_bytes": 12213,
+      "actual_bytes": 12213,
+      "expected_sha256": "b1fae0358eeb3e72a91d45ec0fb0fc2826b903c824f6ad6358ee1d3443cc9f19",
+      "actual_sha256": "b1fae0358eeb3e72a91d45ec0fb0fc2826b903c824f6ad6358ee1d3443cc9f19",
+      "match": true
+    },
+    {
+      "path": "src/rules/victory/classic_identity_victory.gd",
+      "expected_bytes": 8270,
+      "actual_bytes": 8270,
+      "expected_sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848",
+      "actual_sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848",
+      "match": true
+    },
+    {
+      "path": "src/rules/victory/victory_result.gd",
+      "expected_bytes": 1719,
+      "actual_bytes": 1719,
+      "expected_sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d",
+      "actual_sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/draw_result.gd",
+      "expected_bytes": 1120,
+      "actual_bytes": 1120,
+      "expected_sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206",
+      "actual_sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_ids.gd",
+      "expected_bytes": 1805,
+      "actual_bytes": 1805,
+      "expected_sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022",
+      "actual_sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_plan.gd",
+      "expected_bytes": 2022,
+      "actual_bytes": 2022,
+      "expected_sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5",
+      "actual_sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_request.gd",
+      "expected_bytes": 3190,
+      "actual_bytes": 3190,
+      "expected_sha256": "b350be312cdbeada02de429c25d604f863f70a1e2a172927a818d5ad6487d86d",
+      "actual_sha256": "b350be312cdbeada02de429c25d604f863f70a1e2a172927a818d5ad6487d86d",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_move_result.gd",
+      "expected_bytes": 2455,
+      "actual_bytes": 2455,
+      "expected_sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3",
+      "actual_sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "expected_bytes": 29575,
+      "actual_bytes": 29575,
+      "expected_sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+      "actual_sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+      "match": true
+    },
+    {
+      "path": "src/rules/zones/zone_state.gd",
+      "expected_bytes": 3069,
+      "actual_bytes": 3069,
+      "expected_sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3",
+      "actual_sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3",
+      "match": true
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "expected_bytes": 1318,
+      "actual_bytes": 1318,
+      "expected_sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+      "actual_sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/deck_expectation_from_a.json",
+      "expected_bytes": 6282,
+      "actual_bytes": 6282,
+      "expected_sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f",
+      "actual_sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f1_fixture.gd",
+      "expected_bytes": 3465,
+      "actual_bytes": 3465,
+      "expected_sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5",
+      "actual_sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f2_fixture.gd",
+      "expected_bytes": 12688,
+      "actual_bytes": 12688,
+      "expected_sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d",
+      "actual_sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f3_fixture.gd",
+      "expected_bytes": 42724,
+      "actual_bytes": 42724,
+      "expected_sha256": "ed55d7bf6370926e57fd7a1fba8b5c8e9a5ba4976f8d8e7044f4a942d5d327fe",
+      "actual_sha256": "ed55d7bf6370926e57fd7a1fba8b5c8e9a5ba4976f8d8e7044f4a942d5d327fe",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_scheduler_stage.gd",
+      "expected_bytes": 14317,
+      "actual_bytes": 14317,
+      "expected_sha256": "af9e25a3d2ff84e4a226b816c479d10541101da4926fe0a3f252f787bcd0661a",
+      "actual_sha256": "af9e25a3d2ff84e4a226b816c479d10541101da4926fe0a3f252f787bcd0661a",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_chain_stage.gd",
+      "expected_bytes": 6357,
+      "actual_bytes": 6357,
+      "expected_sha256": "20d05a947d5801965d91761b820019c1505f844b442133da6165441007b3a708",
+      "actual_sha256": "20d05a947d5801965d91761b820019c1505f844b442133da6165441007b3a708",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f4a_fixture.gd",
+      "expected_bytes": 7341,
+      "actual_bytes": 7341,
+      "expected_sha256": "690e4a8ebaa0fcbce0f54a3ddf4a3a1a439708870e4d98f14fc74010cb517068",
+      "actual_sha256": "690e4a8ebaa0fcbce0f54a3ddf4a3a1a439708870e4d98f14fc74010cb517068",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f5_fixture.gd",
+      "expected_bytes": 1006,
+      "actual_bytes": 1006,
+      "expected_sha256": "367958e5fc4c7737f48a30e9cc1313a9e11ac7193eb6dded1f4e24ff1ccfc157",
+      "actual_sha256": "367958e5fc4c7737f48a30e9cc1313a9e11ac7193eb6dded1f4e24ff1ccfc157",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f5_terminal_baselines.json",
+      "expected_bytes": 75378,
+      "actual_bytes": 75378,
+      "expected_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "actual_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/f6_fixture.gd",
+      "expected_bytes": 815,
+      "actual_bytes": 815,
+      "expected_sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+      "actual_sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+      "match": true
+    },
+    {
+      "path": "tests/fixtures/treasure_test_cards.json",
+      "expected_bytes": 3317,
+      "actual_bytes": 3317,
+      "expected_sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f",
+      "actual_sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f",
+      "match": true
+    },
+    {
+      "path": "tests/framework/test_context.gd",
+      "expected_bytes": 8123,
+      "actual_bytes": 8123,
+      "expected_sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d",
+      "actual_sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_card_model.gd",
+      "expected_bytes": 7620,
+      "actual_bytes": 7620,
+      "expected_sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2",
+      "actual_sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_content_validator.gd",
+      "expected_bytes": 11748,
+      "actual_bytes": 11748,
+      "expected_sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3",
+      "actual_sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_deck_flow.gd",
+      "expected_bytes": 10280,
+      "actual_bytes": 10280,
+      "expected_sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf",
+      "actual_sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_determinism.gd",
+      "expected_bytes": 4839,
+      "actual_bytes": 4839,
+      "expected_sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577",
+      "actual_sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_actions.gd",
+      "expected_bytes": 34326,
+      "actual_bytes": 34326,
+      "expected_sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be",
+      "actual_sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_damage_dying.gd",
+      "expected_bytes": 14750,
+      "actual_bytes": 14750,
+      "expected_sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac",
+      "actual_sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_death_victory.gd",
+      "expected_bytes": 17261,
+      "actual_bytes": 17261,
+      "expected_sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a",
+      "actual_sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_resolution.gd",
+      "expected_bytes": 34918,
+      "actual_bytes": 34918,
+      "expected_sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323",
+      "actual_sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f2_turn_flow.gd",
+      "expected_bytes": 17381,
+      "actual_bytes": 17381,
+      "expected_sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd",
+      "actual_sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_basic_cards.gd",
+      "expected_bytes": 24306,
+      "actual_bytes": 24306,
+      "expected_sha256": "9f1127343d671c3cfae9bdda779fd281b7300f90a0bd8828aa9a9a3d5bd2ecd3",
+      "actual_sha256": "9f1127343d671c3cfae9bdda779fd281b7300f90a0bd8828aa9a9a3d5bd2ecd3",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "expected_bytes": 54847,
+      "actual_bytes": 54847,
+      "expected_sha256": "7930bcb54999deef74f84e8ed3c1c1bf041526e022d1729c6b8fc6470fad6f7e",
+      "actual_sha256": "7930bcb54999deef74f84e8ed3c1c1bf041526e022d1729c6b8fc6470fad6f7e",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_resolution.gd",
+      "expected_bytes": 42109,
+      "actual_bytes": 42109,
+      "expected_sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a",
+      "actual_sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+      "expected_bytes": 31971,
+      "actual_bytes": 31971,
+      "expected_sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4",
+      "actual_sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f3_tricks.gd",
+      "expected_bytes": 49614,
+      "actual_bytes": 49614,
+      "expected_sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3",
+      "actual_sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_chain_conduction.gd",
+      "expected_bytes": 125289,
+      "actual_bytes": 125289,
+      "expected_sha256": "19bdf34cf4b4649fe3e1b20280313618c7eede77c6a32a9513d21cc1427cac61",
+      "actual_sha256": "19bdf34cf4b4649fe3e1b20280313618c7eede77c6a32a9513d21cc1427cac61",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_dual_sword.gd",
+      "expected_bytes": 13201,
+      "actual_bytes": 13201,
+      "expected_sha256": "118d3482edaca4e448e227e57b1f3f7bbd6f890a4e0d3a221d018bebd5e7d3a7",
+      "actual_sha256": "118d3482edaca4e448e227e57b1f3f7bbd6f890a4e0d3a221d018bebd5e7d3a7",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_frame_codec.gd",
+      "expected_bytes": 9067,
+      "actual_bytes": 9067,
+      "expected_sha256": "c21fe964f5a5dfd7526458373506fef4969f72f9c881c638eeae29ac6fc1caa9",
+      "actual_sha256": "c21fe964f5a5dfd7526458373506fef4969f72f9c881c638eeae29ac6fc1caa9",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_halberd_targets.gd",
+      "expected_bytes": 27219,
+      "actual_bytes": 27219,
+      "expected_sha256": "b75e491dde3da02bcd1d113e57286b859fbeb18387546b91ff00fb5ed5a98610",
+      "actual_sha256": "b75e491dde3da02bcd1d113e57286b859fbeb18387546b91ff00fb5ed5a98610",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_harvest_pool.gd",
+      "expected_bytes": 24704,
+      "actual_bytes": 24704,
+      "expected_sha256": "ba6097b1c62c84a2b075414665307b2ad10cb1756d9c0e83a24e9f0e752bbf4a",
+      "actual_sha256": "ba6097b1c62c84a2b075414665307b2ad10cb1756d9c0e83a24e9f0e752bbf4a",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_input_protocol.gd",
+      "expected_bytes": 13068,
+      "actual_bytes": 13068,
+      "expected_sha256": "73736709ac599233e2a3e57c398fc55ab374f8216b35c0c3537e85fcebbe4cd7",
+      "actual_sha256": "73736709ac599233e2a3e57c398fc55ab374f8216b35c0c3537e85fcebbe4cd7",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4a_judgment_no_result.gd",
+      "expected_bytes": 12226,
+      "actual_bytes": 12226,
+      "expected_sha256": "296e55096eff2be5cf78009667a7c80c5574b06bab00f6eb94770bc6adf702db",
+      "actual_sha256": "296e55096eff2be5cf78009667a7c80c5574b06bab00f6eb94770bc6adf702db",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4b_control_records.gd",
+      "expected_bytes": 13938,
+      "actual_bytes": 13938,
+      "expected_sha256": "d8658908d20a75eca3607db628b5c7bfe0aa4475a55c73f7f8e11cb609abdf16",
+      "actual_sha256": "d8658908d20a75eca3607db628b5c7bfe0aa4475a55c73f7f8e11cb609abdf16",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f4b_snapshot.gd",
+      "expected_bytes": 15097,
+      "actual_bytes": 15097,
+      "expected_sha256": "840fda4deee04822ca5cc79282b5a1956d975dd65e5c807353a596e296f90cad",
+      "actual_sha256": "840fda4deee04822ca5cc79282b5a1956d975dd65e5c807353a596e296f90cad",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_full_games.gd",
+      "expected_bytes": 9434,
+      "actual_bytes": 9434,
+      "expected_sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+      "actual_sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_integration_fixes.gd",
+      "expected_bytes": 5912,
+      "actual_bytes": 5912,
+      "expected_sha256": "75125a32dde0b5eac40fdd84789c433349fd39371f5ab82aec66e35979e4d7e8",
+      "actual_sha256": "75125a32dde0b5eac40fdd84789c433349fd39371f5ab82aec66e35979e4d7e8",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_ai.gd",
+      "expected_bytes": 14257,
+      "actual_bytes": 14257,
+      "expected_sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+      "actual_sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_full_games.gd",
+      "expected_bytes": 4527,
+      "actual_bytes": 4527,
+      "expected_sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+      "actual_sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f6_harvest_short_deck.gd",
+      "expected_bytes": 5270,
+      "actual_bytes": 5270,
+      "expected_sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+      "actual_sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_invariants.gd",
+      "expected_bytes": 5928,
+      "actual_bytes": 5928,
+      "expected_sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce",
+      "actual_sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "expected_bytes": 8873,
+      "actual_bytes": 8873,
+      "expected_sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+      "actual_sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_session_lifecycle.gd",
+      "expected_bytes": 13926,
+      "actual_bytes": 13926,
+      "expected_sha256": "e7244721acf20924506cccff6e4813ad1c067401f1aadf46931dd9d89b8cb29d",
+      "actual_sha256": "e7244721acf20924506cccff6e4813ad1c067401f1aadf46931dd9d89b8cb29d",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_treasure_isolation.gd",
+      "expected_bytes": 11881,
+      "actual_bytes": 11881,
+      "expected_sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351",
+      "actual_sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_zone_move.gd",
+      "expected_bytes": 13593,
+      "actual_bytes": 13593,
+      "expected_sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae",
+      "actual_sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae",
+      "match": true
+    },
+    {
+      "path": "tools/checks/check_gdscript_api.py",
+      "expected_bytes": 10192,
+      "actual_bytes": 10192,
+      "expected_sha256": "dab38be37e3579dafd6e601cd2ad4af9e02166f6bb57c22b22aef28619dcd128",
+      "actual_sha256": "dab38be37e3579dafd6e601cd2ad4af9e02166f6bb57c22b22aef28619dcd128",
+      "match": true
+    },
+    {
+      "path": "tools/checks/lint_gdscript_structure.py",
+      "expected_bytes": 4672,
+      "actual_bytes": 4672,
+      "expected_sha256": "dad27f7ddc4ee54af82539eb1cefabf4e581abc3eae1c4f4c2812da242d67c4e",
+      "actual_sha256": "dad27f7ddc4ee54af82539eb1cefabf4e581abc3eae1c4f4c2812da242d67c4e",
+      "match": true
+    },
+    {
+      "path": "tools/checks/run_headless_check.ps1",
+      "expected_bytes": 2836,
+      "actual_bytes": 2836,
+      "expected_sha256": "99b8737d8eb184e42e9dcc569d84c461f3c5f87123e6c3006d78ce662f00717a",
+      "actual_sha256": "99b8737d8eb184e42e9dcc569d84c461f3c5f87123e6c3006d78ce662f00717a",
+      "match": true
+    },
+    {
+      "path": "tools/checks/verify_deck_data.py",
+      "expected_bytes": 20792,
+      "actual_bytes": 20792,
+      "expected_sha256": "e8b00552ced03bea89fc3f7b904555f8775e43df0b61eb9da84e29e743e1fc91",
+      "actual_sha256": "e8b00552ced03bea89fc3f7b904555f8775e43df0b61eb9da84e29e743e1fc91",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage1.txt",
+      "expected_bytes": 2069,
+      "actual_bytes": 2069,
+      "expected_sha256": "2d460ff3c43429d863d510ea884c271b160cd7d96f418b92befb6364e026cf9f",
+      "actual_sha256": "2d460ff3c43429d863d510ea884c271b160cd7d96f418b92befb6364e026cf9f",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage2.txt",
+      "expected_bytes": 2376,
+      "actual_bytes": 2376,
+      "expected_sha256": "9ef140915d4142e188db0132488f99a2c2a7b1e7bc9fe7834199665ea6af100d",
+      "actual_sha256": "9ef140915d4142e188db0132488f99a2c2a7b1e7bc9fe7834199665ea6af100d",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage3.txt",
+      "expected_bytes": 2695,
+      "actual_bytes": 2695,
+      "expected_sha256": "37ad08411c0d92b24c24fafdd3248656a2418075a9dd28a4fcd1349bdceab255",
+      "actual_sha256": "37ad08411c0d92b24c24fafdd3248656a2418075a9dd28a4fcd1349bdceab255",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage4.txt",
+      "expected_bytes": 1889,
+      "actual_bytes": 1889,
+      "expected_sha256": "55166a9a9c13c260bad211dccc03f428225ee87812728e204bbf51917026381a",
+      "actual_sha256": "55166a9a9c13c260bad211dccc03f428225ee87812728e204bbf51917026381a",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage5.txt",
+      "expected_bytes": 734,
+      "actual_bytes": 734,
+      "expected_sha256": "7bd1d6af46e69d1024f1f39d81e1c95a893eb47bcdaf61024b2e537f18c9ec15",
+      "actual_sha256": "7bd1d6af46e69d1024f1f39d81e1c95a893eb47bcdaf61024b2e537f18c9ec15",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage6.txt",
+      "expected_bytes": 3890,
+      "actual_bytes": 3890,
+      "expected_sha256": "758f2ad63a4d4516f45f17b21a78157bb5c0bfaa97f4d42876b83fd7100d238c",
+      "actual_sha256": "758f2ad63a4d4516f45f17b21a78157bb5c0bfaa97f4d42876b83fd7100d238c",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage7.txt",
+      "expected_bytes": 321,
+      "actual_bytes": 321,
+      "expected_sha256": "bd3f79b372f4355947fa0e4be2dabf273c981315427e1ad2a3897b96001d4ae3",
+      "actual_sha256": "bd3f79b372f4355947fa0e4be2dabf273c981315427e1ad2a3897b96001d4ae3",
+      "match": true
+    },
+    {
+      "path": "tools/commit_messages/stage8.txt",
+      "expected_bytes": 2946,
+      "actual_bytes": 2946,
+      "expected_sha256": "051ee219bb82bcf6ff69680d589728c498d49bdd050943b3d204a521c081e3f4",
+      "actual_sha256": "051ee219bb82bcf6ff69680d589728c498d49bdd050943b3d204a521c081e3f4",
+      "match": true
+    },
+    {
+      "path": "tools/git_commit_f1.ps1",
+      "expected_bytes": 2708,
+      "actual_bytes": 2708,
+      "expected_sha256": "453f76eb677455b5232427e42c57f7e43dfea9cac3fb1bfd425c401a9ded7f7d",
+      "actual_sha256": "453f76eb677455b5232427e42c57f7e43dfea9cac3fb1bfd425c401a9ded7f7d",
+      "match": true
+    },
+    {
+      "path": "tools/godot.cmd",
+      "expected_bytes": 339,
+      "actual_bytes": 339,
+      "expected_sha256": "20d6892959a05019522010b6d61cf6f0d0b4b06c959150a22514532c7ceec526",
+      "actual_sha256": "20d6892959a05019522010b6d61cf6f0d0b4b06c959150a22514532c7ceec526",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f5.gd",
+      "expected_bytes": 1550,
+      "actual_bytes": 1550,
+      "expected_sha256": "0403a70e283e742597917755f6ab54c2264b71ecb0861a1f830b67b760528d48",
+      "actual_sha256": "0403a70e283e742597917755f6ab54c2264b71ecb0861a1f830b67b760528d48",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6.gd",
+      "expected_bytes": 799,
+      "actual_bytes": 799,
+      "expected_sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+      "actual_sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6_failure.gd",
+      "expected_bytes": 1382,
+      "actual_bytes": 1382,
+      "expected_sha256": "7fa8f3e9ab83cbc365db4f1afa2a526bc98e50d0e105054450ba13f67bf64379",
+      "actual_sha256": "7fa8f3e9ab83cbc365db4f1afa2a526bc98e50d0e105054450ba13f67bf64379",
+      "match": true
+    },
+    {
+      "path": "tools/headless/probe_f6_lifecycle.gd",
+      "expected_bytes": 922,
+      "actual_bytes": 922,
+      "expected_sha256": "40b69b322c590652ba07e2be2a50968bd52f2a4ee3eb151d721e06c4f9827d8e",
+      "actual_sha256": "40b69b322c590652ba07e2be2a50968bd52f2a4ee3eb151d721e06c4f9827d8e",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_deck_check.gd",
+      "expected_bytes": 7215,
+      "actual_bytes": 7215,
+      "expected_sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb",
+      "actual_sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f1_tests.gd",
+      "expected_bytes": 3906,
+      "actual_bytes": 3906,
+      "expected_sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c",
+      "actual_sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f2_tests.gd",
+      "expected_bytes": 4825,
+      "actual_bytes": 4825,
+      "expected_sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b",
+      "actual_sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f3_tests.gd",
+      "expected_bytes": 5707,
+      "actual_bytes": 5707,
+      "expected_sha256": "5e278a30cd54ca775aa8b66535d65830ecbcb747ae576a7ec8ea52a47f645fea",
+      "actual_sha256": "5e278a30cd54ca775aa8b66535d65830ecbcb747ae576a7ec8ea52a47f645fea",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f4a_tests.gd",
+      "expected_bytes": 5997,
+      "actual_bytes": 5997,
+      "expected_sha256": "42803d1f8d52fea9e8bcfd4c3beb5505a47c8ec5e9f37f282f37f89eb6b91237",
+      "actual_sha256": "42803d1f8d52fea9e8bcfd4c3beb5505a47c8ec5e9f37f282f37f89eb6b91237",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f4b_tests.gd",
+      "expected_bytes": 6801,
+      "actual_bytes": 6801,
+      "expected_sha256": "651e17b2d2306353aa2ef97354e6b246b393194292de8664dba11cc3d4ba1a83",
+      "actual_sha256": "651e17b2d2306353aa2ef97354e6b246b393194292de8664dba11cc3d4ba1a83",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f5_recheck.gd",
+      "expected_bytes": 2352,
+      "actual_bytes": 2352,
+      "expected_sha256": "2c4d8298fd8a70849d58de5a153e0d4eec637fecdc6d2f1c80678a5797d111a1",
+      "actual_sha256": "2c4d8298fd8a70849d58de5a153e0d4eec637fecdc6d2f1c80678a5797d111a1",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f5_tests.gd",
+      "expected_bytes": 2300,
+      "actual_bytes": 2300,
+      "expected_sha256": "afa1b8b1e905c5e4bbca7fe07202195ea13ecc15ee57f8ffec94dca68b729925",
+      "actual_sha256": "afa1b8b1e905c5e4bbca7fe07202195ea13ecc15ee57f8ffec94dca68b729925",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_harvest_tests.gd",
+      "expected_bytes": 566,
+      "actual_bytes": 566,
+      "expected_sha256": "834fa06abd742380226532c7b025cb76030ffa0b8ae625c8e47370757e9d0e23",
+      "actual_sha256": "834fa06abd742380226532c7b025cb76030ffa0b8ae625c8e47370757e9d0e23",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_recheck.gd",
+      "expected_bytes": 3953,
+      "actual_bytes": 3953,
+      "expected_sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+      "actual_sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_self_play.gd",
+      "expected_bytes": 4830,
+      "actual_bytes": 4830,
+      "expected_sha256": "7530c96cdd82a2c0a802a6f12bd24842775f414f36967839f569013b0297ac69",
+      "actual_sha256": "7530c96cdd82a2c0a802a6f12bd24842775f414f36967839f569013b0297ac69",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_tests.gd",
+      "expected_bytes": 1732,
+      "actual_bytes": 1732,
+      "expected_sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+      "actual_sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+      "match": true
+    },
+    {
+      "path": "tools/headless/run_f6_unit_tests.gd",
+      "expected_bytes": 923,
+      "actual_bytes": 923,
+      "expected_sha256": "44e96639a72fabc0b004751d7e2c9d1eb290b930e3dd08eee59a7e21dda970bd",
+      "actual_sha256": "44e96639a72fabc0b004751d7e2c9d1eb290b930e3dd08eee59a7e21dda970bd",
+      "match": true
+    },
+    {
+      "path": "三国杀游戏创新与复刻_三方协作手册_v1.1.md",
+      "expected_bytes": 42138,
+      "actual_bytes": 42138,
+      "expected_sha256": "26c798a2cb3852c9fb8228274e701fdf6efc9974159221e4ee9db428fb607565",
+      "actual_sha256": "26c798a2cb3852c9fb8228274e701fdf6efc9974159221e4ee9db428fb607565",
+      "match": true
+    },
+    {
+      "path": "三国杀游戏创新与复刻_规则与需求设定集_v1.10.md",
+      "expected_bytes": 126193,
+      "actual_bytes": 126193,
+      "expected_sha256": "fd65cda1769b7ae98b2821d841a7c9f0aa5f2d29f7b53027dc07782e027f9adb",
+      "actual_sha256": "fd65cda1769b7ae98b2821d841a7c9f0aa5f2d29f7b53027dc07782e027f9adb",
+      "match": true
+    },
+    {
+      "path": "检查F6三档AI.cmd",
+      "expected_bytes": 455,
+      "actual_bytes": 455,
+      "expected_sha256": "e0555e529cd3803d6dbdc8286205fbb6c74ab9d2c3702b1edc31655707168869",
+      "actual_sha256": "e0555e529cd3803d6dbdc8286205fbb6c74ab9d2c3702b1edc31655707168869",
+      "match": true
+    },
+    {
+      "path": "项目入口与版本索引.md",
+      "expected_bytes": 44363,
+      "actual_bytes": 44363,
+      "expected_sha256": "3f6592ec948ddce0b4290e1e4ac41328abe1c3247b4a5593da8fdaf65e8e4fdc",
+      "actual_sha256": "3f6592ec948ddce0b4290e1e4ac41328abe1c3247b4a5593da8fdaf65e8e4fdc",
+      "match": true
+    }
+  ],
+  "gemini_report_fingerprints": [
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构与代码审查交接_v1.0.md",
+      "expected_bytes": 5972,
+      "actual_bytes": 4772,
+      "expected_sha256": "797b5394be56fae859b924ea1ee94e6bfbf38f8f01b38f85f1c9115bbf083ae8",
+      "actual_sha256": "8620fac8611e5a2db46020dc2a3468eb878ccfaee74aba12c467d5b3db89753c",
+      "match": false
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_F6架构实施增量_B_v1.3.6.md",
+      "expected_bytes": 7421,
+      "actual_bytes": 7366,
+      "expected_sha256": "ec448e89cf08f869fc4855487cfcb64cf5154ee42fa4efb1567ba4ceefdb44ea",
+      "actual_sha256": "5bae044a14499b9d55f956489c6012d4a844a2cf334e6d96fd1037c05c169100",
+      "match": false
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_阶段交接单_F6三档AI_v1.0.md",
+      "expected_bytes": 1345,
+      "actual_bytes": 2661,
+      "expected_sha256": "2f9f1bfae348981452295a0bc08e33eb5a435ae7f428d011bf4ee79f53e6ce63",
+      "actual_sha256": "17ec5ecc3382d0f31999b0853b28af15bbf78ad0eb28a9fd8a03b1df38130507",
+      "match": false
+    },
+    {
+      "path": "GPT交付/三国杀游戏创新与复刻_规格缺口与补丁记录_G_v1.30.md",
+      "expected_bytes": 99318,
+      "actual_bytes": 2792,
+      "expected_sha256": "29c878d6556e5c839211c6d3284ff0fa3a1f1fa68c852fc77f9859f77f3a8b4c",
+      "actual_sha256": "3cd26d282d72f20c9258ad1aed2f6bfde2307b14e7abfc5ba1ae812197dcd1da",
+      "match": false
+    },
+    {
+      "path": "GPT交付/F6_工程与交付证据指纹_2026-10-02.json",
+      "expected_bytes": 163273,
+      "actual_bytes": 85053,
+      "expected_sha256": "1b8543f45cce69b0fa6a8d76dfc8d19760a9202a3a149a4666d9c9b5b035dd23",
+      "actual_sha256": "28a3329ac39bbbe5daaa09701e46e9c252ccb6906f8213a9b62b794dea5869ad",
+      "match": false
+    },
+    {
+      "path": "DeepSeek交付/F6_交付报告_v1.0.md",
+      "expected_bytes": 9132,
+      "actual_bytes": 5399,
+      "expected_sha256": "ee4187e14d3ecbbcb4fce7262078ebaa2ce3466185ca8ea2ce056637021e15e8",
+      "actual_sha256": "55c9592ed67702d1a13c9c8d726cfdc161cc485db5fb9e55855cc39e1c759827",
+      "match": false
+    },
+    {
+      "path": "DeepSeek交付/F6_失败诊断_GAP-F6-006.md",
+      "expected_bytes": 3824,
+      "actual_bytes": null,
+      "expected_sha256": "1fdfa6f4438515c545dd0c99aa115ef612f00438ec651b14a8449c25603848b6",
+      "actual_sha256": null,
+      "match": false
+    },
+    {
+      "path": "src/version_declaration.gd",
+      "expected_bytes": 1083,
+      "actual_bytes": 1318,
+      "expected_sha256": "1cf5c9a0c647970dca7e3c153831ea236894c34a9e4ae0ff9c0177fc169c9b56",
+      "actual_sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+      "match": false
+    },
+    {
+      "path": "src/ai/sessions/session_runner.gd",
+      "expected_bytes": 7416,
+      "actual_bytes": 7589,
+      "expected_sha256": "4470bc9bbdf99bc8ee9cae1c7f0db433a0b4d45543c8d1ffc93c126d407ff566",
+      "actual_sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+      "match": false
+    },
+    {
+      "path": "src/rules/records/compact_record_writer.gd",
+      "expected_bytes": 1290,
+      "actual_bytes": 1234,
+      "expected_sha256": "501b8a531e21b0dc56525166a9c1be7fa8388fb98638b99d4a4ae64860088031",
+      "actual_sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+      "match": false
+    },
+    {
+      "path": "src/rules/state/session_kernel.gd",
+      "expected_bytes": 114631,
+      "actual_bytes": 110864,
+      "expected_sha256": "1e88849b26d36e84bb57cb90c91845180f684cf05c3fc6e48c773950efdf7164",
+      "actual_sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+      "match": false
+    },
+    {
+      "path": "src/rules/state/state_store.gd",
+      "expected_bytes": 13735,
+      "actual_bytes": 10338,
+      "expected_sha256": "606774e1d132338bfa79f64bf5d36e5200ec01d0e51ef34a02484a0d922904c1",
+      "actual_sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+      "match": false
+    },
+    {
+      "path": "src/rules/zones/zone_service.gd",
+      "expected_bytes": 7416,
+      "actual_bytes": 29575,
+      "expected_sha256": "ef644cf67fbc8a2300b95d9098bc5eb5a31a96cf640fb0ff90e5f6e80b6bbf20",
+      "actual_sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+      "match": false
+    },
+    {
+      "path": "tests/fixtures/f5_terminal_baselines.json",
+      "expected_bytes": 75378,
+      "actual_bytes": 75378,
+      "expected_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "actual_sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+      "match": true
+    },
+    {
+      "path": "tests/unit/test_f5_full_games.gd",
+      "expected_bytes": 9546,
+      "actual_bytes": 9434,
+      "expected_sha256": "6643ae245df65d836ea4a480579e27cfa4d40e4f4fb0dfd075ebf91757ea56ff",
+      "actual_sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+      "match": false
+    },
+    {
+      "path": "tests/unit/test_rng_shuffle.gd",
+      "expected_bytes": 2736,
+      "actual_bytes": 8873,
+      "expected_sha256": "a4083aeeff863b1fb56ee639aa8e38d7bb957b4f5353ee3952ba92cbe3e1ceeb",
+      "actual_sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+      "match": false
+    },
+    {
+      "path": "src/ai/controllers/difficulty_ai_controller.gd",
+      "expected_bytes": 13180,
+      "actual_bytes": 13957,
+      "expected_sha256": "42ddfd3f114c02da8c4d2fead2b13c32168fa553457aee2ba001fe4339e7fa38",
+      "actual_sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+      "match": false
+    },
+    {
+      "path": "src/ai/sessions/self_play_lab.gd",
+      "expected_bytes": 13123,
+      "actual_bytes": 3572,
+      "expected_sha256": "2ec22e430f81d11ff63cb4be70ba68615c8f7739d1b089cfa686f041e17d6928",
+      "actual_sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+      "match": false
+    },
+    {
+      "path": "tests/fixtures/f6_fixture.gd",
+      "expected_bytes": 7617,
+      "actual_bytes": 815,
+      "expected_sha256": "7d33d9c79e60742f8e217d87bc7836371cb52824ea446be0684cf07284b23ce5",
+      "actual_sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+      "match": false
+    },
+    {
+      "path": "tests/unit/test_f6_ai.gd",
+      "expected_bytes": 6100,
+      "actual_bytes": 14257,
+      "expected_sha256": "fbf7fc63c6314c2438bb40ba7b2c58976b92a5ee7d8ca7733cc7b4e7fe475bfd",
+      "actual_sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+      "match": false
+    },
+    {
+      "path": "tests/unit/test_f6_full_games.gd",
+      "expected_bytes": 10078,
+      "actual_bytes": 4527,
+      "expected_sha256": "b774ce9a4cf3b5e43a918a0fcbf035dbf4864f1659a8c049615217fc047f3b4d",
+      "actual_sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+      "match": false
+    },
+    {
+      "path": "tests/unit/test_f6_harvest_short_deck.gd",
+      "expected_bytes": 6746,
+      "actual_bytes": 5270,
+      "expected_sha256": "6e82f7d3df6c632aa6c38fe35252875c7b37803a647ff9676aeb55743f9c6560",
+      "actual_sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+      "match": false
+    },
+    {
+      "path": "tools/headless/eval_f6_profiles.gd",
+      "expected_bytes": 4437,
+      "actual_bytes": null,
+      "expected_sha256": "09361a9fc551a37c44df8c1d53347f311c6d17cf36640c49ffb186b51c1417ca",
+      "actual_sha256": null,
+      "match": false
+    },
+    {
+      "path": "tools/headless/inspect_f6_decisions.gd",
+      "expected_bytes": 3824,
+      "actual_bytes": null,
+      "expected_sha256": "d68846c4f09d2243d4c3f58e17ddb4ccaa51152a5c401344421b8ff83cbe3e5b",
+      "actual_sha256": null,
+      "match": false
+    },
+    {
+      "path": "tools/headless/probe_f6.gd",
+      "expected_bytes": 2750,
+      "actual_bytes": 799,
+      "expected_sha256": "a793a322bbab0f8c85741031b262d0577df11bfe0cfb0e9dbfe59e51c86dbecf",
+      "actual_sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+      "match": false
+    },
+    {
+      "path": "tools/headless/profile_f6_speed.gd",
+      "expected_bytes": 4578,
+      "actual_bytes": null,
+      "expected_sha256": "c687b322a3cfc9c991823eb46b406e22ba8153c316279f1db123ca41bca964b4",
+      "actual_sha256": null,
+      "match": false
+    },
+    {
+      "path": "tools/headless/run_f6_decision_recheck.gd",
+      "expected_bytes": 2883,
+      "actual_bytes": null,
+      "expected_sha256": "39ca7ea56b69fa090b8f41e72e18fa4cfaf62f22b724cc63428d0c2656910793",
+      "actual_sha256": null,
+      "match": false
+    },
+    {
+      "path": "tools/headless/run_f6_recheck.gd",
+      "expected_bytes": 3169,
+      "actual_bytes": 3953,
+      "expected_sha256": "f17737d6e6fe4ef550ba9a6136db6d8aa982dbd4ccb96495bebe091ba3d9ee00",
+      "actual_sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+      "match": false
+    },
+    {
+      "path": "tools/headless/run_f6_self_play.gd",
+      "expected_bytes": 2133,
+      "actual_bytes": 4830,
+      "expected_sha256": "1b29a2444ca76d9c661d98cc6063b53c52e428dfec1efb0db40c9bc7fb0f8241",
+      "actual_sha256": "7530c96cdd82a2c0a802a6f12bd24842775f414f36967839f569013b0297ac69",
+      "match": false
+    },
+    {
+      "path": "tools/headless/run_f6_tests.gd",
+      "expected_bytes": 2580,
+      "actual_bytes": 1732,
+      "expected_sha256": "47c28c68eb8d7f872ba205d4df4b7528e1ba099077227d8cece4d9302ca8b14e",
+      "actual_sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+      "match": false
+    },
+    {
+      "path": ".local/F6/gemini/static_checks.md",
+      "expected_bytes": 412,
+      "actual_bytes": 412,
+      "expected_sha256": "e95f05e2c7bf069d0d4a8ecdcdf0cf64c88543feb6922b598c88db8a2fa57e22",
+      "actual_sha256": "e95f05e2c7bf069d0d4a8ecdcdf0cf64c88543feb6922b598c88db8a2fa57e22",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/tests.md",
+      "expected_bytes": 36271,
+      "actual_bytes": 36271,
+      "expected_sha256": "87b4fb11a6479a06fc7b4c55fcaba82d85252209170e85351f4f4bfd382aaa1f",
+      "actual_sha256": "87b4fb11a6479a06fc7b4c55fcaba82d85252209170e85351f4f4bfd382aaa1f",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f6_tests_stdout.txt",
+      "expected_bytes": 3003,
+      "actual_bytes": 3003,
+      "expected_sha256": "cf8907d9078406f11acb21ec569ef8fe36bf39e734770df7f3cb76a436a8b936",
+      "actual_sha256": "cf8907d9078406f11acb21ec569ef8fe36bf39e734770df7f3cb76a436a8b936",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/verified_tests.md",
+      "expected_bytes": 36360,
+      "actual_bytes": 36360,
+      "expected_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "actual_sha256": "1add0acbfeb0288dc81aafe6c2de03d1f2428f876a3d83cb4dd39ca2201ee680",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f6_recheck_stdout.txt",
+      "expected_bytes": 1735,
+      "actual_bytes": 1735,
+      "expected_sha256": "085a0db597fd19fe85f2251f0095074cfd9b86bac8288a642b4c9e0e5ac23805",
+      "actual_sha256": "085a0db597fd19fe85f2251f0095074cfd9b86bac8288a642b4c9e0e5ac23805",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/regression.md",
+      "expected_bytes": 34625,
+      "actual_bytes": 34625,
+      "expected_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "actual_sha256": "48920c681be694735dbee6d9874a2679d58c58b295397529c3661a63779b580f",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/f5_recheck_stdout.txt",
+      "expected_bytes": 1648,
+      "actual_bytes": 1648,
+      "expected_sha256": "9db9f81edb9468a4ba2651b087d0a3bc7682dbbecb41d709aea677ee94b712ad",
+      "actual_sha256": "9db9f81edb9468a4ba2651b087d0a3bc7682dbbecb41d709aea677ee94b712ad",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/statistics_stdout.txt",
+      "expected_bytes": 5444,
+      "actual_bytes": 5444,
+      "expected_sha256": "7de1d1c6fb2886acfd07db6fbd302520f97767138a65ff95ae936940b74953f0",
+      "actual_sha256": "7de1d1c6fb2886acfd07db6fbd302520f97767138a65ff95ae936940b74953f0",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/statistics/results.json",
+      "expected_bytes": 277575,
+      "actual_bytes": 277575,
+      "expected_sha256": "cd1e5d8c11630da5f62a04cc508dab33c66ad2aa46e73e2e6f05294f196c7df8",
+      "actual_sha256": "cd1e5d8c11630da5f62a04cc508dab33c66ad2aa46e73e2e6f05294f196c7df8",
+      "match": true
+    },
+    {
+      "path": ".local/F6/gemini/games/results.json",
+      "expected_bytes": 91343,
+      "actual_bytes": 91343,
+      "expected_sha256": "c88bb276824832812ac80672a8aa08e5af1aef7e41e0a55d3ea60725e514ff0f",
+      "actual_sha256": "c88bb276824832812ac80672a8aa08e5af1aef7e41e0a55d3ea60725e514ff0f",
+      "match": true
+    }
+  ],
+  "test_counts": [
+    {
+      "file": "tests.md",
+      "suites": 32,
+      "cases": 323,
+      "assertions": 6882.0,
+      "failures": 0
+    },
+    {
+      "file": "verified_tests.md",
+      "suites": 33,
+      "cases": 325,
+      "assertions": 6558.0,
+      "failures": 0
+    },
+    {
+      "file": "regression.md",
+      "suites": 30,
+      "cases": 314,
+      "assertions": 6394.0,
+      "failures": 0
+    }
+  ],
+  "tiers": [
+    {
+      "seats": 5,
+      "level": "easy",
+      "n": 2,
+      "total_game_us": 4755073.0,
+      "games_per_minute": 25.23620562712707
+    },
+    {
+      "seats": 5,
+      "level": "hard",
+      "n": 2,
+      "total_game_us": 6134850.0,
+      "games_per_minute": 19.56038044939974
+    },
+    {
+      "seats": 5,
+      "level": "normal",
+      "n": 2,
+      "total_game_us": 5309975.0,
+      "games_per_minute": 22.598976454691407
+    },
+    {
+      "seats": 8,
+      "level": "easy",
+      "n": 2,
+      "total_game_us": 7527076.0,
+      "games_per_minute": 15.942445645560108
+    },
+    {
+      "seats": 8,
+      "level": "hard",
+      "n": 2,
+      "total_game_us": 19275752.0,
+      "games_per_minute": 6.225438052948595
+    },
+    {
+      "seats": 8,
+      "level": "normal",
+      "n": 2,
+      "total_game_us": 11427664.0,
+      "games_per_minute": 10.500833766201037
+    }
+  ],
+  "focal_pairs": {
+    "hard_only": 4,
+    "neither": 11,
+    "both": 6,
+    "hash_only": 5
+  },
+  "independent_seed_blocks": 4,
+  "batch_games": 64,
+  "failures": 0,
+  "object_delta": 0,
+  "cold_objects": 1568,
+  "primed_objects": 1597,
+  "cold_resources": 87,
+  "primed_resources": 92,
+  "decision_share_of_total_game": 0.03141921590631768,
+  "formal_terminal_summary_comparison": [
+    {
+      "seats": 5,
+      "seed": 600100,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600101,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600102,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600103,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600100,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600101,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600102,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600103,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600100,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600101,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600102,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 5,
+      "seed": 600103,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900100,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900101,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900102,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900103,
+      "difficulty": "easy",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900100,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900101,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900102,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900103,
+      "difficulty": "normal",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900100,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900101,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900102,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    },
+    {
+      "seats": 8,
+      "seed": 900103,
+      "difficulty": "hard",
+      "reference_count": 1,
+      "match": true
+    }
+  ],
+  "independent_game_artifacts": [
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600100_record.json",
+      "bytes": 535659,
+      "sha256": "0f18a096ccf8c6a9bfe71e81ae6346e397368accc5df040d6975b86bcc87b90c"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600100_save.json",
+      "bytes": 92828,
+      "sha256": "c473930bfe88cb49f47ebef56fa92fee1bf2583c3b25ee4b96df8f5dcb44a59d"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600101_record.json",
+      "bytes": 437023,
+      "sha256": "2cddc626649675c992003708c9fe79fb7551abb7ab4d736fa9d68f6e02c9c6e4"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600101_save.json",
+      "bytes": 93809,
+      "sha256": "8c4a2a889a3d827d047f99298aa9fc1be31b2b02f6904c3933a0be627c4e09ad"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600102_record.json",
+      "bytes": 616446,
+      "sha256": "60a6c8153196758ec644e493641269b50f0e55788e01e6d11ae01fbb9c040ef9"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600102_save.json",
+      "bytes": 90343,
+      "sha256": "e58ff734204378ec1068b22de924e10426ff4c4f9a217e6bc33c20bc6b7f4195"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600103_record.json",
+      "bytes": 188067,
+      "sha256": "859741458eeb7b6ab42c323c6651d7bc79f683a5e7d708a9d048ce6ab97b6f15"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600103_save.json",
+      "bytes": 93645,
+      "sha256": "55000d44cf91c2a807bce651f46f55a0b4e83727d6774a6fa4168355c9eae26b"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600100_record.json",
+      "bytes": 8774885,
+      "sha256": "88197c89133bd8ab52fc029b1532b541291186ddffcd54ea625807e65002d0e6"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600100_save.json",
+      "bytes": 94047,
+      "sha256": "fb4601675ee08db087e2d5498861c014f0f0ad58e6a36a55478872ff20cbd88a"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600101_record.json",
+      "bytes": 1577609,
+      "sha256": "9c2f084d339483d2839c77882a414a98fcec85ebe794243b6d879877b0cd2008"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600101_save.json",
+      "bytes": 93896,
+      "sha256": "a47ff3e5ce4632f3849545a1e5d3f6d79cc03347e9e1916c14bd264e9c510ca3"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600102_record.json",
+      "bytes": 2854673,
+      "sha256": "a05da4894090e037dc54d00dacf4faf2349b1a80c563b894b549455c6db7223d"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600102_save.json",
+      "bytes": 92359,
+      "sha256": "c7011641061f168d0d32c3e9a20106a3c82df101ee4b6086ab02df59806c5f4e"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600103_record.json",
+      "bytes": 1771244,
+      "sha256": "0e43c539373228ca00531e0f7e58bfd04214051ecfe5e2e615b042085da0b251"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600103_save.json",
+      "bytes": 94432,
+      "sha256": "63aa42fdf773df63e230f8557f6baa019e2390d478268e75bfd75ab994dc9e85"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600100_record.json",
+      "bytes": 1229783,
+      "sha256": "93ab8c41147573dd2cd8f406cb06216b81b095a6ecad8d1e99e7bfe465b86cb5"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600100_save.json",
+      "bytes": 94057,
+      "sha256": "6572599f8f5cca451cb557adca657365438481eb5197ae5aa3285ed0dcb81b25"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600101_record.json",
+      "bytes": 841368,
+      "sha256": "4b938e823228419309caafa912ba92fa6dd60504f7f83a34251570350ca71208"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600101_save.json",
+      "bytes": 93906,
+      "sha256": "f028af03da3dd80bc91f753673601721fcdef394af616d6c9b74774583f0f8f4"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600102_record.json",
+      "bytes": 924066,
+      "sha256": "2dd4368d4b8c74b9adb395cd48dcbd65962bfa47aa82bb0f392dcf34b2a5a952"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600102_save.json",
+      "bytes": 92369,
+      "sha256": "e324c4c85635c7f1c02532c1813771e83888abc220dcdd76ab817307d8211545"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600103_record.json",
+      "bytes": 1052522,
+      "sha256": "00fe044c2e3bfaa1ccabd144e6fb2e1aba22af98aa835ab1cf3493ca7f127bca"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600103_save.json",
+      "bytes": 94442,
+      "sha256": "f50bccc9462aa497ec77b47c392d010b188346448ce20efd6a73355cf36a73bc"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900100_record.json",
+      "bytes": 1045631,
+      "sha256": "99cd137705442a0638ca5e820cefce1a1bf6686403f2804c0c2ac1d8013ed5c5"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900100_save.json",
+      "bytes": 100613,
+      "sha256": "db7c4ea7e5e8ce9fe8604dcc8024ea01379264d66f8ecfe69781982b9eb91ffc"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900101_record.json",
+      "bytes": 1141621,
+      "sha256": "701a40d6fbf6c85a9cd72defe0eb425d28cad22e6248ddcf3efd88e19782a113"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900101_save.json",
+      "bytes": 106739,
+      "sha256": "749fc9165d4b68102020759cf98cb99f74d91a65ecbba6e2bb35d82a7f21808c"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900102_record.json",
+      "bytes": 829001,
+      "sha256": "c94383389d7a8da691f8beecdedbcda9277364d769da7f9edd403c6fd6c223ae"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900102_save.json",
+      "bytes": 102511,
+      "sha256": "3fcb5ea6aa04a0961f23ecdace21afd3d676e44afb374116f773925fb8647963"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900103_record.json",
+      "bytes": 1003749,
+      "sha256": "42c661d000c11726b706ca5e09cd59d256cef8e16eafddfc6c223df0a30a8958"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900103_save.json",
+      "bytes": 99725,
+      "sha256": "5e8756d8c7f567690672f49be4d49b5a0bf50373b436f299fd1da413e04b1c8b"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900100_record.json",
+      "bytes": 576731,
+      "sha256": "9dfd5aadfcd51b47551f3bcece1c14901b965e3d14ece0d0bbacbe9f25c78d6b"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900100_save.json",
+      "bytes": 106687,
+      "sha256": "e4d96506812218530d2b6efb215e53ab39ba0b6c8001990c46819ad1d6ffcfd8"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900101_record.json",
+      "bytes": 1020389,
+      "sha256": "d1293e7ffed7e18b316264001d5a4a3bc69a12074fca9246d0689a1319a6b53b"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900101_save.json",
+      "bytes": 106782,
+      "sha256": "c62ead595031ee96a36f699ad330680fe94ee4b4eccc66c2feb8771a52e26ab0"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900102_record.json",
+      "bytes": 903197,
+      "sha256": "83647019325bc10baae4b49ddcb3d7e2b31ac3da100117b38a7c19d2d3675a7d"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900102_save.json",
+      "bytes": 102511,
+      "sha256": "7dd5c58da852867d319df2f66e294e72b5a1d17ce19711d2bd736c6244ffa76a"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900103_record.json",
+      "bytes": 2181245,
+      "sha256": "c1c7e830c2610a38171c1a6e9c812e5ae2fa4ea90dc8a2b47da04ed3255d1330"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900103_save.json",
+      "bytes": 101450,
+      "sha256": "cdd94138a806d6bf1a1e4cc15141d15c7c0d0cc528cb6510cee968fa597e26b7"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900100_record.json",
+      "bytes": 579288,
+      "sha256": "cdecc5b1cd4dc70aeb9fea7a18d10a86ba8c7c53b2fd180031f43ab6f27a9713"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900100_save.json",
+      "bytes": 106703,
+      "sha256": "275b00f453279a5d6ff51ed8cbf574b8ad6eb7346a43ed866dacce23f84ea2cd"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900101_record.json",
+      "bytes": 2127140,
+      "sha256": "d9d5d11b1399a8eefb9d755a913bbe10a3cf78f0634c68e1d662569ca91a416d"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900101_save.json",
+      "bytes": 106798,
+      "sha256": "4ab8d1c080f059cbeffb4bdf895756b96cf946321c4467c9c4e9ea6ea9a08ff7"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900102_record.json",
+      "bytes": 766485,
+      "sha256": "4a846ab5c43d8a9e06656d82e1a7bf3326881ecc6b5ff27d14428cfc64247745"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900102_save.json",
+      "bytes": 102527,
+      "sha256": "9d01f23e5db557f8c984b66ee8966fbbae17f417e19c23725607206d4630018a"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900103_record.json",
+      "bytes": 1750686,
+      "sha256": "a288aeee30c65f587413da2e593fab6c20e53f4c8b92d85304f8f673b5afb4cd"
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900103_save.json",
+      "bytes": 101466,
+      "sha256": "d243b528160968563423d9e658cdb998c930fb66ea7fbf7f8a878cf52d18f266"
+    }
+  ],
+  "independent_artifact_comparison": [
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_easy_600103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_easy_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_hard_600103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_hard_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\5_normal_600103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/5_normal_600103_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_easy_900103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_easy_900103_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_hard_900103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_hard_900103_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900100_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900100_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900100_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900101_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900101_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900101_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900102_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900102_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900102_save.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900103_record.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_record.json",
+      "match": true
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\games\\8_normal_900103_save.json",
+      "reference": "DeepSeek交付/F6_证据/verified_final_games/8_normal_900103_save.json",
+      "match": true
+    }
+  ],
+  "logs": [
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f5_recheck_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": [
+        "ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.",
+        "ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/sgs_rule_kernel.",
+        "ERROR: Could not create directory: 'user://logs'.",
+        "ERROR: Failed to open log file for writing: user://logs/godot.log",
+        "ERROR: Failed to read the root certificate store."
+      ]
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f5_recheck_stdout.txt",
+      "bytes": 1648,
+      "sha256": "9db9f81edb9468a4ba2651b087d0a3bc7682dbbecb41d709aea677ee94b712ad",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": []
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_recheck_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": [
+        "ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.",
+        "ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/sgs_rule_kernel.",
+        "ERROR: Could not create directory: 'user://logs'.",
+        "ERROR: Failed to open log file for writing: user://logs/godot.log",
+        "ERROR: Failed to read the root certificate store."
+      ]
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_recheck_stdout.txt",
+      "bytes": 1735,
+      "sha256": "085a0db597fd19fe85f2251f0095074cfd9b86bac8288a642b4c9e0e5ac23805",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": []
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_tests_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": [
+        "ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.",
+        "ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/sgs_rule_kernel.",
+        "ERROR: Could not create directory: 'user://logs'.",
+        "ERROR: Failed to open log file for writing: user://logs/godot.log",
+        "ERROR: Failed to read the root certificate store."
+      ]
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\f6_tests_stdout.txt",
+      "bytes": 3003,
+      "sha256": "cf8907d9078406f11acb21ec569ef8fe36bf39e734770df7f3cb76a436a8b936",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": []
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\statistics_stderr.txt",
+      "bytes": 651,
+      "sha256": "aead6baafe40a478761eec5bb8384b50dfaf826480ee8f85817282de4ea13b24",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": [
+        "ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.",
+        "ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/sgs_rule_kernel.",
+        "ERROR: Could not create directory: 'user://logs'.",
+        "ERROR: Failed to open log file for writing: user://logs/godot.log",
+        "ERROR: Failed to read the root certificate store."
+      ]
+    },
+    {
+      "path": "D:\\sgs_Project\\.local\\F6\\gemini\\statistics_stdout.txt",
+      "bytes": 5444,
+      "sha256": "7de1d1c6fb2886acfd07db6fbd302520f97767138a65ff95ae936940b74953f0",
+      "script_parse_compile_errors": 0,
+      "other_error_lines": []
+    }
+  ],
+  "gemini_report": {
+    "path": "Gemini交付/三国杀游戏创新与复刻_F6架构与代码审查报告_v1.0.md",
+    "bytes": 35324,
+    "sha256": "847ebb408261b432514953c644aece49f66c6f556eda11a0735d72d4f0b28cad"
+  },
+  "verification_limits": [
+    "No new Godot execution or direct independent process-exit verification",
+    "Original manifest checked before index edit; receipt fingerprint records later expected index change",
+    "Independent statistics JSON has hardcoded 2026-10-02 date; receipt/report dated 2026-10-03; execution date not inferred from that field",
+    "Derived timing share is descriptive, not hotspot profiling; focal pairs share only four seed blocks"
+  ]
+}

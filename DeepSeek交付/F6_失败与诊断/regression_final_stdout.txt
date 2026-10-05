@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1636 object_delta=0 baseline_bytes=42473977 samples=[{ "cycle": 1, "objects": 1636.0, "memory_bytes": 42732537 }, { "cycle": 2, "objects": 1636.0, "memory_bytes": 42730225 }, { "cycle": 3, "objects": 1636.0, "memory_bytes": 42734301 }, { "cycle": 4, "objects": 1636.0, "memory_bytes": 42734477 }, { "cycle": 5, "objects": 1636.0, "memory_bytes": 42737949 }, { "cycle": 6, "objects": 1636.0, "memory_bytes": 42735665 }, { "cycle": 7, "objects": 1636.0, "memory_bytes": 42730297 }, { "cycle": 8, "objects": 1636.0, "memory_bytes": 42736973 }, { "cycle": 9, "objects": 1636.0, "memory_bytes": 42734605 }, { "cycle": 10, "objects": 1636.0, "memory_bytes": 42738257 }, { "cycle": 11, "objects": 1636.0, "memory_bytes": 42738813 }, { "cycle": 12, "objects": 1636.0, "memory_bytes": 42733373 }, { "cycle": 13, "objects": 1636.0, "memory_bytes": 42737025 }, { "cycle": 14, "objects": 1636.0, "memory_bytes": 42740749 }, { "cycle": 15, "objects": 1636.0, "memory_bytes": 42735305 }, { "cycle": 16, "objects": 1636.0, "memory_bytes": 42735901 }, { "cycle": 17, "objects": 1636.0, "memory_bytes": 42739561 }, { "cycle": 18, "objects": 1636.0, "memory_bytes": 42743609 }, { "cycle": 19, "objects": 1636.0, "memory_bytes": 42743725 }, { "cycle": 20, "objects": 1636.0, "memory_bytes": 42741605 }]
+---- F5 final fixes ----
+套件数：30，用例数：313，断言数：6389
+通过用例：312，失败用例：1，失败断言：1
+运行期错误：0
+[test_rng_shuffle / 规则源码不使用全局随机与不确定来源（DT-02 / DT-03）] 规则源码出现被禁止的随机或时间调用：res://src/ai/sessions/self_play_lab.gd 使用了 系统时钟 Time；res://src/ai/sessions/self_play_lab.gd 使用了 系统计时；res://src/ai/sessions/session_runner.gd 使用了 系统时钟 Time；res://src/ai/sessions/session_runner.gd 使用了 系统计时
+结论：存在失败

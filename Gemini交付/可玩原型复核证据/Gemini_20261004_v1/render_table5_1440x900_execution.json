@@ -1,0 +1,28 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_prototype.gd",
+    "--",
+    "5",
+    "res://.local/GeminiQA_20261004_v1/table5_gemini_1440x900.png",
+    "1440x900",
+    "3"
+  ],
+  "elapsed_seconds": 3.1911181999603286,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.",
+    "ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/三国杀 · 试玩桌.",
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

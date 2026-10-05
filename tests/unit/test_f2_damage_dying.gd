@@ -82,7 +82,7 @@ func _test_damage_source_can_be_none(ctx: RefCounted) -> void:
 	if applied.size() >= 1:
 		ctx.eq(int(applied[0].get("source_seat_id", 0)), -1, "伤害来源应记录为无来源")
 		ctx.eq(int(applied[0].get("attribute", -1)), CardEnums.DamageAttribute.THUNDER,
-			"伤害属性应照实记录（属性传导属 F3）")
+			"伤害属性应照实记录（F3 的属性传导是独立机制，本断言只覆盖属性字段本身）")
 	var hand_before: int = session.zones.hand_count(1)
 	# 无来源不产生奖惩：让席位 3 直接阵亡也不应触发摸牌。
 	session.store.player(3).health = 1

@@ -22,16 +22,18 @@ enum Phase {
 ## 阶段中文标签，索引与 Phase 一一对应。
 const PHASE_LABELS := ["准备阶段", "判定阶段", "摸牌阶段", "出牌阶段", "弃牌阶段", "结束阶段"]
 
-## 玩家动作种类。F2 只实现基本牌的主动使用与被动打出。
+## 玩家动作种类。
 enum ActionKind {
 	USE_CARD,     ## 使用牌（主动发起、选目标；A 2.6）
 	PLAY_CARD,    ## 打出牌（被动响应、不选目标；A 2.6）
 	PASS,         ## 放弃（结束出牌阶段 / 放弃响应）
+	RECAST,       ## 重铸（弃置此牌并摸一张牌，不产生任何效果结算；A 2.11 / 3.3）
+	VISION_SLASH, ## 视为杀（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1 视为技）
 }
 
 ## 统一询问的请求种类（B v1.0 第 5 章「请求种类」）。
 ## F2 实现 CHOOSE_ACTION / CHOOSE_CARDS / CHOOSE_TARGETS / CHOOSE_OPTION；
-## CONFIRM_SKILL 与 JUDGMENT_CHOICE 属 F3 机制，本批只保留枚举值不生成请求。
+## F3 增加 CONFIRM_SKILL（技能确认）与 JUDGMENT_CHOICE（判定：改判 / 宝物自由选择花色与点数）。
 enum ChoiceKind {
 	CHOOSE_ACTION,     ## 选择要执行的动作
 	CHOOSE_CARDS,      ## 选择若干张牌
@@ -47,7 +49,7 @@ const CHOICE_KIND_TOKENS := [
 	"CONFIRM_SKILL", "JUDGMENT_CHOICE",
 ]
 
-## 结算帧类型（B v1.0 第 4 章 ResolutionFrame 的「帧类型」；F2 实际会压栈的帧）。
+## 结算帧类型（B v1.0 第 4 章 ResolutionFrame 的「帧类型」；F3 实际会压栈的帧）。
 enum FrameKind {
 	TURN,        ## 回合帧：推进六阶段
 	PHASE,       ## 阶段帧：执行单个阶段的默认动作
@@ -57,15 +59,81 @@ enum FrameKind {
 	DYING,       ## 濒死救援帧：A 2.9 的询问游标
 	DEATH,       ## 死亡结算帧：A 2.9 的六步
 	DISCARD,     ## 弃牌帧：弃牌阶段与死亡弃牌
+	TRICK,       ## 锦囊逐目标结算帧（F3；B 14.1）
+	NULLIFY,     ## 无懈可击询问帧（F3；一层作用域一个窗口）
+	JUDGMENT,    ## 判定帧（F3；A 2.10 / 3.6.6）
+	PIN_DIAN,    ## 拼点帧（F3；A 2.11 / 3.6.7 / B 14.6）
+	EFFECT_CHOICE, ## 效果选择帧（F4-A；B v1.3.2 16.8 DEF-04：独立类型，不再借用 PHASE）
+	CHAIN_CONDUCTION, ## 铁索传导批次帧（F4-A／P-009；B v1.3.3 15.3：固定基数与单目标推进）
 }
 
 ## 帧类型 Token。
 const FRAME_KIND_TOKENS := [
 	"TURN", "PHASE", "CARD_USE", "SLASH", "DAMAGE", "DYING", "DEATH", "DISCARD",
+	"TRICK", "NULLIFY", "JUDGMENT", "PIN_DIAN", "EFFECT_CHOICE", "CHAIN_CONDUCTION",
 ]
 
+## 帧类型 Token → FrameKind 枚举值（由 FRAME_KIND_TOKENS 的既定顺序派生，不重复维护）。
+## F4-A（B v1.3.2 16.8 DEF-04）：持久化只保存稳定字符串 frame_type，
+## 恢复时按本表白名单校验；未知类型一律拒绝，不按请求 token 猜测帧类型。
+const FRAME_KINDS_BY_TOKEN := {
+	"TURN": 0, "PHASE": 1, "CARD_USE": 2, "SLASH": 3, "DAMAGE": 4, "DYING": 5,
+	"DEATH": 6, "DISCARD": 7, "TRICK": 8, "NULLIFY": 9, "JUDGMENT": 10,
+	"PIN_DIAN": 11, "EFFECT_CHOICE": 12, "CHAIN_CONDUCTION": 13,
+	# PLAY 是「出牌阶段帧」的持久化别名：日志仍以 PHASE 记录，但快照重建必须区分，
+	# 因此 token→枚举 仍映射到 PHASE（1）。
+	"PLAY": 1,
+	# F4-B: stable persisted types for existing execution classes; existing enum values stay fixed.
+	"EFFECT": 2, "MULTI_EFFECT": 2, "DELAYED_TRICK": 8, "VISION": 2, "RECAST": 1,
+}
+
+## 帧持久化 schema 版本（B v1.3.2 16.8：持久化同时保存 frame_type 稳定字符串与
+## frame_schema_version；未知类型／schema 组合一律拒绝加载）。
+const FRAME_SCHEMA_VERSION := 1
+
+## 帧类型 → schema 标识。未登记的帧类型不得进入快照。
+const FRAME_SCHEMAS := {
+	"TURN": "TURN.v1",
+	"PHASE": "PHASE.v1",
+	"CARD_USE": "CARD_USE.v1",
+	"SLASH": "SLASH.v1",
+	"DAMAGE": "DAMAGE.v1",
+	"DYING": "DYING.v1",
+	"DEATH": "DEATH.v1",
+	"DISCARD": "DISCARD.v1",
+	"TRICK": "TRICK.v1",
+	"NULLIFY": "NULLIFY.v1",
+	"JUDGMENT": "JUDGMENT.v1",
+	"PIN_DIAN": "PIN_DIAN.v1",
+	"EFFECT_CHOICE": "EFFECT_CHOICE.v1",
+	"CHAIN_CONDUCTION": "CHAIN_CONDUCTION.v1",
+	"EFFECT": "EFFECT.v1",
+	"MULTI_EFFECT": "MULTI_EFFECT.v1",
+	"DELAYED_TRICK": "DELAYED_TRICK.v1",
+	"VISION": "VISION.v1",
+	"RECAST": "RECAST.v1",
+	"PLAY": "PLAY.v1",
+}
+
+
+## 某帧类型的持久化 schema 标识；未登记的类型返回空串（调用方必须据此拒绝加载）。
+static func frame_schema_of(frame_type: String) -> String:
+	return String(FRAME_SCHEMAS.get(frame_type, ""))
+
+
+## 帧类型 Token 是否已登记（持久化恢复前的类型白名单校验）。
+static func is_known_frame_type(frame_type: String) -> bool:
+	return FRAME_KINDS_BY_TOKEN.has(frame_type)
+
+
+## 帧类型 Token → FrameKind 枚举值；未知返回 -1。
+static func frame_kind_from_token(frame_type: String) -> int:
+	if not FRAME_KINDS_BY_TOKEN.has(frame_type):
+		return -1
+	return int(FRAME_KINDS_BY_TOKEN[frame_type])
+
 ## 动作种类 Token。
-const ACTION_KIND_TOKENS := ["USE_CARD", "PLAY_CARD", "PASS"]
+const ACTION_KIND_TOKENS := ["USE_CARD", "PLAY_CARD", "PASS", "RECAST", "VISION_SLASH"]
 
 ## 规则上下文的原因标记（供日志定位，不参与判定）。
 enum Reason {
@@ -84,15 +152,41 @@ const REASON_TOKENS := [
 	"DEATH_DISCARD", "DISCARD_PHASE", "REBEL_REWARD", "LORD_PUNISH",
 ]
 
-## 玩家存活状态标记（A v1.6 2.4 状态标记列；F2 只建立必要标记）。
-## 翻面、横置、酒等属 F3 机制，本批不创建对应字段，避免留下没有实际用途的占位。
+## 玩家存活状态标记（A v1.6 2.4 状态标记列）。
+## F3 增量（A v1.8 2.4「状态标记：翻面、横置（铁索）、酒、额外回合等」）：
+##   FLIPPED —— 翻面（A 2.11：轮到该角色回合开始时翻回正面并跳过该回合）
+##   CHAINED —— 横置 / 铁索连环（A 2.11：属性伤害结算完毕后传导给其他横置角色并各自重置）
+##   JIU_*   —— 酒的两条独立通道（A v1.8 3.2 / B 14.2）：
+##              出牌增伤每回合每角色限 1 次；濒死自救不限次数且不占增伤额度。
 enum StateFlag {
-	DYING,      ## 濒死中（体力值不大于 0）
-	DEAD,       ## 已阵亡
+	DYING,          ## 濒死中（体力值不大于 0）
+	DEAD,           ## 已阵亡
+	FLIPPED,        ## 翻面（跳过下一个回合）
+	CHAINED,        ## 横置（铁索连环）
+	JIU_BOOST_USED, ## 本回合已使用增伤酒（每回合每角色 1 次）
+	JIU_BOOST_READY,## 增伤标记已生效，等待下一张杀消耗
 }
 
 ## 状态标记 Token。
-const STATE_FLAG_TOKENS := ["DYING", "DEAD"]
+const STATE_FLAG_TOKENS := [
+	"DYING", "DEAD", "FLIPPED", "CHAINED", "JIU_BOOST_USED", "JIU_BOOST_READY",
+]
+
+## 酒的效果模式（A v1.8 3.2 / B 14.2：由规则上下文限定，二者不得串用）。
+enum JiuMode {
+	NOT_APPLICABLE,  ## 非酒上下文
+	DAMAGE_BOOST,    ## 出牌阶段的增伤模式：设置下一张杀的伤害标记，不回复体力
+	SELF_RESCUE,     ## 本人濒死救援模式：只回复 1 点体力，不设置增伤标记
+}
+
+## 酒模式 Token。
+const JIU_MODE_TOKENS := ["NOT_APPLICABLE", "DAMAGE_BOOST", "SELF_RESCUE"]
+
+## 阶段跳过标记的 Token 表（A v1.6 2.5：阶段可以被技能跳过；跳过时不产生该阶段的时机）。
+## 由乐不思蜀（跳过出牌阶段）、兵粮寸断（跳过摸牌阶段）与翻面（跳过整个回合）产生。
+const PHASE_SKIP_FLAG_TOKENS := [
+	"SKIP_PREPARE", "SKIP_JUDGMENT", "SKIP_DRAW", "SKIP_PLAY", "SKIP_DISCARD", "SKIP_FINISH",
+]
 
 ## 身份牌明置状态（A v1.6 2.2 第 2 条：主公身份自始明置，其余阵亡时翻开）。
 enum IdentityReveal {
@@ -148,3 +242,18 @@ static func state_flag_token(flag: int) -> String:
 	if flag < 0 or flag >= STATE_FLAG_TOKENS.size():
 		return "UNKNOWN"
 	return STATE_FLAG_TOKENS[flag]
+
+
+## 某个阶段的「跳过」标记 Token（A v1.6 2.5：阶段可以被跳过；跳过时不产生该阶段时机）。
+## phase 取 Phase 枚举；越界返回空串。
+static func phase_skip_flag_token(phase: int) -> StringName:
+	if phase < 0 or phase >= PHASE_SKIP_FLAG_TOKENS.size():
+		return &""
+	return StringName(PHASE_SKIP_FLAG_TOKENS[phase])
+
+
+## 酒模式的 Token（A v1.8 3.2 / B 14.2）。
+static func jiu_mode_token(mode: int) -> String:
+	if mode < 0 or mode >= JIU_MODE_TOKENS.size():
+		return "UNKNOWN"
+	return JIU_MODE_TOKENS[mode]

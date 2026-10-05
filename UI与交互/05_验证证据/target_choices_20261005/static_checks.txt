@@ -1,0 +1,5 @@
+Final checks, 2026-10-05
+lint_gdscript_structure.py: FILES=190 LINES=42995 PROBLEMS=0
+check_gdscript_api.py: FILES=190 PRELOADS=620 PROBLEMS=0
+git diff --check (changed target-selection files): exit 0; existing CRLF normalization warnings only.
+Source and document SHA256 manifest: UI与交互/03_GPT实施/UI-01_目标选择修复工程与文书指纹_2026-10-05.json (14 files).

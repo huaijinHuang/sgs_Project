@@ -1,0 +1,53 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/render_ui_soft_fix.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/soft_checks_v1"
+  ],
+  "elapsed_seconds": 6.978718200000003,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "hand5_six_min.png",
+    "hand5_twelve_left_min.png",
+    "hand5_twelve_right_min.png",
+    "hand8_six_min.png",
+    "hand8_twelve_left_min.png",
+    "hand8_twelve_right_min.png",
+    "log5_latest_min.png",
+    "log5_middle_min.png",
+    "log5_start_min.png",
+    "log8_latest_min.png",
+    "log8_middle_min.png",
+    "log8_start_min.png",
+    "table5_1100x800_three.png",
+    "table5_1100x900_three.png",
+    "table5_1200x800_three.png",
+    "table5_1440x800_three.png",
+    "table5_1440x900_three.png",
+    "table5_centered_1100x800.png",
+    "table5_centered_1440x900.png",
+    "table5_min_empty.png",
+    "table5_min_one.png",
+    "table8_1100x800_three.png",
+    "table8_1100x900_three.png",
+    "table8_1200x800_three.png",
+    "table8_1440x800_three.png",
+    "table8_1440x900_three.png",
+    "table8_min_empty.png",
+    "table8_min_one.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Could not create directory: 'user://logs'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Failed to read the root certificate store."
+  ]
+}

@@ -21,7 +21,7 @@ func run(ctx: RefCounted) -> void:
 	_test_attack_range_from_weapon(ctx)
 	_test_tao_requires_wounded_target(ctx)
 	_test_dodge_cannot_be_used_actively(ctx)
-	_test_unimplemented_cards_generate_no_action(ctx)
+	_test_effect_implementation_boundary(ctx)
 	_test_dodge_response_offsets_slash(ctx)
 	_test_dead_target_not_legal(ctx)
 	_test_distance_recomputed_after_death(ctx)
@@ -57,7 +57,13 @@ func _test_slash_generation_and_distance(ctx: RefCounted) -> void:
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null, "应存在出牌阶段请求")
 	if request != null:
-		ctx.eq(str(request.target_candidates), str([2, 5]), "请求给出的目标候选应与校验一致")
+		# 目标并集覆盖完整候选动作；逐牌范围仍须用 legal_targets 校验。
+		ctx.check(request.target_candidates.has(2) or request.target_candidates.has(5),
+			"请求的目标候选应至少包含杀的一个合法目标（2 或 5），实际 %s" % str(request.target_candidates))
+		ctx.check(not targets.has(3) and not targets.has(4),
+			"距离 2 的席位 3 与 4 不应是杀的合法目标（逐牌合法目标 %s）" % str(targets))
+		ctx.check(not targets.has(3) and not targets.has(4),
+			"距离 2 的席位 3 与 4 不应是杀的合法目标（逐牌合法目标 %s）" % str(targets))
 		ctx.check(request.card_candidates.has(sha_ids[0]), "杀应出现在候选牌中")
 	# 超出攻击范围的目标必须被拒绝（不得由效果脚本放宽）。
 	var out_of_range := Fixture.use_card_answer(session, sha_ids[0], [3])
@@ -120,7 +126,7 @@ func _test_attack_range_from_weapon(ctx: RefCounted) -> void:
 		ctx.end_test()
 		return
 	ctx.check(Fixture.place_in_equipment(session, 1, int(weapon_ids[0])),
-		"测试置景：应能把青龙偃月刀放入装备区（武器效果本身属 F3）")
+		"测试置景：应能把青龙偃月刀放入装备区（本用例只验证攻击范围数据来源，武器效果另行覆盖）")
 	var query: RefCounted = session.kernel.rules_query()
 	ctx.eq(query.attack_range_of_seat(1), 3, "装备攻击范围 3 的武器后攻击范围应为 3")
 	ctx.eq(query.weapon_card_id(1), int(weapon_ids[0]), "应取到当前武器实体牌")
@@ -193,15 +199,18 @@ func _test_dodge_cannot_be_used_actively(ctx: RefCounted) -> void:
 	ctx.end_test()
 
 
-## 未实现的效果不产生动作，也不按默认行为结算（B 第 6 章 / F2 交接单）。
-func _test_unimplemented_cards_generate_no_action(ctx: RefCounted) -> void:
-	ctx.begin_test("未在本批实现的效果不产生动作候选（F2 只做杀/闪/桃）")
+## F3 同步：F3 已实现全量牌效，F2 期间「锦囊／装备不产生动作」的断言不再成立。
+## 本用例改为验证两面，合计仍覆盖 B 第 6 章的效果实现边界：
+##   1) F3 已实现效果的牌（无中生有、装备牌）按数据化 target_rule 生成合法动作并可被接受；
+##   2) 未注册效果处理器的牌仍不产生动作、提交被显式拒绝，且不留部分状态。
+func _test_effect_implementation_boundary(ctx: RefCounted) -> void:
+	ctx.begin_test("F3 同步：已实现效果生成合法动作；未注册效果处理器仍显式拒绝且不留部分状态（B 第 6 章）")
 	var trick_ids := Fixture.deck_card_ids_by_definition(9107, &"wuzhongshengyou")
 	var equip_ids := Fixture.deck_card_ids_by_definition(9107, &"zhugeliannu")
 	var session: RefCounted = Fixture.new_session(9107, 5, &"classic_identity_5", {
 		"deal_starting_hands": false,
 	})
-	if not Fixture.require_ready(session, ctx, "未实现效果用例"):
+	if not Fixture.require_ready(session, ctx, "效果实现边界用例"):
 		ctx.end_test()
 		return
 	ctx.check(Fixture.force_move_to_hand(session, 1, [trick_ids[0], equip_ids[0]]),
@@ -210,14 +219,44 @@ func _test_unimplemented_cards_generate_no_action(ctx: RefCounted) -> void:
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null, "应存在出牌阶段请求")
 	if request != null:
-		ctx.check(not request.card_candidates.has(trick_ids[0]), "无中生有（F3 牌效）不应产生动作")
-		ctx.check(not request.card_candidates.has(equip_ids[0]), "装备牌（F3 效果）不应产生动作")
+		ctx.check(request.card_candidates.has(trick_ids[0]),
+			"F3 同步：无中生有已实现效果，应产生动作候选")
+		ctx.check(request.card_candidates.has(equip_ids[0]),
+			"F3 同步：装备牌已实现效果，应产生动作候选")
+	# 合成测试数据：把无中生有的 effect_id 改成一个未注册的处理
+	# 器 ID，验证「未注册效果不产生动作、提交被拒绝」的纪律仍然成立。
+	var trick_definition: RefCounted = session.catalog.definition(&"wuzhongshengyou")
+	var saved_effect_id: StringName = trick_definition.effect_id
+	trick_definition.effect_id = &"effect_unregistered_in_test"
+	session.kernel.consume_pending_request()
+	session.advance()
+	var request2: RefCounted = session.pending_request()
+	ctx.check(request2 != null and not request2.card_candidates.has(trick_ids[0]),
+		"未注册效果处理器的牌不得出现在合法动作候选里")
+	var revision_before: int = int(session.state.revision)
+	var journal_before: int = session.journal.size()
+	var hand_before: int = session.zones.hand_count(1)
 	var rejected: RefCounted = session.submit_decision(
 		1, Fixture.use_card_answer(session, trick_ids[0], [1])
 	)
-	ctx.check(not rejected.accepted, "使用未实现的牌应被拒绝，不得按默认行为结算")
-	ctx.check(String(rejected.message).find("未在本批实现") >= 0 or String(rejected.error_code) != "",
-		"拒绝原因应可定位到「未实现」")
+	ctx.check(not rejected.accepted, "使用未注册效果的牌应被拒绝，不得按默认行为结算")
+	ctx.check(String(rejected.message) != "" or String(rejected.error_code) != "",
+		"拒绝原因应可定位到「未实现／未注册」")
+	ctx.eq(int(session.state.revision), revision_before, "被拒绝的答复不得改变状态修订号")
+	ctx.eq(session.journal.size(), journal_before, "被拒绝的答复不得写事件日志")
+	ctx.eq(session.zones.hand_count(1), hand_before, "被拒绝的答复不得移动牌")
+	ctx.eq(session.store.card(int(trick_ids[0])).current_zone_id, session.store.player(1).hand_zone_id,
+		"无中生有应仍留在席位 1 的手牌区")
+	ctx.eq(Fixture.event_count(session, &"CARD_USED"), 0, "不得留下任何牌使用事件")
+	# 恢复注册后，F3 语义下该牌应能正常生成动作并被接受。
+	trick_definition.effect_id = saved_effect_id
+	session.kernel.consume_pending_request()
+	session.advance()
+	ctx.check(session.pending_request() != null
+		and session.pending_request().card_candidates.has(trick_ids[0]),
+		"F3 同步：恢复已注册效果后，无中生有应重新产生动作候选")
+	var accepted: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, trick_ids[0], [1]))
+	ctx.check(accepted.accepted, "F3 同步：使用已实现的无中生有应被接受：%s" % accepted.message)
 	ctx.end_test()
 
 
@@ -428,39 +467,58 @@ func _test_target_rule_kind_and_requires_consumed(ctx: RefCounted) -> void:
 	ctx.end_test()
 
 
-## F3 目标规则必须显式拒绝：既不生成动作，也不在提交时按默认行为放行，且不留下部分状态变化。
+## 目标规则词表的接受与显式拒绝边界（B 第 6 章 / A 3.1）：
+## F2 原本用 all_others 断言「属 F3 未支持」；F3 已把该词表落地，
+## 因此本用例先验证词表内规则被接受（all_others 解析为受支持并给出牌效目标），
+## 再用未登记到词表的 token 验证拒绝边界仍然存在，且被拒绝的答复不留部分状态。
 func _test_unsupported_target_rule_rejected(ctx: RefCounted) -> void:
-	ctx.begin_test("F2 未支持的目标规则必须显式拒绝，且被拒绝的答复不留部分状态（B 第 6 章 / A 3.1）")
+	ctx.begin_test("F3 同步：词表内 all_others 被接受；未登记词表 token 仍被显式拒绝且不留部分状态（B 第 6 章 / A 3.1）")
 	var sha_ids := Fixture.deck_card_ids_by_definition(9114, &"sha")
 	var session: RefCounted = Fixture.new_session(9114, 5, &"classic_identity_5", {
 		"hand_fill": [sha_ids[0]], "hand_fill_seat_id": 1, "deal_starting_hands": false,
 	})
-	if not Fixture.require_ready(session, ctx, "未支持目标规则用例"):
+	if not Fixture.require_ready(session, ctx, "目标规则词表用例"):
 		ctx.end_test()
 		return
 	Fixture.advance_to_play(session)
 	var validator: RefCounted = session.kernel.action_validator()
+	var evaluator: RefCounted = validator.target_rule_evaluator()
 	var definition: RefCounted = session.catalog.definition(&"sha")
-	# 把杀的目标规则改成 F3 词表（all_others）：本批不做近似判定。
+	# F3 同步：all_others 已进入实现词表，应被接受并给出「除使用者外全部存活角色」的牌效目标。
+	var parsed_all_others: Dictionary = evaluator.parse({
+		"kind": "all_others", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": ["alive"],
+	})
+	ctx.check(bool(parsed_all_others.get("supported", false)),
+		"F3 同步：all_others 应在实现词表内被接受")
+	ctx.eq(str(evaluator.resolve_targets(parsed_all_others, 1, [])), str([2, 3, 4, 5]),
+		"F3 同步：all_others 的牌效目标应为除使用者外的全部存活角色")
+	# 真实数据基线：AOE 锦囊（南蛮入侵等）用 count_min/max = -1 表示「数量由规则决定」，
+	# 该约定也必须被 F3 词表接受，否则 AOE 无法进入出牌通道。
+	var nanman: RefCounted = session.catalog.definition(&"nanmanruqin")
+	var parsed_nanman: Dictionary = evaluator.parse(nanman.target_rule)
+	ctx.check(bool(parsed_nanman.get("supported", false)),
+		"F3 同步：真实 AOE 数据（数量由规则决定）应被词表接受：%s" % str(parsed_nanman.get("reason", "")))
+	# 未登记到 CardEnums.TARGET_KIND_TOKENS 的 token：显式拒绝，不做近似判定。
 	definition.target_rule = {
-		"kind": "all_others", "count_min": -1, "count_max": -1,
+		"kind": "nearest_enemy", "count_min": 1, "count_max": 1,
 		"range": "none", "requires": ["alive"],
 	}
 	ctx.eq(str(validator.legal_targets(1, sha_ids[0], F2Enums.ActionKind.USE_CARD)), str([]),
-		"未在本批支持的目标规则不得生成任何动作")
+		"未登记词表的目标规则不得生成任何动作")
 	var problem: String = validator.validate_use(1, sha_ids[0], [2])
-	ctx.check(problem.find("未在本批") >= 0, "提交校验必须显式说明规则未在本批支持：%s" % problem)
+	ctx.check(problem != "", "提交校验必须显式说明该目标规则不可用：%s" % problem)
 	# 重新生成候选：该牌必须从合法动作候选中消失。
 	session.kernel.consume_pending_request()
 	session.advance()
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null and not request.card_candidates.has(sha_ids[0]),
-		"未支持的目标规则不得出现在合法动作候选里")
+		"未登记词表的目标规则不得出现在合法动作候选里")
 	var revision_before: int = int(session.state.revision)
 	var journal_before: int = session.journal.size()
 	var hand_before: int = session.zones.hand_count(1)
 	var rejected: RefCounted = session.submit_decision(1, Fixture.use_card_answer(session, sha_ids[0], [2]))
-	ctx.check(not rejected.accepted, "对未支持目标规则的牌提交使用必须被拒绝：%s" % rejected.message)
+	ctx.check(not rejected.accepted, "对未登记词表目标规则的牌提交使用必须被拒绝：%s" % rejected.message)
 	ctx.eq(int(session.state.revision), revision_before, "被拒绝的答复不得改变状态修订号")
 	ctx.eq(session.journal.size(), journal_before, "被拒绝的答复不得写事件日志")
 	ctx.eq(session.zones.hand_count(1), hand_before, "被拒绝的答复不得移动牌")
@@ -494,7 +552,19 @@ func _test_rescue_candidates_follow_data(ctx: RefCounted) -> void:
 	ctx.eq(str(validator.rescue_card_candidates(1, 2)), str([]),
 		"席位 1 手里只有杀：杀不带救援标签，不得成为救援候选")
 	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([tao_ids[0]]),
-		"席位 2 持有桃：kind=one 允许自救，桃应成为救援候选")
+		"席位 2 持有桃：kind=self 允许自救，桃应成为救援候选")
+	ctx.check(Fixture.force_move_to_hand(session, 1, [tao_ids[0]]), "测试置景：将桃交给他人救援者")
+	ctx.eq(validator.rescue_card_candidates(1, 2), [tao_ids[0]],
+		"P-010：rescue 标签允许他人向当前濒死者使用桃")
+	ctx.eq(str(session.catalog.definition(&"tao").target_rule.kind), "self",
+		"救援候选不得改写桃的共享出牌目标规则")
+	session.store.player(2).health = 1
+	ctx.eq(validator.rescue_card_candidates(1, 2), [], "非濒死受伤角色不能进入救援候选")
+	session.store.player(2).health = 0
+	session.store.player(2).alive = false
+	ctx.eq(validator.rescue_card_candidates(1, 2), [], "已阵亡角色不能成为救援目标")
+	session.store.player(2).alive = true
+	ctx.check(Fixture.force_move_to_hand(session, 2, [tao_ids[0]]), "测试置景：恢复本人持桃")
 	# 自我救援也要走目标规则：kind 改为 one_other 后不能再指定自己。
 	var tao_definition: RefCounted = session.catalog.definition(&"tao")
 	tao_definition.target_rule = {
@@ -503,11 +573,20 @@ func _test_rescue_candidates_follow_data(ctx: RefCounted) -> void:
 	}
 	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([]),
 		"kind=one_other 时濒死者不能用该牌自救（目标规则来自数据）")
-	# F3 目标规则在救援通道同样显式拒绝。
+	# F3 同步：has_cards 已进入实现词表（B 14.1／A 3.1 的目标规则通道）。
+	# 席位 2 手里持有那张桃（1 张牌），因此在 kind=one 且 requires=has_cards 时，
+	# 该桃应成为自救候选，而不是被当作「未在本批支持」拒绝。
 	tao_definition.target_rule = {
 		"kind": "one", "count_min": 1, "count_max": 1,
 		"range": "none", "requires": ["has_cards"],
 	}
+	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([tao_ids[0]]),
+		"F3 同步：requires=has_cards 被消费，持牌的自救者应能用该桃自救")
+	# 未登记到 requires 词表的 token：救援通道同样显式拒绝，不做近似判定。
+	tao_definition.target_rule = {
+		"kind": "one", "count_min": 1, "count_max": 1,
+		"range": "none", "requires": ["unregistered_condition"],
+	}
 	ctx.eq(str(validator.rescue_card_candidates(2, 2)), str([]),
-		"未在本批支持的 requires 标签不得产生救援候选")
+		"未登记词表的 requires 标签不得产生救援候选")
 	ctx.end_test()

@@ -1,0 +1,229 @@
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:38)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:38)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:38)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:38)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)
+SCRIPT ERROR: Invalid call to function 'get' in base 'Array'. Expected 1 argument(s).
+   at: _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] _action_score (res://src/ai/controllers/difficulty_ai_controller.gd:174)
+       [1] <anonymous lambda> (res://src/ai/controllers/difficulty_ai_controller.gd:39)
+       [2] choose (res://src/ai/controllers/difficulty_ai_controller.gd:37)
+       [3] tick (res://src/ai/sessions/session_runner.gd:71)
+       [4] run (res://src/ai/sessions/self_play_lab.gd:23)
+       [5] _initialize (res://tools/headless/probe_f6.gd:11)

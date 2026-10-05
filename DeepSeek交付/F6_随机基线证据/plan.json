@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-03 America/New_York",
+  "schema": "f6-random-experiment-plan-1",
+  "frozen_before_outcomes": true,
+  "content": "F5 test-only no-skill heroes / original160 / ordinary opening",
+  "baseline": "uniform-visible:1",
+  "focal": "difficulty-visible:2 hard",
+  "record_schema": "f6-random-record-1",
+  "delay_ms": 0,
+  "pilot": {"5": [670000, 670001], "8": [970000, 970001]},
+  "validation": {"5": [671000, 671001, 671002, 671003, 671004, 671005, 671006, 671007], "8": [971000, 971001, 971002, 971003, 971004, 971005, 971006, 971007]},
+  "pilot_games": 52,
+  "validation_games": 208,
+  "focal_seats": "all seats, both hard and uniform; remaining seats uniform",
+  "max_ticks_per_game": 10000,
+  "failures": "retain every failure and timeout; no seed substitution or filtering",
+  "primary": "seed-block equally weighted mean of four identity-stratified hard-minus-uniform focal win-rate differences",
+  "analysis": {"bootstrap_repetitions": 20000, "bootstrap_seed": 20261003, "ci": 0.95, "sign_test": "one-sided exact binomial on positive vs negative seed blocks; report zero blocks separately", "multiplicity": "Holm for the two seat counts", "support_rule": "positive mean, bootstrap lower limit > 0, Holm sign-test p < 0.05 for both sizes; otherwise advantage not demonstrated", "acceptance": "small batch evidence only; no automatic S3/STAT-F6-001 acceptance"},
+  "frequency_seeds": [11000, 11001, 11002, 11003, 11004, 11005, 11006, 11007, 11008, 11009, 11010, 11011, 11012, 11013, 11014, 11015, 11016, 11017, 11018, 11019, 11020, 11021, 11022, 11023, 11024, 11025, 11026, 11027, 11028, 11029, 11030, 11031],
+  "frequency_samples_per_seed": 128
+}

@@ -1,0 +1,271 @@
+{
+  "source": ".local/F6/statistics_final/results.json",
+  "table": [
+    {
+      "seats": 5,
+      "difficulty": "easy",
+      "games": 2,
+      "games_per_minute": 25.467438924306315,
+      "decision_max_ms": 0.676,
+      "setup_max_ms": 13.138,
+      "session_static_peak_delta_MB": 14.687664,
+      "tick_max_ms": 3.382
+    },
+    {
+      "seats": 5,
+      "difficulty": "normal",
+      "games": 2,
+      "games_per_minute": 22.164450991166543,
+      "decision_max_ms": 1.367,
+      "setup_max_ms": 12.992,
+      "session_static_peak_delta_MB": 12.79272,
+      "tick_max_ms": 4.19
+    },
+    {
+      "seats": 5,
+      "difficulty": "hard",
+      "games": 2,
+      "games_per_minute": 19.199207456716188,
+      "decision_max_ms": 1.362,
+      "setup_max_ms": 15.137,
+      "session_static_peak_delta_MB": 17.449596,
+      "tick_max_ms": 4.238
+    },
+    {
+      "seats": 8,
+      "difficulty": "easy",
+      "games": 2,
+      "games_per_minute": 15.883989692879089,
+      "decision_max_ms": 1.887,
+      "setup_max_ms": 13.736,
+      "session_static_peak_delta_MB": 22.376476,
+      "tick_max_ms": 4.465
+    },
+    {
+      "seats": 8,
+      "difficulty": "normal",
+      "games": 2,
+      "games_per_minute": 10.478806352182552,
+      "decision_max_ms": 1.664,
+      "setup_max_ms": 13.152,
+      "session_static_peak_delta_MB": 28.316496,
+      "tick_max_ms": 5.174
+    },
+    {
+      "seats": 8,
+      "difficulty": "hard",
+      "games": 2,
+      "games_per_minute": 6.1365163170735935,
+      "decision_max_ms": 1.949,
+      "setup_max_ms": 16.035,
+      "session_static_peak_delta_MB": 41.8667,
+      "tick_max_ms": 5.819
+    }
+  ],
+  "timing_shares": {
+    "choose_percent_of_total_game": 3.1488356729723774,
+    "tick_percent_of_total_game": 23.686575374273936
+  },
+  "focal_identity_strata": [
+    {
+      "seats": 5,
+      "identity": "lord",
+      "policy": "hard",
+      "games": 2,
+      "wins": 1
+    },
+    {
+      "seats": 5,
+      "identity": "lord",
+      "policy": "hash",
+      "games": 2,
+      "wins": 2
+    },
+    {
+      "seats": 5,
+      "identity": "loyalist",
+      "policy": "hard",
+      "games": 2,
+      "wins": 1
+    },
+    {
+      "seats": 5,
+      "identity": "loyalist",
+      "policy": "hash",
+      "games": 2,
+      "wins": 2
+    },
+    {
+      "seats": 5,
+      "identity": "rebel",
+      "policy": "hard",
+      "games": 4,
+      "wins": 3
+    },
+    {
+      "seats": 5,
+      "identity": "rebel",
+      "policy": "hash",
+      "games": 4,
+      "wins": 0
+    },
+    {
+      "seats": 5,
+      "identity": "spy",
+      "policy": "hard",
+      "games": 2,
+      "wins": 0
+    },
+    {
+      "seats": 5,
+      "identity": "spy",
+      "policy": "hash",
+      "games": 2,
+      "wins": 0
+    },
+    {
+      "seats": 8,
+      "identity": "lord",
+      "policy": "hard",
+      "games": 2,
+      "wins": 0
+    },
+    {
+      "seats": 8,
+      "identity": "lord",
+      "policy": "hash",
+      "games": 2,
+      "wins": 1
+    },
+    {
+      "seats": 8,
+      "identity": "loyalist",
+      "policy": "hard",
+      "games": 4,
+      "wins": 2
+    },
+    {
+      "seats": 8,
+      "identity": "loyalist",
+      "policy": "hash",
+      "games": 4,
+      "wins": 2
+    },
+    {
+      "seats": 8,
+      "identity": "rebel",
+      "policy": "hard",
+      "games": 8,
+      "wins": 3
+    },
+    {
+      "seats": 8,
+      "identity": "rebel",
+      "policy": "hash",
+      "games": 8,
+      "wins": 4
+    },
+    {
+      "seats": 8,
+      "identity": "spy",
+      "policy": "hard",
+      "games": 2,
+      "wins": 0
+    },
+    {
+      "seats": 8,
+      "identity": "spy",
+      "policy": "hash",
+      "games": 2,
+      "wins": 0
+    }
+  ],
+  "descriptive_pair_counts": {
+    "neither": 11,
+    "both": 6,
+    "hash_only": 5,
+    "hard_only": 4
+  },
+  "independent_seed_blocks": 4,
+  "pre_spy_fix_changed_summaries": [
+    [
+      5,
+      650000,
+      -1,
+      "",
+      "normal"
+    ],
+    [
+      5,
+      650000,
+      -1,
+      "",
+      "hard"
+    ],
+    [
+      5,
+      650000,
+      1,
+      "hard",
+      "hash"
+    ],
+    [
+      5,
+      650001,
+      -1,
+      "",
+      "normal"
+    ],
+    [
+      5,
+      650001,
+      -1,
+      "",
+      "hard"
+    ],
+    [
+      5,
+      650001,
+      2,
+      "hard",
+      "hash"
+    ],
+    [
+      8,
+      950000,
+      -1,
+      "",
+      "normal"
+    ],
+    [
+      8,
+      950000,
+      -1,
+      "",
+      "hard"
+    ],
+    [
+      8,
+      950000,
+      4,
+      "hard",
+      "hash"
+    ],
+    [
+      8,
+      950001,
+      -1,
+      "",
+      "hard"
+    ],
+    [
+      8,
+      950001,
+      5,
+      "hard",
+      "hash"
+    ]
+  ],
+  "policy_tuning_note": "final run includes spy relation order corrected in policy:2 and harvest short-deck contract repair; preliminary policy:1 outcomes preserved, not frozen F6 baselines",
+  "note": "Descriptive only. Deterministic hash baseline, correlated seats, no random-AI significance pass."
+}

@@ -138,8 +138,10 @@ const ZONE_KIND_LABELS := [
 	"主牌堆", "弃牌堆", "处理区", "场外牌堆", "手牌区", "装备区", "宝物区", "判定区",
 ]
 ## 目标规则 kind 的合法取值（A v1.6 3.1「目标规则必须数据化」的声明式取值）。
+## F3 按 B v1.2 14.1 增补 one_effect：效果对象目标规则，目标为当前活动效果作用域
+## （无懈可击使用）；其目标数量按该单个有效作用域计算，不按角色席位计数。
 const TARGET_KIND_TOKENS := [
-	"none", "self", "one", "one_other", "one_or_two", "all", "all_others",
+	"none", "self", "one", "one_other", "one_or_two", "all", "all_others", "one_effect",
 ]
 ## 目标规则 range 的合法取值。
 const TARGET_RANGE_TOKENS := [

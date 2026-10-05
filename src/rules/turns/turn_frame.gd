@@ -1,16 +1,20 @@
 ## 回合帧（TurnFrame）—— 推进一名角色的六个阶段。
 ##
-## 依据：A v1.6 2.5（每名角色依次经过六个阶段：准备、判定、摸牌、出牌、弃牌、结束；
-##       阶段顺序不可颠倒；一个阶段内触发的结算全部完成后才进入下一阶段）、
+## 依据：A v1.8 2.5（每名角色依次经过六个阶段：准备、判定、摸牌、出牌、弃牌、结束；
+##       阶段顺序不可颠倒；一个阶段内触发的结算全部完成后才进入下一阶段；
+##       「阶段可以被技能跳过（如乐不思蜀跳过出牌阶段）」「若某阶段被跳过，则该阶段的开始时与
+##       结束时时机不产生」）、2.11（翻面：轮到该角色回合开始时翻回正面并跳过该回合）、
+##       2.12 T5（翻面角色跳过回合时不产生任何阶段时机）、
 ##       5.2.3 第 5 条（主公开始行动，按逆时针依次进行回合）、
-##       B v1.0 第 3 章 TurnMachine（回合与六阶段推进；读取阶段跳过、翻面、额外回合等状态）。
+##       B v1.2 第 3 章 TurnMachine（读取阶段跳过、翻面、额外回合等状态）、
+##       第 7 章（被跳过阶段的时机不产生）。
 ##
 ## 步骤：
-##   step 0：回合开始（清零回合内计数、写 TURN_STARTED）
-##   step 1：依次压入各阶段帧（本次已处理完则转入 step 2）
+##   step 0：回合开始（清零回合内计数、写 TURN_STARTED；带翻面标记时翻回正面并跳过本回合全部阶段）
+##   step 1：依次压入各阶段帧（跳过标记成立时不压帧、不产生该阶段时机；本次已处理完则转入 step 2）
 ##   step 2：回合结束，弹栈回到父帧（或由内核安排下一名存活角色）
 ##
-## 本批未实现的状态：翻面跳过回合、额外回合、阶段跳过（属 A 2.5 与 2.11 的 F3/F4 机制）。
+## 本批未实现的机制：额外回合（A 2.11，属后续批次）。
 extends RefCounted
 
 const F2Enums = preload("res://src/data/f2_enums.gd")
@@ -43,7 +47,13 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
-var host: RefCounted = null
+# F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
+var _host_ref: WeakRef = null
+var host: RefCounted:
+	get:
+		return _host_ref.get_ref() if _host_ref != null else null
+	set(value):
+		_host_ref = weakref(value) if value != null else null
 
 
 ## 初始化（由内核调用）。
@@ -83,9 +93,15 @@ func turn_seat_id() -> int:
 
 ## 执行一个步骤。
 func step() -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	var player: RefCounted = host.store.player(turn_seat_id())
 	if player == null or not player.alive:
 		# 回合角色已阵亡：跳过剩余阶段（A 2.9：阵亡角色不再参与任何结算）。
+		# F5: a non-terminal death must still hand off after this turn frame is removed.
+		# No ordinary end-phase timing is generated for the dead player.
+		if player != null and not host.finished and host.state.victory == null:
+			host.pending_next_turn_from_seat = turn_seat_id()
 		done = true
 		result_code = &"turn_skipped_dead"
 		return StepResultScript.make_ok()
@@ -109,8 +125,38 @@ func _step_begin(player: RefCounted) -> RefCounted:
 		"turn_number": int(host.state.turn.turn_number),
 		"label": String(player.label),
 	})
+	# A 2.11 / A 2.12 T5：翻面角色的回合开始时翻回正面并跳过该回合，不产生任何阶段时机。
+	# 这里在 begin_turn（回合确实开始、回合序号递增）之后处理，正常路径完全不变。
+	if _consume_flipped_marker(player):
+		target_cursor = PHASE_SEQUENCE.size()
+		step_cursor = 2
+		return StepResultScript.make_ok()
 	step_cursor = 1
 	return StepResultScript.make_ok()
+
+
+## 回合开始时的翻面结算：带 F2Enums.StateFlag.FLIPPED 标记时翻回正面并跳过本回合。
+## 返回是否因翻面跳过本回合（true 表示调用方应直接进入 step 2 回合结束）。
+## 事件：EVENT_PHASE_ACTION，action=turn_skipped / reason=flipped，带 seat_id、turn_number 与 skipped_phase=-1
+## （F3 尚无「回合被跳过」专用事件类型；若需独立事件类型由 Lead 在 event_journal.gd 增加，见回报）。
+func _consume_flipped_marker(player: RefCounted) -> bool:
+	if player == null or not player.has_flag(F2Enums.StateFlag.FLIPPED):
+		return false
+	# 翻回正面（A 2.11：「轮到该角色回合开始时，将其武将牌翻回正面并跳过该回合」）。
+	# 走内核 set_flipped(seat_id, value)：规则层唯一状态写入者的统一入口。
+	host.set_flipped(turn_seat_id(), false)
+	local["turn_skip_reason"] = "flipped"
+	result_code = &"turn_skipped_flipped"
+	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+		"seat_id": turn_seat_id(),
+		"turn_number": int(host.state.turn.turn_number),
+		"action": "turn_skipped",
+		"reason": "flipped",
+		"skipped_phase": -1,
+		"skipped_phase_label": "",
+		"note": "翻面：翻回正面并跳过本回合全部阶段，不产生任何阶段时机（A 2.11 / A 2.12 T5）",
+	})
+	return true
 
 
 ## step 1：压入当前阶段帧；全部阶段处理完后转入 step 2。
@@ -119,6 +165,23 @@ func _step_phase(player: RefCounted) -> RefCounted:
 		step_cursor = 2
 		return StepResultScript.make_ok()
 	var phase: int = PHASE_SEQUENCE[target_cursor]
+	# A 2.5：阶段可以被技能跳过（乐不思蜀跳过出牌阶段、兵粮寸断跳过摸牌阶段）。
+	# 跳过时不压入阶段帧、不产生该阶段的「开始时/结束时」时机（A 2.12 T5）。
+	# 最小改动：跳过时【不调用】host.state.turn.enter_phase——即不进入该阶段；
+	# turn_state.phase 只在真正执行的阶段被更新，因此请求令牌、观察投影与日志都不会看到被跳过的阶段。
+	if _phase_is_skip_marked(player, phase):
+		_clear_phase_skip_marker(player, phase)
+		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": turn_seat_id(),
+			"turn_number": int(host.state.turn.turn_number),
+			"action": "phase_skipped",
+			"reason": "phase_skipped",
+			"skipped_phase": phase,
+			"skipped_phase_label": F2Enums.phase_label(phase),
+			"skipped_phase_index": target_cursor,
+		})
+		target_cursor += 1
+		return StepResultScript.make_ok()
 	var frame: RefCounted = null
 	match phase:
 		F2Enums.Phase.PLAY:
@@ -148,6 +211,24 @@ func _step_phase(player: RefCounted) -> RefCounted:
 	return StepResultScript.make_ok()
 
 
+## 该阶段是否被标记为「跳过」（A 2.5：阶段可以被技能跳过；跳过时不产生该阶段时机）。
+## 标记由内核统一维护：add_skipped_phase 同时写入 player.flags 与 state.turn_skip_marks，
+## 本帧只经 host.phase_skipped(seat_id, phase) 只读查询（规则层唯一状态写入者）。
+func _phase_is_skip_marked(player: RefCounted, phase: int) -> bool:
+	if player == null:
+		return false
+	return bool(host.phase_skipped(turn_seat_id(), phase))
+
+
+## 清除某阶段的跳过标记（跳过发生后立即清除，避免影响后续回合）。
+## 走内核 clear_skipped_phase(seat_id, phase)：它同时清 player.flags 与 state.turn_skip_marks，
+## 只清角色标记会留下全局残留。
+func _clear_phase_skip_marker(player: RefCounted, phase: int) -> void:
+	if player == null:
+		return
+	host.clear_skipped_phase(turn_seat_id(), phase)
+
+
 ## step 2：回合结束。
 func _step_end(player: RefCounted) -> RefCounted:
 	# 注意：结束阶段的「阶段结束」时机由该阶段自己的 PhaseFrame 记录（每个阶段恰好一次）；
@@ -161,12 +242,19 @@ func _step_end(player: RefCounted) -> RefCounted:
 	# 避免新回合帧在旧回合帧仍是栈顶时被压入（那样新帧的父帧会指向一个即将消失的帧）。
 	host.pending_next_turn_from_seat = turn_seat_id()
 	done = true
-	result_code = &"turn_finished"
+	# 翻面跳过的回合：帧的最终 result_code 保留 turn_skipped_flipped（该值会写入 FRAME_POPPED 日志）；
+	# 正常回合仍为 turn_finished。跳过的只是阶段，回合边界本身照常记录 TURN_ENDED 并交接下一名角色。
+	if String(local.get("turn_skip_reason", "")) == "flipped":
+		result_code = &"turn_skipped_flipped"
+	else:
+		result_code = &"turn_finished"
 	return StepResultScript.make_ok()
 
 
 ## 帧不接受答复。
 func handle_decision(decision: Dictionary) -> RefCounted:
+	if host == null or host.is_closed():
+		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	return StepResultScript.make_error(&"FRAME_REJECTS_DECISION", "回合帧不接受答复")
 
 

@@ -23,6 +23,10 @@ var current_zone_id: StringName = &""
 ## 来源集合标记（ex / base）。A v1.6 附录 C.5 要求实现时标注 EX 来源；
 ## 其余牌 A 只说明「来自标准版或军争篇」，故记为 base，不改写规范。
 var source_set: StringName = &""
+## 运行期专属池标签（F4-A / B v1.3.2 15.5 DEF-02）：本实体当前所属的 transient_pool_id；
+## 0 表示不属于任何亮出池。它不是内容数据，只用于「成员属于本池、区域为 processing、
+## 标签等于 pool_id」的三重一致性校验，禁止据区域 ID 反推池成员。
+var transient_pool_id: int = 0
 ## 解析过程中发现的问题。
 var parse_errors: PackedStringArray = PackedStringArray()
 
@@ -88,4 +92,5 @@ func to_dict() -> Dictionary:
 		"rank": rank,
 		"current_zone_id": String(current_zone_id),
 		"source_set": String(source_set),
+		"transient_pool_id": transient_pool_id,
 	}

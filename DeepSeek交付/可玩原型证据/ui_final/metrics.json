@@ -1,0 +1,12 @@
+{
+	"human_answers": 537,
+	"note": "Headless actual Control signal integration; not a human subjective latency measurement",
+	"refresh_max_us": 39150,
+	"refresh_p95_us": 28352,
+	"refresh_samples": 2748,
+	"request_kinds": [
+		"CHOOSE_ACTION",
+		"CHOOSE_CARDS",
+		"CHOOSE_OPTION"
+	]
+}

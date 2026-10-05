@@ -1,0 +1,3199 @@
+{
+  "date": "2026-10-04",
+  "executor": "GPT/Codex",
+  "manifest": "UI与交互/03_GPT实施/UI-01_定向修复工程与交付指纹_2026-10-04.json",
+  "manifest_sha256": "e6ff8677d341f4b8eb0ea089d4e9ea30f1ef5e56c57ed8b30b65ad3d7131229a",
+  "summary": {
+    "sources": {
+      "total": 209,
+      "missing": 0,
+      "mismatched": 0
+    },
+    "references": {
+      "total": 5,
+      "missing": 0,
+      "mismatched": 0
+    },
+    "deliverables": {
+      "total": 232,
+      "missing": 0,
+      "mismatched": 0
+    }
+  },
+  "entries": {
+    "sources": [
+      {
+        "path": "data/cards/basic_deck_160.json",
+        "bytes": 17894,
+        "sha256": "e0de0f089a87ec6b98bfdce210ac569feb08042e0336324238e453788b51f05b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "data/cards/card_definitions.json",
+        "bytes": 19196,
+        "sha256": "0673d2b74528a3d587ec8a7c6291488716b62e8ffd974f75705c0bad62ebc9a4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "data/heroes/ui_test_pool.json",
+        "bytes": 1442,
+        "sha256": "a601ef7d6d8b8e33150d4891329d71b085edcf8b75ac0c1914c839ba8a41d031",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "data/text/card_text_zh.json",
+        "bytes": 1872,
+        "sha256": "d011bf0f0d7a55e2056d108430a414a634b9852c0d51e6729239d96b3a97cc7c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "data/text/prototype_text_zh.json",
+        "bytes": 7790,
+        "sha256": "c0a7c771ed38813383db3468bf5089773e6651a2202cb6b4d066a679401dea35",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "data/text/ui_text_zh.json",
+        "bytes": 1498,
+        "sha256": "c37f6c24f67c1a90240dffc398bba18f1669c0a7beb31238c8895d9f9d4d9904",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "project.godot",
+        "bytes": 1097,
+        "sha256": "198ba9453a6ca7bb05efe536e983bdba64cfbc90d53dcb1fbc88a20ed5d3dae5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "scenes/game_ui.tscn",
+        "bytes": 290,
+        "sha256": "4665fcc85b72c88d197771affb4c59368642f2845347abaadf9116e4abba2be8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "scenes/prototype_table.tscn",
+        "bytes": 313,
+        "sha256": "e607cff7774a9248b5be85afcd772a6d8cfd589ae03c900759a88dde15fee375",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/baseline_ai_controller.gd",
+        "bytes": 3243,
+        "sha256": "56ef0f2a0e734da16b09fa4149ec99b907854d550936b2a488619d250d70d311",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/compact_replay_controller.gd",
+        "bytes": 3178,
+        "sha256": "f9bcfbbc325e84311f292d0aef5713e9a55028b921e4a6d7376c6f1bb671c5b3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/difficulty_ai_controller.gd",
+        "bytes": 13957,
+        "sha256": "ce8ac451810fbbd10c57385372e071ea5d47fee15a735ab216857da72b297fdc",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/random_replay_controller.gd",
+        "bytes": 5854,
+        "sha256": "fff185371de4e577d0a323bd79ded7a8a1b02372482c71217387b53591379191",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/replay_controller.gd",
+        "bytes": 3835,
+        "sha256": "f5688eaaf9c8f7b04bdf201fcd1457cd413ccd528eb13d084d572dbaee3f65a0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/scripted_controller.gd",
+        "bytes": 790,
+        "sha256": "992c1e6fd25b882747de5d964dc12fb4e21eccbe436754d0bd4eda238c2b2668",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/controllers/uniform_ai_controller.gd",
+        "bytes": 5081,
+        "sha256": "f0578a6b64383bef305b520d31b34f34d0a563c3fa70680d4bfd1c6c75202eb8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/sessions/controller_registry.gd",
+        "bytes": 1818,
+        "sha256": "9d5b17c7e44be66c09ca1c0e0b805aa666e837f0bd40f9e9b419999f8262188e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/sessions/headless_regression.gd",
+        "bytes": 2926,
+        "sha256": "22450b7de2a591713159fbf1d0c4b399149c1bfe19a1ffeaf79039da3e55872b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/sessions/self_play_lab.gd",
+        "bytes": 4371,
+        "sha256": "ab43010e0087a072e6838f9fa95e4bf0096c924df365e5310b2cc0fd68f51603",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/ai/sessions/session_runner.gd",
+        "bytes": 11390,
+        "sha256": "b1b96af0feedea4f7737ed841a01bb27ecd75e8e860590cfe912607b9258a586",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/card_definition.gd",
+        "bytes": 5753,
+        "sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/card_enums.gd",
+        "bytes": 7204,
+        "sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/card_instance.gd",
+        "bytes": 3788,
+        "sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/content_catalog.gd",
+        "bytes": 5161,
+        "sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/content_loader.gd",
+        "bytes": 6142,
+        "sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/content_validator.gd",
+        "bytes": 27237,
+        "sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/f2_enums.gd",
+        "bytes": 10949,
+        "sha256": "f6da1bb8bc2bdb65615e7eaca26a158035896ea1c2333d3efb4d42715f8ae815",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/mode_config.gd",
+        "bytes": 7493,
+        "sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/mode_repository.gd",
+        "bytes": 5185,
+        "sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/data/validation_report.gd",
+        "bytes": 3414,
+        "sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/controllers/decision_codec.gd",
+        "bytes": 593,
+        "sha256": "6f90e52ee9d739bd2c7caf1377176d58340258a2d711e6a60c65daee748ddf78",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/controllers/player_controller.gd",
+        "bytes": 817,
+        "sha256": "635e24cf24ba68f449e1ee36e0ec2b4e831e808902b3822e812095c1b58c567b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/controllers/selection_model.gd",
+        "bytes": 1036,
+        "sha256": "574cc4d801bc3f200d1b3b246fa4a77ab6b9ee3a88bb20e48217750e78340747",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/prototype/prototype_session.gd",
+        "bytes": 5559,
+        "sha256": "8bb4b7bbf02910e95ac3123f10738cb80e2e11dc2f2bde31ec0aa45c0dd53604",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/prototype/prototype_table.gd",
+        "bytes": 28642,
+        "sha256": "ec8b465cfd3110e6a2bdfd79df5159c65e8bd2d7ffa30dde3a5ce06e6728ccd2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/prototype/prototype_words.gd",
+        "bytes": 664,
+        "sha256": "fa1e002195294686bdd0f12846bf0c382f5b6c87589e772ee67cdb8e6391c187",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/game_ui.gd",
+        "bytes": 32781,
+        "sha256": "b2c7ea5461883cf9f336f4e7fb65a300047f5280fdff0f76fe95a7bcf9c5b540",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/hero_pool.gd",
+        "bytes": 938,
+        "sha256": "4ce16637b76a1f34f678a28ed34f437e4f51fb7e409dd23a3c3abaf51848e6f8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/public_tracker.gd",
+        "bytes": 1901,
+        "sha256": "a8e5e7aa6317c39e67133592a02139feb2320bdd0ddd48c7e8bf11858bc9d347",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/ui_backdrop.gd",
+        "bytes": 995,
+        "sha256": "739fad8fe12fc9f5f975c872f82f599ef36c82f3ee8d516de0e97a5e30ae66f6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/ui_session.gd",
+        "bytes": 3721,
+        "sha256": "d89ba3b7ba1247b901373d651c253499ebd21bdf842b340ee9286984d15a3360",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/presentation/ui/ui_words.gd",
+        "bytes": 246,
+        "sha256": "45588a52279a86fbaf32cd434dc37dc1bb4176d850fef6aad3640bd63ed854e8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/actions/action_validator.gd",
+        "bytes": 30084,
+        "sha256": "05a630b01c6170888763186712f345b95fb91c185937e2dfdaf4b6fed9a216e6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/actions/target_rule_evaluator.gd",
+        "bytes": 16870,
+        "sha256": "15f8fa9cfd06af41afa1c321b4c9c0ac8cbdfc7c3ebd0e07577056b4dc9e2653",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/effect_handler.gd",
+        "bytes": 5943,
+        "sha256": "0d8edf50d298c8bf402cfbd01f885604c9de085a13bc7a8c755d1857332eec92",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/effect_registry.gd",
+        "bytes": 10202,
+        "sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/handlers/basic_cards.gd",
+        "bytes": 5649,
+        "sha256": "343441b9ca7cfb19e655385e985732c42d876271510b4dcc60b31403c00312a7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/handlers/delayed_tricks.gd",
+        "bytes": 10089,
+        "sha256": "d7d596765d2cac5ca833fb7e5815c3f3e5fedd337be05563143a43ea4ed67bb3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/handlers/equipment.gd",
+        "bytes": 2380,
+        "sha256": "3660550c0a14a7aef7a83931da9f980614557c479f214ac66b5e4df94014acec",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/handlers/instant_tricks.gd",
+        "bytes": 25334,
+        "sha256": "cc50302fb9fe976300e71340faa9c1ff8ac206fe7d7433d63b9a426985bfe4d3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/handlers/treasure.gd",
+        "bytes": 2035,
+        "sha256": "274c3485a6c179f726cf2f9e8a3709c324d5c43e57b3d961d786fd55d2ea5f37",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/effects/pick_one_support.gd",
+        "bytes": 5369,
+        "sha256": "664137c3f945e7ca72c53c8a8256cc6c342ba470751f5d164b7da8d39c18dc6a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/observation/event_projector.gd",
+        "bytes": 3224,
+        "sha256": "415e4e7f9707ed3440127487cbb67018fbbfe7f82cf6a910d611556a10f644dc",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/observation/observation_builder.gd",
+        "bytes": 4809,
+        "sha256": "75c5b4ccaa658ce94f55fd56f4efb3e54c114f8871f6ff568341c4af50606372",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/queries/rules_query.gd",
+        "bytes": 8085,
+        "sha256": "5351b860248860680502dfb5dc151ab2bbfc33a1b3d0626cd019bc758b69fb8c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/randomness/rng_service.gd",
+        "bytes": 3660,
+        "sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/canonical_codec.gd",
+        "bytes": 2683,
+        "sha256": "bd14f877ae5a9f58cf2392115042b88bcbe918d9a03d31d36b2c2bb65dce2209",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/compact_record_writer.gd",
+        "bytes": 1234,
+        "sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/event_journal.gd",
+        "bytes": 4513,
+        "sha256": "82fbcf29e6b071be807102e349cc65c239a1959764aff2347a9af8a9afb25b0b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/full_session_snapshot.gd",
+        "bytes": 13424,
+        "sha256": "acffe8ba36b1e3293659cd7b3703ca8a077a2949ccf26884d2c7397376628592",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/random_record_writer.gd",
+        "bytes": 952,
+        "sha256": "baf2aefed6bc62b986253d7ec78f8b2151a82d49f93928c8babbdea0a9b0188c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/record_writer.gd",
+        "bytes": 1441,
+        "sha256": "25b366088b254714d9983391fd979ca99ab567df77ff48632815ee2d66777ee1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/runtime_graph_codec.gd",
+        "bytes": 8473,
+        "sha256": "61f74a0dfb4ea56ac6eb7f579e52f848b96d94f5be89db8f76d49c6badc9a4dd",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/records/snapshot_codec.gd",
+        "bytes": 1816,
+        "sha256": "3863194b2f6f50f264920f1734ef4249ca1716155577482211d60d523f7697d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/advance_result.gd",
+        "bytes": 2646,
+        "sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/card_use_frame.gd",
+        "bytes": 23046,
+        "sha256": "b173ea23bfd95a3b458e3dcf01fb7e0aa1855e414e524d060f78b7de4116e09b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/chain_conduction_frame.gd",
+        "bytes": 26965,
+        "sha256": "71a497e75e292c9a628e8d856748c7f7886751891c6ed65dca2b261baa911c28",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/choice_request.gd",
+        "bytes": 6030,
+        "sha256": "f3b439197d5602b8c056a738a11932befc0563461a54656f59a61870cadccfaf",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/damage_frame.gd",
+        "bytes": 34106,
+        "sha256": "ef7c6e5eea5b1fd091d09d5e1918592285d85bc29d314d514b36345bcce2c2b9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/death_frame.gd",
+        "bytes": 8585,
+        "sha256": "7e5832112c9d2407a851b67475045529207a550de761b8982d489dadabaec129",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/decision_result.gd",
+        "bytes": 3260,
+        "sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/delayed_trick_frame.gd",
+        "bytes": 7389,
+        "sha256": "b891ceba5b3218b2700988c44f2cbc64b97b4a8f82da4c07786ea85d865acb3c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/dying_frame.gd",
+        "bytes": 16568,
+        "sha256": "254b35714d6ff41094d928fdb0b305963a63818c73c4cbc82b4c5cf300914588",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/effect_choice_frame.gd",
+        "bytes": 5656,
+        "sha256": "613c1c2d859b048a73da9ea67ab513374c3c65f70e6e5322b8aae80b44c2e543",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/effect_frame.gd",
+        "bytes": 4239,
+        "sha256": "8c170b76dc6448c8b85c17679bbe16d5301afc1639ed9cbb4703d429aef051fc",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/effect_scope.gd",
+        "bytes": 4940,
+        "sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/frame_codec_registry.gd",
+        "bytes": 11075,
+        "sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/judgment_frame.gd",
+        "bytes": 16929,
+        "sha256": "06615d1efe82897a0df08e9abe1122c32bafe57f1628e58718c78bf93a220180",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/multi_effect_frame.gd",
+        "bytes": 8285,
+        "sha256": "ded0c5c44b80b16a28370eda8121504fe0010406e0951d5bffabf38797183ee1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/nullify_frame.gd",
+        "bytes": 17390,
+        "sha256": "70f768437d649335da4f0166f0d222b0dd0ef160fdcdad2a576aa2c7474adf1a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/pin_dian_frame.gd",
+        "bytes": 18311,
+        "sha256": "d4e32410d6e72f559cb3f5529039db5a4ba30f7800598569aa28532bd9e3a746",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/recast_frame.gd",
+        "bytes": 5016,
+        "sha256": "445a5f3488c3cf9d8ebe3f3978cff6433fccf380cd4587b3583be07eaaac2bc3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/resolution_frame.gd",
+        "bytes": 6445,
+        "sha256": "08079071f95b4d89d7634317ff96a0d63b908d2bca54560b4320ee7ee656a12d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/settlement_stack.gd",
+        "bytes": 2984,
+        "sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/slash_frame.gd",
+        "bytes": 35161,
+        "sha256": "61c6c01a1a83d16df2a1d717f4d4297422ede86d293078d22034c060c579b792",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/step_result.gd",
+        "bytes": 1758,
+        "sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/trick_frame.gd",
+        "bytes": 30251,
+        "sha256": "9cd6b791c442902a3726da61eee05723a5a48d06118e8999809b5476ba9d5b58",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/settlement/vision_frame.gd",
+        "bytes": 8503,
+        "sha256": "bbca8143278ad64a005104abe702d0df33193c6319b6baec4b98009ed027a17b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/skills/skill_definition.gd",
+        "bytes": 7260,
+        "sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/skills/skill_registry.gd",
+        "bytes": 11716,
+        "sha256": "e4ce805b3fefd6a1797755e110b9c6e0267cbf4683ac409f39d1da60794bdd30",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/game_session.gd",
+        "bytes": 19589,
+        "sha256": "26595bc034fe1306c77f8dee885495a923813ca062fda7a1ec7292b0e11ae079",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/game_state.gd",
+        "bytes": 7413,
+        "sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/player_state.gd",
+        "bytes": 4572,
+        "sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/session_bootstrap_result.gd",
+        "bytes": 1598,
+        "sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/session_factory.gd",
+        "bytes": 10586,
+        "sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/session_kernel.gd",
+        "bytes": 110864,
+        "sha256": "a08cdd4a44ca2c73e8878216c536a6c15af858d1834eee870059ccb132705b5c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/session_snapshot.gd",
+        "bytes": 46261,
+        "sha256": "7f6898adeb3a878fb05e8022cbad8eb179b45fbc65baa714b8c9c0931635194f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/state_store.gd",
+        "bytes": 10338,
+        "sha256": "f08c71b34055d9a8c88b70c91679bb37a50bdb3afbfca0a37491060dc4bc1e76",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/transient_pool.gd",
+        "bytes": 4370,
+        "sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/state/turn_state.gd",
+        "bytes": 1706,
+        "sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/turns/discard_frame.gd",
+        "bytes": 8298,
+        "sha256": "039b938e3ad9f34f716145cc067f17d92fd35e78f672bbc30e2282a0dea4a803",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/turns/phase_frame.gd",
+        "bytes": 8855,
+        "sha256": "aae20a0793e9f0c567687de150ecefc5c71a22de2239db5e87b7d72e9ce49cb9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/turns/play_frame.gd",
+        "bytes": 11270,
+        "sha256": "488b4abe1d7c3d219b9e72c0d9454e76502c40b690b525990aea9506bfbe41c7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/turns/turn_frame.gd",
+        "bytes": 12213,
+        "sha256": "b1fae0358eeb3e72a91d45ec0fb0fc2826b903c824f6ad6358ee1d3443cc9f19",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/victory/classic_identity_victory.gd",
+        "bytes": 8270,
+        "sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/victory/victory_result.gd",
+        "bytes": 1719,
+        "sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/draw_result.gd",
+        "bytes": 1120,
+        "sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_ids.gd",
+        "bytes": 1805,
+        "sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_move_plan.gd",
+        "bytes": 2022,
+        "sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_move_request.gd",
+        "bytes": 3190,
+        "sha256": "b350be312cdbeada02de429c25d604f863f70a1e2a172927a818d5ad6487d86d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_move_result.gd",
+        "bytes": 2455,
+        "sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_service.gd",
+        "bytes": 29575,
+        "sha256": "fc51e34e5479abba4bb42380e3b246cad6f6a30c432dcf94445b8db072e84452",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/rules/zones/zone_state.gd",
+        "bytes": 3069,
+        "sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "src/version_declaration.gd",
+        "bytes": 2219,
+        "sha256": "746f619e00b0fbe8d3228e537cc499ae7ae24b6cc503be85ecce988860f291eb",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/deck_expectation_from_a.json",
+        "bytes": 6282,
+        "sha256": "6b86e6617a4c048cbe6553442d066851fc3d16f2c9d4cdba643760486f26328f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f1_fixture.gd",
+        "bytes": 3465,
+        "sha256": "09ea15cfe8bb5ebb7eb8b83a5cfb4deb9d8aa6760a99500b517d5d896264f1d5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f2_fixture.gd",
+        "bytes": 12688,
+        "sha256": "5b1b204debe4f0843b96e9653dc09881cf33e1066852a1ca0588c0c2a424e91d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f3_fixture.gd",
+        "bytes": 42724,
+        "sha256": "ed55d7bf6370926e57fd7a1fba8b5c8e9a5ba4976f8d8e7044f4a942d5d327fe",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f4a_chain_scheduler_stage.gd",
+        "bytes": 14317,
+        "sha256": "af9e25a3d2ff84e4a226b816c479d10541101da4926fe0a3f252f787bcd0661a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f4a_chain_stage.gd",
+        "bytes": 6357,
+        "sha256": "20d05a947d5801965d91761b820019c1505f844b442133da6165441007b3a708",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f4a_fixture.gd",
+        "bytes": 7341,
+        "sha256": "690e4a8ebaa0fcbce0f54a3ddf4a3a1a439708870e4d98f14fc74010cb517068",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f5_fixture.gd",
+        "bytes": 1006,
+        "sha256": "367958e5fc4c7737f48a30e9cc1313a9e11ac7193eb6dded1f4e24ff1ccfc157",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f5_terminal_baselines.json",
+        "bytes": 75378,
+        "sha256": "74d879f4094d3c277d4da20c682c01e22babdd9ed5d2922e5c4a1fddbe4faefe",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f6_fixture.gd",
+        "bytes": 815,
+        "sha256": "a2ac71fc4e37fae81e73701387577d5ce66079729b02c77e1ff8aaea39db26e3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f6_legacy_canonical_codec.gd",
+        "bytes": 2467,
+        "sha256": "d96c4e20f69e2b4a33c92805c8c00d855b2d2281c27be0295acdb9d1d917389d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/f6_random_fixture.gd",
+        "bytes": 902,
+        "sha256": "5a01bff058ec26f84b52c16275e5c9c7ff499c30c617f41152d5f404bd9239f1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/fixtures/treasure_test_cards.json",
+        "bytes": 3317,
+        "sha256": "c2d542cb90464563eb0c76903bfa3f0f08cef508113e3a6166cc46438e87dc5f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/framework/test_context.gd",
+        "bytes": 8123,
+        "sha256": "e1b9e3f74f6a20752e23223e9ed8644d8ec4cabe39a5ca8e89f8efac097dfc8d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_card_model.gd",
+        "bytes": 7620,
+        "sha256": "223dbaa5db503de9277acb15675a28ef9d50efd04ce7f78a4c63e725780a99b2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_content_validator.gd",
+        "bytes": 11748,
+        "sha256": "886f2e19d6ceb166583cba742e1e324510fa449c146b5076ac58ad88c1aec8c3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_deck_flow.gd",
+        "bytes": 10280,
+        "sha256": "eea67f5a692257d009e08989763bd28f0f0d5d19fa6c76185a52382ad4033ecf",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_determinism.gd",
+        "bytes": 4839,
+        "sha256": "8c77ddcb6bee510d3a2edb3a955d3e4344fb41bb426eb776f8f867f61c65e577",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f2_actions.gd",
+        "bytes": 34326,
+        "sha256": "d62595462bdf8a6cd15ca8ada01538394372602dd26cdc3d5a4872744ee904be",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f2_damage_dying.gd",
+        "bytes": 14750,
+        "sha256": "397d465aea9b40b1d441e7cae6aee700103734408e25b42bab479d9e259b83ac",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f2_death_victory.gd",
+        "bytes": 17261,
+        "sha256": "c261d3ed0c594cc276b445990aa20e705a8f5e06f2094b12936bb4c797dd982a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f2_resolution.gd",
+        "bytes": 34918,
+        "sha256": "79f923aca6c7b4f584ed02952aff2b7ffab3d5bfa4ee1d1de79991ef934ac323",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f2_turn_flow.gd",
+        "bytes": 17381,
+        "sha256": "043a88e328d686ecfb9ce3a892a004e37d33265af6981fa0dd0d6fd5fba646bd",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f3_basic_cards.gd",
+        "bytes": 24306,
+        "sha256": "9f1127343d671c3cfae9bdda779fd281b7300f90a0bd8828aa9a9a3d5bd2ecd3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f3_equipment.gd",
+        "bytes": 54847,
+        "sha256": "7930bcb54999deef74f84e8ed3c1c1bf041526e022d1729c6b8fc6470fad6f7e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f3_resolution.gd",
+        "bytes": 42109,
+        "sha256": "be59c875a6e3c3868c5b1e1a0739adda490dd4fe636a4b52c59b3d13b1baae9a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f3_treasure_judgment_pindian.gd",
+        "bytes": 31971,
+        "sha256": "f9520a575ff88533359adcedd07ed35267d7dee8d31a7dd98018649808a2add4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f3_tricks.gd",
+        "bytes": 49614,
+        "sha256": "f682939eb2281592f8f27fd359f9b506c650c326dd22cc89a9c3f2634b9095c3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_chain_conduction.gd",
+        "bytes": 125289,
+        "sha256": "19bdf34cf4b4649fe3e1b20280313618c7eede77c6a32a9513d21cc1427cac61",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_dual_sword.gd",
+        "bytes": 13201,
+        "sha256": "118d3482edaca4e448e227e57b1f3f7bbd6f890a4e0d3a221d018bebd5e7d3a7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_frame_codec.gd",
+        "bytes": 9067,
+        "sha256": "c21fe964f5a5dfd7526458373506fef4969f72f9c881c638eeae29ac6fc1caa9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_halberd_targets.gd",
+        "bytes": 27219,
+        "sha256": "b75e491dde3da02bcd1d113e57286b859fbeb18387546b91ff00fb5ed5a98610",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_harvest_pool.gd",
+        "bytes": 24704,
+        "sha256": "ba6097b1c62c84a2b075414665307b2ad10cb1756d9c0e83a24e9f0e752bbf4a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_input_protocol.gd",
+        "bytes": 13068,
+        "sha256": "73736709ac599233e2a3e57c398fc55ab374f8216b35c0c3537e85fcebbe4cd7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4a_judgment_no_result.gd",
+        "bytes": 12226,
+        "sha256": "296e55096eff2be5cf78009667a7c80c5574b06bab00f6eb94770bc6adf702db",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4b_control_records.gd",
+        "bytes": 13938,
+        "sha256": "d8658908d20a75eca3607db628b5c7bfe0aa4475a55c73f7f8e11cb609abdf16",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f4b_snapshot.gd",
+        "bytes": 15097,
+        "sha256": "840fda4deee04822ca5cc79282b5a1956d975dd65e5c807353a596e296f90cad",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f5_full_games.gd",
+        "bytes": 9434,
+        "sha256": "f8d46f74d3807c1a852fa53bfc9e8a3669c8a70112c955a4945dddb93b1154c6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f5_integration_fixes.gd",
+        "bytes": 5912,
+        "sha256": "75125a32dde0b5eac40fdd84789c433349fd39371f5ab82aec66e35979e4d7e8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f6_ai.gd",
+        "bytes": 14257,
+        "sha256": "ef7b8321c0ceede64a78ef24347396fbeb9e3bdabb89258da3629cf235777435",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f6_full_games.gd",
+        "bytes": 4527,
+        "sha256": "78b21831a5d6e77dcf0f5454d2e42edfd1574720527d38d92a6d648caa04f241",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f6_harvest_short_deck.gd",
+        "bytes": 5270,
+        "sha256": "db9347f5ebfb35d92c031d14f58ec735002a624685ef171f001041483a6fcee1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f6_serialization_optimization.gd",
+        "bytes": 3282,
+        "sha256": "365fa2bcd797535f791e0a99aa0668f1b6bf35c1cea4ee199e1ad46277f3bc48",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_f6_uniform_ai.gd",
+        "bytes": 11928,
+        "sha256": "4f1d71be7d9b665baca8b858fd549c104ac936e7119e0453e2773105d6c196e9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_invariants.gd",
+        "bytes": 5928,
+        "sha256": "a3d256082bec6d0770e56865e07acabb2d41d5fde5d2a3ef1123c7a82d68c4ce",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_rng_shuffle.gd",
+        "bytes": 8873,
+        "sha256": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_session_lifecycle.gd",
+        "bytes": 13926,
+        "sha256": "e7244721acf20924506cccff6e4813ad1c067401f1aadf46931dd9d89b8cb29d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_treasure_isolation.gd",
+        "bytes": 11881,
+        "sha256": "ccdd3a167b5a15d8fb9579ab3705f027f171cb8fe170606ffecdb37639bcc351",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_zone_move.gd",
+        "bytes": 13593,
+        "sha256": "810b6c81c5d008206b3437a3f9d8cc43fc68847443f5c2073316c030bc25f5ae",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/analyze_f6_random_experiment.py",
+        "bytes": 6963,
+        "sha256": "9bba1f09fd45a134ed6207ee3de4258ba85af069db7c146d215609e4a5cc051c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/checks/check_gdscript_api.py",
+        "bytes": 10192,
+        "sha256": "dab38be37e3579dafd6e601cd2ad4af9e02166f6bb57c22b22aef28619dcd128",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/checks/lint_gdscript_structure.py",
+        "bytes": 4672,
+        "sha256": "dad27f7ddc4ee54af82539eb1cefabf4e581abc3eae1c4f4c2812da242d67c4e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/checks/run_headless_check.ps1",
+        "bytes": 2836,
+        "sha256": "99b8737d8eb184e42e9dcc569d84c461f3c5f87123e6c3006d78ce662f00717a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/checks/verify_deck_data.py",
+        "bytes": 20792,
+        "sha256": "e8b00552ced03bea89fc3f7b904555f8775e43df0b61eb9da84e29e743e1fc91",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/freeze_ui_delivery.py",
+        "bytes": 1734,
+        "sha256": "6aa238dcbe4de7bdb5692a998707f45a5e5baa2e81a1c6f42fa17815a92017c8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/freeze_ui_fix_delivery.py",
+        "bytes": 3665,
+        "sha256": "08d90e7cbbe862e97a66b31f20e472d62df6fa1f65550896aee257e5e22e0d41",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/git_commit_f1.ps1",
+        "bytes": 2708,
+        "sha256": "453f76eb677455b5232427e42c57f7e43dfea9cac3fb1bfd425c401a9ded7f7d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/godot.cmd",
+        "bytes": 339,
+        "sha256": "20d6892959a05019522010b6d61cf6f0d0b4b06c959150a22514532c7ceec526",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/probe_f5.gd",
+        "bytes": 1550,
+        "sha256": "0403a70e283e742597917755f6ab54c2264b71ecb0861a1f830b67b760528d48",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/probe_f6.gd",
+        "bytes": 799,
+        "sha256": "d6aab1a087b17961c7c9f46267e21c22098e8d027ba33f8da6e7ac9b327db12a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/probe_f6_failure.gd",
+        "bytes": 1382,
+        "sha256": "7fa8f3e9ab83cbc365db4f1afa2a526bc98e50d0e105054450ba13f67bf64379",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/probe_f6_lifecycle.gd",
+        "bytes": 922,
+        "sha256": "40b69b322c590652ba07e2be2a50968bd52f2a4ee3eb151d721e06c4f9827d8e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/render_prototype.gd",
+        "bytes": 1503,
+        "sha256": "146eafc68aff92c70e5a3af47219366c8660d086859bea69b23a89f0bcf0ec06",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/render_ui_interaction.gd",
+        "bytes": 5432,
+        "sha256": "e6dee73eb8a435712dc789a09b289eba8f0eae939f73d7df331adcc202c3d783",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/render_ui_layout_fix.gd",
+        "bytes": 5702,
+        "sha256": "c7319c91d2a4d6c81e1f052a277b5757fad9f376df8591708ad578d9c95b9275",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_deck_check.gd",
+        "bytes": 7215,
+        "sha256": "02b61f80b6f97081c22540c582e92babbd72f330f6f1747e4d8d3db0e093d4bb",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f1_tests.gd",
+        "bytes": 3906,
+        "sha256": "b38da2f1d76e73812213578f8841b0667f7578e0bad7f598361f1f5856f1796c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f2_tests.gd",
+        "bytes": 4825,
+        "sha256": "e63e5f47f16e5481ac19560929e64a26c82f6354352bd1f96201a4dffddcc26b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f3_tests.gd",
+        "bytes": 5707,
+        "sha256": "5e278a30cd54ca775aa8b66535d65830ecbcb747ae576a7ec8ea52a47f645fea",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f4a_tests.gd",
+        "bytes": 5997,
+        "sha256": "42803d1f8d52fea9e8bcfd4c3beb5505a47c8ec5e9f37f282f37f89eb6b91237",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f4b_tests.gd",
+        "bytes": 6801,
+        "sha256": "651e17b2d2306353aa2ef97354e6b246b393194292de8664dba11cc3d4ba1a83",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f5_recheck.gd",
+        "bytes": 2352,
+        "sha256": "2c4d8298fd8a70849d58de5a153e0d4eec637fecdc6d2f1c80678a5797d111a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f5_tests.gd",
+        "bytes": 2300,
+        "sha256": "afa1b8b1e905c5e4bbca7fe07202195ea13ecc15ee57f8ffec94dca68b729925",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_harvest_tests.gd",
+        "bytes": 566,
+        "sha256": "834fa06abd742380226532c7b025cb76030ffa0b8ae625c8e47370757e9d0e23",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_optimization_profile.gd",
+        "bytes": 2044,
+        "sha256": "d6f63c9a7276c26b17a32b379a18cb3ffdb4dfe74d232fb3c6cdf195c56bd91b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_optimization_tests.gd",
+        "bytes": 1958,
+        "sha256": "e5f7ceddc8a186d939b6ac259d85714c625fe71f2c283c3c571c734845acc3d1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_random_experiment.gd",
+        "bytes": 4340,
+        "sha256": "71f3b6e1188c889d962a93bedacff1c7a15f6c56a4936350529dbc3c8b5a76b8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_random_regression.gd",
+        "bytes": 3417,
+        "sha256": "bd1456a2ad27fc56462141e546502ff0c125a6bba96d88c62f23e5375a2911c3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_random_tests.gd",
+        "bytes": 1173,
+        "sha256": "0448beb68c294edc053564c981ce0f67f8797efeb4d7cb95e35577d3dbf79055",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_random_trace_recheck.gd",
+        "bytes": 2517,
+        "sha256": "899720198b8ae4a070ce67e804100656664359e679b0add6d73796dbd7a9e137",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_recheck.gd",
+        "bytes": 3953,
+        "sha256": "c4019b33d1d5997da5693e7365ec63ea5f2101a25728aad5d02f5ab11cbf50e7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_self_play.gd",
+        "bytes": 4989,
+        "sha256": "2f12586d501d395f9894549950d515ef180437285b03ff8794a84c5fdf82eb50",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_tests.gd",
+        "bytes": 1732,
+        "sha256": "5723aa0bc85833c0638b30b3a799c5a7d12c1864b775f653773abe823d835927",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_f6_unit_tests.gd",
+        "bytes": 923,
+        "sha256": "44e96639a72fabc0b004751d7e2c9d1eb290b930e3dd08eee59a7e21dda970bd",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_prototype_tests.gd",
+        "bytes": 3962,
+        "sha256": "a654f75dae61b39d3442b91a1843dc32eabf5cdccbb069126e61a089dc93b23e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_prototype_ui_tests.gd",
+        "bytes": 6743,
+        "sha256": "5d8ff42442cca581eae9d02fdc2f240359be80ffcaa22e76c60a86b2006d773d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_ui_interaction_tests.gd",
+        "bytes": 12505,
+        "sha256": "a4ab59151723ce8e52196cedbbd4b6090a459d970d91e472477ddd680539be13",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/headless/run_ui_terminal_checks.gd",
+        "bytes": 2355,
+        "sha256": "d9aca151f50fe9c8918f554cc8445be35fd8617d5872b34c9a03ad5530b4b548",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/prepare_f6_rng_index.py",
+        "bytes": 1528,
+        "sha256": "7a48cfc65034aab1a346103283e8153b7393af6a60dea0bb9b4c8128f6a92cef",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/run_engine_evidence.py",
+        "bytes": 2326,
+        "sha256": "b6de1819781e6ffb266126e15eb7a54d4d072ea1f85a0d43d1cd5470e81e7389",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/run_prototype_render.py",
+        "bytes": 2188,
+        "sha256": "82893a3390060403aa3be052e6875d780f802bfb2ae8457cb02ed45b28e26590",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "tools/run_ui_capture.py",
+        "bytes": 2462,
+        "sha256": "98e1c02b0501e1155f923d8acd884d49c2320ffdde226d74af3be7e630370f74",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "开始试玩.cmd",
+        "bytes": 99,
+        "sha256": "99abc7093c48d6178bde5825e0eb68d7b5f9c121e5c7eba5afd5d54a92348647",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "试玩说明.md",
+        "bytes": 1880,
+        "sha256": "8d1b9758a97ce40c623b79266113b28f50012cd4fffd10f19b6371768d453375",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "项目入口与版本索引.md",
+        "bytes": 59473,
+        "sha256": "f81527612a969e3247f60e327d6c12a160d2800002ab5c5aa1eccc32d77042d8",
+        "exists": true,
+        "matches": true
+      }
+    ],
+    "references": [
+      {
+        "path": "ui参考图/4d6ec5a8e9000d85eac2818439603a78.jpg",
+        "bytes": 1601611,
+        "sha256": "b041f00d8c2e432447991086405621709b8623aed80c76ea107be354a1a0ad3f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "ui参考图/60a1227929e95e1da475379f48c57e84.jpg",
+        "bytes": 1452775,
+        "sha256": "557d39f584ede77342076a6891edbb6d3e6465b1b0e05697076fd78682c9ae94",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "ui参考图/6f6ee2b9a4a0f183d1fed6564f0e22d0.jpg",
+        "bytes": 1603536,
+        "sha256": "299c842a54b69240fc8d8ef6ddce943057858f5777887d9a2cb1716a0c8ffbf8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "ui参考图/7a6de99f3cc341af6fe34e6ca7ff42d2.jpg",
+        "bytes": 1427844,
+        "sha256": "656b742071f089f85df555c34f9ff1f6da0c61622a351420f62683658bf001f1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "ui参考图/e3a90a4bd471754f8f16be91cc474c2f.jpg",
+        "bytes": 1507567,
+        "sha256": "b5ae4f9918d13d05d3207be9057028787fea8674eca083e889269a730bf4ea9a",
+        "exists": true,
+        "matches": true
+      }
+    ],
+    "deliverables": [
+      {
+        "path": "UI与交互/01_需求与协作/阶段性分工与需求增量_A-UI_v1.0.md",
+        "bytes": 2903,
+        "sha256": "df934e14d130602e2860268a079327fbb4f7645b3663a32520eeadb56fcfd80e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/02_设计/UI-01_架构布局与素材规范_BCD_v1.0.md",
+        "bytes": 6681,
+        "sha256": "8b757763e0618c1387deeedf35ed3cb71958afc1edf99edce0d0950186f1f599",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/02_设计/UI-01_架构布局与素材规范_BCD_v1.1.md",
+        "bytes": 7392,
+        "sha256": "e68813bca1bef4293fd7aed90468ed0110e8e050635c3f9180dccbb632ba0acc",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/03_GPT实施/UI-01_实施与自验报告_v1.0.md",
+        "bytes": 5881,
+        "sha256": "20fdc7aa8da144dfac04d8aa859844a52494a4aefb01412e656ed5b5a0353ac4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/03_GPT实施/UI-01_审查接收与定向修复报告_v1.0.md",
+        "bytes": 5353,
+        "sha256": "07d056ea18b675a0546052f30a1124a86cf53df83cef7aac5db31df254b5d714",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/03_GPT实施/UI-01_工程与交付指纹_2026-10-04.json",
+        "bytes": 67392,
+        "sha256": "8c504dcce0fdcaa0df71e4dbcfc6969da754cb66e3235c61d8c81ae56ae9ac67",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/environment_execution.json",
+        "bytes": 1613,
+        "sha256": "ac7b5c4f488d8aa8770cc02331bdc07ff9b824813de82c96a913e9f914af7494",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/fingerprint_verification.json",
+        "bytes": 706,
+        "sha256": "e733a58e33f238c4bff9beb71fd560c100be9bd403deaa73f39e6220b499c3d8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/04_Gemini审查/README.md",
+        "bytes": 371,
+        "sha256": "400d7c7e5800c4f3335b2d702d4b05fd2f0b991a880fa11d9e07140a83e530ef",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/04_Gemini审查/UI-01_Gemini独立审查报告_v1.0.md",
+        "bytes": 21747,
+        "sha256": "fe6021ea9c8d1eaa80f0cdf4fd62cf4ca2d6b61f73b0234f7ae87137cdb752e5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1/results.md",
+        "bytes": 570,
+        "sha256": "31e50882fec7e8e8c4d85fb8ae22eeae21dddd268609210538386916b00ef608",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1/slot5.json",
+        "bytes": 92584,
+        "sha256": "5767b1eb8b64212c34f2ba8cce6391f950bc7f47cee7e47f73f9cf790046bd8f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1/slot8.json",
+        "bytes": 135579,
+        "sha256": "822a67cd0d8181ed64ed408f3e5b27ab1541d50a497dfdbaa79815a6b45d7f73",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1_execution.json",
+        "bytes": 642,
+        "sha256": "fb046165bcab1281fc56bf9938db68e87183e75cb4c6bd7de4aa4891dfc0436c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1_stderr.txt",
+        "bytes": 344,
+        "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_desktop_v1_stdout.txt",
+        "bytes": 200,
+        "sha256": "372e0e48d8854d6be9f3f3a85bf8880c0bdb1dd6c95441b0eebdd269d4c0c5ed",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_v1_execution.json",
+        "bytes": 450,
+        "sha256": "49a370831070b429274874a2611db02d7a9bbda1de78f59e5a245a29f6cb7c2f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_v1_stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/core_v1_stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/fix_baseline_verification.json",
+        "bytes": 1708,
+        "sha256": "65e88e7bc53439c71f839e1d7d4615569f8140e50f2af56da701710fbb2e5bb7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/fix_contact_sheet.png",
+        "bytes": 345730,
+        "sha256": "4dffa0b53370affea2f4c55e6b6ca29ed34d9dc9b64f3a4b6fd9b5ba0e7a1c4b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final/results.md",
+        "bytes": 889,
+        "sha256": "8811dba1b1435e83f5625ce0327b05c331e0b8850ee5bee9ef43510e9934b9ff",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final/slot5.json",
+        "bytes": 14645603,
+        "sha256": "e4243d4ac3a6f129f427a59c49601c1e2a44c480ee118b8d36738394a7d3cf30",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final/slot8.json",
+        "bytes": 3598145,
+        "sha256": "05629074ee53ef534316f44208241325124baaaa8386e23e52dcc4b8cd5d1fe9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final_execution.json",
+        "bytes": 650,
+        "sha256": "3bdd79b4eb0884b37c5da5946e9e3aea481b55ce902a981963f068b5c9b95c7a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final_stderr.txt",
+        "bytes": 344,
+        "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_final_stdout.txt",
+        "bytes": 246,
+        "sha256": "8a43e3a05956fb645ee0ade60704f49b9b9671f467c775e4ef887c0e3d6f4721",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1/results.md",
+        "bytes": 1564,
+        "sha256": "5537553956b9bfcf423e050d6044adcced9cae2d5653b78d8540d17e5606ec5d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1/slot5.json",
+        "bytes": 14645603,
+        "sha256": "e4243d4ac3a6f129f427a59c49601c1e2a44c480ee118b8d36738394a7d3cf30",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1/slot8.json",
+        "bytes": 3598145,
+        "sha256": "05629074ee53ef534316f44208241325124baaaa8386e23e52dcc4b8cd5d1fe9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1_execution.json",
+        "bytes": 647,
+        "sha256": "c0150562d3a027684b9ecdbef139e39d839f58f94ba33007aa6893710e318266",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1_stderr.txt",
+        "bytes": 344,
+        "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v1_stdout.txt",
+        "bytes": 887,
+        "sha256": "08e34580e9683856648cef83c28194ac342d6e0e65bc5d3bd6c6006e9eb114e6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2/results.md",
+        "bytes": 889,
+        "sha256": "d569de623924562045ff2739dd84c8d582ba0c34fc908ea49d23ab64b8e5141e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2/slot5.json",
+        "bytes": 14645603,
+        "sha256": "e4243d4ac3a6f129f427a59c49601c1e2a44c480ee118b8d36738394a7d3cf30",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2/slot8.json",
+        "bytes": 3598145,
+        "sha256": "05629074ee53ef534316f44208241325124baaaa8386e23e52dcc4b8cd5d1fe9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2_execution.json",
+        "bytes": 647,
+        "sha256": "8bb468b48377a049356c4b6b12109244f61faf3cafbb14cb5766c1b6d2889419",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2_stderr.txt",
+        "bytes": 344,
+        "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/interaction_v2_stdout.txt",
+        "bytes": 246,
+        "sha256": "69c146b14eb43aee836d77c20e03eb87f8e5fba66a23578d0bee67f98d76cdac",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/ai_waiting.png",
+        "bytes": 132240,
+        "sha256": "f8e5fb0cc5f2ff44612a3e1a368ff349c4fc52658a1f8a578799679e4241e767",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/failed_load_retains_table.png",
+        "bytes": 162564,
+        "sha256": "c9997664c9a8a968bb06b6fe328874dd8260527b24280aa831796a6260d430bc",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/hero_pool.png",
+        "bytes": 105402,
+        "sha256": "fb5f6fa252e356072bd6713ed66ba464c6a4e3e129fbe62c7dadcb02223145d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/layout.json",
+        "bytes": 16801,
+        "sha256": "df90819d717794b06efffeb20053b7dd1e06ce3eaf4388cf3ab697d297a84757",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/lobby.png",
+        "bytes": 79085,
+        "sha256": "e69d21594388f7556eba25f69ba2815e17ac12cdb3dc71efadc5bb7338b7b0a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/lobby_min.png",
+        "bytes": 77633,
+        "sha256": "b7b02b584198a5687a3106e2b78324a75adaabbc4d8dfba64e1e6605aecdc54f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/public_log.png",
+        "bytes": 143066,
+        "sha256": "25b87a6764c57d17e6e075f586b9fffd39605325d7f9b6f555b298d74666446a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/selected_card_target.png",
+        "bytes": 150553,
+        "sha256": "45485cb3252a03e8502099b313e8162a4f43a8283b1cabafbd34687917a83d03",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/settings_match.png",
+        "bytes": 120628,
+        "sha256": "529286d587e7137aeed9152832e26d0824d372448ef844b1270d354bbbb5cdc4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/settings_operation.png",
+        "bytes": 118544,
+        "sha256": "22eaff0103003104bc9a1c8ed49348c7f0990663e08c1df605a4d6645f69a700",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/table5.png",
+        "bytes": 155992,
+        "sha256": "52f8818dd7a1e2de98ac41570aeed595c799076f915bebaa72d6e1859971409b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/table5_min.png",
+        "bytes": 122775,
+        "sha256": "40cd046f78484a9404d4827826a046c11fcef2314785d706db2082d0b66c75b7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/table8.png",
+        "bytes": 168490,
+        "sha256": "d876a9acd7886cc54c882b421f0fe11d44f794098ba450941975e6d9e157fc77",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/table8_min.png",
+        "bytes": 155422,
+        "sha256": "74bb3c10edff56b94e2479e6ffaa6f51459e0293c16a8d921b5f180369ff789c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/terminal8.png",
+        "bytes": 160280,
+        "sha256": "f86bb95bc5574f3916ba91caf25871eaf73592bb89fd77f8d29fa96f7d06d42a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/three_cards_response.png",
+        "bytes": 138094,
+        "sha256": "9da6ae685431733a7031efddbc075bdca5e81ce0ca60c9af87c6f0a39020d1b9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/tracker.png",
+        "bytes": 127414,
+        "sha256": "54e7025bd61ed14ac3f1b638d3a7ff2f388d7ebb7981a83895f5ab1313e123ce",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/tracker_after_play.png",
+        "bytes": 121079,
+        "sha256": "59cf66e12e48ba90f5eba94b623f5e633c9b914ce3121dd4ffa9a460b3b9bb01",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/transition8_min.png",
+        "bytes": 88718,
+        "sha256": "5b163ef501f19a8ad0ad6b4272daa3deb952a0681c6f77c13279eb15bc381d86",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/transition_selected.png",
+        "bytes": 97806,
+        "sha256": "24b17f099c612d98b5d41ed1cff306a934f9ef698cb95e4a279c0d28cf1dd10e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery/transition_unselected.png",
+        "bytes": 93727,
+        "sha256": "4c919b81d4ddedf0036aec2ccd4d2fe3482eb135d8597d90fe2775d1bb6f9457",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery_execution.json",
+        "bytes": 1307,
+        "sha256": "e17abec7143665bf38687ab6c8f79d676f99582b5ebe2c9b8cc4af6285db3477",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_delivery_stdout.txt",
+        "bytes": 824,
+        "sha256": "047a4c58632f7f7757d2b756237f231f02da7eeb53911bee18f9f9301dc4fbc2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_detail_delivery/hero_detail.png",
+        "bytes": 108050,
+        "sha256": "41ec0922cdf5a63f69f0dff07f291e64402f28e8a57644514c587f9e818e7a9f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_detail_delivery_execution.json",
+        "bytes": 836,
+        "sha256": "435e6f543c864369954bbafac1de4d5888b3ca50466cced9f264a7c302ff07ab",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_detail_delivery_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_detail_delivery_stdout.txt",
+        "bytes": 213,
+        "sha256": "28f37a52f87ab153cb2d5bd5e530077b4bffcfad2ecaaf6b2312a92d206f7926",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/ai_waiting.png",
+        "bytes": 132240,
+        "sha256": "f8e5fb0cc5f2ff44612a3e1a368ff349c4fc52658a1f8a578799679e4241e767",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/failed_load_retains_table.png",
+        "bytes": 163115,
+        "sha256": "be24927f9964fc982282fb2c9a7bf3e3f7d82852ca426cfe625008fd8120d167",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/hero_pool.png",
+        "bytes": 105402,
+        "sha256": "fb5f6fa252e356072bd6713ed66ba464c6a4e3e129fbe62c7dadcb02223145d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/layout.json",
+        "bytes": 16909,
+        "sha256": "3dce32dac2a1c7c4e92d9f4af922b0656db1a2afc4043bf5052c7c3cf80661f0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/lobby.png",
+        "bytes": 79085,
+        "sha256": "e69d21594388f7556eba25f69ba2815e17ac12cdb3dc71efadc5bb7338b7b0a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/lobby_min.png",
+        "bytes": 77633,
+        "sha256": "b7b02b584198a5687a3106e2b78324a75adaabbc4d8dfba64e1e6605aecdc54f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/public_log.png",
+        "bytes": 143457,
+        "sha256": "22043bacf581ff9fdf7549a86ff2dfc3448a18fff3ff68de3d717b41683e3934",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/selected_card_target.png",
+        "bytes": 150553,
+        "sha256": "45485cb3252a03e8502099b313e8162a4f43a8283b1cabafbd34687917a83d03",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/settings_match.png",
+        "bytes": 120618,
+        "sha256": "9f74ed45e94bc8c4d869ff0330dc8748be481f7164a85ec9c2831f9b5ad117d1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/settings_operation.png",
+        "bytes": 118544,
+        "sha256": "22eaff0103003104bc9a1c8ed49348c7f0990663e08c1df605a4d6645f69a700",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/table5.png",
+        "bytes": 155992,
+        "sha256": "52f8818dd7a1e2de98ac41570aeed595c799076f915bebaa72d6e1859971409b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/table5_min.png",
+        "bytes": 122775,
+        "sha256": "40cd046f78484a9404d4827826a046c11fcef2314785d706db2082d0b66c75b7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/table8.png",
+        "bytes": 168490,
+        "sha256": "d876a9acd7886cc54c882b421f0fe11d44f794098ba450941975e6d9e157fc77",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/table8_min.png",
+        "bytes": 155422,
+        "sha256": "74bb3c10edff56b94e2479e6ffaa6f51459e0293c16a8d921b5f180369ff789c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/terminal8.png",
+        "bytes": 160825,
+        "sha256": "6647a2f4d9a82f53685e314c33bd702f77ae4cceb0e7706c7791c128782379e9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/three_cards_response.png",
+        "bytes": 138094,
+        "sha256": "9da6ae685431733a7031efddbc075bdca5e81ce0ca60c9af87c6f0a39020d1b9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/tracker.png",
+        "bytes": 127414,
+        "sha256": "54e7025bd61ed14ac3f1b638d3a7ff2f388d7ebb7981a83895f5ab1313e123ce",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/tracker_after_play.png",
+        "bytes": 121079,
+        "sha256": "59cf66e12e48ba90f5eba94b623f5e633c9b914ce3121dd4ffa9a460b3b9bb01",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/transition8_min.png",
+        "bytes": 88718,
+        "sha256": "5b163ef501f19a8ad0ad6b4272daa3deb952a0681c6f77c13279eb15bc381d86",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/transition_selected.png",
+        "bytes": 97806,
+        "sha256": "24b17f099c612d98b5d41ed1cff306a934f9ef698cb95e4a279c0d28cf1dd10e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final/transition_unselected.png",
+        "bytes": 93727,
+        "sha256": "4c919b81d4ddedf0036aec2ccd4d2fe3482eb135d8597d90fe2775d1bb6f9457",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final_execution.json",
+        "bytes": 1301,
+        "sha256": "1a864660a5e6a85b6eefbb8dd7bc508d5003a2a006a735439faed9e31a3f18a5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_final_stdout.txt",
+        "bytes": 824,
+        "sha256": "047a4c58632f7f7757d2b756237f231f02da7eeb53911bee18f9f9301dc4fbc2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/layout.json",
+        "bytes": 11258,
+        "sha256": "be64ccd0fd91ecbcebebb42874b174069f703907a758adb4ee048aa467cdca7f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/layout_slot.json",
+        "bytes": 291668,
+        "sha256": "b7c0f96224448d784302b676b2f5258dbf19f556a28e7ae37a8d8cb63bc41f7c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/results.md",
+        "bytes": 2311,
+        "sha256": "aba05ed974cc3cfefb20f0d929f3ec2d65b419c9047586068b7a3c5a9775d21e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_1100x800_three.png",
+        "bytes": 128367,
+        "sha256": "839972ae0ab20c68b5416540d6e98929a7d962a1935641a66812953d2a59edd9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_1100x900_three.png",
+        "bytes": 130937,
+        "sha256": "dc760589e0ef3a4902927cd7d608bc5acd2ec30080ea1a80a0b62d367a418469",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_1200x800_three.png",
+        "bytes": 129658,
+        "sha256": "d30c2803baa2b681251e72d846519fd702a6d304fef191a5e94b04598558b0ff",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_1440x800_three.png",
+        "bytes": 132312,
+        "sha256": "83607267d6f1eb6cdda4edf26b578aca65b2c15d4fe47daf94e0ca970468042a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_1440x900_three.png",
+        "bytes": 138261,
+        "sha256": "9d6a7869df4dd4b8a2082bc6e392e2e78f0cfd40e0543e4f339e5bf5cda1430c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_min_empty.png",
+        "bytes": 143278,
+        "sha256": "7cddbeb82a270523ab790ede3c851bcc2c46ac791402f9dc913d6d38d46ecc6a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table5_min_one.png",
+        "bytes": 123734,
+        "sha256": "113af9a28bed303e5587c024f37267a861c056755c7bcc2dd8d30970f09d7164",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_1100x800_three.png",
+        "bytes": 143201,
+        "sha256": "35c08b0b5d9fb9c0906cec1cba74e742b0aea7074a7f5b3c2bda692baa4a27a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_1100x900_three.png",
+        "bytes": 146573,
+        "sha256": "b6f291fcecba87dbcc26c6994b65641e0b9622de2b9dc5113a74e6694d1cafa5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_1200x800_three.png",
+        "bytes": 144122,
+        "sha256": "4d348bd3f2b7a8405fe41eb39cd76be8566e4025dd72c3f84552a9e58ac9ee39",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_1440x800_three.png",
+        "bytes": 146777,
+        "sha256": "8708c45fc57da8fed49aeb4cab7101a9e7e84a727d1bd6cac2837b09272987ce",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_1440x900_three.png",
+        "bytes": 154138,
+        "sha256": "6ba8dbfa919b19b35481429300df7f5359afdc936614cfdc3ad8524a4817d174",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_min_empty.png",
+        "bytes": 156582,
+        "sha256": "83f7265ac2c7763f766cbf68907a15bdcdfbb25224bc0138b7d692426f0d24b2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1/table8_min_one.png",
+        "bytes": 134163,
+        "sha256": "137c592f01178e0aa3b3e4ca389b282335a2b4a6daa3b77b3e7d695d74108d3e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1_execution.json",
+        "bytes": 1242,
+        "sha256": "7acca9b6b05070a8408467aafbb4790484ff3c0c8885cc4bd228333c6ae29cb9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v1_stdout.txt",
+        "bytes": 1575,
+        "sha256": "10696e34c7eabe984ca03c4bc105602be4d1a80cc8361aa5a09edbc3959955d9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/layout.json",
+        "bytes": 11258,
+        "sha256": "be64ccd0fd91ecbcebebb42874b174069f703907a758adb4ee048aa467cdca7f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/layout_slot.json",
+        "bytes": 291668,
+        "sha256": "b7c0f96224448d784302b676b2f5258dbf19f556a28e7ae37a8d8cb63bc41f7c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/results.md",
+        "bytes": 1543,
+        "sha256": "bb16ac72a195ea22a37bc3d7416f5d99ec69b4ff608b8a64ec4f8f751fe98b9a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_1100x800_three.png",
+        "bytes": 128773,
+        "sha256": "6dfa0b24ad3d99222d8299fa4d45d681e78535eb038f9931695aca31a9eb6115",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_1100x900_three.png",
+        "bytes": 130937,
+        "sha256": "dc760589e0ef3a4902927cd7d608bc5acd2ec30080ea1a80a0b62d367a418469",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_1200x800_three.png",
+        "bytes": 130003,
+        "sha256": "8bb93599995a016e52303225a9251b429603822829d9be7e7613761390a5ec51",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_1440x800_three.png",
+        "bytes": 132322,
+        "sha256": "e1e8cc2b99d695b8469add19adcb1cba02c3671651f8d262c38ad98e11dd73f1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_1440x900_three.png",
+        "bytes": 138261,
+        "sha256": "9d6a7869df4dd4b8a2082bc6e392e2e78f0cfd40e0543e4f339e5bf5cda1430c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_min_empty.png",
+        "bytes": 143589,
+        "sha256": "a7ac048fdaae68ff154ba3572a2672e524383f3a212f50fe690cea7caf2f0302",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table5_min_one.png",
+        "bytes": 124095,
+        "sha256": "a13340b2b96806f14dceb57f3596804203760455ef38210ca4aa8a50b777f826",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_1100x800_three.png",
+        "bytes": 143201,
+        "sha256": "35c08b0b5d9fb9c0906cec1cba74e742b0aea7074a7f5b3c2bda692baa4a27a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_1100x900_three.png",
+        "bytes": 146573,
+        "sha256": "b6f291fcecba87dbcc26c6994b65641e0b9622de2b9dc5113a74e6694d1cafa5",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_1200x800_three.png",
+        "bytes": 144122,
+        "sha256": "4d348bd3f2b7a8405fe41eb39cd76be8566e4025dd72c3f84552a9e58ac9ee39",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_1440x800_three.png",
+        "bytes": 146777,
+        "sha256": "8708c45fc57da8fed49aeb4cab7101a9e7e84a727d1bd6cac2837b09272987ce",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_1440x900_three.png",
+        "bytes": 154138,
+        "sha256": "6ba8dbfa919b19b35481429300df7f5359afdc936614cfdc3ad8524a4817d174",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_min_empty.png",
+        "bytes": 156582,
+        "sha256": "83f7265ac2c7763f766cbf68907a15bdcdfbb25224bc0138b7d692426f0d24b2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2/table8_min_one.png",
+        "bytes": 134163,
+        "sha256": "137c592f01178e0aa3b3e4ca389b282335a2b4a6daa3b77b3e7d695d74108d3e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2_execution.json",
+        "bytes": 1242,
+        "sha256": "8144aa87142d7fda2c9c7ebd77a6a22d178f3c220301a20dc2552861c5666329",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_desktop_v2_stdout.txt",
+        "bytes": 847,
+        "sha256": "bec7e43e1375639f6a4458ef5591f0fd23210b3c7920bf33f5749a3c543240b1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/ai_waiting.png",
+        "bytes": 132067,
+        "sha256": "78052e51034d918649107e9bde2802ca4639e42ee7fb78cf4c191cbff96b5eb2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/failed_load_retains_table.png",
+        "bytes": 162401,
+        "sha256": "674ffe369c7c3ea0cf9760a6d476bdd95aa14fd513802767edc135111de1bbf1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/hero_pool.png",
+        "bytes": 105402,
+        "sha256": "fb5f6fa252e356072bd6713ed66ba464c6a4e3e129fbe62c7dadcb02223145d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/layout.json",
+        "bytes": 16801,
+        "sha256": "5a47ed5d8d804ddeded3e4872291633c49a9fb91aa16f07b1ecd38d78813738d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/lobby.png",
+        "bytes": 79085,
+        "sha256": "e69d21594388f7556eba25f69ba2815e17ac12cdb3dc71efadc5bb7338b7b0a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/lobby_min.png",
+        "bytes": 77633,
+        "sha256": "b7b02b584198a5687a3106e2b78324a75adaabbc4d8dfba64e1e6605aecdc54f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/public_log.png",
+        "bytes": 149409,
+        "sha256": "c2a92a34cb11935fbbb3c6add194185f5dafe8e780225bb4bd15a07acc0f4f9b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/selected_card_target.png",
+        "bytes": 150434,
+        "sha256": "4366f5ac91d4f7cf1f8295f2981e262745a09a5ec8b4080cba66c72b9b73c659",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/settings_match.png",
+        "bytes": 126442,
+        "sha256": "894c5b8ebef3be7b278d053a7ee44612c779949d40001d79bfd9e69a768b4a39",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/settings_operation.png",
+        "bytes": 123311,
+        "sha256": "fb1319e8390f37330ce3c433a4bb7d8459c9dd954713aaa0529efe0803123c65",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/table5.png",
+        "bytes": 156020,
+        "sha256": "fbbaa6c1f9b045ca549045a7f5bffb2df68f0f19c1774f2f05ff2f87e2e1176a",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/table5_min.png",
+        "bytes": 128601,
+        "sha256": "d52879e8f3e2770d752954f84bb4fcbc658be754f044d31a0377d5abd701c698",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/table8.png",
+        "bytes": 168172,
+        "sha256": "a8c572debf74134780da8a3d5f88c099416691bf369d6f550976f37e71de7e73",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/table8_min.png",
+        "bytes": 156582,
+        "sha256": "83f7265ac2c7763f766cbf68907a15bdcdfbb25224bc0138b7d692426f0d24b2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/terminal8.png",
+        "bytes": 160115,
+        "sha256": "e9aafb10065e1aa3f593f3a27c2ed36507bcb8da7380b30f6245a1ba777967f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/three_cards_response.png",
+        "bytes": 138095,
+        "sha256": "00b29f2bb491ceac2088ee2ff36dfe6f00e8be7480aba00b1d8d7a7e8c96e5a6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/tracker.png",
+        "bytes": 132500,
+        "sha256": "b45310c7b14584c1b64e732d398bc54671bb1cdd83b19b9f281bf8ffcf5405db",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/tracker_after_play.png",
+        "bytes": 126132,
+        "sha256": "4f5e7f0b772f67a6392b95061d54b412ffb6c11aa323c2f945f709fd6d9167aa",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/transition8_min.png",
+        "bytes": 88718,
+        "sha256": "5b163ef501f19a8ad0ad6b4272daa3deb952a0681c6f77c13279eb15bc381d86",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/transition_selected.png",
+        "bytes": 97806,
+        "sha256": "24b17f099c612d98b5d41ed1cff306a934f9ef698cb95e4a279c0d28cf1dd10e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1/transition_unselected.png",
+        "bytes": 93727,
+        "sha256": "4c919b81d4ddedf0036aec2ccd4d2fe3482eb135d8597d90fe2775d1bb6f9457",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1_execution.json",
+        "bytes": 1310,
+        "sha256": "72d2b5ae32b23648becf1deae1f1cfd232fffe250163bd69011c15efc98a1092",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_full_v1_stdout.txt",
+        "bytes": 824,
+        "sha256": "047a4c58632f7f7757d2b756237f231f02da7eeb53911bee18f9f9301dc4fbc2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_v1_execution.json",
+        "bytes": 507,
+        "sha256": "1f8b807d7d85de72714e006a17af6324d8cb6c87baaebe332aab34e5e14a23e1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_v1_stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_fix_v1_stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/hero_pool.png",
+        "bytes": 106724,
+        "sha256": "2fae6cac57b2f55b3707f6fc165ec34a959a9e71e94ac5120db78943145ec930",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/layout.json",
+        "bytes": 10107,
+        "sha256": "ab4ef2abe7d31a323fd9f12a571f3d43e25306fe40a0e28f28de50b5aaf8b9e7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/lobby.png",
+        "bytes": 79945,
+        "sha256": "2c54d7e64ede2e9c7852a50735b148bdad22c4d7d1b0ad71886241a48ab2c4ef",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/lobby_min.png",
+        "bytes": 78287,
+        "sha256": "f0e6098eca93bda42f721a377abfd1985ce76265aa005c4638f1c0c40d70ceff",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/settings_match.png",
+        "bytes": 136990,
+        "sha256": "8c6a58caae43c71cb39605ce80ed39e2254993f18e97673271a7de72624096da",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/settings_operation.png",
+        "bytes": 134604,
+        "sha256": "fbb3a627f8f7d10a744179db6959bed7dcd2b829eb7d60f07960b41eceaf9e45",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/table5.png",
+        "bytes": 159583,
+        "sha256": "e412417cafb84029273fb608984eb07784d8320e8c6b10c7e64bd4e5bea75da2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/table5_min.png",
+        "bytes": 125801,
+        "sha256": "4c0779082bea74ca48a65702cf9d5f7175d2652d9a8ce7e0c7dcfeee5c02772d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/table8.png",
+        "bytes": 172361,
+        "sha256": "92ffd713827199398c0c25579353cc7714694cda4980a0f82a6ef7a320cdac33",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/table8_min.png",
+        "bytes": 159079,
+        "sha256": "f1e4c490a3b98b4f482110968c9b5c10adfdad081045253aa26782836d9b00d8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/three_cards_response.png",
+        "bytes": 140423,
+        "sha256": "b9cb0842d268940ac4fdfba9179acd309238814d2f27785f1400dbb8e15fa684",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/tracker.png",
+        "bytes": 143446,
+        "sha256": "b4a28d3ad9bb9541b088b38d231cab2ea3871ee65ff7fe51ddf3126ed567f6d9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/transition8_min.png",
+        "bytes": 83760,
+        "sha256": "3779e03af3eb439f8615cbe19cae3202a579f21984de33a10fc8fecf6ab0aae3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/transition_selected.png",
+        "bytes": 98641,
+        "sha256": "592f8be7c00ffb244bfc878aa0488128533b09c7a378d70082127db05cf3b5b7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1/transition_unselected.png",
+        "bytes": 94526,
+        "sha256": "28cab6102a3f6ddd7c8a76af298afe8bf92a76a6e9c6b9463bd05588c57967de",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1_execution.json",
+        "bytes": 1130,
+        "sha256": "f3998ffd807da62184b688a34787f5b9bce9ceb4b87c0d8b24469df42a4a49a4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v1_stdout.txt",
+        "bytes": 618,
+        "sha256": "e72fa5bd66d7b1ccf16bc1aeb855ac8cff8f35b83e4d1e2452f3c6e630336eb6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/hero_pool.png",
+        "bytes": 106632,
+        "sha256": "dfcb130a94c0270430eb4c808628206e652bcd139e2533d5637fcb0bc78e6e15",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/layout.json",
+        "bytes": 10107,
+        "sha256": "ab4ef2abe7d31a323fd9f12a571f3d43e25306fe40a0e28f28de50b5aaf8b9e7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/lobby.png",
+        "bytes": 79988,
+        "sha256": "aa84edddf498ab6bd51029062d9d3103207abdb41cb0d2ff39d908337ae797ff",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/lobby_min.png",
+        "bytes": 78450,
+        "sha256": "a3968e85252638c0402ff51521a0eb4b6706c1df8ab689c4515355410b529ad1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/settings_match.png",
+        "bytes": 124269,
+        "sha256": "a471f6d612f7d0af7f12496abea465f15d0958fa350c7eb354da1522c998620d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/settings_operation.png",
+        "bytes": 121927,
+        "sha256": "59b9124e9f67255b611b48a8b46f3a67860bf26dbc8bddad22d8de4569fc3f6e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/table5.png",
+        "bytes": 157628,
+        "sha256": "11ef8921efa6086df1b54fe0c5acbc7e024a5a65507b8a6b12a4bac1b994f391",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/table5_min.png",
+        "bytes": 123691,
+        "sha256": "bf22128ff526282196f8f1c4c229cacf67b98e8a587a1f65262c7b3ed50252d4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/table8.png",
+        "bytes": 170337,
+        "sha256": "7bc62ee213edec3d59b9ee56ce69531eac59592b2435ca3c2b7325a69ffddd80",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/table8_min.png",
+        "bytes": 158523,
+        "sha256": "a13f3a598d34b3977adc8b8e12d2a80942339dadecf0a06930276d76bfcccbc4",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/three_cards_response.png",
+        "bytes": 140078,
+        "sha256": "f33d02e8ca410b8b1cf437b8b13c25ad10401c2187318456a38cbf407dcb3551",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/tracker.png",
+        "bytes": 130899,
+        "sha256": "3b60c66b6633c4f4ea99a2173a39b42c00fbd7c6574fbae3e303f3b6d14f8eab",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/transition8_min.png",
+        "bytes": 89545,
+        "sha256": "a8205ea6e0a7a2d50fe507347ab39bb599dafb77eb6efd900489f425736dc7d3",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/transition_selected.png",
+        "bytes": 98668,
+        "sha256": "10dc90e10aff379796edd2afa6be24ba09b648df65473f5a2b804e2fc7195292",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2/transition_unselected.png",
+        "bytes": 94557,
+        "sha256": "aede4854a53afb83febfee52713b07b76ef659f33353eeccdd066b2964bdcfed",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2_execution.json",
+        "bytes": 1130,
+        "sha256": "f35bb0d404c4fe8806f87d614b584311edb195aa1bdb97e8a786bd227b19eec6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v2_stdout.txt",
+        "bytes": 618,
+        "sha256": "e72fa5bd66d7b1ccf16bc1aeb855ac8cff8f35b83e4d1e2452f3c6e630336eb6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/hero_pool.png",
+        "bytes": 105402,
+        "sha256": "fb5f6fa252e356072bd6713ed66ba464c6a4e3e129fbe62c7dadcb02223145d0",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/layout.json",
+        "bytes": 10107,
+        "sha256": "ab4ef2abe7d31a323fd9f12a571f3d43e25306fe40a0e28f28de50b5aaf8b9e7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/lobby.png",
+        "bytes": 79085,
+        "sha256": "e69d21594388f7556eba25f69ba2815e17ac12cdb3dc71efadc5bb7338b7b0a1",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/lobby_min.png",
+        "bytes": 77633,
+        "sha256": "b7b02b584198a5687a3106e2b78324a75adaabbc4d8dfba64e1e6605aecdc54f",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/render_slot.json",
+        "bytes": 151706,
+        "sha256": "2ea608d6c3dcb56365e58aa86081ae7214297205264722b7fa8f5d4c5b3d17f7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/settings_match.png",
+        "bytes": 122751,
+        "sha256": "21dc75fa7ea3d91c152b6d4a12b3deb3dae27e45f0c60b22fceebade26cf19e2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/settings_operation.png",
+        "bytes": 120644,
+        "sha256": "c3548da544434945fa179b11ff2eb72ed6a111af516dea9b73abd63a593f00a8",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/table5.png",
+        "bytes": 155992,
+        "sha256": "52f8818dd7a1e2de98ac41570aeed595c799076f915bebaa72d6e1859971409b",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/table5_min.png",
+        "bytes": 122775,
+        "sha256": "40cd046f78484a9404d4827826a046c11fcef2314785d706db2082d0b66c75b7",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/table8.png",
+        "bytes": 168490,
+        "sha256": "d876a9acd7886cc54c882b421f0fe11d44f794098ba450941975e6d9e157fc77",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/table8_min.png",
+        "bytes": 155422,
+        "sha256": "74bb3c10edff56b94e2479e6ffaa6f51459e0293c16a8d921b5f180369ff789c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/three_cards_response.png",
+        "bytes": 138094,
+        "sha256": "9da6ae685431733a7031efddbc075bdca5e81ce0ca60c9af87c6f0a39020d1b9",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/tracker.png",
+        "bytes": 129521,
+        "sha256": "b4206438923294a5bbdb2890eb198781176f732d136309214582d02d076a36f6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/transition8_min.png",
+        "bytes": 88718,
+        "sha256": "5b163ef501f19a8ad0ad6b4272daa3deb952a0681c6f77c13279eb15bc381d86",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/transition_selected.png",
+        "bytes": 97806,
+        "sha256": "24b17f099c612d98b5d41ed1cff306a934f9ef698cb95e4a279c0d28cf1dd10e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3/transition_unselected.png",
+        "bytes": 93727,
+        "sha256": "4c919b81d4ddedf0036aec2ccd4d2fe3482eb135d8597d90fe2775d1bb6f9457",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3_execution.json",
+        "bytes": 1130,
+        "sha256": "315b8af9cc56f2207bf7127192a2b3210beaf0fa206cc1d677adb09e91984330",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3_stderr.txt",
+        "bytes": 490,
+        "sha256": "068edf8273a971b6d27095593b59fa2745cccb2e5131576ae13116676119433c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/render_v3_stdout.txt",
+        "bytes": 618,
+        "sha256": "e72fa5bd66d7b1ccf16bc1aeb855ac8cff8f35b83e4d1e2452f3c6e630336eb6",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_api_delivery.txt",
+        "bytes": 35,
+        "sha256": "adfcb3b4ba24a5eca3c85add7ccfce4d40ce5baffedd8b70f67f7b80ce8cddea",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_api_final.txt",
+        "bytes": 35,
+        "sha256": "adfcb3b4ba24a5eca3c85add7ccfce4d40ce5baffedd8b70f67f7b80ce8cddea",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_api_fix.txt",
+        "bytes": 35,
+        "sha256": "9be83bf94b6865f7f135382f3cad5f8025ef99f187e2d8308251187c7dc04c49",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_structure_delivery.txt",
+        "bytes": 34,
+        "sha256": "582b162de8f0bbeeb123d4de8569be6b8d3954a47a541b75621f6b25c96ae78d",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_structure_final.txt",
+        "bytes": 34,
+        "sha256": "f581681e0d6ec68521df018d59450e6af9dd7b5dbbd1a7912cbd25e7f687c80e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/static_structure_fix.txt",
+        "bytes": 34,
+        "sha256": "c835ecea31ec6769d0f15de146938d2f5228666d9550fc0e5a7f5cc359636132",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/terminal_final/results.md",
+        "bytes": 467,
+        "sha256": "17a3a57db1c95f66f562477d8a20e1bc43da2048b04795ba21cdf87e088b48f2",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/terminal_final_execution.json",
+        "bytes": 737,
+        "sha256": "82a2fa5606f330af3a3a6cd7f60163eec1b727d5f0ffd4a6cbb4a7098ad39c3c",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/terminal_final_stderr.txt",
+        "bytes": 344,
+        "sha256": "b19e9a204ac2862cef20bd6f39b98bbe496d25d84239524c88c446a8bae9db07",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/05_验证证据/terminal_final_stdout.txt",
+        "bytes": 200,
+        "sha256": "25ea17059fda183a5c149a00dca7e6206d9e0c06db6d69bf0ed8268a05040042",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/06_交接与验收/UI-01_Gemini独立审查交接_v1.0.md",
+        "bytes": 4574,
+        "sha256": "e3f428a78d05468685dd2d3c6d7d8ec3cae68c286a96440a061620d8b1506873",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/06_交接与验收/UI-01_硬性布局修复_Gemini定向复验交接_v1.0.md",
+        "bytes": 2982,
+        "sha256": "bc93f6331250394c1df40f1388dba3e699378104b7a270f922c69becf0c76c7e",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/README.md",
+        "bytes": 1838,
+        "sha256": "5022a63cbd82383f67f4c0866702702849b5213ff2f831b5a28d0a7ba307b172",
+        "exists": true,
+        "matches": true
+      },
+      {
+        "path": "UI与交互/试玩说明.md",
+        "bytes": 2004,
+        "sha256": "2199268748bf8e028290f8d2aeca7fbfc7ea535c45a40230108f70043cabf1ed",
+        "exists": true,
+        "matches": true
+      }
+    ]
+  },
+  "independent_review_files": [
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_execution.json",
+      "bytes": 508,
+      "sha256": "1922be689533b623b76a730fcf7ba9eccbfd8b8000f50e61747eb4aaeeb0631f"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/gemini_fix_run_v1_stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/environment_execution.json",
+      "bytes": 1613,
+      "sha256": "ac7b5c4f488d8aa8770cc02331bdc07ff9b824813de82c96a913e9f914af7494"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/independent_evidence_20261004/fingerprint_verification.json",
+      "bytes": 706,
+      "sha256": "e733a58e33f238c4bff9beb71fd560c100be9bd403deaa73f39e6220b499c3d8"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/README.md",
+      "bytes": 371,
+      "sha256": "400d7c7e5800c4f3335b2d702d4b05fd2f0b991a880fa11d9e07140a83e530ef"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/UI-01_Gemini独立审查报告_v1.0.md",
+      "bytes": 21747,
+      "sha256": "fe6021ea9c8d1eaa80f0cdf4fd62cf4ca2d6b61f73b0234f7ae87137cdb752e5"
+    },
+    {
+      "path": "UI与交互/04_Gemini审查/UI-01_硬性布局修复_Gemini独立复验报告_v1.0.md",
+      "bytes": 23075,
+      "sha256": "2083c941ac579c0ca16b81c33d68e5d95b7e964f16fe6f1e026a50e34ad31686"
+    }
+  ],
+  "gemini_successful_engine_run": false,
+  "reported_fingerprint_count": 214,
+  "actual_fingerprint_count": 446,
+  "phase": "before reception documentation updates"
+}

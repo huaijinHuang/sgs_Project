@@ -1,0 +1,1260 @@
+{
+	"hand5_six_min": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"hand5_twelve_left_min": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"hand5_twelve_right_min": {
+		"fixture": true,
+		"hand_scroll": 656,
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"hand8_six_min": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"hand8_twelve_left_min": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"hand8_twelve_right_min": {
+		"fixture": true,
+		"hand_scroll": 656,
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log5_latest_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 2750.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log5_middle_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 1364.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log5_start_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 0.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			562.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log8_latest_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 2750.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log8_middle_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 1364.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"log8_start_min": {
+		"fixture": true,
+		"log": {
+			"line_count": 138,
+			"max": 3036.0,
+			"page": 286.0,
+			"pitch": 22.0,
+			"row_height": 22,
+			"scroll": 0.0,
+			"size": [
+				512.0,
+				310.0
+			],
+			"step": 22.0
+		},
+		"public_anchor": [
+			561.0,
+			324.0
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table5_1100x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					562.0,
+					336.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					622.0,
+					330.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					682.0,
+					324.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				562.0,
+				298.559997558594
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table5_1100x900_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				600.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					562.0,
+					396.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					622.0,
+					390.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					682.0,
+					384.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				562.0,
+				358.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1100,
+			900
+		]
+	},
+	"table5_1200x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				435.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				435.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					612.0,
+					336.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					672.0,
+					330.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					732.0,
+					324.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				612.0,
+				298.559997558594
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1200,
+			800
+		]
+	},
+	"table5_1440x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				555.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				555.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					769.0,
+					336.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					829.0,
+					330.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					889.0,
+					324.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				769.0,
+				298.559997558594
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1440,
+			800
+		]
+	},
+	"table5_1440x900_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				600.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				555.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				555.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					769.0,
+					396.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					829.0,
+					390.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					889.0,
+					384.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				769.0,
+				358.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1440,
+			900
+		]
+	},
+	"table5_centered_1100x800": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			437.0,
+			324.559997558594
+		],
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table5_centered_1440x900": {
+		"fixture": true,
+		"hand_scroll": 0,
+		"public_anchor": [
+			607.0,
+			384.0
+		],
+		"viewport": [
+			1440,
+			900
+		]
+	},
+	"table5_min_empty": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [],
+		"public_label": {
+			"position": [
+				562.0,
+				298.559997558594
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_ACTION",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table5_min_one": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					562.0,
+					324.559997558594
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				562.0,
+				298.559997558594
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table8_1100x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					561.0,
+					336.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					621.0,
+					330.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					681.0,
+					324.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				561.0,
+				298.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table8_1100x900_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				600.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					561.0,
+					436.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					621.0,
+					430.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					681.0,
+					424.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				561.0,
+				398.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1100,
+			900
+		]
+	},
+	"table8_1200x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				435.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				435.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					620.0,
+					336.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					680.0,
+					330.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					740.0,
+					324.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				620.0,
+				298.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1200,
+			800
+		]
+	},
+	"table8_1440x800_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				555.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				555.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					761.599975585938,
+					336.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					821.599975585938,
+					330.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					881.599975585938,
+					324.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				761.599975585938,
+				298.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1440,
+			800
+		]
+	},
+	"table8_1440x900_three": {
+		"action_bar": {
+			"position": [
+				24.0,
+				600.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				555.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				555.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					761.599975585938,
+					436.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					821.599975585938,
+					430.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			},
+			{
+				"position": [
+					881.599975585938,
+					424.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				761.599975585938,
+				398.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_CARDS",
+		"result": 0,
+		"viewport": [
+			1440,
+			900
+		]
+	},
+	"table8_min_empty": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [],
+		"public_label": {
+			"position": [
+				561.0,
+				298.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "CHOOSE_ACTION",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	},
+	"table8_min_one": {
+		"action_bar": {
+			"position": [
+				24.0,
+				500.0
+			],
+			"size": [
+				663.0,
+				44.0
+			]
+		},
+		"phase_note": {
+			"position": [
+				385.0,
+				48.0
+			],
+			"size": [
+				330.0,
+				20.0
+			]
+		},
+		"phase_title": {
+			"position": [
+				385.0,
+				14.0
+			],
+			"size": [
+				330.0,
+				32.0
+			]
+		},
+		"public_cards": [
+			{
+				"position": [
+					561.0,
+					324.0
+				],
+				"size": [
+					106.0,
+					146.0
+				]
+			}
+		],
+		"public_label": {
+			"position": [
+				561.0,
+				298.0
+			],
+			"size": [
+				226.0,
+				20.0
+			]
+		},
+		"request_kind": "",
+		"result": 0,
+		"viewport": [
+			1100,
+			800
+		]
+	}
+}

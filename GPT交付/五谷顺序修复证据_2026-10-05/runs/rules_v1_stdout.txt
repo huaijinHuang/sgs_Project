@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+F4-B lifecycle: baseline_objects=1607 object_delta=0 baseline_bytes=37259576 samples=[{ "cycle": 1, "objects": 1607.0, "memory_bytes": 37518716 }, { "cycle": 2, "objects": 1607.0, "memory_bytes": 37516404 }, { "cycle": 3, "objects": 1607.0, "memory_bytes": 37520480 }, { "cycle": 4, "objects": 1607.0, "memory_bytes": 37520656 }, { "cycle": 5, "objects": 1607.0, "memory_bytes": 37524128 }, { "cycle": 6, "objects": 1607.0, "memory_bytes": 37521844 }, { "cycle": 7, "objects": 1607.0, "memory_bytes": 37516476 }, { "cycle": 8, "objects": 1607.0, "memory_bytes": 37523152 }, { "cycle": 9, "objects": 1607.0, "memory_bytes": 37520784 }, { "cycle": 10, "objects": 1607.0, "memory_bytes": 37524436 }, { "cycle": 11, "objects": 1607.0, "memory_bytes": 37524992 }, { "cycle": 12, "objects": 1607.0, "memory_bytes": 37519552 }, { "cycle": 13, "objects": 1607.0, "memory_bytes": 37523204 }, { "cycle": 14, "objects": 1607.0, "memory_bytes": 37526928 }, { "cycle": 15, "objects": 1607.0, "memory_bytes": 37521484 }, { "cycle": 16, "objects": 1607.0, "memory_bytes": 37522080 }, { "cycle": 17, "objects": 1607.0, "memory_bytes": 37525740 }, { "cycle": 18, "objects": 1607.0, "memory_bytes": 37529788 }, { "cycle": 19, "objects": 1607.0, "memory_bytes": 37529904 }, { "cycle": 20, "objects": 1607.0, "memory_bytes": 37527784 }]
+套件数：5，用例数：64，断言数：1594
+通过用例：63，失败用例：1，失败断言：1
+运行期错误：0
+[test_f3_tricks / 火攻展示与同花色弃置；五谷丰登逐目标窗口（A 3.3 / B 14.1）] 五谷丰登应为每名存活角色建立独立无懈窗口（期望 [1, 2, 3, 4, 5]，实际 [1, 5, 4, 3, 2]）

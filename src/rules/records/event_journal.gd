@@ -104,6 +104,13 @@ func to_lines() -> PackedStringArray:
 		keys.sort()
 		var parts := PackedStringArray()
 		for key in keys:
-			parts.append("%s=%s" % [key, str(record[key])])
+			parts.append("%s=%s" % [key, _stable_text(record[key])])
 		lines.append("%d %s %s" % [int(record["seq"]), str(record["type"]), " ".join(parts)])
 	return lines
+
+
+## Snapshot decoding sorts dictionary keys. Nested display must not depend on insertion order.
+static func _stable_text(value: Variant) -> String:
+	if value is Dictionary or value is Array:
+		return JSON.stringify(value, "", true, true)
+	return str(value)

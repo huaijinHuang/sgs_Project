@@ -1,0 +1,467 @@
+[
+  {
+    "path": "src/ai/controllers/baseline_ai_controller.gd",
+    "sha256": "56ef0f2a0e734da16b09fa4149ec99b907854d550936b2a488619d250d70d311",
+    "bytes": 3243
+  },
+  {
+    "path": "src/ai/controllers/compact_replay_controller.gd",
+    "sha256": "f9bcfbbc325e84311f292d0aef5713e9a55028b921e4a6d7376c6f1bb671c5b3",
+    "bytes": 3178
+  },
+  {
+    "path": "src/ai/controllers/difficulty_ai_controller.gd",
+    "sha256": "b94f220d43c24031d554cffab2785fc0ee9b5db40485f47a0eb06d480d8f1f49",
+    "bytes": 13952
+  },
+  {
+    "path": "src/ai/controllers/replay_controller.gd",
+    "sha256": "f5688eaaf9c8f7b04bdf201fcd1457cd413ccd528eb13d084d572dbaee3f65a0",
+    "bytes": 3835
+  },
+  {
+    "path": "src/ai/controllers/scripted_controller.gd",
+    "sha256": "992c1e6fd25b882747de5d964dc12fb4e21eccbe436754d0bd4eda238c2b2668",
+    "bytes": 790
+  },
+  {
+    "path": "src/ai/sessions/controller_registry.gd",
+    "sha256": "cc0b8ccfffdf734638fdd99895027228a9c2ad60c1aac5df64de0efd967a4fe2",
+    "bytes": 1638
+  },
+  {
+    "path": "src/ai/sessions/headless_regression.gd",
+    "sha256": "22450b7de2a591713159fbf1d0c4b399149c1bfe19a1ffeaf79039da3e55872b",
+    "bytes": 2926
+  },
+  {
+    "path": "src/ai/sessions/self_play_lab.gd",
+    "sha256": "7889e7af96d0cbaea32307720a9e24ba10ff87dcf180faf1c76e53b708ee640e",
+    "bytes": 3572
+  },
+  {
+    "path": "src/ai/sessions/session_runner.gd",
+    "sha256": "9789292f0fb67bae659c9ae1f22e29cd82ca2921df0e384697f99cf7d82386c7",
+    "bytes": 7589
+  },
+  {
+    "path": "src/data/card_definition.gd",
+    "sha256": "bd48750e00eacd476185c7ebb4b8bf9c91a6a1db45f9bbe05aea85eb35612796",
+    "bytes": 5753
+  },
+  {
+    "path": "src/data/card_enums.gd",
+    "sha256": "076fbe4aff8773c2dabaa5bed0297c2689219c8f76bbf55841221ae5a21881f4",
+    "bytes": 7204
+  },
+  {
+    "path": "src/data/card_instance.gd",
+    "sha256": "096072d66fbcf242d1dbe0637af0507a35d53a147477ca8f598c92b636b3bf5e",
+    "bytes": 3788
+  },
+  {
+    "path": "src/data/content_catalog.gd",
+    "sha256": "28fd518a055e9d34f1f08a742c00a59c3738e9365463d35575496915686dd153",
+    "bytes": 5161
+  },
+  {
+    "path": "src/data/content_loader.gd",
+    "sha256": "925b4727f430940707069dec76c615fb4ee04764ea7f3bbaafe3c85c9a04a02b",
+    "bytes": 6142
+  },
+  {
+    "path": "src/data/content_validator.gd",
+    "sha256": "df5c38f3941d8a7705949cc16b13bc03ca724f5680d3de097670d8f2ce028fee",
+    "bytes": 27237
+  },
+  {
+    "path": "src/data/f2_enums.gd",
+    "sha256": "f6da1bb8bc2bdb65615e7eaca26a158035896ea1c2333d3efb4d42715f8ae815",
+    "bytes": 10949
+  },
+  {
+    "path": "src/data/mode_config.gd",
+    "sha256": "7f021818efeadab114761ab1ccc23f80558893e759b44683012ed2f246c83251",
+    "bytes": 7493
+  },
+  {
+    "path": "src/data/mode_repository.gd",
+    "sha256": "9ba836b06b9826568fb7808745e694298d5acc7404bc5076a02030cbc81d7e7b",
+    "bytes": 5185
+  },
+  {
+    "path": "src/data/validation_report.gd",
+    "sha256": "b0ac60385da2bfddfe3fc62d4dbf61e83d3c8c768f93fb8c7047500d5af3f5bf",
+    "bytes": 3414
+  },
+  {
+    "path": "src/presentation/controllers/decision_codec.gd",
+    "sha256": "6f90e52ee9d739bd2c7caf1377176d58340258a2d711e6a60c65daee748ddf78",
+    "bytes": 593
+  },
+  {
+    "path": "src/presentation/controllers/player_controller.gd",
+    "sha256": "635e24cf24ba68f449e1ee36e0ec2b4e831e808902b3822e812095c1b58c567b",
+    "bytes": 817
+  },
+  {
+    "path": "src/presentation/controllers/selection_model.gd",
+    "sha256": "574cc4d801bc3f200d1b3b246fa4a77ab6b9ee3a88bb20e48217750e78340747",
+    "bytes": 1036
+  },
+  {
+    "path": "src/rules/actions/action_validator.gd",
+    "sha256": "05a630b01c6170888763186712f345b95fb91c185937e2dfdaf4b6fed9a216e6",
+    "bytes": 30084
+  },
+  {
+    "path": "src/rules/actions/target_rule_evaluator.gd",
+    "sha256": "15f8fa9cfd06af41afa1c321b4c9c0ac8cbdfc7c3ebd0e07577056b4dc9e2653",
+    "bytes": 16870
+  },
+  {
+    "path": "src/rules/effects/effect_handler.gd",
+    "sha256": "0d8edf50d298c8bf402cfbd01f885604c9de085a13bc7a8c755d1857332eec92",
+    "bytes": 5943
+  },
+  {
+    "path": "src/rules/effects/effect_registry.gd",
+    "sha256": "9cbea861976184acdf1c3c8231cd3a0a25afd6194143f52061dddd3f2a938bdd",
+    "bytes": 10202
+  },
+  {
+    "path": "src/rules/effects/handlers/basic_cards.gd",
+    "sha256": "343441b9ca7cfb19e655385e985732c42d876271510b4dcc60b31403c00312a7",
+    "bytes": 5649
+  },
+  {
+    "path": "src/rules/effects/handlers/delayed_tricks.gd",
+    "sha256": "d7d596765d2cac5ca833fb7e5815c3f3e5fedd337be05563143a43ea4ed67bb3",
+    "bytes": 10089
+  },
+  {
+    "path": "src/rules/effects/handlers/equipment.gd",
+    "sha256": "3660550c0a14a7aef7a83931da9f980614557c479f214ac66b5e4df94014acec",
+    "bytes": 2380
+  },
+  {
+    "path": "src/rules/effects/handlers/instant_tricks.gd",
+    "sha256": "cc50302fb9fe976300e71340faa9c1ff8ac206fe7d7433d63b9a426985bfe4d3",
+    "bytes": 25334
+  },
+  {
+    "path": "src/rules/effects/handlers/treasure.gd",
+    "sha256": "274c3485a6c179f726cf2f9e8a3709c324d5c43e57b3d961d786fd55d2ea5f37",
+    "bytes": 2035
+  },
+  {
+    "path": "src/rules/effects/pick_one_support.gd",
+    "sha256": "664137c3f945e7ca72c53c8a8256cc6c342ba470751f5d164b7da8d39c18dc6a",
+    "bytes": 5369
+  },
+  {
+    "path": "src/rules/observation/event_projector.gd",
+    "sha256": "415e4e7f9707ed3440127487cbb67018fbbfe7f82cf6a910d611556a10f644dc",
+    "bytes": 3224
+  },
+  {
+    "path": "src/rules/observation/observation_builder.gd",
+    "sha256": "75c5b4ccaa658ce94f55fd56f4efb3e54c114f8871f6ff568341c4af50606372",
+    "bytes": 4809
+  },
+  {
+    "path": "src/rules/queries/rules_query.gd",
+    "sha256": "5351b860248860680502dfb5dc151ab2bbfc33a1b3d0626cd019bc758b69fb8c",
+    "bytes": 8085
+  },
+  {
+    "path": "src/rules/randomness/rng_service.gd",
+    "sha256": "13c88e449ae17d6d5e5a4480186c5c91a6d6819e9101976dc48f68d235f0153b",
+    "bytes": 3660
+  },
+  {
+    "path": "src/rules/records/canonical_codec.gd",
+    "sha256": "d96c4e20f69e2b4a33c92805c8c00d855b2d2281c27be0295acdb9d1d917389d",
+    "bytes": 2467
+  },
+  {
+    "path": "src/rules/records/compact_record_writer.gd",
+    "sha256": "e27870bd79b52709f956e1ee515b091f4f9f01d972b0d4747e3bfc7ceeff46be",
+    "bytes": 1234
+  },
+  {
+    "path": "src/rules/records/event_journal.gd",
+    "sha256": "82fbcf29e6b071be807102e349cc65c239a1959764aff2347a9af8a9afb25b0b",
+    "bytes": 4513
+  },
+  {
+    "path": "src/rules/records/full_session_snapshot.gd",
+    "sha256": "acffe8ba36b1e3293659cd7b3703ca8a077a2949ccf26884d2c7397376628592",
+    "bytes": 13424
+  },
+  {
+    "path": "src/rules/records/record_writer.gd",
+    "sha256": "25b366088b254714d9983391fd979ca99ab567df77ff48632815ee2d66777ee1",
+    "bytes": 1441
+  },
+  {
+    "path": "src/rules/records/runtime_graph_codec.gd",
+    "sha256": "61f74a0dfb4ea56ac6eb7f579e52f848b96d94f5be89db8f76d49c6badc9a4dd",
+    "bytes": 8473
+  },
+  {
+    "path": "src/rules/records/snapshot_codec.gd",
+    "sha256": "3863194b2f6f50f264920f1734ef4249ca1716155577482211d60d523f7697d0",
+    "bytes": 1816
+  },
+  {
+    "path": "src/rules/settlement/advance_result.gd",
+    "sha256": "6195a4645161b6a8b3a3e050fae033ee5e4589273f78f8083ce97428f2a5a79d",
+    "bytes": 2646
+  },
+  {
+    "path": "src/rules/settlement/card_use_frame.gd",
+    "sha256": "b173ea23bfd95a3b458e3dcf01fb7e0aa1855e414e524d060f78b7de4116e09b",
+    "bytes": 23046
+  },
+  {
+    "path": "src/rules/settlement/chain_conduction_frame.gd",
+    "sha256": "71a497e75e292c9a628e8d856748c7f7886751891c6ed65dca2b261baa911c28",
+    "bytes": 26965
+  },
+  {
+    "path": "src/rules/settlement/choice_request.gd",
+    "sha256": "f3b439197d5602b8c056a738a11932befc0563461a54656f59a61870cadccfaf",
+    "bytes": 6030
+  },
+  {
+    "path": "src/rules/settlement/damage_frame.gd",
+    "sha256": "ef7c6e5eea5b1fd091d09d5e1918592285d85bc29d314d514b36345bcce2c2b9",
+    "bytes": 34106
+  },
+  {
+    "path": "src/rules/settlement/death_frame.gd",
+    "sha256": "7e5832112c9d2407a851b67475045529207a550de761b8982d489dadabaec129",
+    "bytes": 8585
+  },
+  {
+    "path": "src/rules/settlement/decision_result.gd",
+    "sha256": "3fc43bd0f6708c7cbc85210ee24e1ad64167d06a0b2c776364e445ffa27d9e96",
+    "bytes": 3260
+  },
+  {
+    "path": "src/rules/settlement/delayed_trick_frame.gd",
+    "sha256": "b891ceba5b3218b2700988c44f2cbc64b97b4a8f82da4c07786ea85d865acb3c",
+    "bytes": 7389
+  },
+  {
+    "path": "src/rules/settlement/dying_frame.gd",
+    "sha256": "254b35714d6ff41094d928fdb0b305963a63818c73c4cbc82b4c5cf300914588",
+    "bytes": 16568
+  },
+  {
+    "path": "src/rules/settlement/effect_choice_frame.gd",
+    "sha256": "613c1c2d859b048a73da9ea67ab513374c3c65f70e6e5322b8aae80b44c2e543",
+    "bytes": 5656
+  },
+  {
+    "path": "src/rules/settlement/effect_frame.gd",
+    "sha256": "8c170b76dc6448c8b85c17679bbe16d5301afc1639ed9cbb4703d429aef051fc",
+    "bytes": 4239
+  },
+  {
+    "path": "src/rules/settlement/effect_scope.gd",
+    "sha256": "997d6ae059b58c527a41c8c8b0a7082d6e659e555e39a9007d3b42ae0b90d96e",
+    "bytes": 4940
+  },
+  {
+    "path": "src/rules/settlement/frame_codec_registry.gd",
+    "sha256": "285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a",
+    "bytes": 11075
+  },
+  {
+    "path": "src/rules/settlement/judgment_frame.gd",
+    "sha256": "06615d1efe82897a0df08e9abe1122c32bafe57f1628e58718c78bf93a220180",
+    "bytes": 16929
+  },
+  {
+    "path": "src/rules/settlement/multi_effect_frame.gd",
+    "sha256": "ded0c5c44b80b16a28370eda8121504fe0010406e0951d5bffabf38797183ee1",
+    "bytes": 8285
+  },
+  {
+    "path": "src/rules/settlement/nullify_frame.gd",
+    "sha256": "70f768437d649335da4f0166f0d222b0dd0ef160fdcdad2a576aa2c7474adf1a",
+    "bytes": 17390
+  },
+  {
+    "path": "src/rules/settlement/pin_dian_frame.gd",
+    "sha256": "d4e32410d6e72f559cb3f5529039db5a4ba30f7800598569aa28532bd9e3a746",
+    "bytes": 18311
+  },
+  {
+    "path": "src/rules/settlement/recast_frame.gd",
+    "sha256": "445a5f3488c3cf9d8ebe3f3978cff6433fccf380cd4587b3583be07eaaac2bc3",
+    "bytes": 5016
+  },
+  {
+    "path": "src/rules/settlement/resolution_frame.gd",
+    "sha256": "08079071f95b4d89d7634317ff96a0d63b908d2bca54560b4320ee7ee656a12d",
+    "bytes": 6445
+  },
+  {
+    "path": "src/rules/settlement/settlement_stack.gd",
+    "sha256": "2fede75da2cfd3d367baa22948e8c52ac2b58a9c1e6ba6153a9668c361abdc36",
+    "bytes": 2984
+  },
+  {
+    "path": "src/rules/settlement/slash_frame.gd",
+    "sha256": "61c6c01a1a83d16df2a1d717f4d4297422ede86d293078d22034c060c579b792",
+    "bytes": 35161
+  },
+  {
+    "path": "src/rules/settlement/step_result.gd",
+    "sha256": "ac0d8da9188e9d13500b49df4d981014ca802da14d4228f1d8ae15c3e2622839",
+    "bytes": 1758
+  },
+  {
+    "path": "src/rules/settlement/trick_frame.gd",
+    "sha256": "9cd6b791c442902a3726da61eee05723a5a48d06118e8999809b5476ba9d5b58",
+    "bytes": 30251
+  },
+  {
+    "path": "src/rules/settlement/vision_frame.gd",
+    "sha256": "bbca8143278ad64a005104abe702d0df33193c6319b6baec4b98009ed027a17b",
+    "bytes": 8503
+  },
+  {
+    "path": "src/rules/skills/skill_definition.gd",
+    "sha256": "ac42a1af7236a4e7707ba89b46033d27f5153a58ade5660ef047e0e8259e1e43",
+    "bytes": 7260
+  },
+  {
+    "path": "src/rules/skills/skill_registry.gd",
+    "sha256": "e4ce805b3fefd6a1797755e110b9c6e0267cbf4683ac409f39d1da60794bdd30",
+    "bytes": 11716
+  },
+  {
+    "path": "src/rules/state/game_session.gd",
+    "sha256": "26595bc034fe1306c77f8dee885495a923813ca062fda7a1ec7292b0e11ae079",
+    "bytes": 19589
+  },
+  {
+    "path": "src/rules/state/game_state.gd",
+    "sha256": "bd1d74b9402653da04dc772c3f002ddc1934158f2e25ff693b62505b4743f74a",
+    "bytes": 7413
+  },
+  {
+    "path": "src/rules/state/player_state.gd",
+    "sha256": "faf00127670241ebc31f4600ef208db182143734db194aaa32e573096fd8c6d0",
+    "bytes": 4572
+  },
+  {
+    "path": "src/rules/state/session_bootstrap_result.gd",
+    "sha256": "396b1f6a7c8d615c1a8af2c122658e4f36fc99690ff25c1daa802da2d8fc8b16",
+    "bytes": 1598
+  },
+  {
+    "path": "src/rules/state/session_factory.gd",
+    "sha256": "648c06fe83ac8acff05e98ef8c48f4cae356edc83cb9b9186853e84b64fe0fd4",
+    "bytes": 10586
+  },
+  {
+    "path": "src/rules/state/session_kernel.gd",
+    "sha256": "cbb40454acf24e052e632855ac43e7c95cc5c3de4f911f07c6e96bda38171fd3",
+    "bytes": 110679
+  },
+  {
+    "path": "src/rules/state/session_snapshot.gd",
+    "sha256": "7f6898adeb3a878fb05e8022cbad8eb179b45fbc65baa714b8c9c0931635194f",
+    "bytes": 46261
+  },
+  {
+    "path": "src/rules/state/state_store.gd",
+    "sha256": "8e661e45f3907194261b1cf1c5d05b5bb94d7e2b01999aef1b1a4015c4d3ab68",
+    "bytes": 9347
+  },
+  {
+    "path": "src/rules/state/transient_pool.gd",
+    "sha256": "1ddf97a2106e7158897e83e880224c5d36a527f42d0405bdbe1f8b91fc71789f",
+    "bytes": 4370
+  },
+  {
+    "path": "src/rules/state/turn_state.gd",
+    "sha256": "748a651be9ac23507cbdb5a32f580d5c0f4ce9aee7b91c8786a6df9bbd0d0442",
+    "bytes": 1706
+  },
+  {
+    "path": "src/rules/turns/discard_frame.gd",
+    "sha256": "039b938e3ad9f34f716145cc067f17d92fd35e78f672bbc30e2282a0dea4a803",
+    "bytes": 8298
+  },
+  {
+    "path": "src/rules/turns/phase_frame.gd",
+    "sha256": "aae20a0793e9f0c567687de150ecefc5c71a22de2239db5e87b7d72e9ce49cb9",
+    "bytes": 8855
+  },
+  {
+    "path": "src/rules/turns/play_frame.gd",
+    "sha256": "488b4abe1d7c3d219b9e72c0d9454e76502c40b690b525990aea9506bfbe41c7",
+    "bytes": 11270
+  },
+  {
+    "path": "src/rules/turns/turn_frame.gd",
+    "sha256": "b1fae0358eeb3e72a91d45ec0fb0fc2826b903c824f6ad6358ee1d3443cc9f19",
+    "bytes": 12213
+  },
+  {
+    "path": "src/rules/victory/classic_identity_victory.gd",
+    "sha256": "56bd5559330d1317b6685e818272341ba968537afa1b3e580358dccd92c33848",
+    "bytes": 8270
+  },
+  {
+    "path": "src/rules/victory/victory_result.gd",
+    "sha256": "ee8d6a10929f03a6dd6c1c423e96ad9061732fe19f10338e13c5cf6b2c99bd1d",
+    "bytes": 1719
+  },
+  {
+    "path": "src/rules/zones/draw_result.gd",
+    "sha256": "b334848c203c83688c81d9960a132b2490727e500cc44e35b879c62216707206",
+    "bytes": 1120
+  },
+  {
+    "path": "src/rules/zones/zone_ids.gd",
+    "sha256": "d7ec3e1cc6322b43231a92a1d0a6680d800de95eee3a48c243aec88558847022",
+    "bytes": 1805
+  },
+  {
+    "path": "src/rules/zones/zone_move_plan.gd",
+    "sha256": "cb305698bba9b9f0b942d271d547d9fa02dbdda961a0ce0331d3579aa5f435f5",
+    "bytes": 2022
+  },
+  {
+    "path": "src/rules/zones/zone_move_request.gd",
+    "sha256": "2db7759b8f62c0ae59a5bbd319499e7273fd7bc36d632ace041f6107a2f1cf9f",
+    "bytes": 3097
+  },
+  {
+    "path": "src/rules/zones/zone_move_result.gd",
+    "sha256": "9e5ec75e78537ac8478cb625e6b56ff3aabc6d43cd3b56c53f2e10087c4551a3",
+    "bytes": 2455
+  },
+  {
+    "path": "src/rules/zones/zone_service.gd",
+    "sha256": "c3928fa579b67c92d8541a88b52e89735c0cad26d43edb33fda47be42a6e0e3f",
+    "bytes": 28735
+  },
+  {
+    "path": "src/rules/zones/zone_state.gd",
+    "sha256": "fbb87608df104f30c48f7498d92506f8270bf3ce0b69f8f70121aafdaba508a3",
+    "bytes": 3069
+  },
+  {
+    "path": "src/version_declaration.gd",
+    "sha256": "c6e8aae9b773aec16649b8ca02d08d0c3137dbb0105bf0ca3415a14963b01e15",
+    "bytes": 1318
+  }
+]

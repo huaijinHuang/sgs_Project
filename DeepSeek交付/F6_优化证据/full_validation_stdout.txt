@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---- F1 ----
+---- F2 ----
+---- F3 ----
+---- F4-A ----
+---- F4-B ----
+F4-B lifecycle: baseline_objects=1643 object_delta=0 baseline_bytes=42893660 samples=[{ "cycle": 1, "objects": 1643.0, "memory_bytes": 43152220 }, { "cycle": 2, "objects": 1643.0, "memory_bytes": 43149908 }, { "cycle": 3, "objects": 1643.0, "memory_bytes": 43153984 }, { "cycle": 4, "objects": 1643.0, "memory_bytes": 43154160 }, { "cycle": 5, "objects": 1643.0, "memory_bytes": 43157632 }, { "cycle": 6, "objects": 1643.0, "memory_bytes": 43155348 }, { "cycle": 7, "objects": 1643.0, "memory_bytes": 43149980 }, { "cycle": 8, "objects": 1643.0, "memory_bytes": 43156656 }, { "cycle": 9, "objects": 1643.0, "memory_bytes": 43154288 }, { "cycle": 10, "objects": 1643.0, "memory_bytes": 43157940 }, { "cycle": 11, "objects": 1643.0, "memory_bytes": 43158496 }, { "cycle": 12, "objects": 1643.0, "memory_bytes": 43153056 }, { "cycle": 13, "objects": 1643.0, "memory_bytes": 43156708 }, { "cycle": 14, "objects": 1643.0, "memory_bytes": 43160432 }, { "cycle": 15, "objects": 1643.0, "memory_bytes": 43154988 }, { "cycle": 16, "objects": 1643.0, "memory_bytes": 43155584 }, { "cycle": 17, "objects": 1643.0, "memory_bytes": 43159244 }, { "cycle": 18, "objects": 1643.0, "memory_bytes": 43163292 }, { "cycle": 19, "objects": 1643.0, "memory_bytes": 43163408 }, { "cycle": 20, "objects": 1643.0, "memory_bytes": 43161288 }]
+---- F5 fixes ----
+F6 game complete seats=5 level=easy seed=600100 ok=true
+F6 game complete seats=5 level=easy seed=600101 ok=true
+F6 game complete seats=5 level=easy seed=600102 ok=true
+F6 game complete seats=5 level=easy seed=600103 ok=true
+F6 game complete seats=5 level=normal seed=600100 ok=true
+F6 game complete seats=5 level=normal seed=600101 ok=true
+F6 game complete seats=5 level=normal seed=600102 ok=true
+F6 game complete seats=5 level=normal seed=600103 ok=true
+F6 game complete seats=5 level=hard seed=600100 ok=true
+F6 game complete seats=5 level=hard seed=600101 ok=true
+F6 game complete seats=5 level=hard seed=600102 ok=true
+F6 game complete seats=5 level=hard seed=600103 ok=true
+F6 game complete seats=8 level=easy seed=900100 ok=true
+F6 game complete seats=8 level=easy seed=900101 ok=true
+F6 game complete seats=8 level=easy seed=900102 ok=true
+F6 game complete seats=8 level=easy seed=900103 ok=true
+F6 game complete seats=8 level=normal seed=900100 ok=true
+F6 game complete seats=8 level=normal seed=900101 ok=true
+F6 game complete seats=8 level=normal seed=900102 ok=true
+F6 game complete seats=8 level=normal seed=900103 ok=true
+F6 game complete seats=8 level=hard seed=900100 ok=true
+F6 game complete seats=8 level=hard seed=900101 ok=true
+F6 game complete seats=8 level=hard seed=900102 ok=true
+F6 game complete seats=8 level=hard seed=900103 ok=true
+套件数：33，用例数：326，断言数：6901
+通过用例：326，失败用例：0，失败断言：0
+运行期错误：0
