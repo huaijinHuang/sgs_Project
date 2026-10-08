@@ -1,0 +1,22 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_background_tests.gd",
+    "--",
+    "res://.local/Background/headless-verified-results"
+  ],
+  "elapsed_seconds": 3.1434755000518635,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Failed to open 'user://logs/godot2026-10-06T07.33.42.log'.",
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Failed to read the root certificate store.",
+    "ERROR: Error loading image: 'res://.local/Background/headless-verified-results/invalid.jpg'."
+  ]
+}

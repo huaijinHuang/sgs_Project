@@ -3,6 +3,7 @@ const UIModel = preload("res://src/presentation/ui/ui_session.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
 const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
+const TableBackground = preload("res://src/presentation/ui/table_background.gd")
 const UI = preload("res://src/presentation/ui/ui_words.gd")
 const RngService = preload("res://src/rules/randomness/rng_service.gd")
 var tracker: RefCounted = Tracker.new()
@@ -37,16 +38,20 @@ var _counter_labels: Array = []
 var hand_previous: Button
 var hand_next: Button
 var _last_public_anchor := Vector2.INF
+var background_preferences: RefCounted = TableBackground.new()
+var backdrop: Control
+var background_dialog: FileDialog
 
 func _ready() -> void:
 	model.close()
 	model = UIModel.new()
 	setup_seed = _random_seed()
 	super._ready()
-	var art := Backdrop.new()
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(art)
-	move_child(art, 1)
+	background_preferences.load_saved()
+	backdrop = Backdrop.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	move_child(backdrop, 1)
 	action_root = HBoxContainer.new()
 	action_root.add_theme_constant_override("separation", 10)
 	add_child(action_root)
@@ -160,6 +165,7 @@ func _refresh(force: bool = false) -> void:
 
 func _show_page(next: String) -> void:
 	page = next
+	_apply_table_background()
 	top_root.visible = next == "table"
 	table_root.visible = next == "table"
 	hand_root.visible = next == "table"
@@ -722,6 +728,7 @@ func _open_modal(kind: String) -> void:
 	elif kind == "log": _log_content()
 
 func _close_modal() -> void:
+	if background_dialog != null: background_dialog.hide()
 	modal_root.visible = false
 	modal_kind = ""
 
@@ -737,6 +744,7 @@ func _settings_content() -> void:
 	modal_content.add_child(tabs)
 	_button(tabs, UI.text("operation"), func(): modal_tab = "operation"; _open_modal("settings"), Vector2(130, 38))
 	_button(tabs, UI.text("match"), func(): modal_tab = "match"; _open_modal("settings"), Vector2(130, 38))
+	_button(tabs, UI.text("background"), func(): modal_tab = "background"; _open_modal("settings"), Vector2(130, 38))
 	if modal_tab == "operation":
 		speed_label = _label(modal_content, "", 20, JADE)
 		_update_speed_label()
@@ -751,6 +759,8 @@ func _settings_content() -> void:
 		modal_content.add_child(slider)
 		_dialog_text("慢                    中等                    快")
 		_dialog_text(UI.text("speed_note"))
+	elif modal_tab == "background":
+		_background_content()
 	else:
 		var row := HBoxContainer.new()
 		modal_content.add_child(row)
@@ -769,6 +779,53 @@ func _settings_content() -> void:
 		modal_content.add_child(seed_input)
 		_button(modal_content, UI.text("new_seed"), func(): setup_seed = _random_seed(); seed_input.value = setup_seed)
 		_dialog_text("对局选项用于下一次从大厅开局。当前身份与候选武将在过渡页中保持固定。")
+
+func _background_content() -> void:
+	var preview := Backdrop.new()
+	preview.name = "BackgroundPreview"
+	preview.custom_minimum_size = Vector2(512, 140)
+	preview.set_background(background_preferences.texture)
+	modal_content.add_child(preview)
+	var commands := HBoxContainer.new()
+	commands.add_theme_constant_override("separation", 12)
+	modal_content.add_child(commands)
+	_button(commands, UI.text("upload_background"), _choose_background, Vector2(244, 38))
+	_button(commands, UI.text("reset_background"), _restore_background, Vector2(244, 38))
+	_dialog_text(UI.text("background_note"))
+	var status := _dialog_text(background_preferences.message if background_preferences.message != "" else
+		("当前使用自定义背景。" if background_preferences.texture != null else "当前使用默认背景。"))
+	status.name = "BackgroundStatus"
+
+func _choose_background() -> void:
+	if background_dialog == null: _create_background_dialog()
+	background_dialog.popup_centered_clamped(Vector2i(880, 560))
+
+func _create_background_dialog() -> void:
+	background_dialog = FileDialog.new()
+	background_dialog.name = "BackgroundFileDialog"
+	background_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	background_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	background_dialog.use_native_dialog = true
+	background_dialog.filters = PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp,*.bmp ; 图片"])
+	background_dialog.mode_overrides_title = false
+	background_dialog.title = UI.text("upload_background")
+	background_dialog.file_selected.connect(_background_selected)
+	add_child(background_dialog)
+
+func _background_selected(path: String) -> void:
+	background_preferences.import_image(path)
+	_apply_table_background()
+	if modal_root.visible and modal_kind == "settings" and modal_tab == "background":
+		_open_modal("settings")
+
+func _restore_background() -> void:
+	background_preferences.restore_default()
+	_apply_table_background()
+	_open_modal("settings")
+
+func _apply_table_background() -> void:
+	if backdrop != null:
+		backdrop.set_background(background_preferences.texture if page == "table" else null)
 
 func _update_speed_label() -> void:
 	var names := ["慢", "较慢", "中等", "较快", "快"]
