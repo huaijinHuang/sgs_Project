@@ -1,0 +1,37 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_nullify_chain_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_chain_20261007/gpu_final",
+    "capture"
+  ],
+  "elapsed_seconds": 45.333438999950886,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "aoe5_next_target.png",
+    "aoe8_next_target.png",
+    "branch5_resumed.png",
+    "branch8_resumed.png",
+    "chain5_depth4_1100x800.png",
+    "chain5_depth4_1440x900.png",
+    "chain5_final.png",
+    "chain8_depth4_1100x800.png",
+    "chain8_depth4_1440x900.png",
+    "chain8_final.png",
+    "insert5_inner.png",
+    "insert5_restored.png",
+    "insert8_inner.png",
+    "insert8_restored.png",
+    "long5_history.png",
+    "long8_history.png"
+  ],
+  "engine_error_lines": []
+}

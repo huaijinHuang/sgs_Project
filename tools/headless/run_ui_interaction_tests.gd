@@ -115,18 +115,21 @@ func _run() -> void:
 		var saw_card := false
 		for tick in range(12000):
 			if table.model.human_waiting():
+				# Advance past the presentation hold without changing rule state.
+				table._judgment_hold = 0
 				table._refresh(true)
 				var observation: Dictionary = table.model.view()
 				var choice: Dictionary = AI.new().choose(observation, observation.pending_request)
 				ctx.check(choice.get("ok", false), "legal visible human draft exists")
 				if not choice.get("ok", false): break
 				var payload: Dictionary = choice.payload
-				ctx.check(_stage(table, payload, observation.pending_request), "actual choice signals")
 				var seq: int = table.model.runner.session.state.input_seq
+				ctx.check(_stage(table, payload, observation.pending_request), "actual choice signals")
 				var passing: bool = payload.get("pass", false) or payload.get("action_kind", "") == "pass"
 				var title: String = UI.text("end_phase") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("pass")
 				if not passing: title = UI.text("play") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("respond")
-				ctx.check(_press(table.action_root, title), "hand-above command signal")
+				if not table._is_target_pick(observation.pending_request):
+					ctx.check(_press(table.action_root, title), "hand-above command signal")
 				ctx.eq(table.model.runner.session.state.input_seq, seq + 1, "one accepted input per signal")
 				answers += 1
 			else:
@@ -136,11 +139,16 @@ func _run() -> void:
 			while not table.play_queue.is_empty():
 				var play: Dictionary = table.play_queue.pop_front()
 				table._show_play(play)
+				if play.has("judgment"):
+					ctx.eq(table._judgment_result, play.judgment, "actual public judgment displayed")
+					continue
 				ctx.check(table.recent_cards.size() <= 3, "three-card maximum")
 				ctx.eq(table.recent_cards[-1].face.card_id, play.face.card_id, "actual public played card displayed")
 				var definition: RefCounted = table.model.runner.session.catalog.definition(StringName(str(play.face.definition_id)))
 				var usage: Label = table.recent_cards[-1].node.get_node("UsageLabel")
-				if definition != null and not definition.tags.has("aoe"):
+				if play.get("reveal", false):
+					ctx.check(usage.text.ends_with("火攻展示"), "revealed hand card has a distinct public caption")
+				elif definition != null and not definition.tags.has("aoe"):
 					ctx.check(usage.text.contains("对 ") and not usage.text.contains("未指定对象"), "actual non-AOE card displays its designated object: " + usage.text)
 				else:
 					ctx.check(usage.text.ends_with("使用"), "AOE caption does not enumerate targets")
@@ -149,12 +157,13 @@ func _run() -> void:
 					ctx.eq(play.targets, original.targets, "public projection retains actual declared targets")
 				if original.has("dying_seat_id"):
 					ctx.eq(play.targets, [original.dying_seat_id], "actual rescue displays the dying character")
-				if str(original.get("definition_id", "")) == "wuxiekeji":
+				if str(original.type) == "CARD_USED" and str(original.get("definition_id", "")) == "wuxiekeji":
 					ctx.check(not play.effect_target.is_empty(), "nullify displays a concrete public effect object")
 					var scope: RefCounted = table.model.runner.session.kernel.scope(int(original.effect_scope_id))
 					ctx.eq(play.effect_target.get("seat_id", -1), int(scope.source_seat_id), "nullify object names the actual opposing card owner")
 					ctx.eq(play.effect_target.get("card_id", -1), int(scope.source_card_id), "nullify object identifies the actual opposing card")
-				ctx.check(not table.obs.own_hand_card_ids.has(play.face.card_id) or play.seat != 1, "own played card leaves hand")
+				if not play.get("reveal", false):
+					ctx.check(not table.obs.own_hand_card_ids.has(play.face.card_id) or play.seat != 1, "own played card leaves hand")
 				play_count += 1
 				saw_card = true
 			var counter: Dictionary = table.tracker.counter(table.obs)
@@ -233,21 +242,61 @@ func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
 				for key in ["card_id", "targets", "effect_scope_id", "forced_slash_target_seat_id"]:
 					if action.has(key) and payload.get(key) != action[key]: matched = false
 				if not matched: continue
-				if not _press(table.choices_root, table._action_text(action)): return false
+				if action.name == "use_vision_slash":
+					if not _press(table.own_root, "丈八蛇矛"): return false
+					for seat in action.get("targets", []):
+						if not _press_seat(table, int(seat)): return false
+				elif action.has("card_id"):
+					if not _press(table.hand_root, table._card_text(int(action.card_id)).replace(" ", "\n\n")): return false
+					if action.name == "recast":
+						if not _press(table.action_root, "重铸"): return false
+					elif table._is_collateral_selection():
+						if not _press_seat(table, int(action.targets[0])): return false
+						if not _press_seat(table, int(action.forced_slash_target_seat_id)): return false
+					elif table._is_chain_selection() or table._is_variable_target_selection() or table.draft.is_empty():
+						for seat in action.get("targets", []):
+							if not _press_seat(table, int(seat)): return false
+				else:
+					if not _press(table.own_root, str(action.get("skill_label", action.get("skill_id", "")))): return false
+				ctx.check(not table.side_root.visible, "play choices use hand, portraits and action bar without popup")
 				for card in payload.get("card_ids", []):
 					if not _press(table.hand_root, table._card_text(card).replace(" ", "\n\n")): return false
 				return true
 			return false
 		"CHOOSE_CARDS":
+			if request.get("context", {}).get("reason", "") == "nullify_window":
+				if not _press(table.judgment_root, "是 · 选择无懈可击"): return false
+				for card in payload.get("card_ids", []):
+					if not _press(table.hand_root, table._card_text(int(card)).replace(" ", "\n\n")): return false
+				return true
 			for card in payload.get("card_ids", []):
-				if not _press(table.choices_root, table._card_text(card)): return false
+				if request.get("context", {}).get("reason", "") == "harvest_choose":
+					if not table.harvest_buttons.has(int(card)) or table.harvest_buttons[int(card)].disabled: return false
+					table.harvest_buttons[int(card)].pressed.emit()
+				elif not _press(table.choices_root, table._card_text(card)): return false
 		"CHOOSE_TARGETS":
 			for seat in payload.targets:
 				if not _press(table.choices_root, Words_text("prototype.086") % table._seat_number(int(seat))): return false
 		_:
+			if table._is_target_pick(request):
+				var option := str(payload.get("option", ""))
+				var node_name := "HandBack1" if option == "random_hand" else "PublicCard" + option.trim_prefix("card:")
+				for button in table.target_pick_buttons:
+					if button.name == node_name and not button.disabled:
+						button.pressed.emit()
+						return true
+				return false
 			if not _press(table.choices_root, table._option_text(payload.get("option"))): return false
 			if payload.has("rank"): table.draft["rank"] = payload.rank
 	return true
+
+func _press_seat(table: Control, seat: int) -> bool:
+	var parent: Control = table.own_root if seat == 1 else table.table_root
+	for child in parent.get_children():
+		if child is Button and child.name == "Seat%d" % seat:
+			child.pressed.emit()
+			return true
+	return false
 
 func _press(node: Node, label: String) -> bool:
 	if node is Button and node.text == label and not node.disabled:

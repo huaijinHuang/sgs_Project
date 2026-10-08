@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+CAPTURE lobby result=0
+CAPTURE hero_pool result=0
+CAPTURE transition_unselected result=0
+CAPTURE transition_selected result=0
+CAPTURE table5 result=0
+CAPTURE selected_card_target result=0
+CAPTURE ai_waiting result=0
+CAPTURE settings_operation result=0
+CAPTURE settings_match result=0
+CAPTURE tracker result=0
+CAPTURE three_cards_response result=0
+CAPTURE tracker_after_play result=0
+CAPTURE table5_min result=0
+CAPTURE lobby_min result=0
+CAPTURE transition8_min result=0
+CAPTURE table8_min result=0
+CAPTURE table8 result=0
+CAPTURE terminal8 result=0
+CAPTURE public_log result=0
+CAPTURE failed_load_retains_table result=0

@@ -45,9 +45,18 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 					var against: RefCounted = kernel.store.card(int(scope.source_card_id))
 					payload["effect_target"] = {"seat_id": int(scope.source_seat_id),
 						"card_id": int(scope.source_card_id), "definition_id": String(against.definition_id) if against != null else ""}
-		if event_type == "PHASE_ACTION" and str(data.get("action", "")) in ["pin_dian_reveal", "huogong_reveal", "harvest_reveal", "judgment_revealed", "judgment_replaced", "treasure_judgment_chosen"]:
-			for key in ["action", "revealed", "results", "card_id", "final_card_id", "definition_id", "suit", "rank", "shown_card_id", "revealed_card_ids"]:
+		if event_type == "PHASE_ACTION" and str(data.get("action", "")) in ["pin_dian_reveal", "huogong_reveal", "harvest_reveal", "judgment_revealed", "judgment_replaced", "treasure_judgment_chosen", "judgment_effective", "judgment_no_result"]:
+			for key in ["action", "revealed", "results", "card_id", "final_card_id", "definition_id", "suit", "rank", "shown_card_id", "revealed_card_ids", "reason", "trick_card_id"]:
 				if data.has(key): payload[key] = data[key]
+			if str(data.get("action", "")) in ["judgment_effective", "judgment_no_result"]:
+				payload["trick_face"] = Observation.card_face(kernel, int(data.get("trick_card_id", -1)))
+		if event_type == "PHASE_ACTION" and str(data.get("action", "")) == "trick_nullify_window_closed":
+			var scope: RefCounted = kernel.scope(int(data.get("scope_id", -1)))
+			if scope != null:
+				payload["action"] = "trick_nullify_window_closed"
+				payload["window"] = Observation.nullify_scope(kernel, scope)
+				for key in ["target_index", "target_count"]:
+					if data.has(key): payload.window[key] = data[key]
 		result.append({"seq": event.get("seq", 0), "type": event_type, "payload": payload.duplicate(true)})
 	return {"ok": true, "events": result}
 

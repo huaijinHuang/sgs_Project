@@ -27,3 +27,5 @@
 "GPT交付/调试基线_2026-10-05/**" -text -whitespace
 "GPT交付/调试基线_2026-10-05_首次冷启动/**" -text -whitespace
 "GPT交付/已知失败修复_2026-10-05/**" -text -whitespace
+"UI与交互/05_验证证据/**" -text -whitespace
+"UI与交互/06_交接与验收/*.txt" -text -whitespace

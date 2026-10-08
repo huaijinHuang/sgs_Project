@@ -1,0 +1,29 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_nullify_smooth_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_smooth_20261008/gpu_smooth",
+    "capture"
+  ],
+  "elapsed_seconds": 4.912510999944061,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "smooth5_before.png",
+    "smooth5_closed.png",
+    "smooth5_counter.png",
+    "smooth5_selection.png",
+    "smooth8_before.png",
+    "smooth8_closed.png",
+    "smooth8_counter.png",
+    "smooth8_selection.png"
+  ],
+  "engine_error_lines": []
+}

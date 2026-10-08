@@ -1,0 +1,39 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_background_tests.gd",
+    "--",
+    "res://.local/UIArt/background_final",
+    "--capture"
+  ],
+  "elapsed_seconds": 5.490258099976927,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "settings5_custom.png",
+    "settings5_default.png",
+    "settings5_small.png",
+    "settings8_custom.png",
+    "settings8_default.png",
+    "settings8_small.png",
+    "table5_custom.png",
+    "table5_custom_small.png",
+    "table5_portrait_small.png",
+    "table8_custom.png",
+    "table8_custom_small.png",
+    "table8_portrait_small.png",
+    "wide.png",
+    "\u672c\u5730\u6d4b\u8bd5\u80cc\u666f.PNG"
+  ],
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://",
+    "ERROR: Error loading image: 'res://.local/UIArt/background_final/invalid.jpg'."
+  ]
+}

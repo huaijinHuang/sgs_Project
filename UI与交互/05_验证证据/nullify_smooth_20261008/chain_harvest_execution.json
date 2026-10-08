@@ -1,0 +1,17 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_chain_harvest_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_smooth_20261008/chain_harvest"
+  ],
+  "elapsed_seconds": 5.968759399955161,
+  "exit": 1,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": []
+}

@@ -3,6 +3,7 @@ const Screen = preload("res://src/presentation/ui/game_ui.gd")
 const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const Full = preload("res://src/rules/records/full_session_snapshot.gd")
 const Context = preload("res://tests/framework/test_context.gd")
+const Version = preload("res://src/version_declaration.gd")
 var screen: Control
 var output: String
 var layout: Dictionary = {}
@@ -68,7 +69,7 @@ func _run() -> void:
 	file.store_string(JSON.stringify(layout, "\t"))
 	file.close()
 	file = FileAccess.open(output + "/results.md", FileAccess.WRITE)
-	file.store_string(ctx.to_markdown("UI-01 布局与滚动定向自验", "B-UI v1.0 / C-UI v1.2 / D-UI v1.0", str(get_script().resource_path)))
+	file.store_string(ctx.to_markdown("UI 布局、文字与滚动自验", "%s / %s / %s" % [Version.UI_ARCHITECTURE_VERSION, Version.UI_LAYOUT_VERSION, Version.UI_ASSETS_VERSION], str(get_script().resource_path)))
 	file.close()
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_nullify_flicker_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_smooth_20261008/gpu_flicker_release",
+    "capture"
+  ],
+  "elapsed_seconds": 7.296933599980548,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "handoff5_false_accepted.png",
+    "handoff5_false_before.png",
+    "handoff5_false_foreign.png",
+    "handoff5_true_accepted.png",
+    "handoff5_true_before.png",
+    "handoff5_true_foreign.png",
+    "handoff8_false_accepted.png",
+    "handoff8_false_before.png",
+    "handoff8_false_foreign.png",
+    "handoff8_true_accepted.png",
+    "handoff8_true_before.png",
+    "handoff8_true_foreign.png",
+    "insert_gap5_inner_accepted.png",
+    "insert_gap5_paused.png",
+    "insert_gap8_inner_accepted.png",
+    "insert_gap8_paused.png",
+    "scroll5_accepted.png",
+    "scroll5_before.png",
+    "scroll8_accepted.png",
+    "scroll8_before.png"
+  ],
+  "engine_error_lines": []
+}

@@ -1,0 +1,43 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--log-file",
+    "C:/Users/junxu/.codex/worktrees/b820/sgs_Project/UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_drag_20261008/render_final_godot.log",
+    "--script",
+    "res://tools/headless/run_nullify_drag_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_drag_20261008/render_final",
+    "capture"
+  ],
+  "elapsed_seconds": 8.419161400059238,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "drag5_1100x800_compact_selected.png",
+    "drag5_1100x800_counter.png",
+    "drag5_1100x800_expanded.png",
+    "drag5_1440x900_compact_selected.png",
+    "drag5_1440x900_counter.png",
+    "drag5_1440x900_expanded.png",
+    "drag5_closed.png",
+    "drag5_compact_edge.png",
+    "drag5_expanded_resize.png",
+    "drag5_history.png",
+    "drag8_1100x800_compact_selected.png",
+    "drag8_1100x800_counter.png",
+    "drag8_1100x800_expanded.png",
+    "drag8_1440x900_compact_selected.png",
+    "drag8_1440x900_counter.png",
+    "drag8_1440x900_expanded.png",
+    "drag8_closed.png",
+    "drag8_compact_edge.png",
+    "drag8_expanded_resize.png",
+    "drag8_history.png"
+  ],
+  "engine_error_lines": []
+}

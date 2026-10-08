@@ -305,6 +305,8 @@ func _step_nullify_return() -> RefCounted:
 		"action": "trick_nullify_window_closed",
 		"card_id": trick_card_id(),
 		"target_seat_id": int(local.get("current_target_seat_id", -1)),
+		"target_index": target_cursor + 1,
+		"target_count": target_seat_ids.size(),
 		"scope_id": int(scope.scope_id),
 		"nullified": nullified,
 	})

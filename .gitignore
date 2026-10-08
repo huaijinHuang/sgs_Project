@@ -1,6 +1,8 @@
 # Godot generated caches and import data
 .godot/
 .import/
+*.import
+*.gd.uid
 
 # 本地引擎与工具（便携版 Godot 等，约 170MB，不入库）
 .tools/

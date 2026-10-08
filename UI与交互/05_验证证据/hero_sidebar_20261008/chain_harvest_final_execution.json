@@ -1,0 +1,19 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_chain_harvest_ui_tests.gd",
+    "--",
+    "res://.local/HeroSidebar/chain_harvest_final"
+  ],
+  "elapsed_seconds": 7.5035009001148865,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_fire_collateral_ui_tests.gd",
+    "--",
+    "res://.local/HeroSidebar/fire_final",
+    "capture"
+  ],
+  "elapsed_seconds": 11.641944500035606,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "collateral5_first_1100x800.png",
+    "collateral5_first_1440x900.png",
+    "collateral5_pair_1100x800.png",
+    "collateral5_pair_1440x900.png",
+    "collateral8_first_1100x800.png",
+    "collateral8_first_1440x900.png",
+    "collateral8_pair_1100x800.png",
+    "collateral8_pair_1440x900.png",
+    "fire5_false_1100x800.png",
+    "fire5_false_1440x900.png",
+    "fire5_true_1100x800.png",
+    "fire5_true_1440x900.png",
+    "fire8_false_1100x800.png",
+    "fire8_false_1440x900.png",
+    "fire8_true_1100x800.png",
+    "fire8_true_1440x900.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://"
+  ]
+}
