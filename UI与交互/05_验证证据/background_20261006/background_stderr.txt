@@ -1,0 +1,11 @@
+ERROR: Failed to open 'user://logs/godot2026-10-06T07.35.10.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Error loading image: 'res://.local/Background/delivery/invalid.jpg'.
+   at: load_image (core/io/image_loader.cpp:102)
+   GDScript backtrace (most recent call first):
+       [0] import_image (res://src/presentation/ui/table_background.gd:34)
+       [1] _run (res://tools/headless/run_background_tests.gd:49)
