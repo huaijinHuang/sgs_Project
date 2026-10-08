@@ -1,0 +1,39 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_target_pick_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/target_pick_20261007/render",
+    "capture"
+  ],
+  "elapsed_seconds": 14.935691000078805,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "long5_scrolled.png",
+    "long8_scrolled.png",
+    "pick5_8_1100x800.png",
+    "pick5_8_1440x900.png",
+    "pick5_9_1100x800.png",
+    "pick5_9_1440x900.png",
+    "pick8_8_1100x800.png",
+    "pick8_8_1440x900.png",
+    "pick8_9_1100x800.png",
+    "pick8_9_1440x900.png",
+    "public5_8_17.png",
+    "public5_8_4.png",
+    "public5_9_17.png",
+    "public5_9_4.png",
+    "public8_8_17.png",
+    "public8_8_4.png",
+    "public8_9_17.png",
+    "public8_9_4.png"
+  ],
+  "engine_error_lines": []
+}

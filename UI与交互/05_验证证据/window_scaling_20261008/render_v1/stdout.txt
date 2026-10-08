@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+套件数：1，用例数：5，断言数：452
+通过用例：1，失败用例：4，失败断言：42
+运行期错误：0
+警告：套件 window_scaling_physical_mouse 有 8 个用例未正常结束
+[window_scaling_physical_mouse / 5 seats scaled interaction at 1440x900] scaled use click submits exactly selected response（期望 zone:discard_pile，实际 zone:hand:1）
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] fullscreen fold works at scaled position
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] mouse control enabled
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] fullscreen hand click works（期望 [119]，实际 []）
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] settings exits fullscreen（期望 0，实际 4）
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] previous window dimensions restored（期望 (1440, 900)，实际 (2560, 1600)）
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] previous window position restored（期望 (416, 224)，实际 (0, 0)）
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] mouse control exists
+[window_scaling_physical_mouse / 5 seats real fullscreen, settings toggle and restore] selected response submits after fullscreen exit（期望 zone:discard_pile，实际 zone:hand:1）
+[window_scaling_physical_mouse / 8 seats scaled interaction at 1440x900] scaled use click submits exactly selected response（期望 zone:discard_pile，实际 zone:hand:1）
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] F11 enters real fullscreen（期望 4，实际 0）
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] key repeat does not toggle fullscreen（期望 4，实际 0）
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] settings button reflects fullscreen mode（期望 退出全屏（F11），实际 全屏显示（F11））
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] settings exits fullscreen（期望 0，实际 4）
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] previous window dimensions restored（期望 (1440, 900)，实际 (2560, 1600)）
+[window_scaling_physical_mouse / 8 seats real fullscreen, settings toggle and restore] selected response submits after fullscreen exit（期望 zone:discard_pile，实际 zone:hand:1）

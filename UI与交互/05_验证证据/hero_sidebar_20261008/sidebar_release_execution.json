@@ -1,0 +1,42 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_hero_sidebar_ui_tests.gd",
+    "--",
+    "res://.local/HeroSidebar/sidebar_release",
+    "capture"
+  ],
+  "elapsed_seconds": 5.3547242999775335,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "sidebar5_full_1100x800.png",
+    "sidebar5_full_1100x800_opponent.png",
+    "sidebar5_full_1100x800_own.png",
+    "sidebar5_full_1440x900.png",
+    "sidebar5_full_1440x900_opponent.png",
+    "sidebar5_full_1440x900_own.png",
+    "sidebar5_overflow_compact.png",
+    "sidebar5_overflow_compact_opponent.png",
+    "sidebar5_overflow_compact_own.png",
+    "sidebar8_full_1100x800.png",
+    "sidebar8_full_1100x800_opponent.png",
+    "sidebar8_full_1100x800_own.png",
+    "sidebar8_full_1440x900.png",
+    "sidebar8_full_1440x900_opponent.png",
+    "sidebar8_full_1440x900_own.png",
+    "sidebar8_overflow_compact.png",
+    "sidebar8_overflow_compact_opponent.png",
+    "sidebar8_overflow_compact_own.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://"
+  ]
+}

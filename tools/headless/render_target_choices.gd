@@ -101,18 +101,18 @@ func _click(button: Button) -> void:
 	await process_frame
 	ctx.check(not button.disabled, "真实控件可用")
 	if button.disabled: return
-	var point := button.get_global_rect().get_center()
+	var point: Vector2 = root.get_final_transform() * button.get_global_rect().get_center()
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
-	root.push_input(motion)
+	root.push_input(motion, false)
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
 		event.position = point
 		event.global_position = point
-		root.push_input(event)
+		root.push_input(event, false)
 	await process_frame
 
 func _button_text(node: Node, value: String) -> Button:

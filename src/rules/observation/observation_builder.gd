@@ -1,6 +1,7 @@
 extends RefCounted
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const F2Enums = preload("res://src/data/f2_enums.gd")
+const CardEnums = preload("res://src/data/card_enums.gd")
 
 static func resolve_observer(kernel: RefCounted, seat: int, kind: String = "auto") -> Dictionary:
 	if seat == -1 or kind == "authoritative": return {"ok": false, "error": "AUTHORITATIVE_ACCESS_DENIED"}
@@ -65,6 +66,9 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		"discard_pile_count": kernel.zones.cards_in(ZoneIds.DISCARD_PILE).size(),
 		"discard_pile": faces(kernel, kernel.zones.cards_in(ZoneIds.DISCARD_PILE)),
 		"processing": faces(kernel, processing), "pin_dian": pin_states,
+		"harvest_pools": harvest_pools(kernel),
+		"nullify_window": nullify_window(kernel), "judgment_display": judgment_display(kernel),
+		"suspended_nullify_windows": suspended_nullify_windows(kernel),
 		"pending_request": request, "victory": kernel.state.victory.to_dict() if kernel.state.victory != null else {},
 		"diagnostic": access.get("diagnostic", "")}.duplicate(true)
 
@@ -80,6 +84,115 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 	result["context"] = context
 	result["dependency_token"] = request.public_dependency_token()
 	return result
+
+## Only public reveal history is retained here; never infer a picker from a card's
+## current hand. This also reconstructs the display after loading a mid-pool save.
+static func harvest_pools(kernel: RefCounted) -> Array:
+	var result: Array = []
+	for pool in kernel.state.transient_pools.values():
+		if pool.closed: continue
+		var picked := {}
+		for index in range(kernel.journal.events.size() - 1, -1, -1):
+			var event: Dictionary = kernel.journal.events[index]
+			if str(event.get("type", "")) != "PHASE_ACTION" or int(event.get("pool_id", 0)) != int(pool.pool_id): continue
+			if str(event.get("action", "")) == "harvest_reveal": break
+			if str(event.get("action", "")) == "harvest_gained":
+				picked[int(event.gained_card_id)] = int(event.seat_id)
+		var target := int(pool.source_seat_id)
+		for frame in kernel.state.frames:
+			if int(frame.local.get("harvest_pool_id", 0)) == int(pool.pool_id):
+				target = int(frame.local.get("current_target_seat_id", target))
+		result.append({"pool_id": int(pool.pool_id), "source_seat_id": int(pool.source_seat_id),
+			"target_seat_id": target, "cards": faces(kernel, pool.initial_card_ids),
+			"remaining_card_ids": pool.remaining_card_ids.duplicate(), "picked_by": picked})
+	return result
+
+## The cards and affected seat of an open trick window are public. Response
+## candidates remain private in project_request, including for counter-nullify.
+static func nullify_window(kernel: RefCounted) -> Dictionary:
+	var request: RefCounted = kernel.state.pending_request
+	if request == null:
+		# Accepting a response clears the request before the frame consumes it.
+		# This is an active handoff, not an inserted/suspended settlement.
+		var frame: RefCounted = kernel.stack.top()
+		if frame == null or frame.kind_token() != "NULLIFY" or frame.done: return {}
+		var current: RefCounted = frame.current_scope()
+		if current == null: return {}
+		var result := nullify_scope(kernel, current)
+		result["resolving"] = true
+		return result
+	if request.context.get("reason", "") != "nullify_window": return {}
+	var scope: RefCounted = kernel.scope(int(request.context.get("effect_scope_id", -1)))
+	if scope == null: return {}
+	return nullify_scope(kernel, scope, int(request.seat_id))
+
+static func nullify_scope(kernel: RefCounted, scope: RefCounted, responding_seat: int = -1) -> Dictionary:
+	var origin: RefCounted = scope
+	var depth := 0
+	var active_path: Array = [int(scope.scope_id)]
+	while int(origin.parent_scope_id) > 0:
+		var parent: RefCounted = kernel.scope(int(origin.parent_scope_id))
+		if parent == null: break
+		origin = parent
+		active_path.append(int(origin.scope_id))
+		depth += 1
+	var history: Array = []
+	var ids: Array = kernel.state.effect_scopes.keys()
+	ids.sort()
+	for id in ids:
+		var item: RefCounted = kernel.scope(int(id))
+		if item == origin: continue
+		var parent: RefCounted = kernel.scope(int(item.parent_scope_id))
+		var ancestor: RefCounted = parent
+		while ancestor != null and int(ancestor.parent_scope_id) > 0:
+			ancestor = kernel.scope(int(ancestor.parent_scope_id))
+		if ancestor != origin: continue
+		history.append({"scope_id": int(item.scope_id), "parent_scope_id": int(item.parent_scope_id),
+			"face": card_face(kernel, int(item.source_card_id)), "source_seat_id": int(item.source_seat_id),
+			"against_seat_id": int(parent.source_seat_id), "against_face": card_face(kernel, int(parent.source_card_id)),
+			"nullified": bool(item.nullified), "state": str(item.state_token()),
+			"active": active_path.has(int(item.scope_id))})
+	var definition: RefCounted = kernel.definition_of_card(int(origin.source_card_id))
+	var target_index := 1
+	var target_count := 1
+	for frame in kernel.state.frames:
+		if int(frame.frame_id) == int(origin.owner_frame_id):
+			target_index = int(frame.target_cursor) + 1
+			target_count = frame.target_seat_ids.size()
+	return {"scope_id": int(scope.scope_id), "root_scope_id": int(origin.scope_id), "depth": depth,
+		"face": card_face(kernel, int(scope.source_card_id)),
+		"trick_face": card_face(kernel, int(origin.source_card_id)),
+		"trick_source_seat_id": int(origin.source_seat_id), "history": history,
+		"target_index": target_index, "target_count": target_count,
+		"trick_nullified": bool(origin.nullified),
+		"expected_effective": depth % 2 == 0 and not origin.nullified,
+		"use_effective": depth % 2 == 1,
+		"source_seat_id": int(scope.source_seat_id), "target_seat_id": int(scope.affected_seat_id),
+		"responding_seat_id": responding_seat,
+		"delayed": definition != null and definition.trick_timing == CardEnums.TrickTiming.DELAYED}
+
+static func suspended_nullify_windows(kernel: RefCounted) -> Array:
+	var result: Array = []
+	var request: RefCounted = kernel.state.pending_request
+	for frame in kernel.state.frames:
+		if frame.kind_token() != "NULLIFY" or frame.done: continue
+		if frame == kernel.stack.top(): continue
+		if request != null and int(request.owner_frame_id) == int(frame.frame_id): continue
+		var current: RefCounted = frame.current_scope()
+		if current != null: result.append(nullify_scope(kernel, current))
+	return result
+
+static func judgment_display(kernel: RefCounted) -> Dictionary:
+	for frame in kernel.state.frames:
+		if frame.kind_token() != "JUDGMENT": continue
+		var card_id := int(frame.local.get("final_card_id", -1))
+		if card_id < 0: continue
+		return {"face": card_face(kernel, card_id),
+			"trick_face": card_face(kernel, int(frame.local.get("card_id", -1))),
+			"seat": int(frame.judged_seat_id()), "reason": str(frame.local.get("reason", "")),
+			"need_rank": bool(frame.local.get("need_rank", false)),
+			"choosing": true}
+	return {}
 
 static func authoritative(kernel: RefCounted, capability: RefCounted) -> Dictionary:
 	if capability != kernel: return {"ok": false, "error": "AUTHORITATIVE_ACCESS_DENIED"}

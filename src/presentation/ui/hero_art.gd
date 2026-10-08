@@ -1,0 +1,57 @@
+extends Control
+## Decorative, read-only hero seal; all gameplay information comes from the projection.
+var tint := Color("497b73")
+var health: int = -999
+var max_health: int = 4
+var alive: bool = true
+var portrait_height: float = 100.0
+var sidebar_width: float = 0.0
+var portrait_rect := Rect2()
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resized.connect(queue_redraw)
+
+func _draw() -> void:
+	if sidebar_width > 0:
+		_draw_sidebar()
+		return
+	var color := tint if alive else Color("65716d")
+	draw_rect(Rect2(5, 5, size.x - 10, portrait_height), Color(color, 0.15))
+	var wash := PackedVector2Array([Vector2(5, 5), Vector2(size.x - 5, 5), Vector2(size.x - 5, portrait_height * 0.28), Vector2(5, portrait_height * 0.8)])
+	draw_colored_polygon(wash, Color(color, 0.09))
+	var center := Vector2(size.x * 0.5, portrait_height * 0.52 + 10)
+	var radius := minf(size.x * 0.27, portrait_height * 0.34)
+	draw_circle(center, radius, Color(color, 0.10))
+	draw_arc(center, radius, 0.15, TAU - 0.15, 64, Color(color.lightened(0.3), 0.38), 1, true)
+	draw_arc(center, radius + 5, 0.6, PI + 0.7, 40, Color(color, 0.24), 1, true)
+	for side in [-1, 1]:
+		var x: float = center.x + side * (radius + 15)
+		draw_line(Vector2(x, 34), Vector2(x, portrait_height - 8), Color(color, 0.20), 1, true)
+	draw_line(Vector2(12, portrait_height + 5), Vector2(size.x - 12, portrait_height + 5), Color(color.lightened(0.3), 0.28), 1, true)
+	if health == -999: return
+	var pip_color := Color("df8b76") if health <= 1 else Color("91c9ad")
+	for index in range(mini(max_health, 8)):
+		var rect := Rect2(12 + index * 12, size.y - 77, 9, 11)
+		draw_rect(rect, pip_color if alive and index < health else Color("30443e"))
+		draw_rect(rect, Color(pip_color, 0.35), false, 1)
+
+func _draw_sidebar() -> void:
+	var color := tint if alive else Color("65716d")
+	draw_rect(Rect2(6, 30, sidebar_width, size.y - 36), Color("13272b"))
+	draw_line(Vector2(sidebar_width + 4, 32), Vector2(sidebar_width + 4, size.y - 7), Color(color.lightened(0.3), 0.35), 1, true)
+	if portrait_rect.size.y > 0:
+		draw_rect(portrait_rect, Color(color, 0.13))
+		var center := portrait_rect.get_center()
+		var radius := minf(portrait_rect.size.x * 0.30, portrait_rect.size.y * 0.38)
+		draw_circle(center, radius, Color(color, 0.12))
+		draw_arc(center, radius, 0.15, TAU - 0.15, 48, Color(color.lightened(0.3), 0.35), 1, true)
+	if health == -999: return
+	var count := mini(max_health, 8)
+	var pitch: float = minf(8, (sidebar_width - 8) / maxi(1, count))
+	var start: float = 8 + (sidebar_width - 8 - pitch * count) * 0.5
+	var pip_color := Color("df8b76") if health <= 1 else Color("91c9ad")
+	for index in range(count):
+		var rect := Rect2(start + index * pitch, 61, pitch - 2, 7)
+		draw_rect(rect, pip_color if alive and index < health else Color("30443e"))
+		draw_rect(rect, Color(pip_color, 0.35), false, 1)

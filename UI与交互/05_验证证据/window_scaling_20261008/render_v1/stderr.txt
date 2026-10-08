@@ -1,0 +1,40 @@
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'null instance'.
+   at: _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+   GDScript backtrace (most recent call first):
+       [0] _scaled_table (res://tools/headless/run_window_scaling_ui_tests.gd:100)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)

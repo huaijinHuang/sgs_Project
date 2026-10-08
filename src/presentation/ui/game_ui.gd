@@ -3,9 +3,13 @@ const UIModel = preload("res://src/presentation/ui/ui_session.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
 const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
+const HeroArt = preload("res://src/presentation/ui/hero_art.gd")
+const ChainOverlay = preload("res://src/presentation/ui/chain_overlay.gd")
+const CardBack = preload("res://src/presentation/ui/card_back.gd")
 const TableBackground = preload("res://src/presentation/ui/table_background.gd")
 const UI = preload("res://src/presentation/ui/ui_words.gd")
 const RngService = preload("res://src/rules/randomness/rng_service.gd")
+const CardEnums = preload("res://src/data/card_enums.gd")
 var tracker: RefCounted = Tracker.new()
 var page: String = "lobby"
 var page_root: Control
@@ -41,12 +45,44 @@ var _last_public_anchor := Vector2.INF
 var background_preferences: RefCounted = TableBackground.new()
 var backdrop: Control
 var background_dialog: FileDialog
+var harvest_root: Control
+var harvest_panel: Panel
+var harvest_buttons: Dictionary = {}
+var _harvest_render_key: String = ""
+var target_pick_root: Control
+var target_pick_panel: Panel
+var target_pick_buttons: Array = []
+var _target_pick_render_key: String = ""
+var judgment_root: Control
+var judgment_panel: Panel
+var _judgment_render_key: String = ""
+var _nullify_selecting_request: String = ""
+var _nullify_collapsed: bool = false
+var _nullify_position := Vector2.INF
+var _nullify_dragging: bool = false
+var _nullify_drag_offset := Vector2.ZERO
+var _judgment_result: Dictionary = {}
+var _judgment_hold: float = 0.0
+var _last_result_holding: bool = false
+var _nullify_history_key: String = ""
+var _judgment_mode: String = ""
+var _table_visual_key: String = ""
+var _hand_topology_key: String = ""
+var _side_visual_key: String = ""
+var _hero_font: SystemFont
+var _vision_slash_active: bool = false
+const DEFAULT_WINDOW_SIZE := Vector2i(1728, 1080)
+var _windowed_size := DEFAULT_WINDOW_SIZE
+var _windowed_position := Vector2i.ZERO
+var _windowed_mode: Window.Mode = Window.MODE_WINDOWED
+var _fullscreen_button: Button
 
 func _ready() -> void:
 	model.close()
 	model = UIModel.new()
 	setup_seed = _random_seed()
 	super._ready()
+	_apply_visual_theme()
 	background_preferences.load_saved()
 	backdrop = Backdrop.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -63,12 +99,126 @@ func _ready() -> void:
 	page_root = Control.new()
 	page_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(page_root)
+	harvest_root = Control.new()
+	harvest_root.name = "HarvestRoot"
+	harvest_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	harvest_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	harvest_root.visible = false
+	add_child(harvest_root)
+	target_pick_root = Control.new()
+	target_pick_root.name = "TargetPickRoot"
+	target_pick_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	target_pick_root.visible = false
+	add_child(target_pick_root)
+	judgment_root = Control.new()
+	judgment_root.name = "JudgmentRoot"
+	judgment_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	judgment_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	judgment_root.visible = false
+	add_child(judgment_root)
+	get_window().focus_exited.connect(func(): _nullify_dragging = false)
 	modal_root = Control.new()
 	modal_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_root.visible = false
 	add_child(modal_root)
 	_layout()
 	_show_page("lobby")
+	_fit_initial_window()
+
+func _fit_initial_window() -> void:
+	var window := get_window()
+	if DisplayServer.get_name() == "headless" or window.is_embedded(): return
+	if window.mode != Window.MODE_WINDOWED or window.size != DEFAULT_WINDOW_SIZE: return
+	var usable := DisplayServer.screen_get_usable_rect(window.current_screen)
+	# Leave room for the title bar, borders and taskbar on smaller displays.
+	var available := usable.size - Vector2i(48, 64)
+	var factor := minf(1.0, minf(float(available.x) / DEFAULT_WINDOW_SIZE.x, float(available.y) / DEFAULT_WINDOW_SIZE.y))
+	var fitted := Vector2i((Vector2(DEFAULT_WINDOW_SIZE) * factor).floor())
+	# The old native minimum must not force the title bar off a small screen.
+	window.min_size = window.min_size.min(fitted)
+	window.size = fitted
+	window.position = usable.position + (usable.size - window.size) / 2
+
+func _is_fullscreen() -> bool:
+	return get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+
+func _toggle_fullscreen() -> void:
+	var window := get_window()
+	_nullify_dragging = false
+	if _is_fullscreen():
+		window.mode = Window.MODE_WINDOWED
+		window.size = _windowed_size
+		window.position = _windowed_position
+		window.mode = _windowed_mode
+	else:
+		_windowed_size = window.size
+		_windowed_position = window.position
+		_windowed_mode = window.mode
+		window.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
+	if is_instance_valid(_fullscreen_button):
+		_fullscreen_button.text = "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）"
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+
+func _apply_visual_theme() -> void:
+	_hero_font = SystemFont.new()
+	_hero_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Arial"])
+	_hero_font.font_weight = 700
+	theme.set_stylebox("normal", "Button", _style(Color("1c3033"), Color("49615e"), 7))
+	theme.set_stylebox("hover", "Button", _style(Color("2b4544"), JADE, 7))
+	theme.set_stylebox("pressed", "Button", _style(Color("354b42"), GOLD, 7))
+	theme.set_stylebox("disabled", "Button", _style(Color("19272c"), Color("354744"), 7))
+	var focus := _style(Color(0, 0, 0, 0), GOLD, 7)
+	focus.set_border_width_all(2)
+	theme.set_stylebox("focus", "Button", focus)
+	hand_root.add_theme_stylebox_override("panel", _style(Color("14282c"), Color("49615e"), 12))
+	side_root.add_theme_stylebox_override("panel", _style(Color("172c30"), Color("49615e"), 10))
+
+func _hero_surface(color: Color, edge: Color, emphasized: bool = false) -> StyleBoxFlat:
+	var surface := _style(color, edge, 9)
+	surface.set_border_width_all(2 if emphasized else 1)
+	surface.shadow_color = Color(0, 0, 0, 0.25)
+	surface.shadow_size = 5
+	surface.shadow_offset = Vector2(0, 3)
+	return surface
+
+func _hero_art(parent: Control, dimensions: Vector2, tint: Color, portrait_height: float) -> Control:
+	var art := HeroArt.new()
+	art.size = dimensions
+	art.tint = tint
+	art.portrait_height = portrait_height
+	parent.add_child(art)
+	return art
+
+func _seat_dimensions() -> Vector2:
+	return Vector2(144, 218) if size.x < 1320 or size.y < 860 else Vector2(172, 244)
+
+func _hero_label(parent: Node, node_name: String, value: String, rect: Rect2, font_size: int, color: Color) -> Label:
+	var label := _fixed_label(parent, node_name, value, rect, font_size, color)
+	if not label.has_theme_font_override("font"): label.add_theme_font_override("font", _hero_font)
+	return label
+
+func _fixed_label(parent: Node, node_name: String, value: String, rect: Rect2, font_size: int, color: Color) -> Label:
+	var label: Label = parent.get_node_or_null(NodePath(node_name))
+	if label == null:
+		label = _label(parent, value, font_size, color)
+		label.name = node_name
+	if label.text != value: label.text = value
+	if label.get_theme_color("font_color") != color: label.add_theme_color_override("font_color", color)
+	if label.get_theme_font_size("font_size") != font_size: label.add_theme_font_size_override("font_size", font_size)
+	label.show()
+	label.position = rect.position
+	label.size = rect.size
+	# A smaller font invalidates Label's minimum size on the next layout pass.
+	# Reapply the intended box after that pass when resizing a reused portrait.
+	label.set_deferred("size", rect.size)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.tooltip_text = value
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
 
 func _random_seed() -> int:
 	# Entropy chooses an explicit lobby input; it never advances the session RNG.
@@ -117,7 +267,7 @@ func _layout() -> void:
 	table_root.position = Vector2(24, 110)
 	table_root.size = Vector2(size.x - 48, size.y - 364)
 	hand_root.position = Vector2(24, size.y - 238)
-	hand_root.size = Vector2(size.x - 388, 214)
+	hand_root.size = Vector2(size.x - 400, 214)
 	side_root.position = Vector2(size.x * 0.30, size.y - 498)
 	side_root.size = Vector2(226 if size.x < 1320 else 300, 182)
 	_place_center_regions()
@@ -131,8 +281,8 @@ func _layout() -> void:
 	phase_note.add_theme_font_size_override("font_size", 12 if compact else 13)
 	status_label.size = Vector2(size.x - 464, 24)
 	if own_root != null:
-		own_root.position = Vector2(size.x - 196, size.y - 244)
-		own_root.size = Vector2(172, 220)
+		own_root.size = Vector2(200, 260) if compact else Vector2(220, 280)
+		own_root.position = size - own_root.size - Vector2(24, 24)
 		action_root.position = Vector2(24, size.y - 300)
 		position_recent_cards(false)
 	if page_root != null and page != "table": _show_page(page)
@@ -146,17 +296,29 @@ func _process(delta: float) -> void:
 		if modal_kind == "tracker": _update_counter()
 		return
 	display_hold = maxf(0, display_hold - delta)
+	_judgment_hold = maxf(0, _judgment_hold - delta)
 	_sync_plays()
 	if not play_queue.is_empty() and display_hold <= 0:
 		_show_play(play_queue.pop_front())
 	if not qa_pause and play_queue.is_empty() and display_hold <= 0 and model.runner != null and not model.runner.stopped:
 		if not obs.get("victory", {}).get("finished", false): model.step()
+	# Consume events from this tick before hiding the just-closed live window.
+	# Otherwise its result is queued after rendering and leaves one blank frame.
+	_sync_plays()
+	if not play_queue.is_empty() and display_hold <= 0:
+		_show_play(play_queue.pop_front())
 	_refresh()
 	_sync_plays()
 
 func _refresh(force: bool = false) -> void:
 	if page != "table" or status_label == null: return
+	var holding := _result_holding()
+	if holding != _last_result_holding: force = true
+	_last_result_holding = holding
 	super._refresh(force)
+	_render_harvest(force)
+	_render_target_pick(force)
+	_render_judgment(force)
 	var counts: Dictionary = tracker.remaining_identities(obs)
 	var labels: Array = []
 	for id in ["lord", "loyalist", "rebel", "spy"]:
@@ -174,6 +336,13 @@ func _show_page(next: String) -> void:
 	recent_root.visible = next == "table"
 	action_root.visible = next == "table"
 	page_root.visible = next != "table"
+	harvest_root.visible = next == "table" and not obs.get("harvest_pools", []).is_empty()
+	if next != "table":
+		judgment_root.hide()
+		target_pick_root.hide()
+		_clear(target_pick_root)
+		target_pick_buttons.clear()
+		_target_pick_render_key = ""
 	_clear(page_root)
 	hero_buttons.clear()
 	if next == "table":
@@ -251,7 +420,9 @@ func _build_selection() -> void:
 		var id: String = hero.hero_id
 		var button := _hero_tile(row, hero, Vector2(card_width, 232 if compact else 252), func(): _select_hero(id))
 		hero_buttons[id] = button
-		if model.selected_hero == id: button.add_theme_stylebox_override("normal", _style(Color("2c4642"), GOLD, 12))
+		if model.selected_hero == id:
+			button.add_theme_stylebox_override("normal", _hero_surface(Color("2c413a"), GOLD, true))
+			button.get_node("TestBadge").text = "已选择  ✓"
 	selected_label = _label(page_root, UI.text("select_hint") if model.selected_hero == "" else UI.text("selected") + "：" + str(Pool.find(model.selected_hero).label), 16, JADE)
 	selected_label.position = Vector2(left, 638 if compact else 680)
 	var commands := HBoxContainer.new()
@@ -264,18 +435,17 @@ func _build_selection() -> void:
 
 func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: Callable) -> Button:
 	var button := _button(parent, "", callback, dimensions)
-	button.add_theme_stylebox_override("normal", _style(Color("24353c"), BORDER, 12))
-	var emblem := _label(button, str(hero.emblem), 72, Color(str(hero.color)).lightened(0.28))
-	emblem.position = Vector2(0, 25)
-	emblem.size.x = dimensions.x
+	button.add_theme_stylebox_override("normal", _hero_surface(Color("1e3035"), BORDER))
+	button.add_theme_stylebox_override("hover", _hero_surface(Color("2b4141"), JADE, true))
+	button.add_theme_stylebox_override("pressed", _hero_surface(Color("30433c"), GOLD, true))
+	_hero_art(button, dimensions, Color(str(hero.color)), dimensions.y - 105)
+	_hero_label(button, "TestBadge", "开发武将", Rect2(12, 10, dimensions.x - 24, 24), 14, MUTED)
+	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), 64, Color(str(hero.color)).lightened(0.4))
 	emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var title := _label(button, str(hero.label), 20, INK)
-	title.position = Vector2(0, 151)
-	title.size.x = dimensions.x
+	emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var title := _hero_label(button, "HeroName", str(hero.label), Rect2(12, dimensions.y - 88, dimensions.x - 24, 34), 22, INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var note := _label(button, "体力 4  ·  无技能\n测试武将", 13, MUTED)
-	note.position = Vector2(0, 185)
-	note.size.x = dimensions.x
+	var note := _hero_label(button, "HeroNote", "体力 4  ·  无技能", Rect2(12, dimensions.y - 47, dimensions.x - 24, 26), 15, JADE)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.tooltip_text = str(hero.label) + "\n" + UI.text("test_hero")
 	for child in button.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -284,7 +454,8 @@ func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: C
 func _select_hero(id: String) -> void:
 	if not model.choose_hero(id): return
 	for key in hero_buttons:
-		hero_buttons[key].add_theme_stylebox_override("normal", _style(Color("2c4642") if id == key else Color("24353c"), GOLD if id == key else BORDER, 12))
+		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(Color("2c413a") if id == key else Color("1e3035"), GOLD if id == key else BORDER, id == key))
+		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "开发武将"
 	selected_label.text = UI.text("selected") + "：" + str(Pool.find(id).label)
 	confirm_hero_button.disabled = false
 
@@ -339,14 +510,21 @@ func _load_game() -> void:
 	else: _refresh(true)
 
 func _render_table() -> void:
-	_clear(table_root)
-	_clear(own_root)
+	# Request IDs/revisions change on every pass; portraits and public zones do not.
+	var key := str([obs.get("players", []), obs.get("turn", {}), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+	if key == _table_visual_key and table_root.get_child_count() > 0: return
+	_table_visual_key = key
 	seat_centers.clear()
 	if obs.is_empty(): return
+	var seat_names: Array = []
+	for player in obs.players: seat_names.append("Seat%d" % int(player.seat_id))
+	for child in table_root.get_children():
+		if str(child.name).begins_with("Seat") and not seat_names.has(str(child.name)):
+			table_root.remove_child(child)
+			child.queue_free()
 	var seats: int = obs.players.size()
-	var compact: bool = size.x < 1320 or size.y < 860
-	var dimensions := Vector2(128, 178) if compact else Vector2(148, 206)
-	var centers: Array = [Vector2(0.93, 0.58), Vector2(0.74, 0.29), Vector2(0.26, 0.29), Vector2(0.07, 0.58)] if seats == 5 else [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.66, 0.22), Vector2(0.50, 0.22), Vector2(0.34, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
+	var dimensions := _seat_dimensions()
+	var centers: Array = [Vector2(0.93, 0.58), Vector2(0.74, 0.29), Vector2(0.26, 0.29), Vector2(0.07, 0.58)] if seats == 5 else [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.65, 0.22), Vector2(0.50, 0.22), Vector2(0.35, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
 	if seats == 5:
 		centers[1].y = 0.21
 		centers[2].y = 0.21
@@ -355,10 +533,12 @@ func _render_table() -> void:
 	for player in obs.players:
 		var seat := int(player.seat_id)
 		if seat == 1:
-			_render_seat(own_root, player, Vector2.ZERO, Vector2(172, 220))
-			seat_centers[seat] = own_root.position + Vector2(86, 110)
+			_render_seat(own_root, player, Vector2.ZERO, own_root.size)
+			seat_centers[seat] = own_root.position + own_root.size * 0.5
 		else:
 			var center: Vector2 = centers[_relative_seat_index(seat) - 1] * table_root.size
+			center.x = clampf(center.x, dimensions.x * 0.5 + 4, table_root.size.x - dimensions.x * 0.5 - 4)
+			center.y = maxf(center.y, dimensions.y * 0.5 + 4)
 			_render_seat(table_root, player, center - dimensions * 0.5, dimensions)
 			seat_centers[seat] = table_root.position + center
 	var phase_names := ["准备", "判定", "摸牌", "出牌", "弃牌", "结束"]
@@ -370,10 +550,7 @@ func _render_table() -> void:
 		heading = str(camps.get(obs.victory.get("winning_camp", ""), "本局结束"))
 	phase_title.text = heading
 	phase_note.text = "第 %d 回合 · 摸牌堆 %d · 弃牌堆 %d" % [int(turn.get("turn_number", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
-	var public_label := _label(table_root, UI.text("public_area") + " · " + UI.text("recent"), 12, MUTED)
-	public_label.name = "PublicAreaLabel"
-	public_label.position = _public_anchor() - table_root.position - Vector2(0, 26)
-	public_label.size = Vector2(226, 20)
+	var public_label := _fixed_label(table_root, "PublicAreaLabel", UI.text("public_area") + " · " + UI.text("recent"), Rect2(_public_anchor() - table_root.position - Vector2(0, 26), Vector2(226, 20)), 12, MUTED)
 	public_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	public_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	public_label.tooltip_text = public_label.text
@@ -381,52 +558,197 @@ func _render_table() -> void:
 
 func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions: Vector2) -> void:
 	var seat := int(player.seat_id)
-	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat)
+	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
 	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
+	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
+	var key := str([player, pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
+	if card != null and card.get_meta("visual_key", "") == key: return
+	if card == null:
+		card = _button(parent, "", func(): _seat_clicked(seat), dimensions)
+		card.name = "Seat%d" % seat
+	card.set_meta("visual_key", key)
 	var edge: Color = GOLD if selected or active else JADE if seat == 1 else BORDER
-	var card := _button(parent, "", func(): _seat_clicked(seat), dimensions)
 	card.position = pos
+	card.custom_minimum_size = dimensions
 	card.size = dimensions
-	card.add_theme_stylebox_override("normal", _style(Color("24353c") if player.alive else Color("20282b"), edge, 12))
+	card.set_deferred("size", dimensions)
+	card.add_theme_stylebox_override("normal", _hero_surface(Color("1d3035") if player.alive else Color("20282b"), edge, selected))
+	card.add_theme_stylebox_override("hover", _hero_surface(Color("2b4141"), GOLD if selected else JADE, true))
+	card.add_theme_stylebox_override("pressed", _hero_surface(Color("30433c"), GOLD, true))
 	var hero := Pool.find(str(player.hero_id))
 	var emblem := str(hero.get("emblem", "将"))
-	var tint := Color(str(hero.get("color", "497b73"))).lightened(0.25)
-	_label(card, "%d 号 · %s%s" % [_seat_number(seat), "你" if seat == 1 else "AI", " · 阵亡" if not player.alive else ""], 13, JADE if seat == 1 else INK).position = Vector2(12, 9)
-	var glyph := _label(card, emblem, 32 if dimensions.y < 200 else 44, tint if player.alive else MUTED)
-	glyph.position = Vector2(0, 26)
-	glyph.size.x = dimensions.x
+	var tint := Color(str(hero.get("color", "497b73")))
+	var art: Control = card.get_node_or_null("HeroArt")
+	if art == null:
+		art = _hero_art(card, dimensions, tint, 0)
+		art.name = "HeroArt"
+	art.size = dimensions
+	art.tint = tint
+	var column: float = 44 if dimensions.x < 160 else 48 if dimensions.x < 200 else 52
+	var body_x: float = column + 8
+	var body_width: float = dimensions.x - body_x - 8
+	var rows := _public_card_rows(player)
+	var body_height: float = dimensions.y - 65
+	var portrait_height: float = clampf(body_height - maxf(24, rows.size() * 25) - 8, 0, 96)
+	if player.get("flags", []).has("CHAINED"): portrait_height = maxf(26, portrait_height)
+	art.sidebar_width = column
+	art.portrait_rect = Rect2(body_x, 32, body_width, portrait_height)
+	art.health = int(player.health)
+	art.max_health = int(player.max_health)
+	art.alive = bool(player.alive)
+	art.queue_redraw()
+	_hero_label(card, "SeatLabel", "%d 号 · %s" % [_seat_number(seat), "你" if seat == 1 else "AI"], Rect2(12, 7, dimensions.x - 68, 22), 14, JADE if seat == 1 else INK)
+	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 54, 7, 42, 22), 14, MUTED)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var glyph_size: int = 42 if portrait_height >= 64 else 28 if portrait_height >= 40 else 16
+	var glyph_rect: Rect2 = art.portrait_rect
+	if player.get("flags", []).has("CHAINED"):
+		glyph_rect.size.y = maxf(0, glyph_rect.size.y - 11)
+	var glyph := _fixed_label(card, "HeroEmblem", emblem, glyph_rect, glyph_size, tint.lightened(0.4) if player.alive else MUTED)
+	glyph.visible = portrait_height >= 24
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var info := _label(card, str(player.label), 14, INK)
-	info.position = Vector2(12, dimensions.y - 103)
-	info.size.x = dimensions.x - 24
-	info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_label(card, str(IDENTITIES.get(player.identity_id, "身份未知")), 13, GOLD).position = Vector2(12, dimensions.y - 80)
-	_label(card, "体力 %d/%d · 手牌 %d" % [player.health, player.max_health, player.hand_count], 12, JADE).position = Vector2(12, dimensions.y - 58)
+	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if player.get("flags", []).has("CHAINED") and not card.has_node("ChainOverlay"):
+		var chains := ChainOverlay.new()
+		chains.name = "ChainOverlay"
+		chains.size = dimensions
+		card.add_child(chains)
+	if card.has_node("ChainOverlay"):
+		var chains: Control = card.get_node("ChainOverlay")
+		if player.get("flags", []).has("CHAINED"):
+			chains.size = dimensions
+			chains.portrait_rect = art.portrait_rect
+			chains.queue_redraw()
+		else:
+			card.remove_child(chains)
+			chains.queue_free()
+	var vertical_name := ""
+	var name_chars := str(player.label).replace("·", "").replace(" ", "")
+	for index in range(name_chars.length()):
+		if index > 0: vertical_name += "\n"
+		vertical_name += name_chars[index]
+	var name_size: int = 18 if dimensions.y < 230 else 20
+	var name_height: float = dimensions.y - 110
+	if name_chars.length() > 4: name_size = mini(name_size, int(name_height / name_chars.length() / 1.4))
+	var name_label := _hero_label(card, "HeroName", vertical_name, Rect2(8, 76, column - 8, name_height), name_size, INK)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.tooltip_text = str(player.label)
+	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": Color("b8a6d2")}
+	var identity_label := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(8, dimensions.y - 29, column - 8, 23), 14 if column < 48 else 16, identity_colors.get(str(player.identity_id), MUTED))
+	identity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var health_label := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(8, 33, column - 8, 23), 14 if column < 48 else 16, WARN if int(player.health) <= 1 else JADE)
+	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var extras: Array = []
 	for zone in ["equipment", "judgment", "treasure"]:
 		for face in player.get(zone, []): extras.append(_card_name(face))
-	var equipment := _label(card, " · ".join(extras) if not extras.is_empty() else "无装备 / 判定牌", 10, MUTED)
-	equipment.position = Vector2(12, dimensions.y - 37)
-	equipment.size.x = dimensions.x - 24
-	equipment.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_render_public_card_rows(card, rows, Rect2(body_x, 32 + portrait_height + (8 if portrait_height > 0 else 0), body_width, body_height - portrait_height - (8 if portrait_height > 0 else 0)))
 	var states := {"CHAINED": "横置", "FLIPPED": "翻面", "DYING": "濒死", "JIU_BOOST_READY": "酒"}
 	var flags: Array = []
 	for flag in player.flags:
 		if states.has(str(flag)): flags.append(states[str(flag)])
-	_label(card, " · ".join(flags) if not flags.is_empty() else "无技能测试将", 10, WARN if not flags.is_empty() else MUTED).position = Vector2(12, dimensions.y - 18)
-	card.tooltip_text = "%s\n%s\n%s" % [player.label, IDENTITIES.get(player.identity_id, "身份未知"), " · ".join(extras)]
-	for child in card.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var state_text := "阵亡" if not player.alive else " · ".join(flags) if not flags.is_empty() else "已选目标" if selected else "当前回合" if active else "无技能测试将"
+	if _is_collateral_selection() and selected:
+		state_text = "① 出杀者" if selected_target == seat else "② 被杀者"
+	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else GOLD if selected or active else MUTED)
+	card.tooltip_text = "%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s" % [player.label, IDENTITIES.get(player.identity_id, "身份未知"), player.health, player.max_health, player.hand_count, " · ".join(extras), state_text]
+	var marker: ColorRect = card.get_node_or_null("TurnMarker")
+	if active and marker == null:
+		marker = ColorRect.new()
+		marker.name = "TurnMarker"
+		marker.color = GOLD
+		card.add_child(marker)
+	if marker != null:
+		marker.position = Vector2(14, 0)
+		marker.size = Vector2(dimensions.x - 28, 3)
+		marker.visible = active
+	for child in card.get_children():
+		if child is Control and child.name != "Equipment": child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _public_card_rows(player: Dictionary) -> Array:
+	var rows: Array = []
+	for slot in [CardEnums.EquipSlot.WEAPON, CardEnums.EquipSlot.ARMOR, CardEnums.EquipSlot.MOUNT_PLUS, CardEnums.EquipSlot.MOUNT_MINUS]:
+		for face in player.get("equipment", []):
+			var definition: RefCounted = model.runner.session.catalog.definition(StringName(str(face.definition_id)))
+			if definition != null and definition.equip_slot == slot:
+				var categories := {CardEnums.EquipSlot.WEAPON: "武器", CardEnums.EquipSlot.ARMOR: "防具", CardEnums.EquipSlot.MOUNT_PLUS: "+1马", CardEnums.EquipSlot.MOUNT_MINUS: "−1马"}
+				rows.append({"name": _card_name(face), "category": categories[slot], "color": GOLD if slot == CardEnums.EquipSlot.WEAPON else JADE, "face": face})
+	for zone in ["treasure", "judgment"]:
+		for face in player.get(zone, []):
+			rows.append({"name": _card_name(face), "category": "宝物" if zone == "treasure" else "判定", "color": Color("b8a6d2") if zone == "treasure" else WARN, "face": face})
+	return rows
+
+func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
+	var scroll: ScrollContainer = card.get_node_or_null("Equipment")
+	if scroll == null:
+		scroll = ScrollContainer.new()
+		scroll.name = "Equipment"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_child(scroll)
+	var key := str(rows)
+	var previous_scroll: int = scroll.scroll_vertical
+	if scroll.get_meta("rows_key", "") != key or scroll.get_child_count() == 0:
+		scroll.set_meta("rows_key", key)
+		_clear(scroll)
+		var list := VBoxContainer.new()
+		list.name = "Rows"
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override("separation", 3)
+		scroll.add_child(list)
+		if rows.is_empty():
+			var empty := _label(list, "未装备", 12, MUTED)
+			empty.name = "Empty"
+			empty.mouse_filter = Control.MOUSE_FILTER_PASS
+		else:
+			for index in range(rows.size()):
+				var row: Dictionary = rows[index]
+				var panel := PanelContainer.new()
+				panel.name = "PublicCard%d" % index
+				panel.mouse_filter = Control.MOUSE_FILTER_PASS
+				var surface := _style(Color("172d31"), Color(row.color, 0.35), 3)
+				surface.content_margin_left = 4
+				surface.content_margin_right = 4
+				surface.content_margin_top = 1
+				surface.content_margin_bottom = 1
+				panel.add_theme_stylebox_override("panel", surface)
+				list.add_child(panel)
+				var label := _label(panel, row.name, 14, row.color)
+				label.name = "Name"
+				label.add_theme_font_override("font", _hero_font)
+				label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+				label.mouse_filter = Control.MOUSE_FILTER_PASS
+				label.tooltip_text = str(row.category) + " · " + str(row.name)
+				panel.tooltip_text = label.tooltip_text
+	scroll.position = rect.position
+	scroll.size = rect.size
+	scroll.set_deferred("scroll_vertical", previous_scroll)
+	scroll.tooltip_text = "公开装备、宝物与判定牌；可滚动查看"
 
 func _render_skill_strip() -> void:
-	var strip := VBoxContainer.new()
-	strip.position = Vector2(-144, 6)
-	strip.size.x = 136
-	own_root.add_child(strip)
-	# Only real legal candidates may create a usable button. No invented skill actions.
 	var request: Dictionary = obs.get("pending_request", {})
+	var key := str([request.get("actions", []), request.get("candidates_visible", false), model.autoplay, size])
+	var strip: VBoxContainer = own_root.get_node_or_null("SkillStrip")
+	if strip == null:
+		strip = VBoxContainer.new()
+		strip.name = "SkillStrip"
+		own_root.add_child(strip)
+	elif strip.get_meta("visual_key", "") == key: return
+	strip.set_meta("visual_key", key)
+	_clear(strip)
+	strip.position = Vector2(-144, 44 if size.x < 1320 or size.y < 860 else 6)
+	strip.size.x = 136
+	# Only real legal candidates may create a usable button. No invented skill actions.
 	var found := false
+	var vision_added := false
 	if request.get("candidates_visible", false) and not model.autoplay:
 		for action in request.get("actions", []):
+			if action.get("name", "") == "use_vision_slash" and not vision_added:
+				var button := _button(strip, "丈八蛇矛", _begin_vision_slash, Vector2(136, 38))
+				button.name = "VisionSlash"
+				button.tooltip_text = "选择两张手牌，再点击一名合法目标，当杀使用。"
+				vision_added = true
+				found = true
 			if not action.has("skill_id"): continue
 			var value: Dictionary = action.duplicate(true)
 			_button(strip, str(action.get("skill_label", action.skill_id)), func(): _choose_action(value), Vector2(136, 38))
@@ -434,14 +756,58 @@ func _render_skill_strip() -> void:
 	if not found: _label(strip, UI.text("no_skill"), 12, MUTED)
 
 func _render_hand() -> void:
-	super._render_hand()
-	var row: HBoxContainer = hand_scroll.get_child(0)
-	if size.x < 1320 and obs.get("own_hand", []).size() >= 6:
-		row.add_theme_constant_override("separation", 8)
-		for card in row.get_children(): card.custom_minimum_size.x = 104
-	for child in hand_root.get_children():
-		if child is Label and child.text == Words.text("prototype.042"):
-			child.text = "点击可用手牌，选择目标并在上方确认。"
+	var topology := str([obs.get("own_hand", []), size])
+	if topology == _hand_topology_key and is_instance_valid(hand_scroll):
+		for button in hand_scroll.get_child(0).get_children():
+			_update_hand_card(button, int(button.get_meta("card_id")))
+		hand_root.get_node("HandHint").text = _hand_action_hint()
+		return
+	_hand_topology_key = topology
+	var previous_scroll: int = hand_scroll.scroll_horizontal if is_instance_valid(hand_scroll) else 0
+	_clear(hand_root)
+	_label(hand_root, "你的手牌 · %d" % obs.get("own_hand", []).size(), 17, JADE).position = Vector2(18, 9)
+	var hand_hint := _hand_action_hint()
+	var hint := _label(hand_root, hand_hint, 13, MUTED)
+	hint.name = "HandHint"
+	hint.position = Vector2(170, 13)
+	hand_scroll = ScrollContainer.new()
+	hand_scroll.position = Vector2(16, 43)
+	hand_scroll.size = Vector2(hand_root.size.x - 32, 157)
+	hand_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	hand_root.add_child(hand_scroll)
+	var row := HBoxContainer.new()
+	var narrow: bool = size.x < 1320 and obs.get("own_hand", []).size() >= 6
+	row.add_theme_constant_override("separation", 8 if narrow else 12)
+	hand_scroll.add_child(row)
+	for face in obs.get("own_hand", []):
+		var card_id := int(face.card_id)
+		var selected: bool = selected_card == card_id or draft.get("card_ids", []).has(card_id)
+		var width: float = 104 if narrow else 112
+		# Retain the card's semantic button text for keyboard/accessibility and existing control clients.
+		var button := _button(row, _card_text(card_id).replace(" ", "\n\n"), func(): _card_clicked(card_id), Vector2(width, 148))
+		button.set_meta("card_id", card_id)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+			button.add_theme_color_override(state, Color(0, 0, 0, 0))
+		button.disabled = not _card_allowed(card_id)
+		var paper := Color("f1ead8") if not button.disabled else Color("c0c2b6")
+		button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
+		button.add_theme_stylebox_override("disabled", _style(paper, Color("8b9a90"), 8))
+		button.add_theme_stylebox_override("hover", _hero_surface(Color("fff5dc"), JADE, true))
+		button.add_theme_stylebox_override("pressed", _hero_surface(Color("e7d8b7"), GOLD, true))
+		var ink := Color("a74237") if int(face.suit) in [1, 3] else Color("243a36")
+		var suits := ["♠", "♥", "♣", "♦"]
+		var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+		_fixed_label(button, "SuitRank", "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]], Rect2(12, 9, width - 24, 28), 20, ink)
+		var card_name := _card_name(face)
+		var title := _fixed_label(button, "CardName", card_name, Rect2(10, 49, width - 20, 60), 26 if card_name.length() <= 2 else 20 if card_name.length() <= 4 else 18, ink)
+		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var note := _fixed_label(button, "CardState", "已选择" if selected else "可使用" if not button.disabled else "待时机", Rect2(12, 120, width - 24, 20), 11, Color("586b5d"))
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.tooltip_text = _card_text(card_id) + "\n" + _card_help(face)
+		button.set_meta("visual_state", [button.disabled, selected])
+	hand_scroll.set_deferred("scroll_horizontal", previous_scroll)
 	hand_previous = _button(hand_root, "‹", func(): _scroll_hand(-1), Vector2(32, 28))
 	hand_previous.name = "HandPrevious"
 	hand_previous.position = Vector2(hand_root.size.x - 90, 2)
@@ -455,6 +821,28 @@ func _render_hand() -> void:
 	bar.changed.connect(_update_hand_scroll_controls)
 	_update_hand_scroll_controls()
 	call_deferred("_update_hand_scroll_controls")
+
+func _hand_action_hint() -> String:
+	var request: Dictionary = obs.get("pending_request", {})
+	if obs.get("victory", {}).get("finished", false): return "本局结束，可返回大厅再开一局。"
+	if _is_target_pick(request) and _choices_visible(): return "点击目标的一张牌，立即结算。"
+	if _is_nullify(request):
+		return "是 → 选择无懈可击 → 确认使用" if not _nullify_selecting(request) else "已选择 %d 张无懈可击，可确认使用。" % draft.get("card_ids", []).size()
+	if _vision_slash_active: return "丈八蛇矛：选择两张手牌，再选择杀的目标。"
+	if _is_chain_selection() or _is_collateral_selection(): return _request_hint(request)
+	return "选牌 → 选目标 → 确认" if _choices_visible() and not _result_holding() else UI.text("waiting")
+
+func _update_hand_card(button: Button, card_id: int) -> void:
+	var disabled := not _card_allowed(card_id)
+	var selected: bool = selected_card == card_id or draft.get("card_ids", []).has(card_id)
+	var state := [disabled, selected]
+	if button.get_meta("visual_state", []) == state: return
+	button.set_meta("visual_state", state)
+	button.disabled = disabled
+	var paper := Color("c0c2b6") if disabled else Color("f1ead8")
+	button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
+	button.add_theme_stylebox_override("disabled", _style(paper, Color("8b9a90"), 8))
+	button.get_node("CardState").text = "已选择" if selected else "可使用" if not disabled else "待时机"
 
 func _scroll_hand(direction: int) -> void:
 	hand_scroll.scroll_horizontal += direction * int(hand_scroll.size.x * 0.75)
@@ -475,6 +863,10 @@ func _wrapped(parent: Node, value: String) -> Label:
 	return label
 
 func _render_side() -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	var key := str([request, draft, selected_card, selected_target, model.autoplay, _result_holding(), obs.get("victory", {}), size])
+	if key == _side_visual_key and action_root.get_child_count() > 0: return
+	_side_visual_key = key
 	_clear(side_root)
 	settings_root = null
 	choices_root = VBoxContainer.new()
@@ -482,10 +874,12 @@ func _render_side() -> void:
 	var content_width: float = side_root.size.x - 24
 	choices_root.size = Vector2(content_width, 164)
 	side_root.add_child(choices_root)
-	var request: Dictionary = obs.get("pending_request", {})
-	var waiting: bool = _choices_visible()
-	side_root.visible = waiting
-	if waiting:
+	var waiting: bool = _choices_visible() and not _is_target_pick(request) and not _result_holding()
+	var nullifying := _is_nullify(request)
+	var choosing_action: bool = request.get("kind_token", "") == "CHOOSE_ACTION"
+	side_root.visible = waiting and not nullifying and not choosing_action
+	choice_scroll = null
+	if side_root.visible:
 		var hint := _label(choices_root, _request_hint(request), 13, JADE)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size.x = content_width
@@ -496,34 +890,262 @@ func _render_side() -> void:
 		var choices := VBoxContainer.new()
 		choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice_scroll.add_child(choices)
-		_build_choices(choices, request)
+		if request.get("context", {}).get("reason", "") == "harvest_choose":
+			_label(choices, "点击五谷丰登界面中的牌", 13, INK)
+		else: _build_choices(choices, request)
 		for child in choices.get_children():
 			if child is Button: child.custom_minimum_size.x = content_width - 12
-	_clear(action_root)
 	var confirm_title := UI.text("play") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("respond")
-	var confirm := _button(action_root, confirm_title, func(): _submit_ui(_payload()), Vector2(170, 44))
-	confirm.disabled = not waiting or draft.is_empty()
+	var confirm: Button = action_root.get_node_or_null("Confirm")
+	if confirm == null:
+		confirm = _button(action_root, confirm_title, func(): _submit_ui(_payload()), Vector2(170, 44))
+		confirm.name = "Confirm"
+		confirm.add_theme_stylebox_override("normal", _hero_surface(Color("405746"), GOLD))
+		confirm.add_theme_color_override("font_color", Color("f4e4bc"))
+	confirm.text = confirm_title
+	confirm.disabled = not waiting or not _draft_ready() or nullifying and not _nullify_selecting(request)
 	var pass_title := UI.text("end_phase") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("pass")
-	var pass_button := _button(action_root, pass_title, func(): _submit_ui(_pass_payload(request)), Vector2(190, 44))
+	var pass_button: Button = action_root.get_node_or_null("Pass")
+	if pass_button == null:
+		pass_button = _button(action_root, pass_title, func(): _submit_ui(_pass_payload(obs.get("pending_request", {}))), Vector2(190, 44))
+		pass_button.name = "Pass"
+	pass_button.text = pass_title
 	pass_button.disabled = not waiting or not _can_pass(request)
-	var cancel := _button(action_root, UI.text("cancel"), func(): _clear_draft(); _refresh(true), Vector2(130, 44))
+	var cancel: Button = action_root.get_node_or_null("Cancel")
+	if cancel == null:
+		cancel = _button(action_root, UI.text("cancel"), func(): _clear_draft(); _refresh(true), Vector2(130, 44))
+		cancel.name = "Cancel"
 	cancel.disabled = draft.is_empty() and selected_card < 0 and selected_target < 0
-	var message := _label(action_root, UI.text("choose") if waiting else UI.text("waiting"), 13, MUTED)
-	message.custom_minimum_size = Vector2(0, 44)
-	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if obs.get("victory", {}).get("finished", false): message.text = "本局结束，可返回大厅再开一局。"
+	var compact: bool = size.x < 1320 or size.y < 860
+	confirm.custom_minimum_size.x = 130 if compact else 170
+	pass_button.custom_minimum_size.x = 140 if compact else 190
+	cancel.custom_minimum_size.x = 110 if compact else 130
+	var recast: Button = action_root.get_node_or_null("Recast")
+	var recast_action := _selected_recast_action()
+	if recast == null:
+		recast = _button(action_root, "重铸", func():
+			var action := _selected_recast_action()
+			if not action.is_empty(): _choose_action(action), Vector2(96, 44))
+		recast.name = "Recast"
+		recast.tooltip_text = "弃置所选牌并摸一张牌；选择后点击确认。"
+	recast.visible = waiting and not recast_action.is_empty()
+	recast.disabled = not recast.visible
+
+func _selected_recast_action() -> Dictionary:
+	if obs.get("pending_request", {}).get("kind_token", "") != "CHOOSE_ACTION": return {}
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") == "recast" and int(action.get("card_id", -1)) == selected_card: return action
+	return {}
+
+func _draft_ready() -> bool:
+	if _vision_slash_active:
+		return draft.get("targets", []).size() == 1 and draft.get("card_ids", []).size() == 2
+	return not draft.is_empty()
+
+func _begin_vision_slash() -> void:
+	if not _choices_visible(): return
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") != "use_vision_slash": continue
+		_clear_draft()
+		_vision_slash_active = true
+		draft = {"action_kind": "use_vision_slash", "card_id": -1, "card_ids": [], "targets": []}
+		_refresh(true)
+		return
 
 func _card_clicked(card_id: int) -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	if _vision_slash_active:
+		if not _card_allowed(card_id): return
+		var cards: Array = draft.get("card_ids", []).duplicate()
+		if cards.has(card_id): cards.erase(card_id)
+		elif cards.size() < 2: cards.append(card_id)
+		else: model.message = "丈八蛇矛需要两张手牌，请先取消一张。"
+		draft["card_ids"] = cards
+		_refresh(true)
+		return
+	if _is_nullify(request):
+		if not _card_allowed(card_id): return
+		draft["card_ids"] = [] if draft.get("card_ids", []).has(card_id) else [card_id]
+		_refresh(true)
+		return
+	if _card_allowed(card_id) and obs.get("pending_request", {}).get("kind_token", "") == "CHOOSE_ACTION" and faces.get(card_id, {}).get("definition_id", "") == "jiedaosharen":
+		selected_card = -1 if selected_card == card_id else card_id
+		selected_target = -1
+		draft.clear()
+		_refresh(true)
+		return
+	if _card_allowed(card_id) and obs.get("pending_request", {}).get("kind_token", "") == "CHOOSE_ACTION" and faces.get(card_id, {}).get("definition_id", "") == "tiesuolianhuan":
+		selected_card = -1 if selected_card == card_id else card_id
+		selected_target = -1
+		draft.clear()
+		_refresh(true)
+		return
+	if _is_chain_selection() or _is_collateral_selection(): selected_target = -1
 	super._card_clicked(card_id)
 	_auto_choose_single()
 
 func _seat_clicked(seat: int) -> void:
+	if _vision_slash_active:
+		for action in obs.get("pending_request", {}).get("actions", []):
+			if action.get("name", "") == "use_vision_slash" and action.get("targets", []) == [seat]:
+				selected_target = -1 if selected_target == seat else seat
+				draft["targets"] = [] if selected_target < 0 else action.targets.duplicate()
+				_refresh(true)
+				return
+		return
+	if _is_collateral_selection():
+		_select_collateral_target(seat)
+		return
+	if _is_chain_selection():
+		_toggle_chain_target(seat)
+		return
+	if _is_variable_target_selection():
+		_toggle_variable_target(seat)
+		return
 	super._seat_clicked(seat)
 	_auto_choose_single()
 
+func _is_variable_target_selection() -> bool:
+	var actions: Array = []
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") == "use_card" and int(action.get("card_id", -1)) == selected_card: actions.append(action)
+	if actions.size() <= 1: return false
+	for action in actions:
+		if action.get("targets", []).size() > 1: return true
+	return false
+
+func _toggle_variable_target(seat: int) -> void:
+	var actions: Array = []
+	var maximum := 0
+	var legal: Array = []
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") != "use_card" or int(action.get("card_id", -1)) != selected_card: continue
+		actions.append(action)
+		maximum = maxi(maximum, action.get("targets", []).size())
+		for target in action.get("targets", []):
+			if not legal.has(target): legal.append(target)
+	if not legal.has(seat): return
+	var targets: Array = draft.get("targets", []).duplicate()
+	if targets.has(seat): targets.erase(seat)
+	elif targets.size() < maximum: targets.append(seat)
+	else: return
+	targets.sort()
+	selected_target = -1
+	if targets.is_empty():
+		draft.clear()
+		_refresh(true)
+		return
+	for action in actions:
+		if action.get("targets", []) == targets:
+			_choose_action(action)
+			return
+
+func _is_collateral_selection() -> bool:
+	return _choices_visible() and obs.get("pending_request", {}).get("kind_token", "") == "CHOOSE_ACTION" and faces.get(selected_card, {}).get("definition_id", "") == "jiedaosharen"
+
+func _collateral_actions() -> Array:
+	var actions: Array = []
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") == "use_card" and int(action.get("card_id", -1)) == selected_card and action.has("forced_slash_target_seat_id"):
+			actions.append(action)
+	return actions
+
+func _collateral_candidates() -> Array:
+	var candidates: Array = []
+	for action in _collateral_actions():
+		if selected_target >= 0 and action.get("targets", []) != [selected_target]: continue
+		var seat: int = int(action.forced_slash_target_seat_id) if selected_target >= 0 else int(action.targets[0])
+		if not candidates.has(seat): candidates.append(seat)
+	candidates.sort()
+	return candidates
+
+func _select_collateral_target(seat: int) -> void:
+	if seat == selected_target:
+		selected_target = -1
+		draft.clear()
+		_refresh(true)
+		return
+	if not _collateral_candidates().has(seat): return
+	if selected_target < 0:
+		selected_target = seat
+		draft.clear()
+		_refresh(true)
+		return
+	# Keep the first role fixed and use the rule-owned complete pair for the second.
+	for action in _collateral_actions():
+		if action.get("targets", []) == [selected_target] and int(action.forced_slash_target_seat_id) == seat:
+			_choose_action(action)
+			return
+
+func _is_chain_selection() -> bool:
+	return _choices_visible() and obs.get("pending_request", {}).get("kind_token", "") == "CHOOSE_ACTION" and faces.get(selected_card, {}).get("definition_id", "") == "tiesuolianhuan"
+
+func _chain_actions() -> Array:
+	var actions: Array = []
+	for action in obs.get("pending_request", {}).get("actions", []):
+		if action.get("name", "") == "use_card" and int(action.get("card_id", -1)) == selected_card:
+			actions.append(action)
+	return actions
+
+func _chain_legal_targets() -> Array:
+	var targets: Array = []
+	for action in _chain_actions():
+		for seat in action.get("targets", []):
+			if not targets.has(int(seat)): targets.append(int(seat))
+	targets.sort()
+	return targets
+
+func _toggle_chain_target(seat: int) -> void:
+	if not _chain_legal_targets().has(seat): return
+	var targets: Array = draft.get("targets", []).duplicate() if draft.get("action_kind", "") == "use_card" else []
+	if targets.has(seat): targets.erase(seat)
+	else:
+		if targets.size() >= 2:
+			model.message = "铁索连环最多选择两名角色，请先取消一个目标。"
+			_refresh(true)
+			return
+		targets.append(seat)
+	targets.sort()
+	selected_target = -1
+	if targets.is_empty():
+		draft.clear()
+		_refresh(true)
+		return
+	# Match a complete legal action supplied by the current request, rather than
+	# assembling a target list that might bypass rule restrictions.
+	for action in _chain_actions():
+		if action.get("targets", []) == targets:
+			_choose_action(action)
+			return
+
+func _choose_action(action: Dictionary) -> void:
+	var card_id := int(action.get("card_id", -1))
+	if faces.get(card_id, {}).get("definition_id", "") == "jiedaosharen":
+		selected_card = card_id
+		selected_target = int(action.targets[0])
+	if faces.get(card_id, {}).get("definition_id", "") == "tiesuolianhuan":
+		selected_card = card_id
+		selected_target = -1
+	super._choose_action(action)
+
+func _request_hint(request: Dictionary) -> String:
+	if _is_collateral_selection():
+		if selected_target < 0: return "借刀杀人：① 先选择装备武器的出杀者。"
+		return "借刀杀人：① %d号出杀；② 请选择其攻击范围内的被杀者。再次点击出杀者可重选。" % _seat_number(selected_target)
+	if _is_chain_selection(): return "铁索连环：选择1至2名角色（含自己），再次点击取消。"
+	return super._request_hint(request)
+
 func _auto_choose_single() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
+	if _is_chain_selection() or _is_collateral_selection(): return
 	if request.get("kind_token") != "CHOOSE_ACTION" or selected_card < 0: return
+	var uses: Array = []
+	for action in request.get("actions", []):
+		if action.get("name", "") == "use_card" and int(action.get("card_id", -1)) == selected_card: uses.append(action)
+	if uses.size() == 1 and not _is_variable_target_selection():
+		if not uses[0].get("targets", []).has(selected_target): selected_target = -1
+		_choose_action(uses[0])
+		return
 	var matches: Array = []
 	for action in request.get("actions", []):
 		if int(action.get("card_id", -1)) != selected_card: continue
@@ -532,15 +1154,597 @@ func _auto_choose_single() -> void:
 	if matches.size() == 1: _choose_action(matches[0])
 
 func _submit_ui(payload: Dictionary) -> void:
+	if _result_holding(): return
 	model.submit(payload)
 	_refresh(true)
 	_sync_plays()
+
+func _clear_draft() -> void:
+	super._clear_draft()
+	_vision_slash_active = false
+	_nullify_selecting_request = ""
+
+func _is_nullify(request: Dictionary) -> bool:
+	return request.get("context", {}).get("reason", "") == "nullify_window"
+
+func _nullify_selecting(request: Dictionary) -> bool:
+	return _nullify_selecting_request != "" and _nullify_selecting_request == str(request.get("request_id", ""))
+
+func _card_allowed(card_id: int) -> bool:
+	if _result_holding(): return false
+	var request: Dictionary = obs.get("pending_request", {})
+	if _is_nullify(request) and not _nullify_selecting(request): return false
+	return super._card_allowed(card_id)
+
+func _nullify_yes(request_id: String) -> void:
+	if _result_holding(): return
+	var request: Dictionary = obs.get("pending_request", {})
+	if not _choices_visible() or not _is_nullify(request) or str(request.get("request_id", "")) != request_id or request.get("card_candidates", []).is_empty(): return
+	_nullify_selecting_request = request_id
+	draft.clear()
+	_refresh(true)
+
+func _nullify_reply(request_id: String, use_card: bool) -> void:
+	if _result_holding(): return
+	var request: Dictionary = obs.get("pending_request", {})
+	if not _choices_visible() or not _is_nullify(request) or str(request.get("request_id", "")) != request_id: return
+	if not use_card:
+		_submit_ui({"pass": true})
+		return
+	var ids: Array = draft.get("card_ids", [])
+	if not _nullify_selecting(request) or ids.size() != 1 or not request.get("card_candidates", []).has(ids[0]): return
+	_submit_ui({"card_ids": ids.duplicate()})
+
+func _toggle_nullify_fold() -> void:
+	if page != "table" or not judgment_root.visible or _judgment_mode != "nullify": return
+	_nullify_collapsed = not _nullify_collapsed
+	_render_judgment()
+
+func _clamp_nullify_position(pos: Vector2) -> Vector2:
+	return pos.clamp(Vector2(12, 12), (size - judgment_panel.size - Vector2(12, 12)).max(Vector2(12, 12)))
+
+func _nullify_drag_input(event: InputEvent) -> void:
+	if page != "table" or not judgment_root.visible or _judgment_mode != "nullify" or modal_root.visible:
+		_nullify_dragging = false
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_nullify_dragging = event.pressed
+		if event.pressed:
+			var pointer: Vector2 = judgment_root.get_global_transform_with_canvas().affine_inverse() * event.global_position
+			_nullify_drag_offset = pointer - judgment_panel.position
+		judgment_panel.accept_event()
+	elif event is InputEventMouseMotion and _nullify_dragging:
+		if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_nullify_dragging = false
+			return
+		var pointer: Vector2 = judgment_root.get_global_transform_with_canvas().affine_inverse() * event.global_position
+		_nullify_position = _clamp_nullify_position(pointer - _nullify_drag_offset)
+		judgment_panel.position = _nullify_position
+		judgment_panel.accept_event()
+
+func _layout_nullify_fold(window: Dictionary) -> void:
+	var width := judgment_panel.size.x
+	var handle: Control = judgment_panel.get_node_or_null("DragHandle")
+	if handle == null:
+		handle = Control.new()
+		handle.name = "DragHandle"
+		handle.mouse_default_cursor_shape = Control.CURSOR_MOVE
+		handle.tooltip_text = "按住标题栏拖动窗口"
+		handle.gui_input.connect(_nullify_drag_input)
+		judgment_panel.add_child(handle)
+		judgment_panel.move_child(handle, 0)
+	handle.position = Vector2(12, 8)
+	handle.size = Vector2(width - 134, 34)
+	_fixed_label(judgment_panel, "DragGrip", "⠿", Rect2(20, 12, 24, 28), 20, MUTED)
+	var toggle: Button = judgment_panel.get_node_or_null("FoldToggle")
+	if toggle == null:
+		toggle = _button(judgment_panel, "", _toggle_nullify_fold, Vector2(92, 28))
+		toggle.name = "FoldToggle"
+		toggle.add_theme_font_size_override("font_size", 14)
+		toggle.add_theme_color_override("font_color", GOLD)
+		for state_name in ["normal", "hover", "pressed", "focus"]:
+			var surface: StyleBoxFlat = _style(Color("193237"), Color("49615e"), 7) if state_name == "normal" else toggle.get_theme_stylebox(state_name).duplicate()
+			surface.content_margin_top = 3
+			surface.content_margin_bottom = 3
+			toggle.add_theme_stylebox_override(state_name, surface)
+		toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	toggle.text = "▾ 展开" if _nullify_collapsed else "▴ 收起"
+	toggle.tooltip_text = "展开牌面与无懈结算记录" if _nullify_collapsed else "收起牌面与详细记录，保留响应操作"
+	toggle.position = Vector2(width - 110, 12)
+	toggle.size = Vector2(92, 28)
+	var heading: Label = judgment_panel.get_node("Title")
+	heading.position.x = 128
+	heading.size.x = width - 256
+	heading.set_deferred("size", Vector2(width - 256, 28))
+	# Keep the existing nodes mounted: folding preserves both history scroll and
+	# the current response draft, including through other players' counterspells.
+	for node_name in ["Condition", "RespondingTo", "OriginalTrickCard", "HistoryTitle", "NullifyHistory", "ExpectedEffect"]:
+		judgment_panel.get_node(NodePath(node_name)).visible = not _nullify_collapsed
+	var counter_card: Control = judgment_panel.get_node_or_null("RespondingNullifyCard")
+	if counter_card != null: counter_card.visible = not _nullify_collapsed and int(window.depth) > 0
+	judgment_panel.size.y = 148 if _nullify_collapsed else 380
+	if _nullify_position != Vector2.INF:
+		_nullify_position = _clamp_nullify_position(_nullify_position)
+		judgment_panel.position = _nullify_position
+	var intent: Label = judgment_panel.get_node("UseEffect")
+	intent.position.y = 74 if _nullify_collapsed else 303
+	intent.add_theme_font_size_override("font_size", 14 if _nullify_collapsed else 16)
+	var responses: Control = judgment_panel.get_node_or_null("Responses")
+	if responses != null: responses.position.y = 102 if _nullify_collapsed else 332
+
+func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: String, owner: int = -1, node_name: String = "") -> void:
+	var card_name := node_name if node_name != "" else "JudgmentCard" if caption == "判定牌" else "EffectCard"
+	var card: Panel = parent.get_node_or_null(NodePath(card_name))
+	if face.is_empty():
+		if card != null: card.hide()
+		return
+	if card == null:
+		card = Panel.new()
+		card.name = card_name
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_theme_stylebox_override("panel", _hero_surface(Color("f2ead8"), GOLD))
+		parent.add_child(card)
+	card.position = pos
+	card.size = Vector2(112, 156)
+	card.show()
+	var suit := int(face.get("suit", -1))
+	var rank := int(face.get("rank", -1))
+	var ink := Color("a74237") if suit in [1, 3] else Color("243a36")
+	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+	var mark := "%s %s" % [["♠", "♥", "♣", "♦"][suit], ranks[rank]] if suit >= 0 and rank >= 1 else "无花色 / 点数"
+	_fixed_label(card, "SuitRank", mark, Rect2(10, 8, 92, 26), 18, ink)
+	var title := _fixed_label(card, "CardName", _card_name(face), Rect2(8, 44, 96, 66), 22, ink)
+	title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if owner > 0:
+		var owner_label := _fixed_label(card, "Owner", _settlement_player(owner), Rect2(6, 109, 100, 16), 11, ink)
+		owner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		owner_label.show()
+	elif card.has_node("Owner"): card.get_node("Owner").hide()
+	_fixed_label(card, "Caption", caption, Rect2(8, 126, 96, 20), 13, Color("586b5d")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _judgment_note(state: Dictionary) -> String:
+	if state.get("no_result", false): return "牌堆无可用牌，本次判定无结果。"
+	if state.get("choosing", false): return "判定牌已翻出，请选择本次判定的花色%s。" % ("与点数" if state.get("need_rank", false) else "")
+	var face: Dictionary = state.get("face", {})
+	var suit := int(face.get("suit", -1))
+	var rank := int(face.get("rank", -1))
+	match str(state.get("trick_face", {}).get("definition_id", "")):
+		"lebusishu": return "判定结果：红桃，不跳过出牌阶段。" if suit == 1 else "判定结果：非红桃，跳过出牌阶段。"
+		"bingliangcunduan": return "判定结果：梅花，不跳过摸牌阶段。" if suit == 2 else "判定结果：非梅花，跳过摸牌阶段。"
+		"shandian": return "判定结果：黑桃 2–9，受到 3 点雷电伤害。" if suit == 0 and rank >= 2 and rank <= 9 else "判定结果：闪电未触发，传至下家判定区。"
+	if state.get("reason", "") == "baguazhen": return "判定结果：红色，视为打出一张闪。" if suit in [1, 3] else "判定结果：黑色，请继续选择是否打出闪。"
+	return "判定完成。"
+
+func _result_holding() -> bool:
+	return _judgment_hold > 0 and obs.get("judgment_display", {}).is_empty()
+
+func _settlement_player(seat: int) -> String:
+	return "%d号 %s" % [_seat_number(seat), _harvest_player_name(seat)] if seat > 0 else "无来源"
+
+func _judgment_condition(face: Dictionary, reason: String = "") -> String:
+	match str(face.get("definition_id", "")):
+		"lebusishu": return "判定条件：红桃不跳过出牌；其他花色跳过出牌。"
+		"bingliangcunduan": return "判定条件：梅花不跳过摸牌；其他花色跳过摸牌。"
+		"shandian": return "判定条件：黑桃 2–9（含边界）受 3 点雷电伤害；其他结果传至下家。"
+	if reason == "baguazhen": return "判定条件：红色视为打出闪；黑色继续询问手牌闪。"
+	return ""
+
+func _suspended_note() -> String:
+	var labels: Array = []
+	for window in obs.get("suspended_nullify_windows", []):
+		var label := "%s → %d号" % [_card_name(window.trick_face), _seat_number(int(window.target_seat_id))]
+		if int(window.depth) > 0: label += "（响应%d号的无懈）" % _seat_number(int(window.source_seat_id))
+		labels.append(label)
+	return "外层暂停：" + "；".join(labels) + "。插入结算结束后恢复。" if not labels.is_empty() else ""
+
+func _render_nullify_history(window: Dictionary, settled: bool, previous_scroll: int = -1) -> void:
+	var width := judgment_panel.size.x
+	_fixed_label(judgment_panel, "HistoryTitle", "无懈结算记录 · %d 张" % window.get("history", []).size(), Rect2(310, 112, width - 330, 22), 14, GOLD)
+	var scroll: ScrollContainer = judgment_panel.get_node_or_null("NullifyHistory")
+	if scroll == null:
+		scroll = ScrollContainer.new()
+		scroll.name = "NullifyHistory"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		judgment_panel.add_child(scroll)
+		var content := VBoxContainer.new()
+		content.name = "Entries"
+		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(content)
+	scroll.position = Vector2(308, 138)
+	scroll.size = Vector2(width - 328, 132)
+	var list: VBoxContainer = scroll.get_node("Entries")
+	var count: int = window.get("history", []).size()
+	for child in list.get_children():
+		if child.name == "Empty" and count > 0 or child.name != "Empty" and int(str(child.name).trim_prefix("Layer")) > count:
+			list.remove_child(child)
+			child.queue_free()
+	if count == 0 and not list.has_node("Empty"):
+		_label(list, "尚无人使用无懈。", 13, MUTED).name = "Empty"
+	for index in range(window.get("history", []).size()):
+		var entry: Dictionary = window.history[index]
+		var against := "原锦囊" if int(entry.parent_scope_id) == int(window.root_scope_id) else "%d号的无懈" % _seat_number(int(entry.against_seat_id))
+		var status := "已被抵消" if entry.nullified else "结算完成" if settled or entry.state != "OPEN" else "等待反无懈" if int(entry.scope_id) == int(window.scope_id) else "等待子层结算"
+		var node_name := "Layer%d" % (index + 1)
+		var value := "%d. %s → %s · %s" % [index + 1, _settlement_player(int(entry.source_seat_id)), against, status]
+		var color: Color = MUTED if entry.nullified else JADE
+		var label: Label = list.get_node_or_null(NodePath(node_name))
+		if label == null:
+			label = _label(list, value, 13, color)
+			label.name = node_name
+		if label.text != value: label.text = value
+		if label.get_theme_color("font_color") != color: label.add_theme_color_override("font_color", color)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.custom_minimum_size.x = width - 346
+	# Long chains remain accessible and open at their newest public use.
+	if previous_scroll < 0: scroll.set_deferred("scroll_vertical", 100000)
+
+func _render_judgment(_force: bool = false) -> void:
+	if judgment_root == null: return
+	var window: Dictionary = obs.get("nullify_window", {})
+	var state: Dictionary = obs.get("judgment_display", {})
+	if state.is_empty() and _judgment_hold > 0:
+		state = _judgment_result
+		window = {}
+	var settled: bool = bool(state.get("nullify_result", false))
+	if settled: window = state.get("window", {})
+	var suspended := _suspended_note()
+	judgment_root.visible = page == "table" and (not window.is_empty() or not state.is_empty() or suspended != "")
+	recent_root.visible = page == "table" and (not judgment_root.visible or window.is_empty() and state.is_empty())
+	if not judgment_root.visible:
+		_nullify_dragging = false
+		# Keep the mounted controls until the next mode needs them. Hiding a completed
+		# display must not invalidate references or allocate a fresh panel next time.
+		_judgment_render_key = ""
+		_nullify_history_key = ""
+		return
+	var request: Dictionary = obs.get("pending_request", {})
+	var key := str([window, state, suspended, request, draft, _nullify_selecting_request, _nullify_collapsed, model.autoplay, size])
+	# All visual inputs, including size and the current request ID, are in key.
+	# A table/hand refresh must not rebuild an unchanged settlement panel.
+	if key == _judgment_render_key: return
+	_judgment_render_key = key
+	var history_ids: Array = []
+	for entry in window.get("history", []): history_ids.append(int(entry.scope_id))
+	var history_key := str([window.get("root_scope_id", -1), history_ids])
+	var history_scroll := -1
+	var mode := "nullify" if not window.is_empty() else "judgment" if not state.is_empty() else "notice"
+	if mode != "nullify": _nullify_dragging = false
+	if is_instance_valid(judgment_panel) and judgment_panel.get_parent() == judgment_root:
+		var previous: ScrollContainer = judgment_panel.get_node_or_null("NullifyHistory")
+		if previous != null and history_key == _nullify_history_key: history_scroll = previous.scroll_vertical
+		if mode != _judgment_mode: _clear(judgment_panel)
+	else:
+		judgment_panel = Panel.new()
+		judgment_panel.name = "JudgmentPanel"
+		judgment_root.add_child(judgment_panel)
+		judgment_panel.add_theme_stylebox_override("panel", _hero_surface(Color("142b30"), GOLD, true))
+	_judgment_mode = mode
+	_nullify_history_key = history_key
+	judgment_panel.size = Vector2(minf(820 if not window.is_empty() else 560, size.x - 48), 380 if not window.is_empty() else 318)
+	judgment_panel.position = Vector2((size.x - judgment_panel.size.x) * 0.5, maxf(116, size.y - (688 if not window.is_empty() else 628)))
+	if window.is_empty() and state.is_empty():
+		judgment_panel.size = Vector2(minf(820, size.x - 48), 48)
+		judgment_panel.position = Vector2((size.x - judgment_panel.size.x) * 0.5, 112)
+		_fixed_label(judgment_panel, "SuspendedNotice", suspended, Rect2(12, 8, judgment_panel.size.x - 24, 32), 13, GOLD)
+		return
+	if window.is_empty() and state.get("choosing", false):
+		side_root.position = Vector2(maxf(24, judgment_panel.position.x - side_root.size.x - 16), judgment_panel.position.y + 60)
+	var width := judgment_panel.size.x
+	var title := "判定结果"
+	var note := _judgment_note(state)
+	var intent := ""
+	if not window.is_empty():
+		var counter := int(window.depth) > 0
+		title = "判定 · %s" % _card_name(window.trick_face) if window.delayed else "锦囊响应 · %s" % _card_name(window.trick_face)
+		note = "%s询问 · 当前目标：%s（第%d/%d个目标）；本次只影响该目标。" % ["反无懈" if counter else "无懈", _settlement_player(int(window.target_seat_id)), int(window.target_index), int(window.target_count)]
+		var condition := _judgment_condition(window.trick_face)
+		_fixed_label(judgment_panel, "Condition", condition if condition != "" else "原锦囊来自：" + _settlement_player(int(window.trick_source_seat_id)), Rect2(18, 68, width - 36, 22), 13, MUTED)
+		var against := "%s 的无懈可击" % _settlement_player(int(window.source_seat_id)) if counter else "%s 的 %s" % [_settlement_player(int(window.trick_source_seat_id)), _card_name(window.trick_face)]
+		_fixed_label(judgment_panel, "RespondingTo", "正在响应：" + against if not settled else "本目标的无懈窗口已结束。", Rect2(18, 91, width - 36, 20), 14, GOLD)
+		_judgment_card(judgment_panel, window.trick_face, Vector2(24, 114), "原锦囊", int(window.trick_source_seat_id), "OriginalTrickCard")
+		if counter: _judgment_card(judgment_panel, window.face, Vector2(164, 114), "正在响应的无懈", int(window.source_seat_id), "RespondingNullifyCard")
+		elif judgment_panel.has_node("RespondingNullifyCard"): judgment_panel.get_node("RespondingNullifyCard").hide()
+		_render_nullify_history(window, settled, history_scroll)
+		var expected := "若后续无人再出无懈：原锦囊对该目标将%s。" % ("生效（继续判定）" if window.expected_effective and window.delayed else "生效" if window.expected_effective else "失效")
+		intent = "你的无懈若最终生效：让原锦囊对该目标%s。" % ("生效（继续判定）" if window.use_effective and window.delayed else "生效" if window.use_effective else "失效")
+		if settled:
+			title = "无懈结算 · " + ("锦囊已失效" if window.trick_nullified else "锦囊未被抵消")
+			expected = "结算结果：原锦囊对 %s %s。" % [_settlement_player(int(window.target_seat_id)), "失效" if window.trick_nullified else "未被抵消，继续判定" if window.delayed else "未被抵消，继续结算"]
+			intent = "已用无懈链结算完成；其他目标按各自窗口继续。"
+			var next_window: Dictionary = obs.get("nullify_window", {})
+			if not next_window.is_empty() and int(next_window.root_scope_id) != int(window.root_scope_id):
+				intent = "接下来：%s → %s，继续无懈询问。" % [_card_name(next_window.trick_face), _settlement_player(int(next_window.target_seat_id))]
+		elif window.get("resolving", false):
+			expected = "响应已提交，正在更新无懈链；原锦囊生效情况待后续结算确认。"
+			intent = "正在结算已提交的响应，随后继续询问。"
+		elif not _choices_visible():
+			intent = "等待 %s 决定是否%s。" % [_settlement_player(int(window.responding_seat_id)), "让原锦囊生效" if window.use_effective else "让原锦囊失效"]
+		_fixed_label(judgment_panel, "ExpectedEffect", expected, Rect2(18, 278, width - 36, 22), 14, JADE)
+		_fixed_label(judgment_panel, "UseEffect", intent, Rect2(18, 303, width - 36, 22), 16, GOLD)
+		if suspended != "": judgment_panel.get_node("Condition").text = suspended
+	else:
+		title = "%d号 · 判定结果" % _seat_number(int(state.get("seat", 1)))
+		var trick: Dictionary = state.get("trick_face", {})
+		_judgment_card(judgment_panel, trick, Vector2(width * 0.5 - 132, 76), "判定锦囊")
+		_judgment_card(judgment_panel, state.get("face", {}), Vector2(width * 0.5 + (20 if not trick.is_empty() else -56), 76), "判定牌")
+		_fixed_label(judgment_panel, "Condition", _judgment_condition(trick, str(state.get("reason", ""))), Rect2(16, 238, width - 32, 24), 12, MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if suspended != "": _fixed_label(judgment_panel, "SuspendedNotice", suspended, Rect2(16, 275, width - 32, 22), 12, GOLD)
+		elif judgment_panel.has_node("SuspendedNotice"): judgment_panel.get_node("SuspendedNotice").hide()
+	_fixed_label(judgment_panel, "Title", title, Rect2(18, 12, width - 36, 28), 21, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fixed_label(judgment_panel, "Prompt", note, Rect2(16, 45, width - 32, 25), 14, JADE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var row: HBoxContainer = judgment_panel.get_node_or_null("Responses")
+	if window.is_empty() or settled or not _choices_visible() or not _is_nullify(request):
+		if row != null:
+			row.set_meta("request_id", "")
+			judgment_panel.remove_child(row)
+			row.queue_free()
+		if not window.is_empty(): _layout_nullify_fold(window)
+		return
+	if row == null:
+		row = HBoxContainer.new()
+		row.name = "Responses"
+		row.position = Vector2(24, 332)
+		row.add_theme_constant_override("separation", 12)
+		judgment_panel.add_child(row)
+	var request_id := str(request.get("request_id", ""))
+	row.set_meta("request_id", request_id)
+	var selecting := _nullify_selecting(request)
+	var obsolete: Button = row.get_node_or_null("Yes" if selecting else "Use")
+	if obsolete != null:
+		row.remove_child(obsolete)
+		obsolete.queue_free()
+	if not _nullify_selecting(request):
+		var yes: Button = row.get_node_or_null("Yes")
+		if yes == null:
+			yes = _button(row, "是 · 选择无懈可击", func(): _nullify_yes(str(row.get_meta("request_id", ""))), Vector2(320, 38))
+			yes.name = "Yes"
+			row.move_child(yes, 0)
+		yes.disabled = request.get("card_candidates", []).is_empty()
+		yes.text = "无可用的无懈可击" if yes.disabled else "是 · 选择无懈可击"
+	else:
+		var use: Button = row.get_node_or_null("Use")
+		if use == null:
+			use = _button(row, "使用选中的无懈可击", func(): _nullify_reply(str(row.get_meta("request_id", "")), true), Vector2(320, 38))
+			use.name = "Use"
+			row.move_child(use, 0)
+		use.disabled = draft.get("card_ids", []).size() != 1
+		judgment_panel.get_node("UseEffect").text = intent + "请选择下方手牌。"
+	if not row.has_node("No"):
+		var no := _button(row, "否 · 放弃响应（继续询问其他人）", func(): _nullify_reply(str(row.get_meta("request_id", "")), false), Vector2(440, 38))
+		no.name = "No"
+		no.tooltip_text = "仅跳过你的响应，继续询问其他玩家；不代表原锦囊已经生效或失效。"
+	_layout_nullify_fold(window)
+
+func _is_target_pick(request: Dictionary) -> bool:
+	return request.get("kind_token", "") == "CHOOSE_OPTION" and request.get("context", {}).get("reason", "") in ["effect_dismantle_pick", "effect_snatch_pick"]
+
+func _render_target_pick(force: bool = false) -> void:
+	if target_pick_root == null: return
+	var request: Dictionary = obs.get("pending_request", {})
+	target_pick_root.visible = page == "table" and _is_target_pick(request) and _choices_visible()
+	if not target_pick_root.visible:
+		if not _target_pick_render_key.is_empty(): _clear(target_pick_root)
+		_target_pick_render_key = ""
+		target_pick_buttons.clear()
+		return
+	var key := str([render_key, request, size])
+	if not force and key == _target_pick_render_key: return
+	_target_pick_render_key = key
+	_clear(target_pick_root)
+	target_pick_buttons.clear()
+	var target := int(request.get("context", {}).get("target_seat_id", -1))
+	var player: Dictionary = {}
+	for row in obs.get("players", []):
+		if int(row.seat_id) == target: player = row
+	var request_id := str(request.get("request_id", ""))
+	var options: Array = request.get("options", [])
+	# Anonymous backs depend only on public hand count. They never carry a
+	# hidden entity ID or face; each submits the existing blind-hand action.
+	var hand_count := int(player.get("hand_count", 0)) if options.has("random_hand") else 0
+	var columns := maxi(1, mini(7, int((size.x - 128) / 116)))
+	var width := minf(860, size.x - 48)
+	var visible_rows := mini(2, maxi(1, ceili(float(hand_count) / columns)))
+	var hand_height := 28 + visible_rows * 158 if hand_count > 0 else 50
+	var public_count := 0
+	for zone in ["equipment", "judgment", "treasure"]:
+		for face in player.get(zone, []):
+			if options.has("card:%d" % int(face.card_id)): public_count += 1
+	var public_height := 30 + ceili(float(public_count) / columns) * 68 if public_count > 0 else 0
+	var height := minf(128 + hand_height + public_height, size.y - 100)
+	var shade := ColorRect.new()
+	shade.name = "Shade"
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.02, 0.04, 0.05, 0.78)
+	target_pick_root.add_child(shade)
+	target_pick_panel = Panel.new()
+	target_pick_panel.name = "TargetPickPanel"
+	target_pick_panel.size = Vector2(width, height)
+	target_pick_panel.position = (size - target_pick_panel.size) * 0.5
+	target_pick_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
+	target_pick_root.add_child(target_pick_panel)
+	var trick := "过河拆桥" if request.context.reason == "effect_dismantle_pick" else "顺手牵羊"
+	var verb := "弃置" if request.context.reason == "effect_dismantle_pick" else "获得"
+	_fixed_label(target_pick_panel, "Title", "%s · %s" % [trick, _harvest_player_name(target)], Rect2(24, 16, width - 48, 32), 24, GOLD)
+	_fixed_label(target_pick_panel, "Hint", "选择一张牌，点击后立即%s。手牌仅显示牌背。" % verb, Rect2(24, 55, width - 48, 24), 14, JADE)
+	var scroll := ScrollContainer.new()
+	scroll.name = "CardScroll"
+	scroll.position = Vector2(24, 92)
+	scroll.size = Vector2(width - 48, height - 116)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	target_pick_panel.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	scroll.add_child(content)
+	_label(content, "手牌 · %d 张（暗牌）" % hand_count, 16, GOLD)
+	if hand_count == 0: _label(content, "该角色没有手牌，请选择下方的公开牌。", 14, MUTED)
+	var backs := GridContainer.new()
+	backs.name = "HandBacks"
+	backs.columns = columns
+	backs.add_theme_constant_override("h_separation", 12)
+	backs.add_theme_constant_override("v_separation", 10)
+	content.add_child(backs)
+	for index in range(hand_count):
+		var button := _button(backs, "暗手牌", func(): _target_pick_clicked("random_hand", request_id), Vector2(104, 148))
+		button.name = "HandBack%d" % (index + 1)
+		button.tooltip_text = "暗手牌 · 点击%s一张" % verb
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			button.add_theme_color_override(state, Color(0, 0, 0, 0))
+		button.add_theme_stylebox_override("normal", _hero_surface(Color("203b3f"), Color("9b875a")))
+		button.add_theme_stylebox_override("hover", _hero_surface(Color("2b4d4e"), GOLD, true))
+		button.add_theme_stylebox_override("pressed", _hero_surface(Color("36534e"), GOLD, true))
+		var art := CardBack.new()
+		art.name = "CardBack"
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		button.add_child(art)
+		var title := _fixed_label(button, "BackTitle", "三\n国\n杀", Rect2(34, 32, 36, 78), 20, GOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		target_pick_buttons.append(button)
+	for zone in ["equipment", "judgment", "treasure"]:
+		var public_cards: Array = []
+		for face in player.get(zone, []):
+			if options.has("card:%d" % int(face.card_id)): public_cards.append(face)
+		if public_cards.is_empty(): continue
+		_label(content, {"equipment": "装备区", "judgment": "判定区", "treasure": "宝物区"}[zone] + "（公开牌）", 16, GOLD)
+		var grid := GridContainer.new()
+		grid.columns = columns
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 10)
+		content.add_child(grid)
+		for face in public_cards:
+			var id := int(face.card_id)
+			var option := "card:%d" % id
+			var button := _button(grid, _card_text(id).replace(" ", "\n"), func(): _target_pick_clicked(option, request_id), Vector2(104, 64))
+			button.name = "PublicCard%d" % id
+			button.add_theme_font_size_override("font_size", 14)
+			button.tooltip_text = _card_text(id) + "\n点击%s此牌" % verb
+			target_pick_buttons.append(button)
+
+func _target_pick_clicked(option: String, request_id: String) -> void:
+	# Refresh the projection before validating, so detached buttons cannot act
+	# on a later request, a new game, or an AI-controlled turn.
+	obs = model.view()
+	var request: Dictionary = obs.get("pending_request", {})
+	if page != "table" or not _choices_visible() or not _is_target_pick(request): return
+	if str(request.get("request_id", "")) != request_id or not request.get("options", []).has(option): return
+	_submit_ui({"option": option})
+
+func _render_harvest(force: bool = false) -> void:
+	if harvest_root == null: return
+	var pools: Array = obs.get("harvest_pools", [])
+	harvest_root.visible = page == "table" and not pools.is_empty() and not obs.get("victory", {}).get("finished", false)
+	if not harvest_root.visible:
+		if not _harvest_render_key.is_empty(): _clear(harvest_root)
+		_harvest_render_key = ""
+		harvest_buttons.clear()
+		return
+	var pool: Dictionary = pools[-1]
+	var request: Dictionary = obs.get("pending_request", {})
+	var key := str([render_key, pool, request, draft, model.autoplay, size])
+	if not force and key == _harvest_render_key: return
+	_harvest_render_key = key
+	_clear(harvest_root)
+	harvest_buttons.clear()
+	for face in pool.cards: faces[int(face.card_id)] = face
+	var can_choose: bool = request.get("context", {}).get("reason", "") == "harvest_choose" and int(request.get("context", {}).get("pool_id", 0)) == int(pool.pool_id) and _choices_visible()
+	var responding: bool = _choices_visible() and not can_choose
+	var reserved: float = side_root.size.x + 24 if responding else 0.0
+	var width: float = minf(112, (size.x - 140 - reserved - (pool.cards.size() - 1) * 12) / maxi(1, pool.cards.size()))
+	var dimensions := Vector2(48 + pool.cards.size() * width + (pool.cards.size() - 1) * 12, 272)
+	harvest_panel = Panel.new()
+	harvest_panel.name = "HarvestPanel"
+	harvest_panel.size = dimensions
+	harvest_panel.position = Vector2((size.x - dimensions.x - reserved) * 0.5, minf((size.y - dimensions.y) * 0.5 - 22, action_root.position.y - dimensions.y - 16))
+	harvest_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
+	harvest_root.add_child(harvest_panel)
+	_fixed_label(harvest_panel, "Title", "五谷丰登", Rect2(24, 14, dimensions.x - 48, 32), 24, GOLD)
+	# Nullify still uses the usual response controls. Give those controls their
+	# own space beside the pool, so this persistent display cannot block a reply.
+	if responding:
+		side_root.position = Vector2(harvest_panel.position.x + dimensions.x + 24, harvest_panel.position.y + 44)
+	elif can_choose: side_root.visible = false
+	var target: int = int(pool.target_seat_id)
+	var status := "请选择一张牌，然后确认领取" if can_choose else "等待 %s 结算" % _harvest_player_name(target)
+	_fixed_label(harvest_panel, "Progress", "%s · 已领取 %d/%d" % [status, pool.picked_by.size(), pool.cards.size()], Rect2(24, 50, dimensions.x - 48, 24), 14, JADE)
+	for index in range(pool.cards.size()):
+		var face: Dictionary = pool.cards[index]
+		var id := int(face.card_id)
+		var picked: bool = pool.picked_by.has(id)
+		var selected: bool = draft.get("card_ids", []).has(id)
+		var button := _button(harvest_panel, _card_text(id), func(): _harvest_card_clicked(id), Vector2(width, 162))
+		button.name = "HarvestCard%d" % id
+		button.position = Vector2(24 + index * (width + 12), 88)
+		button.size = Vector2(width, 162)
+		button.disabled = picked or not can_choose or not request.get("card_candidates", []).has(id)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+			button.add_theme_color_override(state, Color(0, 0, 0, 0))
+		var paper := Color("f1ead8")
+		button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
+		button.add_theme_stylebox_override("disabled", _hero_surface(paper, Color("bcb79f")))
+		button.add_theme_stylebox_override("hover", _hero_surface(Color("fff5dc"), JADE, true))
+		button.add_theme_stylebox_override("pressed", _hero_surface(Color("e7d8b7"), GOLD, true))
+		var ink := Color("a74237") if int(face.suit) in [1, 3] else Color("243a36")
+		var suits := ["♠", "♥", "♣", "♦"]
+		var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+		_fixed_label(button, "SuitRank", "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]], Rect2(10, 9, width - 20, 26), 20, ink)
+		var title := _fixed_label(button, "CardName", _card_name(face), Rect2(8, 45, width - 16, 64), 20, ink)
+		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if picked:
+			var shade := ColorRect.new()
+			shade.name = "PickedShade"
+			shade.size = button.size
+			shade.color = Color(0.02, 0.04, 0.04, 0.60)
+			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(shade)
+		var name_text := _harvest_player_name(int(pool.picked_by[id])) if picked else "已选择 · 待确认" if selected else "点击选择" if can_choose else "待领取"
+		var picker := _fixed_label(button, "PickerName", name_text, Rect2(6, 116, width - 12, 36), 13, Color("fff0c9") if picked else Color("586b5d"))
+		picker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		picker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		button.tooltip_text = _card_text(id) + ("\n由 %s 领取" % name_text if picked else "\n" + _card_help(face))
+		harvest_buttons[id] = button
+
+func _harvest_player_name(seat: int) -> String:
+	for player in obs.get("players", []):
+		if int(player.seat_id) == seat: return str(player.label)
+	return "%d 号位" % _seat_number(seat)
+
+func _harvest_card_clicked(card_id: int) -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	if not _choices_visible() or request.get("context", {}).get("reason", "") != "harvest_choose" or not request.get("card_candidates", []).has(card_id): return
+	# Single-pick request: changing cards replaces the draft instead of adding an
+	# invalid second card. No rule input is submitted before the confirm action.
+	draft = {"card_ids": [] if draft.get("card_ids", []).has(card_id) else [card_id]}
+	_refresh(true)
 
 func _sync_plays() -> void:
 	for event in model.events:
 		var seq := int(event.seq)
 		if seq <= play_cursor: continue
 		play_cursor = seq
+		if str(event.type) == "PHASE_ACTION" and event.payload.get("action", "") == "trick_nullify_window_closed":
+			play_queue.append({"seq": seq, "judgment": {"nullify_result": true, "window": event.payload.window.duplicate(true)}})
+			continue
+		if str(event.type) == "PHASE_ACTION" and event.payload.get("action", "") in ["judgment_effective", "judgment_no_result"]:
+			var state: Dictionary = event.payload.duplicate(true)
+			var face := {}
+			for field in ["card_id", "definition_id", "suit", "rank"]:
+				if state.has(field): face[field] = state[field]
+			state["face"] = face
+			state["seat"] = int(state.get("seat_id", 1))
+			state["no_result"] = state.get("action", "") == "judgment_no_result"
+			play_queue.append({"seq": seq, "judgment": state})
+			continue
+		if str(event.type) == "PHASE_ACTION" and event.payload.get("action", "") == "huogong_reveal":
+			# The publicly shown card stays in its owner's hand; no zone move is needed.
+			var face: Dictionary = {}
+			for key in ["card_id", "definition_id", "suit", "rank"]: face[key] = event.payload[key]
+			play_queue.append({"face": face, "seat": int(event.payload.seat_id), "targets": [], "reveal": true, "seq": seq})
+			continue
 		if str(event.type) == "ZONE_MOVE":
 			var p: Dictionary = event.payload
 			for value in p.get("card_ids", []):
@@ -596,6 +1800,7 @@ func _played_targets(event: Dictionary) -> Array:
 
 func _played_caption(play: Dictionary) -> String:
 	var user := "%d号" % _seat_number(int(play.seat))
+	if play.get("reveal", false): return "%s 火攻展示" % user
 	var definition: Dictionary = card_rules.get(str(play.face.get("definition_id", "")), {})
 	if definition.get("tags", []).has("aoe"): return "%s 使用" % user
 	var effect_target: Dictionary = play.get("effect_target", {})
@@ -611,6 +1816,13 @@ func _played_caption(play: Dictionary) -> String:
 	return "%s 对 %s号" % [user, "、".join(numbers)]
 
 func _show_play(play: Dictionary) -> void:
+	if play.has("judgment"):
+		_judgment_result = play.judgment.duplicate(true)
+		_judgment_hold = maxf(1.8, model.delay_ms / 1000.0)
+		display_hold = _judgment_hold
+		_refresh(true)
+		return
+	_judgment_hold = 0
 	if recent_cards.size() >= 3:
 		var old: Dictionary = recent_cards.pop_front()
 		old.node.queue_free()
@@ -649,19 +1861,24 @@ func _show_play(play: Dictionary) -> void:
 	usage.tooltip_text = description
 	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
 	panel.position = origin - panel.size * 0.5
-	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat})
+	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat, "reveal": play.get("reveal", false)})
 	position_recent_cards(true)
 	display_hold = model.delay_ms / 1000.0
 
 func _public_anchor() -> Vector2:
 	if obs.get("players", []).size() == 5:
-		var dimensions := Vector2(128, 178) if size.x < 1320 or size.y < 860 else Vector2(148, 206)
-		var top_bottom: float = table_root.position.y + table_root.size.y * 0.21 + dimensions.y * 0.5
+		var dimensions := _seat_dimensions()
+		var top_bottom: float = table_root.position.y + maxf(table_root.size.y * 0.21, dimensions.y * 0.5 + 4) + dimensions.y * 0.5
 		var y: float = maxf(size.y - 516, top_bottom + 34)
 		var x: float = (size.x - 226) * 0.5
-		if _choices_visible(): x = (size.x - side_root.size.x - 24 - 226) * 0.5 + side_root.size.x + 24
+		if _choices_visible() and obs.get("pending_request", {}).get("kind_token", "") != "CHOOSE_ACTION" and obs.get("nullify_window", {}).is_empty() and not _is_nullify(obs.get("pending_request", {})): x = (size.x - side_root.size.x - 24 - 226) * 0.5 + side_root.size.x + 24
+		elif not _selected_recast_action().is_empty() and (size.x < 1320 or size.y < 860): x = maxf(x, 546)
 		return Vector2(x, y)
-	return Vector2(size.x * 0.59 - 88, size.y - 476)
+	var dimensions := _seat_dimensions()
+	var top_bottom: float = table_root.position.y + maxf(table_root.size.y * 0.22, dimensions.y * 0.5 + 4) + dimensions.y * 0.5
+	var right_seat_left: float = table_root.position.x + table_root.size.x * 0.79 - dimensions.x * 0.5
+	var x: float = minf(size.x * 0.59 - 88, right_seat_left - 226 - 8)
+	return Vector2(x, maxf(size.y - 476, top_bottom + 34))
 
 func _choices_visible() -> bool:
 	return obs.get("pending_request", {}).get("candidates_visible", false) and not model.autoplay and not obs.get("victory", {}).get("finished", false)
@@ -669,7 +1886,7 @@ func _choices_visible() -> bool:
 func _place_center_regions() -> void:
 	if obs.get("players", []).size() == 5:
 		side_root.position = _public_anchor() - Vector2(side_root.size.x + 24, 22)
-	else: side_root.position = Vector2(size.x * 0.30, size.y - 498)
+	else: side_root.position = Vector2(minf(size.x * 0.30, _public_anchor().x - side_root.size.x - 12), size.y - 498)
 
 func position_recent_cards(animated: bool) -> void:
 	if motion != null and motion.is_running(): motion.kill()
@@ -697,9 +1914,23 @@ func _reset_plays() -> void:
 	pending_plays.clear()
 	departures.clear()
 	display_hold = 0
+	_judgment_result.clear()
+	_judgment_hold = 0
+	_nullify_selecting_request = ""
+	_nullify_collapsed = false
+	_nullify_position = Vector2.INF
+	_nullify_dragging = false
+	_nullify_drag_offset = Vector2.ZERO
+	_judgment_render_key = ""
+	_nullify_history_key = ""
+	_judgment_mode = ""
+	if judgment_root != null:
+		_clear(judgment_root)
+		judgment_root.hide()
 	if recent_root != null: _clear(recent_root)
 
 func _open_modal(kind: String) -> void:
+	_nullify_dragging = false
 	_clear(modal_root)
 	modal_root.visible = true
 	modal_kind = kind
@@ -759,6 +1990,9 @@ func _settings_content() -> void:
 		modal_content.add_child(slider)
 		_dialog_text("慢                    中等                    快")
 		_dialog_text(UI.text("speed_note"))
+		_fullscreen_button = _button(modal_content, "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）", _toggle_fullscreen, Vector2(500, 38))
+		_fullscreen_button.name = "Fullscreen"
+		_dialog_text("窗口放大或全屏时，卡牌、文字与按钮会一起等比例放大。")
 	elif modal_tab == "background":
 		_background_content()
 	else:
@@ -825,6 +2059,7 @@ func _restore_background() -> void:
 
 func _apply_table_background() -> void:
 	if backdrop != null:
+		backdrop.table_mode = page == "table"
 		backdrop.set_background(background_preferences.texture if page == "table" else null)
 
 func _update_speed_label() -> void:

@@ -1,0 +1,8 @@
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_node' in base 'previously freed'.
+   at: _closing_frame (res://tools/headless/run_nullify_smooth_ui_tests.gd:92)
+   GDScript backtrace (most recent call first):
+       [0] _closing_frame (res://tools/headless/run_nullify_smooth_ui_tests.gd:92)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_node' in base 'previously freed'.
+   at: _closing_frame (res://tools/headless/run_nullify_smooth_ui_tests.gd:92)
+   GDScript backtrace (most recent call first):
+       [0] _closing_frame (res://tools/headless/run_nullify_smooth_ui_tests.gd:92)

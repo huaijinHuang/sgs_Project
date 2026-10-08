@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+5 seats foreign-card refresh microseconds: 422
+8 seats foreign-card refresh microseconds: 506
+selection refresh microseconds: median=818 p95=1213 max=1303 samples=80
+套件数：1，用例数：4，断言数：618
+通过用例：2，失败用例：2，失败断言：2
+运行期错误：0
+[nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] seat retained after actual response consumption（期望 111014840770，实际 119218898729）
+[nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] seat retained after actual response consumption（期望 173275090110，实际 182804548020）

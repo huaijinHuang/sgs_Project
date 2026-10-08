@@ -1,0 +1,110 @@
+[
+	{
+		"logical": "(1440.0, 1047.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(131.3889, 186.4375)",
+		"own_card_pixels": "(168.0556, 213.9446)",
+		"scale": "(0.763889, 0.764088)",
+		"seats": 5,
+		"window": "(1100, 800)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(172.0, 244.0)",
+		"own_card_pixels": "(220.0, 280.0)",
+		"scale": "(1.0, 1.0)",
+		"seats": 5,
+		"window": "(1440, 900)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(206.4, 292.8)",
+		"own_card_pixels": "(264.0, 335.9999)",
+		"scale": "(1.2, 1.2)",
+		"seats": 5,
+		"window": "(1728, 1080)"
+	},
+	{
+		"logical": "(1600.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(206.4, 292.8)",
+		"own_card_pixels": "(264.0, 335.9999)",
+		"scale": "(1.2, 1.2)",
+		"seats": 5,
+		"window": "(1920, 1080)"
+	},
+	{
+		"logical": "(1600.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(275.2, 390.4)",
+		"own_card_pixels": "(352.0, 448.0001)",
+		"scale": "(1.6, 1.6)",
+		"seats": 5,
+		"window": "(2560, 1440)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 4,
+		"opponent_card_pixels": "(305.7778, 433.7778)",
+		"own_card_pixels": "(391.1111, 497.7777)",
+		"scale": "(1.777778, 1.777778)",
+		"seats": 5,
+		"window": "(2560, 1600)"
+	},
+	{
+		"logical": "(1440.0, 1047.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(131.3889, 186.4374)",
+		"own_card_pixels": "(168.0556, 213.9446)",
+		"scale": "(0.763889, 0.764088)",
+		"seats": 8,
+		"window": "(1100, 800)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(172.0, 244.0)",
+		"own_card_pixels": "(220.0, 280.0)",
+		"scale": "(1.0, 1.0)",
+		"seats": 8,
+		"window": "(1440, 900)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(206.4, 292.8)",
+		"own_card_pixels": "(264.0, 335.9999)",
+		"scale": "(1.2, 1.2)",
+		"seats": 8,
+		"window": "(1728, 1080)"
+	},
+	{
+		"logical": "(1600.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(206.4, 292.8)",
+		"own_card_pixels": "(264.0, 335.9999)",
+		"scale": "(1.2, 1.2)",
+		"seats": 8,
+		"window": "(1920, 1080)"
+	},
+	{
+		"logical": "(1600.0, 900.0)",
+		"mode": 0,
+		"opponent_card_pixels": "(275.2, 390.4)",
+		"own_card_pixels": "(352.0, 448.0001)",
+		"scale": "(1.6, 1.6)",
+		"seats": 8,
+		"window": "(2560, 1440)"
+	},
+	{
+		"logical": "(1440.0, 900.0)",
+		"mode": 4,
+		"opponent_card_pixels": "(305.7778, 433.7778)",
+		"own_card_pixels": "(391.1111, 497.7777)",
+		"scale": "(1.777778, 1.777778)",
+		"seats": 8,
+		"window": "(2560, 1600)"
+	}
+]

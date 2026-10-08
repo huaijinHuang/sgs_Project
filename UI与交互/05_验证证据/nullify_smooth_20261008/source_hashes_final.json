@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project\\src\\presentation\\ui\\game_ui.gd",
+    "Hash": "B0C79740387BA2415940DF24424195809DF3254E35D81D24D58DAC727B2B08F3"
+  },
+  {
+    "Path": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project\\tools\\headless\\run_nullify_smooth_ui_tests.gd",
+    "Hash": "902FEBBB23066F15275DB87DB228CDF095319ADC7387B75C1A6B9FD4A9411BAA"
+  },
+  {
+    "Path": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project\\tools\\headless\\run_chain_harvest_ui_tests.gd",
+    "Hash": "069D5CD3F2296492CE12DD348A0C2378FF14FE533A6BB71B5393A2C4CED9C52E"
+  },
+  {
+    "Path": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project\\tools\\run_ui_capture.py",
+    "Hash": "06E67C0B944002D88DC95D28DB3BA77F2ECF494CE50A1AD3C7AA8CEE47DA1A60"
+  }
+]

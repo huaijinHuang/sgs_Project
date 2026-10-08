@@ -1,0 +1,45 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--log-file",
+    "C:/Users/junxu/.codex/worktrees/b820/sgs_Project/UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_fold_20261008/render_v1_godot.log",
+    "--script",
+    "res://tools/headless/run_nullify_fold_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/nullify_fold_20261008/render_v1",
+    "capture"
+  ],
+  "elapsed_seconds": 8.50587740004994,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "fold5_1100x800_compact.png",
+    "fold5_1100x800_counter.png",
+    "fold5_1100x800_expanded.png",
+    "fold5_1100x800_selected.png",
+    "fold5_1440x900_compact.png",
+    "fold5_1440x900_counter.png",
+    "fold5_1440x900_expanded.png",
+    "fold5_1440x900_selected.png",
+    "fold5_history_restored.png",
+    "fold5_result_expanded.png",
+    "fold8_1100x800_compact.png",
+    "fold8_1100x800_counter.png",
+    "fold8_1100x800_expanded.png",
+    "fold8_1100x800_selected.png",
+    "fold8_1440x900_compact.png",
+    "fold8_1440x900_counter.png",
+    "fold8_1440x900_expanded.png",
+    "fold8_1440x900_selected.png",
+    "fold8_history_restored.png",
+    "fold8_result_expanded.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://"
+  ]
+}

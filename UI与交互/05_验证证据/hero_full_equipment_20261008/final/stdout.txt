@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+CAPTURE full_equipment_1440x900 own slots=4 opponent slots=4
+CAPTURE full_equipment_1100x800 own slots=4 opponent slots=4
+CAPTURE full_equipment_with_test_treasure own slots=4 opponent slots=4

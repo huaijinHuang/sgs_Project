@@ -191,6 +191,15 @@ func _close_top_window() -> bool:
 
 ## step 3 的收尾：逐层把仍开放的作用域标记为已结算，并结束本帧。
 func _step_finish(reason: String) -> RefCounted:
+	# All physical nullify cards belong to this window, including nested counters.
+	# Keep them public in processing until the chain closes, then discard once.
+	var remaining: Array = []
+	for card_id in local.get("nullify_card_ids", []):
+		var card: RefCounted = host.store.card(int(card_id))
+		if card != null and card.current_zone_id == host.zone_processing(): remaining.append(int(card_id))
+	if not remaining.is_empty():
+		var move: RefCounted = host.send_to_discard(remaining, &"nullify_finished", {"frame_id": frame_id})
+		if not move.ok: return StepResultScript.make_error(move.error_code, move.message)
 	var stack: Array = local.get("window_stack", [])
 	for scope_id in stack:
 		var scope: RefCounted = host.scope(int(scope_id))

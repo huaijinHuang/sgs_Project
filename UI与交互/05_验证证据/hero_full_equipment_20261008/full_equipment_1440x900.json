@@ -1,0 +1,64 @@
+{
+	"disposable_fixture": true,
+	"opponent_equipment": [
+		{
+			"card_id": 5,
+			"definition_id": "cixiongshuanggujian",
+			"rank": 2,
+			"suit": 0
+		},
+		{
+			"card_id": 83,
+			"definition_id": "baiyinshizi",
+			"rank": 1,
+			"suit": 2
+		},
+		{
+			"card_id": 15,
+			"definition_id": "jueying",
+			"rank": 5,
+			"suit": 0
+		},
+		{
+			"card_id": 38,
+			"definition_id": "dawan",
+			"rank": 13,
+			"suit": 0
+		}
+	],
+	"opponent_tooltip": "试将·赤霄\n身份未知\n体力 4/4 · 手牌 0\n雌雄双股剑 · 白银狮子 · 绝影 · 大宛\n无技能测试将",
+	"opponent_visible_text": "雌雄双股剑 · 白银狮子 · 绝影 · 大宛",
+	"own_equipment": [
+		{
+			"card_id": 14,
+			"definition_id": "qinglongyanyuedao",
+			"rank": 5,
+			"suit": 0
+		},
+		{
+			"card_id": 4,
+			"definition_id": "baguazhen",
+			"rank": 2,
+			"suit": 0
+		},
+		{
+			"card_id": 78,
+			"definition_id": "zhuahuangfeidian",
+			"rank": 13,
+			"suit": 1
+		},
+		{
+			"card_id": 54,
+			"definition_id": "chitu",
+			"rank": 5,
+			"suit": 1
+		}
+	],
+	"own_tooltip": "试将·青岚\n主公\n体力 5/5 · 手牌 0\n青龙偃月刀 · 八卦阵 · 爪黄飞电 · 赤兔\n无技能测试将",
+	"own_treasure": [],
+	"own_visible_text": "青龙偃月刀 · 八卦阵 · 爪黄飞电 · 赤兔",
+	"viewport": [
+		1440,
+		900
+	]
+}

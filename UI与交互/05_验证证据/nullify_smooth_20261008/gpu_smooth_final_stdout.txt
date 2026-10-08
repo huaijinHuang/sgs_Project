@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+selection refresh microseconds: median=976 p95=1112 max=1315 samples=80
+套件数：1，用例数：4，断言数：704
+通过用例：4，失败用例：0，失败断言：0
+运行期错误：0

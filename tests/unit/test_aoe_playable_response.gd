@@ -37,8 +37,9 @@ func run(ctx: RefCounted) -> void:
 	table._sync_plays()
 	var displayed := []
 	for play in table.play_queue:
-		if play.face.definition_id in ["sha", "huosha", "leisha"]:
-			displayed.append(int(play.face.card_id))
+		var face: Dictionary = play.get("face", {})
+		if face.get("definition_id", "") in ["sha", "huosha", "leisha"]:
+			displayed.append(int(face.card_id))
 	var expected := []
 	for event in responses:
 		expected.append(int(event.card_id))

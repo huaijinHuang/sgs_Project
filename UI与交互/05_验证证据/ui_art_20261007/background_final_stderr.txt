@@ -1,0 +1,9 @@
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Can't create shader cache folder, no shader caching will happen: user://
+   at: RasterizerGLES3 (drivers/gles3/rasterizer_gles3.cpp:345)
+ERROR: Error loading image: 'res://.local/UIArt/background_final/invalid.jpg'.
+   at: load_image (core/io/image_loader.cpp:102)
+   GDScript backtrace (most recent call first):
+       [0] import_image (res://src/presentation/ui/table_background.gd:34)
+       [1] _run (res://tools/headless/run_background_tests.gd:49)

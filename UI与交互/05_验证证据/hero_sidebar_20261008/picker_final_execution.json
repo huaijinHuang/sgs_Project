@@ -1,0 +1,42 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--script",
+    "res://tools/headless/run_target_pick_ui_tests.gd",
+    "--",
+    "res://.local/HeroSidebar/picker_final",
+    "capture"
+  ],
+  "elapsed_seconds": 9.848577399970964,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "long5_scrolled.png",
+    "long8_scrolled.png",
+    "pick5_8_1100x800.png",
+    "pick5_8_1440x900.png",
+    "pick5_9_1100x800.png",
+    "pick5_9_1440x900.png",
+    "pick8_8_1100x800.png",
+    "pick8_8_1440x900.png",
+    "pick8_9_1100x800.png",
+    "pick8_9_1440x900.png",
+    "public5_8_17.png",
+    "public5_8_4.png",
+    "public5_9_17.png",
+    "public5_9_4.png",
+    "public8_8_17.png",
+    "public8_8_4.png",
+    "public8_9_17.png",
+    "public8_9_4.png"
+  ],
+  "engine_error_lines": [
+    "ERROR: Failed to open log file for writing: user://logs/godot.log",
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://"
+  ]
+}

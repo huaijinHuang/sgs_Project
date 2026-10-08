@@ -1,0 +1,423 @@
+# 无懈窗口切换流畅度回归
+
+- 依据：persistent controls across selection and real response transitions; no blank closing frame
+- 执行命令：`run_nullify_smooth_ui_tests.gd`
+- 结果：存在失败
+- 套件数：1
+- 用例数：2（通过 0，失败 2）
+- 断言数：610（失败 410）
+- 运行期错误：0（引擎 SCRIPT ERROR；任一存在即视为失败）
+
+| 套件 | 用例 | 断言 | 结果 |
+|---|---|---|---|
+| nullify_transition_smoothness | 5 seats persistent controls through selection and foreign responses | 296 | **失败** |
+| nullify_transition_smoothness | 8 seats persistent controls through selection and foreign responses | 296 | **失败** |
+
+## 失败明细
+
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button keeps hover and focus when choosing yes（期望 110662519217，实际 118111602413）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 121265718962）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 121819368081）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 121483822737）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 120628184803）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 121970363034）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 125141255991）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 125694904664）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 125359359790）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 124503721981）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 125845899592）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 129016792981）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 129570441078）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 129234896831）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 128379258811）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 129721436064）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 132892329929）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 133445977933）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 133110433566）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 132254796147）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 133596973438）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 136767866534）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 137321514678）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 136985970326）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 136130332412）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 137472509765）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 140643404079）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 141197051701）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 140861507361）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 140005869422）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 141348046510）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 144518940421）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 145072588691）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 144737044397）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 143881407123）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 145223584054）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 148394477507）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 148948125667）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 148612581334）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 147756943712）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 149099120396）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 152270014145）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 152823662240）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 152488117983）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 151632480116）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 152974657483）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 156145551335）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 156699199788）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 156363655167）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 155508016974）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 156850194132）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 160021087944）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 160574736295）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 160239191991）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 159383553720）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 160725731616）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 163896625517）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 164450273248）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 164114729335）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 163259090747）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 164601267916）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 167772161795）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 168325809895）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 167990265587）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 167134627729）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 168476805449）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 171647698792）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 172201347067）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 171865802476）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 171010164709）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 172352341895）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 175523236494）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 176076883653）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 175741340310）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 174885701283）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 176227878758）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 179398773085）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 179952421231）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 179616876901）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 178761238824）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 180103415438）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 183274309497）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 183827957504）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 183492413343）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 182636775334）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 183978952491）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 187149846346）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 187703494508）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 187367950165）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 186512312289）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 187854489525）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 191025383092）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 191579032207）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 191243486907）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 190387848936）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 191730026444）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 194900920643）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 195454568798）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 195119023922）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 194263386103）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 195605563093）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 198776457112）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 199330105208）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 198994560910）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 198138922694）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 199481100599）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 202651994072）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 203205642059）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 202870097890）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 202014460267）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 203356636941）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 206527530666）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 207081178803）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 206745634463）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 205889996545）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 207232174373）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 210403068210）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 210956716354）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 210621172011）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 209765533547）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 211107710673）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 214278604554）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 214832252825）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 214496708520）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 213641071248）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 214983248206）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 218154141468）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 218707789779）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 218372245471）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 217516607839）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 218858784644）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 222029678272）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 222583326377）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 222247782118）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 221392144247）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 222734321505）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 225905215270）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 226458863921）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 226123319294）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 225267681104）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 226609859205）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 229780752306）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 230334400265）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 229998855876）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 229143217845）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 230485395792）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 233656289232）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 234209937181）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 233874393454）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 233018754870）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 234360932226）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 237531825882）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 238085473983）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 237749929727）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 236894291860）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 238236469087）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 241407363385）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 241961011209）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 241625466735）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 240769828814）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 242112006791）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 245282899727）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 245836547786）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 245501004434）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 244645365416）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 245987543380）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 249158437153）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 249712085353）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 249376541017）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 248520902960）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 249863079806）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 253033973453）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 253587621745）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 253252077429）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 252396439304）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 253738616667）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 256909510986）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 257463158614）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 257127614287）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 256271976224）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 257614154379）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 260785047430）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 261338695314）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 261003151031）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 260147513026）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 261489690966）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 264660584293）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 265214232365）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 264878688056）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 264023050220）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 265365227388）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 268536121985）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 269089769404）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 268754225042）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 267898586825）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 269240764243）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 109890767235，实际 272411658026）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] title retained while selecting（期望 110494747047，实际 272965306138）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] history retained while selecting（期望 110159202707，实际 272629761988）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 113229433414，实际 271774124392）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 110662519217，实际 273116300989）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] original card retained through chain extension（期望 109890767235，实际 284541586243）
+- [nullify_transition_smoothness / 5 seats persistent controls through selection and foreign responses] same scroll through chain extension（期望 110159202707，实际 284759690064）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button keeps hover and focus when choosing yes（期望 356515842726，实际 365944638355）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 370306714846）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 370860362835）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 370524818666）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 369669180559）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 371011357761）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 375390209983）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 375943858847）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 375608313555）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 374752676665）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 376094853594）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 380473707477）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 381027355273）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 380691810123）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 379836172045）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 381178349464）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 385557203775）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 386110850959）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 385775306739）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 384919669500）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 386261846745）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 390640700622）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 391194348767）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 390858804334）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 390003166140）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 391345343540）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 395724196637）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 396277843900）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 395942300714）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 395086661373）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 396428840108）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 400807691969）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 401361341395）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 401025797053）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 400170159223）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 401512336160）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 405891189123）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 406444837376）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 406109292951）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 405253655205）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 406595831538）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 410974686354）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 411528334498）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 411192790157）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 410337150715）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 411679328858）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 416058182446）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 416611830554）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 416276286263）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 415420647283）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 416762825930）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 421141679117）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 421695326164）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 421359781860）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 420504145123）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 421846321994）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 426225175286）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 426778823074）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 426443279104）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 425587640631）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 426929818655）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 431308670917）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 431862320277）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 431526775735）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 430671137745）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 432013314438）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 436392167301）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 436945816373）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 436610271199）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 435754633732）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 437096811552）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 441475664987）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 442029313034）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 441693768826）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 440838130900）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 442180307730）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 446559160994）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 447112809208）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 446777264878）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 445921626902）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 447263803277）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 451642656697）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 452196304854）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 451860760958）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 451005122531）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 452347300317）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 456726153139）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 457279801245）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 456944257692）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 456088619408）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 457430797256）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 461809650913）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 462363298906）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 462027754725）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 461172116630）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 462514293725）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 466893146890）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 467446794915）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 467111249795）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 466255612721）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 467597790449）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 471976642393）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 472530290586）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 472194747342）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 471339109385）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 472681285522）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 477060139617）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 477613786808）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 477278243333）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 476422605556）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 477764781847）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 482143636612）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 482697284832）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 482361740449）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 481506101208）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 482848279128）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 487227132706）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 487780780809）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 487445236505）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 486589597483）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 487931776063）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 492310628034）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 492864276258）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 492528732115）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 491673095250）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 493015272230）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 497394124786）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 497947773536）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 497612229025）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 496756591268）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 498098768201）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 502477622377）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 503031270529）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 502695726228）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 501840086738）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 503182264972）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 507561118038）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 508114766625）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 507779222324）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 506923584567）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 508265761981）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 512644614041）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 513198261952）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 512862718987）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 512007081181）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 513349258056）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 517728111187）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 518281758703）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 517946215159）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 517090576250）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 518432754729）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 522811608130）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 523365256344）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 523029710801）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 522174073812）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 523516250506）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 527895104295）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 528448752432）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 528113207131）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 527257569887）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 528599747566）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 532978599648）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 533532249095）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 533196704855）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 532341066953）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 533683243792）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 538062096035）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 538615745263）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 538280200864）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 537424562974）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 538766739280）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 543145593963）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 543699240677）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 543363696318）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 542508058345）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 543850236379）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 548229090115）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 548782737281）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 548447193736）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 547591555735）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 548933733314）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 553312586787）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 553866235115）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 553530690786）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 552675052691）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 554017228703）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 558396083032）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 558949730218）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 558614185849）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 557758548783）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 559100726511）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 563479579867）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 564033226578）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 563697683410）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 562842045448）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 564184221601）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained while selecting（期望 355811199708，实际 568563075936）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] title retained while selecting（期望 356364847821，实际 569116723185）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] history retained while selecting（期望 356029303529，实际 568781179492）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] hand card retained while selecting（期望 360290715739，实际 567925541619）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] no button retained while selecting（期望 356515842726，实际 569267717972）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] original card retained through chain extension（期望 355811199708，实际 584870530448）
+- [nullify_transition_smoothness / 8 seats persistent controls through selection and foreign responses] same scroll through chain extension（期望 356029303529，实际 585088634192）

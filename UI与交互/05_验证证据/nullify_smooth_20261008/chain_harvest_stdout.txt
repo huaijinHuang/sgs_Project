@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+套件数：1，用例数：6，断言数：315
+通过用例：4，失败用例：2，失败断言：4
+运行期错误：0
+[chain_harvest_ui / 5 seats harvest keeps human nullify response reachable] nullify choices stay visible
+[chain_harvest_ui / 5 seats harvest keeps human nullify response reachable] nullify choices stay visible
+[chain_harvest_ui / 8 seats harvest keeps human nullify response reachable] nullify choices stay visible
+[chain_harvest_ui / 8 seats harvest keeps human nullify response reachable] nullify choices stay visible
