@@ -63,13 +63,13 @@ func _assert_window(session: RefCounted, depth: int, source: int, trick: int, ta
 	ctx.eq(window.target_seat_id, target, "current affected target retained")
 	ctx.eq(window.expected_effective, depth % 2 == 0, "if no further nullify, exact pending outcome")
 	ctx.eq(window.use_effective, depth % 2 == 1, "human effective nullify has opposite outcome")
-	ctx.check(screen.judgment_panel.get_node("ExpectedEffect").text.contains("将生效" if depth % 2 == 0 else "将失效"), "pending effect visible")
-	ctx.check(screen.judgment_panel.get_node("UseEffect").text.contains("让原锦囊对该目标生效" if depth % 2 == 1 else "让原锦囊对该目标失效"), "human intent visible before selecting hand")
-	ctx.check(screen.judgment_panel.get_node("UseEffect").text.contains("若最终生效"), "intent is conditional on later counters")
-	ctx.check(screen.judgment_panel.get_node("Prompt").text.contains("本次只影响该目标"), "single target scope explicit")
+	ctx.check(screen.judgment_panel.get_node("ExpectedEffect").text.contains("生效" if depth % 2 == 0 else "失效"), "pending effect visible")
+	ctx.check(screen.judgment_panel.get_node("UseEffect").text.contains("恢复原锦囊效果" if depth % 2 == 1 else "抵消原锦囊效果"), "human intent visible before selecting hand")
+	ctx.check(screen.judgment_panel.get_node("UseEffect").text.contains("若生效"), "intent is conditional on later counters")
+	ctx.check(screen.judgment_panel.get_node("Prompt").text.contains("本次只影响当前目标"), "single target scope explicit")
 	if depth > 0:
 		ctx.check(screen.judgment_panel.get_node("RespondingTo").text.contains(screen._settlement_player(source)), "full owner name in responding prompt")
-		ctx.eq(screen.judgment_panel.get_node("RespondingNullifyCard/Owner").text, screen._settlement_player(source), "owner printed on responding card")
+		ctx.check(screen.judgment_panel.get_node("RespondingTo").text.contains(screen._settlement_player(source)), "text identifies responding nullify owner")
 	for id in session.zones.cards_in(session.store.player(2).hand_zone_id):
 		ctx.check(not screen.faces.has(id), "other unplayed response cards remain private")
 	var spectator := Observe.build(session.kernel, -2, "spectator")

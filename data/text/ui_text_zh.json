@@ -4,10 +4,10 @@
  "back":"返回大厅", "confirm_hero":"确认武将，进入牌桌", "select_hint":"从五名候选武将中选择一名", "selected":"已选择",
  "your_identity":"你的身份", "candidate":"可选武将 · 五选一", "test_hero":"无技能测试武将", "no_skill":"暂无主动技能",
  "play":"确认出牌", "respond":"确认选择", "end_phase":"结束出牌阶段", "pass":"放弃响应", "cancel":"取消选择",
- "operation":"操作", "match":"对局", "background":"背景", "ai_speed":"AI 速度", "close":"关闭", "counter_total":"当前未在弃牌堆的来源牌",
+ "operation":"操作", "match":"对局", "background":"背景", "ai_speed":"AI 速度", "close":"关闭", "counter_total":"未见牌总数", "counter_suits":"花色统计 · 未见牌",
  "upload_background":"上传本地图片", "reset_background":"恢复默认背景",
  "background_note":"支持 PNG、JPG、JPEG、WebP、BMP。图片按比例铺满牌桌，边缘可能裁剪；上传后立即生效，并在下次启动时保留。",
- "counter_note":"包含手牌、装备、判定区与处理区等来源牌；洗回牌堆后重新计入。统计不显示牌堆顺序或对手手牌。",
+ "counter_note":"整副来源牌扣除弃牌、己方手牌与当前明置牌。未见牌包含对手暗手牌，并非主牌堆精确构成；弃牌洗回后重新计入。",
  "waiting":"等待其他角色行动", "choose":"请选择手牌、目标或行动", "pool_note":"当前为开发武将池，所有武将基础体力4，无技能。主公体力加成沿用既有规则。",
  "public_area":"公共出牌区", "recent":"最近三张 · 新牌依次覆盖", "new_seed":"随机新种子", "seed":"开局种子（可复现）",
  "difficulty":"AI 难度", "speed_note":"调整每次 AI 决策和连续出牌的展示停顿，不改变 AI 难度。设置窗口打开时对局暂停。"

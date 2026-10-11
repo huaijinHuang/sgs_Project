@@ -144,7 +144,7 @@ func _drag_edges(seats: int) -> void:
 	await _capture("drag%d_compact_edge" % seats)
 	await _click(_fold_button())
 	_check_drag_bounds()
-	ctx.eq(screen.judgment_panel.position.y, 508.0, "expanding at bottom keeps whole window accessible")
+	ctx.eq(screen.judgment_panel.position.y, screen.size.y - screen.judgment_panel.size.y - 12, "expanding at bottom keeps whole window accessible")
 	var before_resize: Vector2 = screen.judgment_panel.position
 	root.size = Vector2i(1100, 800)
 	await process_frame
@@ -210,7 +210,7 @@ func _drag_history_and_lifecycle(seats: int) -> void:
 	await process_frame
 	ctx.eq(Full.summaries(screen.model.runner.session), before, "load preserves authoritative state")
 	ctx.eq(screen._nullify_position, Vector2.INF, "load resets local placement")
-	ctx.eq(screen.judgment_panel.position, Vector2(310, 212), "load restores centered default")
+	ctx.eq(screen.judgment_panel.position, Vector2((screen.size.x - screen.judgment_panel.size.x) * 0.5, maxf(116, screen.size.y - 630)), "load restores centered default")
 	await _drag(Vector2(60, 25))
 	screen._return_lobby()
 	ctx.check(not screen.judgment_root.visible and not screen._nullify_dragging, "lobby clears live gesture and panel")

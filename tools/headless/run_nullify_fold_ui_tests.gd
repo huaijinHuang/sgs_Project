@@ -33,13 +33,13 @@ func _fold_button() -> Button:
 
 func _check_folded(folded: bool) -> void:
 	ctx.eq(screen._nullify_collapsed, folded, "local fold state follows mouse")
-	ctx.eq(screen.judgment_panel.size.y, 148.0 if folded else 380.0, "panel frees 232 vertical pixels")
+	ctx.eq(screen.judgment_panel.size.y, 206.0 if folded else 330.0, "text window folds while retaining role context")
 	ctx.eq(_fold_button().text, "▾ 展开" if folded else "▴ 收起", "toggle direction and label match state")
 	ctx.check(screen.judgment_panel.get_global_rect().encloses(_fold_button().get_global_rect()), "top toggle fits panel")
 	ctx.check(not _fold_button().get_global_rect().intersects(screen.judgment_panel.get_node("Title").get_global_rect()), "toggle leaves title clear")
-	for node_name in ["OriginalTrickCard", "NullifyHistory", "Condition", "ExpectedEffect"]:
+	for node_name in ["NullifyHistory", "Condition", "ExpectedEffect"]:
 		ctx.eq(screen.judgment_panel.get_node(NodePath(node_name)).is_visible_in_tree(), not folded, "details follow fold: " + node_name)
-	for node_name in ["Title", "Prompt", "UseEffect"]:
+	for node_name in ["Title", "Prompt", "EffectContext", "UseEffect"]:
 		ctx.check(screen.judgment_panel.get_node(NodePath(node_name)).is_visible_in_tree(), "essential summary visible: " + node_name)
 	ctx.check(Rect2(Vector2.ZERO, screen.size).encloses(screen.judgment_panel.get_global_rect()), "panel fits viewport")
 	ctx.check(not screen.judgment_panel.get_global_rect().intersects(screen.hand_root.get_global_rect()), "hand remains reachable")

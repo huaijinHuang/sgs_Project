@@ -692,6 +692,11 @@ func _resolve_baguazhen_confirm() -> RefCounted:
 	frame.local["judged_seat_id"] = current_target_seat_id()
 	frame.local["reason"] = "baguazhen"
 	frame.local["need_rank"] = false
+	# Preserve the public judgment origin for live display, result events and load.
+	for card_id in host.rules_query().equipment_card_ids(current_target_seat_id()):
+		if host.store.card(card_id).definition_id == &"baguazhen":
+			frame.local["card_id"] = card_id
+			break
 	host.push_frame(frame)
 	_baguazhen_judgment_frame = frame
 	local["baguazhen_judgment_frame_id"] = int(frame.frame_id)

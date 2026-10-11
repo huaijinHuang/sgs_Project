@@ -37,7 +37,7 @@ func _controls(seats: int) -> void:
 	screen._refresh(true)
 	await process_frame
 	await process_frame
-	var original: int = screen.judgment_panel.get_node("OriginalTrickCard").get_instance_id()
+	var original: int = screen.judgment_panel.get_node("EffectContext").get_instance_id()
 	var history: int = screen.judgment_panel.get_node("NullifyHistory").get_instance_id()
 	var title: int = screen.judgment_panel.get_node("Title").get_instance_id()
 	var hand := _hand(Fixture.C_WUXIE_E).get_instance_id()
@@ -52,7 +52,7 @@ func _controls(seats: int) -> void:
 		var start := Time.get_ticks_usec()
 		screen._card_clicked(Fixture.C_WUXIE_E)
 		refresh_times.append(Time.get_ticks_usec() - start)
-		ctx.eq(screen.judgment_panel.get_node("OriginalTrickCard").get_instance_id(), original, "original card retained while selecting")
+		ctx.eq(screen.judgment_panel.get_node("EffectContext").get_instance_id(), original, "original effect context retained while selecting")
 		ctx.eq(screen.judgment_panel.get_node("Title").get_instance_id(), title, "title retained while selecting")
 		ctx.eq(screen.judgment_panel.get_node("NullifyHistory").get_instance_id(), history, "history retained while selecting")
 		ctx.eq(_hand(Fixture.C_WUXIE_E).get_instance_id(), hand, "hand card retained while selecting")
@@ -71,7 +71,7 @@ func _controls(seats: int) -> void:
 	screen._refresh(true)
 	print("%d seats foreign-card refresh microseconds: %d" % [seats, Time.get_ticks_usec() - response_start])
 	await process_frame
-	ctx.eq(screen.judgment_panel.get_node("OriginalTrickCard").get_instance_id(), original, "original card retained through chain extension")
+	ctx.eq(screen.judgment_panel.get_node("EffectContext").get_instance_id(), original, "original effect context retained through chain extension")
 	ctx.eq(screen.judgment_panel.get_node("NullifyHistory").get_instance_id(), history, "same scroll through chain extension")
 	ctx.eq(screen.judgment_panel.get_global_rect(), rect, "counter transition geometry stable")
 	ctx.eq(screen.table_root.get_node("Seat2").get_instance_id(), foreign_seat, "seat updates its hand count without portrait reconstruction")
@@ -80,7 +80,7 @@ func _controls(seats: int) -> void:
 		ctx.eq(_original_pixels(), card_pixels, "original card remains rendered through foreign chain extension")
 	ctx.check(_to_seat(session, 1), "human next counter reached")
 	ctx.eq(screen.table_root.get_node("Seat2").get_instance_id(), foreign_seat, "seat retained after actual response consumption")
-	ctx.eq(screen.judgment_panel.get_node("RespondingNullifyCard/Owner").text, screen._settlement_player(2), "counter owner updated correctly")
+	ctx.check(screen.judgment_panel.get_node("RespondingTo").text.contains(screen._settlement_player(2)), "counter owner text updated correctly")
 	await _capture("smooth%d_counter" % seats)
 	ctx.end_test()
 
@@ -111,6 +111,6 @@ func _closing_frame(seats: int) -> void:
 	ctx.end_test()
 
 func _original_pixels() -> int:
-	var bounds: Rect2 = screen.judgment_panel.get_node("OriginalTrickCard").get_global_rect().grow(-2)
+	var bounds: Rect2 = screen.judgment_panel.get_node("EffectContext").get_global_rect().grow(-2)
 	bounds = root.get_final_transform() * bounds
 	return hash(root.get_texture().get_image().get_region(Rect2i(bounds)).get_data())
