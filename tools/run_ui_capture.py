@@ -24,6 +24,8 @@ art = sys.argv[3:] == ["art"]
 target_pick = sys.argv[3:] == ["target_pick"]
 fire_collateral = sys.argv[3:] == ["fire_collateral"]
 judgment = sys.argv[3:] == ["judgment"]
+baguazhen = sys.argv[3:] == ["baguazhen"]
+settlement_windows = sys.argv[3:] == ["settlement_windows"]
 nullify_chain = sys.argv[3:] == ["nullify_chain"]
 nullify_flicker = sys.argv[3:] == ["nullify_flicker"]
 nullify_smooth = sys.argv[3:] == ["nullify_smooth"]
@@ -37,11 +39,15 @@ if nullify_fold:
     script = "run_nullify_fold_ui_tests.gd"
 if nullify_drag:
     script = "run_nullify_drag_ui_tests.gd"
+if baguazhen:
+    script = "run_baguazhen_ui_tests.gd"
+if settlement_windows:
+    script = "run_settlement_windows_ui_tests.gd"
 command = [str(resolve_godot()),
            "--path", str(root), "--rendering-method", "gl_compatibility",
            "--log-file", (output / f"{name}_godot.log").as_posix(),
            "--script", "res://tools/headless/" + script, "--",
-           "res://" + images.relative_to(root).as_posix(), *( ["--capture"] if background else ["capture"] if target_fix or target_pick or fire_collateral or judgment or nullify_chain or nullify_flicker or nullify_smooth or nullify_fold or nullify_drag or hero_sidebar else [] if layout_fix or soft_fix or art else sys.argv[3:])]
+           "res://" + images.relative_to(root).as_posix(), *( ["--capture"] if background else ["capture"] if target_fix or target_pick or fire_collateral or judgment or baguazhen or settlement_windows or nullify_chain or nullify_flicker or nullify_smooth or nullify_fold or nullify_drag or hero_sidebar else [] if layout_fix or soft_fix or art else sys.argv[3:])]
 startup = subprocess.STARTUPINFO()
 startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
 startup.wShowWindow = 0
@@ -69,6 +75,10 @@ if hero_sidebar:
     expected_images = 18
 if nullify_fold:
     expected_images = 20
+if baguazhen:
+    expected_images = 34
+if settlement_windows:
+    expected_images = 28
 missing_background_images = background and any(
     not (images / f"{prefix}{seats}_{suffix}.png").is_file()
     for seats in (5, 8)

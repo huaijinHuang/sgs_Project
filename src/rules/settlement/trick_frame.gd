@@ -226,6 +226,8 @@ func _step_target_begin() -> RefCounted:
 		frame_id, -1, EffectScopeScript.Kind.TRICK_TARGET, trick_card_id(),
 		source_seat_id, target_seat_id, anchor_seat_id, ask_order
 	)
+	if local.has("forced_slash_target_seat_id"):
+		scope.info["forced_slash_target_seat_id"] = int(local["forced_slash_target_seat_id"])
 	local["current_scope_id"] = int(scope.scope_id)
 	local["current_target_seat_id"] = target_seat_id
 	local["effect_nullified"] = false

@@ -41,8 +41,8 @@ func _run() -> void:
 	ctx.eq(unique.size(), 12, "without replacement")
 	var tracker := Tracker.new()
 	var public := {"discard_pile": [], "main_deck_count": 140, "discard_pile_count": 0}
-	ctx.eq(tracker.counter(public).total, 160, "includes dealt hand cards")
-	ctx.eq(tracker.counter(public).suits, [40, 40, 40, 40], "main deck static suits")
+	ctx.eq(tracker.counter(public).total, 160, "no visible faces means all source cards are unseen")
+	ctx.eq(tracker.counter(public).suits, [40, 40, 40, 40], "source deck starts with 40 of each suit")
 	public.discard_pile = [tracker.cards[1], tracker.cards[43]]
 	ctx.eq(tracker.counter(public).total, 158, "subtract current discard by original IDs")
 	public.discard_pile = [tracker.cards[1]]
@@ -106,7 +106,7 @@ func _run() -> void:
 		table._close_modal()
 		ctx.check(_press(table.top_root, UI.text("tracker")), "counter entry")
 		ctx.eq(table._counter_labels.size(), 6, "total, four suits, deck counts")
-		ctx.eq(table.tracker.counter(table.obs).total, 160, "dealt cards included")
+		ctx.eq(table.tracker.counter(table.obs).total, 160 - table.obs.own_hand.size(), "own hand excluded, opponents' hidden hands remain unknown")
 		table._close_modal()
 		# Full signal integration uses zero waits; timing tested separately below.
 		table.model.delay_ms = 0
@@ -124,13 +124,20 @@ func _run() -> void:
 				if not choice.get("ok", false): break
 				var payload: Dictionary = choice.payload
 				var seq: int = table.model.runner.session.state.input_seq
-				ctx.check(_stage(table, payload, observation.pending_request), "actual choice signals")
+				var staged := _stage(table, payload, observation.pending_request)
+				ctx.check(staged, "actual choice signals: %s / %s / %s" % [observation.pending_request.kind_token, observation.pending_request.get("context", {}).get("reason", ""), str(payload)])
+				if not staged: break
 				var passing: bool = payload.get("pass", false) or payload.get("action_kind", "") == "pass"
 				var title: String = UI.text("end_phase") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("pass")
 				if not passing: title = UI.text("play") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("respond")
-				if not table._is_target_pick(observation.pending_request):
-					ctx.check(_press(table.action_root, title), "hand-above command signal")
+				# Target picks and bagua panel buttons commit immediately. Other
+				# choices stage a draft and require the normal confirmation bar.
+				if not table._is_target_pick(observation.pending_request) and not table._is_baguazhen(observation.pending_request):
+					var committed := _press(table.action_root, title)
+					ctx.check(committed, "hand-above command signal: " + title)
+					if not committed: break
 				ctx.eq(table.model.runner.session.state.input_seq, seq + 1, "one accepted input per signal")
+				if table.model.runner.session.state.input_seq != seq + 1: break
 				answers += 1
 			else:
 				ctx.check(table.model.step().get("ok", false), "AI wrapper continues")
@@ -167,7 +174,17 @@ func _run() -> void:
 				play_count += 1
 				saw_card = true
 			var counter: Dictionary = table.tracker.counter(table.obs)
-			ctx.eq(counter.total, 160 - table.obs.discard_pile.size(), "actual discard counter throughout game")
+			var visible_ids := {}
+			for key in ["discard_pile", "own_hand", "processing"]:
+				for face in table.obs.get(key, []):
+					if table.tracker.cards.has(int(face.card_id)): visible_ids[int(face.card_id)] = true
+			for player in table.obs.players:
+				for zone in ["equipment", "judgment", "treasure"]:
+					for face in player.get(zone, []):
+						if table.tracker.cards.has(int(face.card_id)): visible_ids[int(face.card_id)] = true
+			for pool in table.obs.get("harvest_pools", []):
+				for id in pool.remaining_card_ids: visible_ids[int(id)] = true
+			ctx.eq(counter.total, 160 - visible_ids.size(), "current visible cards excluded throughout game")
 			ctx.eq(counter.total, counter.suits.reduce(func(a: int, b: int): return a + b, 0), "suit counts sum to total")
 			if table.obs.victory.get("finished", false):
 				finished = true
@@ -278,6 +295,16 @@ func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
 			for seat in payload.targets:
 				if not _press(table.choices_root, Words_text("prototype.086") % table._seat_number(int(seat))): return false
 		_:
+			if table._is_baguazhen(request):
+				var option := str(payload.get("option", ""))
+				if option not in ["use_baguazhen", "decline"] or not is_instance_valid(table.judgment_panel): return false
+				var node_name := "BaguaYes" if option == "use_baguazhen" else "BaguaNo"
+				var responses: HBoxContainer = table.judgment_panel.get_node_or_null("Responses")
+				if responses == null or str(responses.get_meta("request_id", "")) != str(request.request_id): return false
+				var button: Button = responses.get_node_or_null(NodePath(node_name))
+				if button == null or not button.is_visible_in_tree() or button.disabled: return false
+				button.pressed.emit()
+				return true
 			if table._is_target_pick(request):
 				var option := str(payload.get("option", ""))
 				var node_name := "HandBack1" if option == "random_hand" else "PublicCard" + option.trim_prefix("card:")

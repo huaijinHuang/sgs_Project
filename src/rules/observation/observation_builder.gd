@@ -155,15 +155,18 @@ static func nullify_scope(kernel: RefCounted, scope: RefCounted, responding_seat
 	var definition: RefCounted = kernel.definition_of_card(int(origin.source_card_id))
 	var target_index := 1
 	var target_count := 1
+	var forced_target := int(origin.info.get("forced_slash_target_seat_id", -1))
 	for frame in kernel.state.frames:
 		if int(frame.frame_id) == int(origin.owner_frame_id):
 			target_index = int(frame.target_cursor) + 1
 			target_count = frame.target_seat_ids.size()
+			forced_target = int(frame.local.get("forced_slash_target_seat_id", forced_target))
 	return {"scope_id": int(scope.scope_id), "root_scope_id": int(origin.scope_id), "depth": depth,
 		"face": card_face(kernel, int(scope.source_card_id)),
 		"trick_face": card_face(kernel, int(origin.source_card_id)),
 		"trick_source_seat_id": int(origin.source_seat_id), "history": history,
 		"target_index": target_index, "target_count": target_count,
+		"forced_slash_target_seat_id": forced_target,
 		"trick_nullified": bool(origin.nullified),
 		"expected_effective": depth % 2 == 0 and not origin.nullified,
 		"use_effective": depth % 2 == 1,

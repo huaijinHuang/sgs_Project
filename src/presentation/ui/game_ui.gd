@@ -39,6 +39,8 @@ var motion: Tween
 var dialog_box: Panel
 var _preview_identity: String = ""
 var _counter_labels: Array = []
+var _counter_name_labels: Dictionary = {}
+var _counter_class_labels: Dictionary = {}
 var hand_previous: Button
 var hand_next: Button
 var _last_public_anchor := Vector2.INF
@@ -60,7 +62,9 @@ var _nullify_selecting_request: String = ""
 var _nullify_collapsed: bool = false
 var _nullify_position := Vector2.INF
 var _nullify_dragging: bool = false
-var _nullify_drag_offset := Vector2.ZERO
+var _window_positions: Dictionary = {}
+var _drag_window: String = ""
+var _window_drag_offset := Vector2.ZERO
 var _judgment_result: Dictionary = {}
 var _judgment_hold: float = 0.0
 var _last_result_holding: bool = false
@@ -116,7 +120,7 @@ func _ready() -> void:
 	judgment_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	judgment_root.visible = false
 	add_child(judgment_root)
-	get_window().focus_exited.connect(func(): _nullify_dragging = false)
+	get_window().focus_exited.connect(_stop_window_drag)
 	modal_root = Control.new()
 	modal_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_root.visible = false
@@ -144,7 +148,7 @@ func _is_fullscreen() -> bool:
 
 func _toggle_fullscreen() -> void:
 	var window := get_window()
-	_nullify_dragging = false
+	_stop_window_drag()
 	if _is_fullscreen():
 		window.mode = Window.MODE_WINDOWED
 		window.size = _windowed_size
@@ -287,6 +291,7 @@ func _layout() -> void:
 		position_recent_cards(false)
 	if page_root != null and page != "table": _show_page(page)
 	if modal_root != null and modal_root.visible:
+		if modal_kind == "tracker": _layout_tracker_dialog()
 		dialog_box.position = (size - dialog_box.size) * 0.5
 	_refresh(true)
 
@@ -338,6 +343,7 @@ func _show_page(next: String) -> void:
 	page_root.visible = next != "table"
 	harvest_root.visible = next == "table" and not obs.get("harvest_pools", []).is_empty()
 	if next != "table":
+		_stop_window_drag()
 		judgment_root.hide()
 		target_pick_root.hide()
 		_clear(target_pick_root)
@@ -348,6 +354,7 @@ func _show_page(next: String) -> void:
 	if next == "table":
 		_clear_draft()
 		last_request = ""
+		_side_visual_key = ""
 		_refresh(true)
 		return
 	_label(page_root, "三国杀 · 云庭", 24, GOLD).position = Vector2(40, 28)
@@ -874,7 +881,7 @@ func _render_side() -> void:
 	var content_width: float = side_root.size.x - 24
 	choices_root.size = Vector2(content_width, 164)
 	side_root.add_child(choices_root)
-	var waiting: bool = _choices_visible() and not _is_target_pick(request) and not _result_holding()
+	var waiting: bool = _choices_visible() and not _is_target_pick(request) and not _is_baguazhen(request) and not _result_holding()
 	var nullifying := _is_nullify(request)
 	var choosing_action: bool = request.get("kind_token", "") == "CHOOSE_ACTION"
 	side_root.visible = waiting and not nullifying and not choosing_action
@@ -1167,6 +1174,23 @@ func _clear_draft() -> void:
 func _is_nullify(request: Dictionary) -> bool:
 	return request.get("context", {}).get("reason", "") == "nullify_window"
 
+func _is_baguazhen(request: Dictionary) -> bool:
+	return request.get("context", {}).get("reason", "") == "baguazhen_confirm"
+
+func _baguazhen_reply(request_id: String, activate: bool) -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	if page != "table" or not _choices_visible() or _result_holding() or not _is_baguazhen(request) or str(request.get("request_id", "")) != request_id: return
+	_submit_ui({"option": "use_baguazhen" if activate else "decline"})
+
+func _baguazhen_confirmation(request: Dictionary) -> Dictionary:
+	if not _is_baguazhen(request): return {}
+	var state := {"seat": int(request.get("seat_id", -1)), "reason": "baguazhen", "confirming": true, "trick_face": {}}
+	for player in obs.get("players", []):
+		if int(player.seat_id) != state.seat: continue
+		for face in player.get("equipment", []):
+			if face.get("definition_id", "") == "baguazhen": state.trick_face = face
+	return state
+
 func _nullify_selecting(request: Dictionary) -> bool:
 	return _nullify_selecting_request != "" and _nullify_selecting_request == str(request.get("request_id", ""))
 
@@ -1201,41 +1225,80 @@ func _toggle_nullify_fold() -> void:
 	_render_judgment()
 
 func _clamp_nullify_position(pos: Vector2) -> Vector2:
-	return pos.clamp(Vector2(12, 12), (size - judgment_panel.size - Vector2(12, 12)).max(Vector2(12, 12)))
+	return _clamp_window_position(judgment_panel, pos)
 
 func _nullify_drag_input(event: InputEvent) -> void:
-	if page != "table" or not judgment_root.visible or _judgment_mode != "nullify" or modal_root.visible:
-		_nullify_dragging = false
+	_window_drag_input(event, "nullify")
+
+func _stop_window_drag() -> void:
+	_drag_window = ""
+	_nullify_dragging = false
+
+func _window_panel(kind: String) -> Panel:
+	return harvest_panel if kind == "harvest" else judgment_panel
+
+func _clamp_window_position(panel: Panel, pos: Vector2) -> Vector2:
+	return pos.clamp(Vector2(12, 12), (size - panel.size - Vector2(12, 12)).max(Vector2(12, 12)))
+
+func _window_drag_input(event: InputEvent, kind: String) -> void:
+	var panel := _window_panel(kind)
+	if page != "table" or not is_instance_valid(panel) or not panel.is_visible_in_tree() or modal_root.visible or str(panel.get_meta("drag_kind", "")) != kind:
+		_stop_window_drag()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_nullify_dragging = event.pressed
 		if event.pressed:
-			var pointer: Vector2 = judgment_root.get_global_transform_with_canvas().affine_inverse() * event.global_position
-			_nullify_drag_offset = pointer - judgment_panel.position
-		judgment_panel.accept_event()
-	elif event is InputEventMouseMotion and _nullify_dragging:
+			_drag_window = kind
+			_nullify_dragging = kind == "nullify"
+			var pointer: Vector2 = panel.get_parent().get_global_transform_with_canvas().affine_inverse() * event.global_position
+			_window_drag_offset = pointer - panel.position
+		else: _stop_window_drag()
+		panel.accept_event()
+	elif event is InputEventMouseMotion and _drag_window == kind:
 		if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_nullify_dragging = false
+			_stop_window_drag()
 			return
-		var pointer: Vector2 = judgment_root.get_global_transform_with_canvas().affine_inverse() * event.global_position
-		_nullify_position = _clamp_nullify_position(pointer - _nullify_drag_offset)
-		judgment_panel.position = _nullify_position
-		judgment_panel.accept_event()
+		var pointer: Vector2 = panel.get_parent().get_global_transform_with_canvas().affine_inverse() * event.global_position
+		panel.position = _clamp_window_position(panel, pointer - _window_drag_offset)
+		if kind == "nullify": _nullify_position = panel.position
+		else: _window_positions[kind] = panel.position
+		if kind in ["judgment", "baguazhen"] and obs.get("judgment_display", {}).get("choosing", false): _place_judgment_choices()
+		panel.accept_event()
 
-func _layout_nullify_fold(window: Dictionary) -> void:
-	var width := judgment_panel.size.x
-	var handle: Control = judgment_panel.get_node_or_null("DragHandle")
+func _layout_window_drag(panel: Panel, kind: String, folded_control: bool = false) -> void:
+	if _drag_window != "" and _drag_window == str(panel.get_meta("drag_kind", "")) and _drag_window != kind: _stop_window_drag()
+	panel.set_meta("drag_kind", kind)
+	var handle: Control = panel.get_node_or_null("DragHandle")
 	if handle == null:
-		handle = Control.new()
+		handle = Panel.new()
 		handle.name = "DragHandle"
 		handle.mouse_default_cursor_shape = Control.CURSOR_MOVE
 		handle.tooltip_text = "按住标题栏拖动窗口"
-		handle.gui_input.connect(_nullify_drag_input)
-		judgment_panel.add_child(handle)
-		judgment_panel.move_child(handle, 0)
+		handle.gui_input.connect(func(event: InputEvent): _window_drag_input(event, str(panel.get_meta("drag_kind", ""))))
+		panel.add_child(handle)
+		panel.move_child(handle, 0)
+		handle.add_theme_stylebox_override("panel", _style(Color("193237"), Color("49615e"), 7))
 	handle.position = Vector2(12, 8)
-	handle.size = Vector2(width - 134, 34)
-	_fixed_label(judgment_panel, "DragGrip", "⠿", Rect2(20, 12, 24, 28), 20, MUTED)
+	handle.size = Vector2(panel.size.x - (134 if folded_control else 24), 34)
+	_fixed_label(panel, "DragGrip", "⠿", Rect2(20, 12, 24, 28), 20, MUTED)
+	var heading: Label = panel.get_node_or_null("Title")
+	if heading != null:
+		heading.position.x = 50
+		heading.size.x = panel.size.x - (172 if folded_control else 100)
+		heading.set_deferred("size", Vector2(heading.size.x, heading.size.y))
+	var pos: Vector2 = _nullify_position if kind == "nullify" else _window_positions.get(kind, Vector2.INF)
+	if pos != Vector2.INF:
+		panel.position = _clamp_window_position(panel, pos)
+		if kind == "nullify": _nullify_position = panel.position
+		else: _window_positions[kind] = panel.position
+
+func _place_judgment_choices() -> void:
+	# Keep the actual suit picker clear of the moved judgment panel.
+	var x: float = judgment_panel.position.x - side_root.size.x - 16
+	if x < 12: x = judgment_panel.position.x + judgment_panel.size.x + 16
+	side_root.position = Vector2(x, judgment_panel.position.y + 60).clamp(Vector2(12, 12), (size - side_root.size - Vector2(12, 12)).max(Vector2(12, 12)))
+
+func _layout_nullify_fold(window: Dictionary) -> void:
+	var width := judgment_panel.size.x
 	var toggle: Button = judgment_panel.get_node_or_null("FoldToggle")
 	if toggle == null:
 		toggle = _button(judgment_panel, "", _toggle_nullify_fold, Vector2(92, 28))
@@ -1249,28 +1312,20 @@ func _layout_nullify_fold(window: Dictionary) -> void:
 			toggle.add_theme_stylebox_override(state_name, surface)
 		toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	toggle.text = "▾ 展开" if _nullify_collapsed else "▴ 收起"
-	toggle.tooltip_text = "展开牌面与无懈结算记录" if _nullify_collapsed else "收起牌面与详细记录，保留响应操作"
+	toggle.tooltip_text = "展开无懈结算记录" if _nullify_collapsed else "收起详细记录，保留目标与响应操作"
 	toggle.position = Vector2(width - 110, 12)
 	toggle.size = Vector2(92, 28)
-	var heading: Label = judgment_panel.get_node("Title")
-	heading.position.x = 128
-	heading.size.x = width - 256
-	heading.set_deferred("size", Vector2(width - 256, 28))
 	# Keep the existing nodes mounted: folding preserves both history scroll and
 	# the current response draft, including through other players' counterspells.
-	for node_name in ["Condition", "RespondingTo", "OriginalTrickCard", "HistoryTitle", "NullifyHistory", "ExpectedEffect"]:
+	for node_name in ["Condition", "RespondingTo", "HistoryTitle", "NullifyHistory", "ExpectedEffect"]:
 		judgment_panel.get_node(NodePath(node_name)).visible = not _nullify_collapsed
-	var counter_card: Control = judgment_panel.get_node_or_null("RespondingNullifyCard")
-	if counter_card != null: counter_card.visible = not _nullify_collapsed and int(window.depth) > 0
-	judgment_panel.size.y = 148 if _nullify_collapsed else 380
-	if _nullify_position != Vector2.INF:
-		_nullify_position = _clamp_nullify_position(_nullify_position)
-		judgment_panel.position = _nullify_position
+	judgment_panel.size.y = 206 if _nullify_collapsed else 330
+	_layout_window_drag(judgment_panel, "nullify", true)
 	var intent: Label = judgment_panel.get_node("UseEffect")
-	intent.position.y = 74 if _nullify_collapsed else 303
-	intent.add_theme_font_size_override("font_size", 14 if _nullify_collapsed else 16)
+	intent.position.y = 116 if _nullify_collapsed else 248
+	intent.add_theme_font_size_override("font_size", 14)
 	var responses: Control = judgment_panel.get_node_or_null("Responses")
-	if responses != null: responses.position.y = 102 if _nullify_collapsed else 332
+	if responses != null: responses.position.y = 158 if _nullify_collapsed else 278
 
 func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: String, owner: int = -1, node_name: String = "") -> void:
 	var card_name := node_name if node_name != "" else "JudgmentCard" if caption == "判定牌" else "EffectCard"
@@ -1305,6 +1360,8 @@ func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: Strin
 	_fixed_label(card, "Caption", caption, Rect2(8, 126, 96, 20), 13, Color("586b5d")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _judgment_note(state: Dictionary) -> String:
+	if state.get("confirming", false):
+		return "是否发动八卦阵？发动后翻出一张判定牌。" if _choices_visible() else "等待 %s 决定是否发动八卦阵。" % _settlement_player(int(state.seat))
 	if state.get("no_result", false): return "牌堆无可用牌，本次判定无结果。"
 	if state.get("choosing", false): return "判定牌已翻出，请选择本次判定的花色%s。" % ("与点数" if state.get("need_rank", false) else "")
 	var face: Dictionary = state.get("face", {})
@@ -1341,7 +1398,7 @@ func _suspended_note() -> String:
 
 func _render_nullify_history(window: Dictionary, settled: bool, previous_scroll: int = -1) -> void:
 	var width := judgment_panel.size.x
-	_fixed_label(judgment_panel, "HistoryTitle", "无懈结算记录 · %d 张" % window.get("history", []).size(), Rect2(310, 112, width - 330, 22), 14, GOLD)
+	_fixed_label(judgment_panel, "HistoryTitle", "无懈结算记录 · %d 张" % window.get("history", []).size(), Rect2(18, 154, width - 36, 18), 13, GOLD)
 	var scroll: ScrollContainer = judgment_panel.get_node_or_null("NullifyHistory")
 	if scroll == null:
 		scroll = ScrollContainer.new()
@@ -1352,8 +1409,8 @@ func _render_nullify_history(window: Dictionary, settled: bool, previous_scroll:
 		content.name = "Entries"
 		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(content)
-	scroll.position = Vector2(308, 138)
-	scroll.size = Vector2(width - 328, 132)
+	scroll.position = Vector2(18, 174)
+	scroll.size = Vector2(width - 36, 44)
 	var list: VBoxContainer = scroll.get_node("Entries")
 	var count: int = window.get("history", []).size()
 	for child in list.get_children():
@@ -1377,9 +1434,16 @@ func _render_nullify_history(window: Dictionary, settled: bool, previous_scroll:
 		if label.get_theme_color("font_color") != color: label.add_theme_color_override("font_color", color)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.custom_minimum_size.x = width - 346
+		label.custom_minimum_size.x = width - 56
 	# Long chains remain accessible and open at their newest public use.
 	if previous_scroll < 0: scroll.set_deferred("scroll_vertical", 100000)
+
+func _nullify_context(window: Dictionary) -> String:
+	var source := _settlement_player(int(window.trick_source_seat_id))
+	var target := _settlement_player(int(window.target_seat_id))
+	if window.trick_face.get("definition_id", "") == "jiedaosharen":
+		return "%s 使用借刀杀人\n出杀者：%s → 被杀者：%s" % [source, target, _settlement_player(int(window.get("forced_slash_target_seat_id", -1)))]
+	return "%s 使用 %s\n当前目标：%s（%d/%d）" % [source, _card_name(window.trick_face), target, int(window.target_index), int(window.target_count)]
 
 func _render_judgment(_force: bool = false) -> void:
 	if judgment_root == null: return
@@ -1388,13 +1452,15 @@ func _render_judgment(_force: bool = false) -> void:
 	if state.is_empty() and _judgment_hold > 0:
 		state = _judgment_result
 		window = {}
+	if state.is_empty() and window.is_empty():
+		state = _baguazhen_confirmation(obs.get("pending_request", {}))
 	var settled: bool = bool(state.get("nullify_result", false))
 	if settled: window = state.get("window", {})
 	var suspended := _suspended_note()
 	judgment_root.visible = page == "table" and (not window.is_empty() or not state.is_empty() or suspended != "")
 	recent_root.visible = page == "table" and (not judgment_root.visible or window.is_empty() and state.is_empty())
 	if not judgment_root.visible:
-		_nullify_dragging = false
+		if _drag_window in ["nullify", "judgment", "baguazhen"]: _stop_window_drag()
 		# Keep the mounted controls until the next mode needs them. Hiding a completed
 		# display must not invalidate references or allocate a fresh panel next time.
 		_judgment_render_key = ""
@@ -1404,7 +1470,11 @@ func _render_judgment(_force: bool = false) -> void:
 	var key := str([window, state, suspended, request, draft, _nullify_selecting_request, _nullify_collapsed, model.autoplay, size])
 	# All visual inputs, including size and the current request ID, are in key.
 	# A table/hand refresh must not rebuild an unchanged settlement panel.
-	if key == _judgment_render_key: return
+	if key == _judgment_render_key:
+		# Table/layout refreshes can reset this position without changing judgment.
+		if window.is_empty() and state.get("choosing", false):
+			_place_judgment_choices()
+		return
 	_judgment_render_key = key
 	var history_ids: Array = []
 	for entry in window.get("history", []): history_ids.append(int(entry.scope_id))
@@ -1423,59 +1493,73 @@ func _render_judgment(_force: bool = false) -> void:
 		judgment_panel.add_theme_stylebox_override("panel", _hero_surface(Color("142b30"), GOLD, true))
 	_judgment_mode = mode
 	_nullify_history_key = history_key
-	judgment_panel.size = Vector2(minf(820 if not window.is_empty() else 560, size.x - 48), 380 if not window.is_empty() else 318)
-	judgment_panel.position = Vector2((size.x - judgment_panel.size.x) * 0.5, maxf(116, size.y - (688 if not window.is_empty() else 628)))
+	judgment_panel.size = Vector2(minf(640 if not window.is_empty() else 560, size.x - 48), 330 if not window.is_empty() else 318)
+	judgment_panel.position = Vector2((size.x - judgment_panel.size.x) * 0.5, maxf(116, size.y - (630 if not window.is_empty() else 628)))
 	if window.is_empty() and state.is_empty():
 		judgment_panel.size = Vector2(minf(820, size.x - 48), 48)
 		judgment_panel.position = Vector2((size.x - judgment_panel.size.x) * 0.5, 112)
 		_fixed_label(judgment_panel, "SuspendedNotice", suspended, Rect2(12, 8, judgment_panel.size.x - 24, 32), 13, GOLD)
 		return
-	if window.is_empty() and state.get("choosing", false):
-		side_root.position = Vector2(maxf(24, judgment_panel.position.x - side_root.size.x - 16), judgment_panel.position.y + 60)
 	var width := judgment_panel.size.x
 	var title := "判定结果"
 	var note := _judgment_note(state)
 	var intent := ""
 	if not window.is_empty():
 		var counter := int(window.depth) > 0
-		title = "判定 · %s" % _card_name(window.trick_face) if window.delayed else "锦囊响应 · %s" % _card_name(window.trick_face)
-		note = "%s询问 · 当前目标：%s（第%d/%d个目标）；本次只影响该目标。" % ["反无懈" if counter else "无懈", _settlement_player(int(window.target_seat_id)), int(window.target_index), int(window.target_count)]
+		title = "无懈响应 · %s" % _card_name(window.trick_face)
+		note = "%s询问 · 本次只影响当前目标。" % ("反无懈" if counter else "无懈")
+		_fixed_label(judgment_panel, "EffectContext", _nullify_context(window), Rect2(18, 66, width - 36, 44), 14, JADE)
 		var condition := _judgment_condition(window.trick_face)
-		_fixed_label(judgment_panel, "Condition", condition if condition != "" else "原锦囊来自：" + _settlement_player(int(window.trick_source_seat_id)), Rect2(18, 68, width - 36, 22), 13, MUTED)
+		_fixed_label(judgment_panel, "Condition", condition if condition != "" else "无懈只抵消原锦囊对当前目标的效果。", Rect2(18, 110, width - 36, 20), 12, MUTED)
 		var against := "%s 的无懈可击" % _settlement_player(int(window.source_seat_id)) if counter else "%s 的 %s" % [_settlement_player(int(window.trick_source_seat_id)), _card_name(window.trick_face)]
-		_fixed_label(judgment_panel, "RespondingTo", "正在响应：" + against if not settled else "本目标的无懈窗口已结束。", Rect2(18, 91, width - 36, 20), 14, GOLD)
-		_judgment_card(judgment_panel, window.trick_face, Vector2(24, 114), "原锦囊", int(window.trick_source_seat_id), "OriginalTrickCard")
-		if counter: _judgment_card(judgment_panel, window.face, Vector2(164, 114), "正在响应的无懈", int(window.source_seat_id), "RespondingNullifyCard")
-		elif judgment_panel.has_node("RespondingNullifyCard"): judgment_panel.get_node("RespondingNullifyCard").hide()
+		_fixed_label(judgment_panel, "RespondingTo", "正在响应：" + against if not settled else "本目标的无懈窗口已结束。", Rect2(18, 132, width - 36, 20), 13, GOLD)
 		_render_nullify_history(window, settled, history_scroll)
-		var expected := "若后续无人再出无懈：原锦囊对该目标将%s。" % ("生效（继续判定）" if window.expected_effective and window.delayed else "生效" if window.expected_effective else "失效")
-		intent = "你的无懈若最终生效：让原锦囊对该目标%s。" % ("生效（继续判定）" if window.use_effective and window.delayed else "生效" if window.use_effective else "失效")
+		var expected := "后续无人再出无懈：原锦囊%s。" % ("生效，继续判定" if window.expected_effective and window.delayed else "生效" if window.expected_effective else "失效")
+		intent = "你的无懈若生效：%s原锦囊效果。" % ("恢复" if window.use_effective else "抵消")
 		if settled:
 			title = "无懈结算 · " + ("锦囊已失效" if window.trick_nullified else "锦囊未被抵消")
-			expected = "结算结果：原锦囊对 %s %s。" % [_settlement_player(int(window.target_seat_id)), "失效" if window.trick_nullified else "未被抵消，继续判定" if window.delayed else "未被抵消，继续结算"]
-			intent = "已用无懈链结算完成；其他目标按各自窗口继续。"
+			expected = "结算结果：原锦囊%s。" % ("失效" if window.trick_nullified else "未被抵消，继续判定" if window.delayed else "未被抵消，继续结算")
+			intent = "本目标无懈链已结算；其他目标继续各自询问。"
 			var next_window: Dictionary = obs.get("nullify_window", {})
 			if not next_window.is_empty() and int(next_window.root_scope_id) != int(window.root_scope_id):
 				intent = "接下来：%s → %s，继续无懈询问。" % [_card_name(next_window.trick_face), _settlement_player(int(next_window.target_seat_id))]
 		elif window.get("resolving", false):
-			expected = "响应已提交，正在更新无懈链；原锦囊生效情况待后续结算确认。"
+			expected = "响应已提交，原锦囊效果等待后续结算。"
 			intent = "正在结算已提交的响应，随后继续询问。"
 		elif not _choices_visible():
 			intent = "等待 %s 决定是否%s。" % [_settlement_player(int(window.responding_seat_id)), "让原锦囊生效" if window.use_effective else "让原锦囊失效"]
-		_fixed_label(judgment_panel, "ExpectedEffect", expected, Rect2(18, 278, width - 36, 22), 14, JADE)
-		_fixed_label(judgment_panel, "UseEffect", intent, Rect2(18, 303, width - 36, 22), 16, GOLD)
+		_fixed_label(judgment_panel, "ExpectedEffect", expected, Rect2(18, 224, width - 36, 20), 13, JADE)
+		_fixed_label(judgment_panel, "UseEffect", intent, Rect2(18, 248, width - 36, 24), 14, GOLD)
 		if suspended != "": judgment_panel.get_node("Condition").text = suspended
 	else:
-		title = "%d号 · 判定结果" % _seat_number(int(state.get("seat", 1)))
+		var bagua: bool = state.get("reason", "") == "baguazhen"
+		title = "%d号 · %s" % [_seat_number(int(state.get("seat", 1))), "八卦阵判定" if bagua else "判定结果"]
 		var trick: Dictionary = state.get("trick_face", {})
-		_judgment_card(judgment_panel, trick, Vector2(width * 0.5 - 132, 76), "判定锦囊")
+		_judgment_card(judgment_panel, trick, Vector2(width * 0.5 - (56 if state.get("confirming", false) else 132), 76), "判定防具" if bagua else "判定锦囊")
 		_judgment_card(judgment_panel, state.get("face", {}), Vector2(width * 0.5 + (20 if not trick.is_empty() else -56), 76), "判定牌")
 		_fixed_label(judgment_panel, "Condition", _judgment_condition(trick, str(state.get("reason", ""))), Rect2(16, 238, width - 32, 24), 12, MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if suspended != "": _fixed_label(judgment_panel, "SuspendedNotice", suspended, Rect2(16, 275, width - 32, 22), 12, GOLD)
 		elif judgment_panel.has_node("SuspendedNotice"): judgment_panel.get_node("SuspendedNotice").hide()
 	_fixed_label(judgment_panel, "Title", title, Rect2(18, 12, width - 36, 28), 21, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fixed_label(judgment_panel, "Prompt", note, Rect2(16, 45, width - 32, 25), 14, JADE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if window.is_empty():
+		_layout_window_drag(judgment_panel, "baguazhen" if state.get("reason", "") == "baguazhen" else "judgment")
+		if state.get("choosing", false): _place_judgment_choices()
 	var row: HBoxContainer = judgment_panel.get_node_or_null("Responses")
+	if state.get("confirming", false) and _choices_visible() and _is_baguazhen(request):
+		if row == null:
+			row = HBoxContainer.new()
+			row.name = "Responses"
+			row.position = Vector2(24, 272)
+			row.add_theme_constant_override("separation", 12)
+			judgment_panel.add_child(row)
+		row.set_meta("request_id", str(request.get("request_id", "")))
+		if not row.has_node("BaguaYes"):
+			var yes := _button(row, "发动八卦阵", func(): _baguazhen_reply(str(row.get_meta("request_id", "")), true), Vector2(244, 34))
+			yes.name = "BaguaYes"
+			var no := _button(row, "不发动 · 自行出闪", func(): _baguazhen_reply(str(row.get_meta("request_id", "")), false), Vector2(244, 34))
+			no.name = "BaguaNo"
+		return
 	if window.is_empty() or settled or not _choices_visible() or not _is_nullify(request):
 		if row != null:
 			row.set_meta("request_id", "")
@@ -1486,7 +1570,7 @@ func _render_judgment(_force: bool = false) -> void:
 	if row == null:
 		row = HBoxContainer.new()
 		row.name = "Responses"
-		row.position = Vector2(24, 332)
+		row.position = Vector2(24, 278)
 		row.add_theme_constant_override("separation", 12)
 		judgment_panel.add_child(row)
 	var request_id := str(request.get("request_id", ""))
@@ -1499,7 +1583,7 @@ func _render_judgment(_force: bool = false) -> void:
 	if not _nullify_selecting(request):
 		var yes: Button = row.get_node_or_null("Yes")
 		if yes == null:
-			yes = _button(row, "是 · 选择无懈可击", func(): _nullify_yes(str(row.get_meta("request_id", ""))), Vector2(320, 38))
+			yes = _button(row, "是 · 选择无懈可击", func(): _nullify_yes(str(row.get_meta("request_id", ""))), Vector2(304, 32))
 			yes.name = "Yes"
 			row.move_child(yes, 0)
 		yes.disabled = request.get("card_candidates", []).is_empty()
@@ -1507,13 +1591,13 @@ func _render_judgment(_force: bool = false) -> void:
 	else:
 		var use: Button = row.get_node_or_null("Use")
 		if use == null:
-			use = _button(row, "使用选中的无懈可击", func(): _nullify_reply(str(row.get_meta("request_id", "")), true), Vector2(320, 38))
+			use = _button(row, "使用选中的无懈可击", func(): _nullify_reply(str(row.get_meta("request_id", "")), true), Vector2(304, 32))
 			use.name = "Use"
 			row.move_child(use, 0)
 		use.disabled = draft.get("card_ids", []).size() != 1
 		judgment_panel.get_node("UseEffect").text = intent + "请选择下方手牌。"
 	if not row.has_node("No"):
-		var no := _button(row, "否 · 放弃响应（继续询问其他人）", func(): _nullify_reply(str(row.get_meta("request_id", "")), false), Vector2(440, 38))
+		var no := _button(row, "否 · 放弃响应", func(): _nullify_reply(str(row.get_meta("request_id", "")), false), Vector2(272, 32))
 		no.name = "No"
 		no.tooltip_text = "仅跳过你的响应，继续询问其他玩家；不代表原锦囊已经生效或失效。"
 	_layout_nullify_fold(window)
@@ -1637,6 +1721,7 @@ func _render_harvest(force: bool = false) -> void:
 	var pools: Array = obs.get("harvest_pools", [])
 	harvest_root.visible = page == "table" and not pools.is_empty() and not obs.get("victory", {}).get("finished", false)
 	if not harvest_root.visible:
+		if _drag_window == "harvest": _stop_window_drag()
 		if not _harvest_render_key.is_empty(): _clear(harvest_root)
 		_harvest_render_key = ""
 		harvest_buttons.clear()
@@ -1646,21 +1731,29 @@ func _render_harvest(force: bool = false) -> void:
 	var key := str([render_key, pool, request, draft, model.autoplay, size])
 	if not force and key == _harvest_render_key: return
 	_harvest_render_key = key
-	_clear(harvest_root)
-	harvest_buttons.clear()
+	var visible_ids: Array = []
+	for face in pool.cards: visible_ids.append(int(face.card_id))
+	for id in harvest_buttons.keys():
+		if visible_ids.has(id): continue
+		var old: Button = harvest_buttons[id]
+		old.get_parent().remove_child(old)
+		old.queue_free()
+		harvest_buttons.erase(id)
 	for face in pool.cards: faces[int(face.card_id)] = face
 	var can_choose: bool = request.get("context", {}).get("reason", "") == "harvest_choose" and int(request.get("context", {}).get("pool_id", 0)) == int(pool.pool_id) and _choices_visible()
 	var responding: bool = _choices_visible() and not can_choose
 	var reserved: float = side_root.size.x + 24 if responding else 0.0
 	var width: float = minf(112, (size.x - 140 - reserved - (pool.cards.size() - 1) * 12) / maxi(1, pool.cards.size()))
 	var dimensions := Vector2(48 + pool.cards.size() * width + (pool.cards.size() - 1) * 12, 272)
-	harvest_panel = Panel.new()
-	harvest_panel.name = "HarvestPanel"
+	if not is_instance_valid(harvest_panel) or harvest_panel.get_parent() != harvest_root:
+		harvest_panel = Panel.new()
+		harvest_panel.name = "HarvestPanel"
+		harvest_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
+		harvest_root.add_child(harvest_panel)
 	harvest_panel.size = dimensions
 	harvest_panel.position = Vector2((size.x - dimensions.x - reserved) * 0.5, minf((size.y - dimensions.y) * 0.5 - 22, action_root.position.y - dimensions.y - 16))
-	harvest_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
-	harvest_root.add_child(harvest_panel)
 	_fixed_label(harvest_panel, "Title", "五谷丰登", Rect2(24, 14, dimensions.x - 48, 32), 24, GOLD)
+	_layout_window_drag(harvest_panel, "harvest")
 	# Nullify still uses the usual response controls. Give those controls their
 	# own space beside the pool, so this persistent display cannot block a reply.
 	if responding:
@@ -1674,8 +1767,11 @@ func _render_harvest(force: bool = false) -> void:
 		var id := int(face.card_id)
 		var picked: bool = pool.picked_by.has(id)
 		var selected: bool = draft.get("card_ids", []).has(id)
-		var button := _button(harvest_panel, _card_text(id), func(): _harvest_card_clicked(id), Vector2(width, 162))
-		button.name = "HarvestCard%d" % id
+		var button: Button = harvest_buttons.get(id)
+		if button == null:
+			button = _button(harvest_panel, _card_text(id), func(): _harvest_card_clicked(id), Vector2(width, 162))
+			button.name = "HarvestCard%d" % id
+		button.custom_minimum_size = Vector2(width, 162)
 		button.position = Vector2(24 + index * (width + 12), 88)
 		button.size = Vector2(width, 162)
 		button.disabled = picked or not can_choose or not request.get("card_candidates", []).has(id)
@@ -1694,17 +1790,23 @@ func _render_harvest(force: bool = false) -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		if picked:
-			var shade := ColorRect.new()
+		var shade: ColorRect = button.get_node_or_null("PickedShade")
+		if picked and shade == null:
+			shade = ColorRect.new()
 			shade.name = "PickedShade"
-			shade.size = button.size
 			shade.color = Color(0.02, 0.04, 0.04, 0.60)
 			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(shade)
+		if shade != null:
+			shade.size = button.size
+			shade.visible = picked
 		var name_text := _harvest_player_name(int(pool.picked_by[id])) if picked else "已选择 · 待确认" if selected else "点击选择" if can_choose else "待领取"
-		var picker := _fixed_label(button, "PickerName", name_text, Rect2(6, 116, width - 12, 36), 13, Color("fff0c9") if picked else Color("586b5d"))
+		var picker := _fixed_label(button, "PickerName", name_text, Rect2(6, 116, width - 12, 36), 14, Color("fff0c9") if picked else Color("586b5d"))
+		picker.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		picker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		picker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		# The shade is added after the first render; keep reused names above it.
+		button.move_child(picker, button.get_child_count() - 1)
 		button.tooltip_text = _card_text(id) + ("\n由 %s 领取" % name_text if picked else "\n" + _card_help(face))
 		harvest_buttons[id] = button
 
@@ -1737,6 +1839,7 @@ func _sync_plays() -> void:
 			state["face"] = face
 			state["seat"] = int(state.get("seat_id", 1))
 			state["no_result"] = state.get("action", "") == "judgment_no_result"
+			if state.no_result: state["reason"] = state.get("reason_text", state.get("reason", ""))
 			play_queue.append({"seq": seq, "judgment": state})
 			continue
 		if str(event.type) == "PHASE_ACTION" and event.payload.get("action", "") == "huogong_reveal":
@@ -1907,6 +2010,8 @@ func position_recent_cards(animated: bool) -> void:
 		else: card.position = target
 
 func _reset_plays() -> void:
+	_stop_window_drag()
+	_window_positions.clear()
 	if motion != null and motion.is_running(): motion.kill()
 	play_queue.clear()
 	recent_cards.clear()
@@ -1920,7 +2025,6 @@ func _reset_plays() -> void:
 	_nullify_collapsed = false
 	_nullify_position = Vector2.INF
 	_nullify_dragging = false
-	_nullify_drag_offset = Vector2.ZERO
 	_judgment_render_key = ""
 	_nullify_history_key = ""
 	_judgment_mode = ""
@@ -1930,11 +2034,13 @@ func _reset_plays() -> void:
 	if recent_root != null: _clear(recent_root)
 
 func _open_modal(kind: String) -> void:
-	_nullify_dragging = false
+	_stop_window_drag()
 	_clear(modal_root)
 	modal_root.visible = true
 	modal_kind = kind
 	_counter_labels.clear()
+	_counter_name_labels.clear()
+	_counter_class_labels.clear()
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.65)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1948,7 +2054,9 @@ func _open_modal(kind: String) -> void:
 	modal_root.add_child(dialog_box)
 	var heading: String = UI.text(kind) if kind in ["settings", "tracker", "log"] else "武将资料"
 	_label(dialog_box, heading, 25, GOLD).position = Vector2(24, 19)
-	_button(dialog_box, UI.text("close"), _close_modal, Vector2(78, 34)).position = Vector2(458, 15)
+	var close_button := _button(dialog_box, UI.text("close"), _close_modal, Vector2(78, 34))
+	close_button.name = "Close"
+	close_button.position = Vector2(458, 15)
 	modal_content = VBoxContainer.new()
 	modal_content.position = Vector2(24, 74)
 	modal_content.size = Vector2(512, 340)
@@ -2067,26 +2175,94 @@ func _update_speed_label() -> void:
 	speed_label.text = "%s · %s（%.2f 秒）" % [UI.text("ai_speed"), names[model.speed - 1], model.delay_ms / 1000.0]
 
 func _tracker_content() -> void:
+	_layout_tracker_dialog()
+	modal_content.add_theme_constant_override("separation", 8)
 	if model.runner == null:
 		_dialog_text("进入牌桌后可查看本局记牌器。")
 		return
-	_label(modal_content, UI.text("counter_total"), 17, MUTED)
-	_counter_labels.append(_label(modal_content, "", 40, GOLD))
+	var summary := HBoxContainer.new()
+	modal_content.add_child(summary)
+	var caption := _label(summary, UI.text("counter_total"), 20, INK)
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_counter_labels.append(_label(summary, "", 32, GOLD))
+	_label(modal_content, UI.text("counter_suits"), 16, JADE)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
+	row.name = "TrackerSuits"
+	row.add_theme_constant_override("separation", 10)
 	modal_content.add_child(row)
-	for index in range(4): _counter_labels.append(_label(row, "", 20, WARN if index in [1, 3] else INK))
+	for index in range(4):
+		var tile := PanelContainer.new()
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.add_theme_stylebox_override("panel", _style(Color("14282c"), BORDER, 8))
+		row.add_child(tile)
+		_counter_labels.append(_label(tile, "", 18, WARN if index in [1, 3] else INK))
 	_counter_labels.append(_label(modal_content, "", 15, JADE))
-	_dialog_text(UI.text("counter_note"))
+	var note := _dialog_text(UI.text("counter_note"))
+	note.custom_minimum_size.x = 0
+	var scroll := ScrollContainer.new()
+	scroll.name = "TrackerScroll"
+	scroll.custom_minimum_size.y = 160
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	modal_content.add_child(scroll)
+	var groups := VBoxContainer.new()
+	groups.name = "Groups"
+	groups.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	groups.add_theme_constant_override("separation", 14)
+	scroll.add_child(groups)
+	var class_names := {"basic": "基本牌", "trick": "锦囊牌", "equipment": "装备牌", "treasure": "宝物牌"}
+	for class_id in class_names:
+		var members: Array = tracker.definitions.filter(func(definition: Dictionary): return definition.card_class == class_id)
+		if members.is_empty(): continue
+		var section := VBoxContainer.new()
+		section.name = str(class_id)
+		section.add_theme_constant_override("separation", 6)
+		groups.add_child(section)
+		_counter_class_labels[class_id] = _label(section, "", 18, GOLD)
+		_counter_class_labels[class_id].set_meta("caption", class_names[class_id])
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 4)
+		section.add_child(grid)
+		for definition in members:
+			var cell := PanelContainer.new()
+			cell.name = str(definition.definition_id)
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.add_theme_stylebox_override("panel", _style(Color("172c30"), BORDER, 6))
+			grid.add_child(cell)
+			var entry := HBoxContainer.new()
+			cell.add_child(entry)
+			var name_label := _label(entry, _card_name(definition), 16, INK)
+			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var number := _label(entry, "", 18, JADE)
+			number.name = "Count"
+			number.custom_minimum_size.x = 52
+			number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			_counter_name_labels[definition.definition_id] = number
 	_update_counter()
+
+func _layout_tracker_dialog() -> void:
+	dialog_box.size = Vector2(minf(760, size.x - 48), minf(660, size.y - 48))
+	dialog_box.position = (size - dialog_box.size) * 0.5
+	dialog_box.get_node("Close").position.x = dialog_box.size.x - 102
+	modal_content.size = dialog_box.size - Vector2(48, 98)
 
 func _update_counter() -> void:
 	if _counter_labels.size() != 6: return
 	var count: Dictionary = tracker.counter(model.view())
 	_counter_labels[0].text = "%d 张" % count.total
-	var suits := ["♠", "♥", "♣", "♦"]
-	for index in range(4): _counter_labels[index + 1].text = "%s %d" % [suits[index], count.suits[index]]
-	_counter_labels[5].text = "当前摸牌堆 %d 张 · 当前弃牌堆 %d 张" % [count.main_deck, count.discard]
+	var suits := ["♠ 黑桃", "♥ 红桃", "♣ 梅花", "♦ 方块"]
+	for index in range(4): _counter_labels[index + 1].text = "%s  %d" % [suits[index], count.suits[index]]
+	_counter_labels[5].text = "主牌堆总数 %d 张 · 弃牌堆 %d 张" % [count.main_deck, count.discard]
+	for name_id in _counter_name_labels:
+		var amount := int(count.names.get(name_id, 0))
+		var label: Label = _counter_name_labels[name_id]
+		label.text = "%d 张" % amount
+		label.add_theme_color_override("font_color", JADE if amount > 0 else MUTED)
+	for class_id in _counter_class_labels:
+		var label: Label = _counter_class_labels[class_id]
+		label.text = "%s · 未见 %d 张" % [label.get_meta("caption"), int(count.classes.get(class_id, 0))]
 
 func _log_content() -> void:
 	var inset := MarginContainer.new()
