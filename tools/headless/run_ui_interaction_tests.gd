@@ -163,6 +163,8 @@ func _run() -> void:
 				var usage: Label = table.recent_cards[-1].node.get_node("UsageLabel")
 				if play.get("reveal", false):
 					ctx.check(usage.text.ends_with("火攻展示"), "revealed hand card has a distinct public caption")
+				elif play.get("discarded", false):
+					ctx.check(usage.text.ends_with("过河拆桥弃置"), "public discarded card has a distinct discard caption")
 				elif definition != null and not definition.tags.has("aoe"):
 					ctx.check(usage.text.contains("对 ") and not usage.text.contains("未指定对象"), "actual non-AOE card displays its designated object: " + usage.text)
 				else:
