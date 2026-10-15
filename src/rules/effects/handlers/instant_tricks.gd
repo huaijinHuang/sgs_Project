@@ -69,10 +69,10 @@ class DismantleEffect extends EffectHandlerScript:
 			"action": "trick_dismantle",
 			"card_id": card_id(),
 			"target_seat_id": target_seat_id(),
-			"discarded_card_ids": Array(picked),
-			"count": picked.size(),
+			"discarded_card_ids": Array(discard.moved_card_ids),
+			"count": discard.moved_card_ids.size(),
 		})
-		result = {"ok": discard.ok, "discarded_card_ids": picked}
+		result = {"ok": discard.ok, "discarded_card_ids": Array(discard.moved_card_ids)}
 		done = true
 		return StepStatus.DONE
 
@@ -115,7 +115,7 @@ class SnatchEffect extends EffectHandlerScript:
 			result = {"ok": false, "error": move.message}
 			done = true
 			return StepStatus.DONE
-		result = {"ok": true, "gained_card_ids": picked}
+		result = {"ok": true, "gained_card_ids": Array(move.moved_card_ids)}
 		done = true
 		return StepStatus.DONE
 
@@ -138,6 +138,7 @@ class DrawTwoEffect extends EffectHandlerScript:
 			"reshuffle_count": draw.reshuffle_count,
 			"empty_draw_count": draw.empty_draw_count,
 			"reason": "trick_wuzhongshengyou",
+			"draw_summary": true,
 			"card_id": int(p_context.get("card_id", -1)),
 		})
 		return {"ok": true, "drawn_card_ids": Array(draw.drawn_card_ids)}
@@ -315,6 +316,11 @@ class DuelEffect extends EffectHandlerScript:
 	func step() -> int:
 		if not require_live_host():
 			return StepStatus.ERROR
+		if context.get("mingbai", false) or context.get("unrespondable", false):
+			host.start_damage(source_seat_id(), target_seat_id(), 1, CardEnums.DamageAttribute.NORMAL, &"juedou", card_id())
+			done = true
+			result = {"ok": true, "loser_seat_id": target_seat_id()}
+			return StepStatus.DONE
 		if _frame == null:
 			_responder_seat_id = target_seat_id()
 			return _ask_slash()
@@ -335,11 +341,7 @@ class DuelEffect extends EffectHandlerScript:
 			result = {"ok": true, "loser_seat_id": _responder_seat_id}
 			done = true
 			return StepStatus.DONE
-		var responder: RefCounted = host.store.player(_responder_seat_id)
-		var move: RefCounted = host.zones.move_cards(host.make_move_request(
-			responder.hand_zone_id, host.zone_processing(), [int(played[0])], &"card_play",
-			{"seat_id": _responder_seat_id, "need": "sha", "against_card_id": card_id()}
-		))
+		var move: RefCounted = host.play_card(int(played[0]), _responder_seat_id, &"card_play", {"need": "sha", "against_card_id": card_id()})
 		if not move.ok:
 			result = {"ok": false, "error": move.message}
 			done = true
@@ -355,6 +357,10 @@ class DuelEffect extends EffectHandlerScript:
 			"source_seat_id": source_seat_id(),
 			"context": "juedou",
 		})
+		if _responder_seat_id == source_seat_id() and host.fairy.has_skill(host, target_seat_id(), "wushuang"):
+			context["wushuang_paid"] = int(context.get("wushuang_paid", 0)) + 1
+			if int(context.wushuang_paid) < 2: return _ask_slash()
+		context.erase("wushuang_paid")
 		# 轮到对方（A 3.3：双方轮流打出一张杀）。
 		_responder_seat_id = source_seat_id() if _responder_seat_id == target_seat_id() \
 			else target_seat_id()
@@ -379,6 +385,8 @@ class DuelEffect extends EffectHandlerScript:
 		frame.local["can_pass"] = true
 		frame.local["context"] = {
 			"reason": "duel_response",
+			"required_responses": 2 if _responder_seat_id == source_seat_id() and host.fairy.has_skill(host, target_seat_id(), "wushuang") else 1,
+			"completed_responses": int(context.get("wushuang_paid", 0)),
 			"need": "sha",
 			"source_seat_id": source_seat_id(),
 			"target_seat_id": target_seat_id(),
@@ -410,6 +418,7 @@ class FireAttackEffect extends EffectHandlerScript:
 	func step() -> int:
 		if not require_live_host():
 			return StepStatus.ERROR
+		# 命败穿透响应与伤害防止；展示及同花色弃牌仍是火攻造成伤害的前提。
 		if _frame == null:
 			return _ask_show()
 		if host.top_frame_is(_frame) and not _frame.done:
@@ -550,6 +559,19 @@ class BorrowedSwordEffect extends EffectHandlerScript:
 	func step() -> int:
 		if not require_live_host():
 			return StepStatus.ERROR
+		if int(context.get("jiedaosharen_phase", 0)) == 1:
+			if _frame != null and not _frame.done:
+				waiting = true
+				return StepStatus.WAIT
+			var used := int(result.get("slash_card_id", -1))
+			if used >= 0 and host.store.card(used).current_zone_id == host.zone_processing():
+				var cleanup: RefCounted = host.send_to_discard([used], &"jiedaosharen_slash_finished", {"seat_id": target_seat_id()})
+				if not cleanup.ok:
+					error_code = cleanup.error_code
+					error_message = cleanup.message
+					return StepStatus.ERROR
+			done = true
+			return StepStatus.DONE
 		if _frame == null:
 			return _ask_use_slash()
 		if host.top_frame_is(_frame) and not _frame.done:
@@ -605,13 +627,15 @@ class BorrowedSwordEffect extends EffectHandlerScript:
 			done = true
 			return StepStatus.DONE
 		host.note_slash_used()
-		var slash_frame: RefCounted = host.new_slash_frame(
+		host.wuyong.used_slash(host, target_seat_id(), host.instance_definition_id(slash_card_id))
+		_frame = host.new_slash_frame(
 			target_seat_id(), [forced_target], slash_card_id
 		)
-		host.push_frame(slash_frame)
 		result = {"ok": true, "used_slash": true, "slash_card_id": slash_card_id}
-		done = true
-		return StepStatus.DONE
+		context["jiedaosharen_phase"] = 1
+		host.boqing.used_slash(host, target_seat_id())
+		waiting = true
+		return StepStatus.WAIT
 
 	## 未使用杀：其武器交给借刀使用者（A 3.3 / 2.13 第 25 问）。
 	func _transfer_weapon() -> int:

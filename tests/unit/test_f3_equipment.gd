@@ -43,6 +43,7 @@ func run(ctx: RefCounted) -> void:
 	_test_use_equipment_from_hand_zhugeliannu(ctx)
 	_test_renwangdun_black_and_red_slash(ctx)
 	_test_tengjia_immunity_and_fire_bonus(ctx)
+	_test_tengjia_multi_target_and_weapons(ctx)
 	_test_baiyinshizi_excess_prevented(ctx)
 	_test_gudingdao_bonus(ctx)
 	_test_mounts_distance(ctx)
@@ -261,10 +262,19 @@ func _test_tengjia_immunity_and_fire_bonus(ctx: RefCounted) -> void:
 		return
 	ctx.check(Fixture.place_equipment(normal, 2, Fixture.C_EQ_TENGJIA).ok, "测试置景：席位 2 装备藤甲")
 	ctx.check(Fixture.give(normal, 1, [Fixture.C_SHA_BLACK]), "测试置景：席位 1 持普通杀")
+	ctx.check(Fixture.give(normal, 2, [Fixture.C_SHAN_HEART]), "测试置景：藤甲目标持闪")
 	ctx.check(Fixture.advance_to_play(normal), "应能推进到出牌阶段")
 	ctx.check(Fixture.use_card(normal, 1, Fixture.C_SHA_BLACK, [2]).accepted, "使用普通杀应被接受")
 	Fixture.auto(normal, {"stop_at_turn": 2})
 	ctx.eq(int(normal.store.player(2).health), 4, "普通杀对藤甲目标无效（A 3.5.2）")
+	ctx.eq(Fixture.first_request_index_for(normal, "slash_target_response", 2), -1,
+		"普通杀对藤甲无效，不能先询问闪")
+	ctx.eq(Fixture.event_count(normal, EventJournalScript.EVENT_DAMAGE_STARTED), 0,
+		"无效的普通杀不能进入伤害流程")
+	ctx.eq(Fixture.event_count(normal, EventJournalScript.EVENT_SLASH_DODGED), 0,
+		"藤甲免疫不能视为打出闪")
+	ctx.eq(String(Fixture.zone_of(normal, Fixture.C_SHAN_HEART)),
+		String(normal.store.player(2).hand_zone_id), "藤甲目标的闪应保留在手牌中")
 
 	var fire: RefCounted = Fixture.new_session(7609)
 	if not Fixture.require_ready(fire, ctx, "藤甲火焰用例"):
@@ -292,6 +302,47 @@ func _test_tengjia_immunity_and_fire_bonus(ctx: RefCounted) -> void:
 	Fixture.auto(aoe, {"stop_at_turn": 2})
 	ctx.eq(int(aoe.store.player(2).health), 4, "南蛮入侵对藤甲目标无效（A 3.5.2）")
 	ctx.eq(int(aoe.store.player(3).health), 3, "其他角色应正常受到南蛮伤害")
+	ctx.end_test()
+
+
+## 藤甲仅跳过当前目标；无效的杀不触发闪后的武器效果。
+func _test_tengjia_multi_target_and_weapons(ctx: RefCounted) -> void:
+	ctx.begin_test("藤甲普通杀无效：多目标杀继续结算其他目标，且不触发闪后武器")
+	var multi: RefCounted = Fixture.new_session(7630)
+	if not Fixture.require_ready(multi, ctx, "藤甲多目标用例"):
+		ctx.end_test()
+		return
+	ctx.expect_ok(Fixture.place_equipment(multi, 1, Fixture.C_EQ_FANGTIAN), "来源装备方天画戟")
+	ctx.expect_ok(Fixture.place_equipment(multi, 3, Fixture.C_EQ_TENGJIA), "中间目标装备藤甲")
+	ctx.check(Fixture.give(multi, 1, [Fixture.C_SHA_BLACK]), "来源持最后一张普通杀")
+	multi.kernel.add_skipped_phase(1, F2Enums.Phase.DRAW)
+	ctx.check(Fixture.advance_to_play(multi), "进入出牌阶段")
+	ctx.check(Fixture.use_card(multi, 1, Fixture.C_SHA_BLACK, [2, 3, 5]).accepted, "合法声明三个目标")
+	var outcome := Fixture.auto(multi, {"stop_at_turn": 2})
+	ctx.eq(str(outcome.stop_reason), "stop_at_turn", "多目标杀完整收敛")
+	ctx.eq(Fixture.first_request_index_for(multi, "slash_target_response", 3), -1, "藤甲目标不被询问闪")
+	for seat in [2, 5]:
+		ctx.check(Fixture.first_request_index_for(multi, "slash_target_response", seat) >= 0, "其他目标正常询问闪")
+		ctx.eq(int(multi.store.player(seat).health), 3, "其他目标正常受到普通杀伤害")
+	ctx.eq(int(multi.store.player(3).health), 4, "藤甲目标体力不变")
+	ctx.eq(Fixture.event_count(multi, EventJournalScript.EVENT_DAMAGE_APPLIED), 2, "仅两名非藤甲目标受到伤害")
+	ctx.eq(String(Fixture.zone_of(multi, Fixture.C_SHA_BLACK)), "zone:discard_pile", "多目标杀结算后弃置")
+	for weapon in [Fixture.C_EQ_GUANSHI, Fixture.C_EQ_QINGLONG]:
+		var session: RefCounted = Fixture.new_session(7631 + weapon)
+		if not Fixture.require_ready(session, ctx, "藤甲闪后武器用例"): continue
+		ctx.expect_ok(Fixture.place_equipment(session, 1, weapon), "来源装备闪后武器")
+		ctx.expect_ok(Fixture.place_equipment(session, 2, Fixture.C_EQ_TENGJIA), "目标装备藤甲")
+		ctx.check(Fixture.give(session, 1, [Fixture.C_SHA_BLACK, Fixture.C_SHA_RED, Fixture.C_TAO_HEART]), "来源有续杀及弃牌候选")
+		ctx.check(Fixture.give(session, 2, [Fixture.C_SHAN_HEART]), "目标有闪")
+		ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
+		ctx.check(Fixture.use_card(session, 1, Fixture.C_SHA_BLACK, [2]).accepted, "普通杀声明合法")
+		session.advance()
+		for reason in ["slash_target_response", "qinglong_continue_slash", "guanshifu_discard_two"]:
+			for seat in [1, 2]:
+				ctx.eq(Fixture.first_request_index_for(session, reason, seat), -1, "藤甲免疫不产生闪或闪后武器请求")
+		ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_STARTED), 0, "不进入伤害流程")
+		ctx.eq(int(session.store.player(2).health), 4, "目标保持体力")
+		ctx.eq(String(Fixture.zone_of(session, Fixture.C_SHAN_HEART)), String(session.store.player(2).hand_zone_id), "保留闪")
 	ctx.end_test()
 
 

@@ -79,6 +79,8 @@ var protocol_version: String = VersionDeclaration.PROTOCOL_VERSION
 var transient_pools: Dictionary = {}
 ## 池 ID 计数器（单调递增，会话内唯一；0 保留为「无池」）。
 var next_pool_id: int = 0
+## Story round boundary; flipped turns count, dead seats are removed.
+var story_runtime: Dictionary = {}
 
 
 ## 取专属池；不存在返回 null。

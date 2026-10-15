@@ -1,0 +1,477 @@
+{
+  "schema": "original-heroes-1",
+  "worlds": [
+    {
+      "world_id": "gusha",
+      "label": "蛊杀",
+      "order": 2,
+      "description": "蛊真人世界观。"
+    },
+    {
+      "world_id": "qunfang",
+      "label": "群芳杀",
+      "order": 1,
+      "description": "以群芳为主题的原创世界观。"
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "gusha_southern_border",
+      "world_id": "gusha",
+      "label": "南疆篇",
+      "order": 6,
+      "description": "南疆蛊仙角色的故事篇章。"
+    },
+    {
+      "chapter_id": "gusha_rank_eight",
+      "world_id": "gusha",
+      "label": "八转篇",
+      "order": 1,
+      "description": "八转蛊仙角色。"
+    },
+    {
+      "chapter_id": "gusha_pseudo_venerables",
+      "world_id": "gusha",
+      "label": "亚仙尊篇",
+      "order": 2,
+      "description": "八转亚仙尊角色。"
+    },
+    {
+      "chapter_id": "gusha_fate_war",
+      "world_id": "gusha",
+      "label": "宿命大战篇",
+      "order": 3,
+      "description": "宿命大战中的角色。"
+    },
+    {
+      "chapter_id": "qunfang_fairies",
+      "world_id": "qunfang",
+      "label": "仙女篇",
+      "order": 1,
+      "description": "仙界角色的故事篇章；仙命技为本篇的特殊技能标记。"
+    },
+    {
+      "chapter_id": "gusha_rank_seven",
+      "world_id": "gusha",
+      "label": "七转篇",
+      "order": 4,
+      "description": "七转蛊仙角色。"
+    },
+    {
+      "chapter_id": "gusha_shadow_sect",
+      "world_id": "gusha",
+      "label": "影宗篇",
+      "order": 5,
+      "description": "影宗角色的故事篇章。"
+    },
+    {
+      "chapter_id": "gusha_rainbow_squad",
+      "world_id": "gusha",
+      "label": "彩虹小分队篇",
+      "order": 7,
+      "description": "幽魂魔尊最早七个分魂的故事篇章。"
+    }
+  ],
+  "heroes": [
+    {
+      "hero_id": "wuyong",
+      "world_id": "gusha",
+      "chapter_id": "gusha_rank_eight",
+      "chapter_ids": [
+        "gusha_rank_eight",
+        "gusha_fate_war",
+        "gusha_southern_border"
+      ],
+      "label": "武庸",
+      "personal_name": "武庸",
+      "emblem": "风",
+      "color": "649b8c",
+      "order": 5,
+      "max_health": 4,
+      "initial_health": 4,
+      "gender": 1,
+      "faction_id": "wujia",
+      "faction_ids": [
+        "wujia",
+        "nanmeng"
+      ],
+      "faction_label": "武家 · 南盟",
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "八转 · 南疆盟主 · 风道枭雄",
+      "story": "武庸，风道八转蛊仙，南疆武家太上大长老，是蛊界顶尖枭雄。母亲武独秀是前代南疆八转第一人；武庸常年藏拙，装作平庸无能，默默隐忍布局。武独秀死后，武庸平定武家内乱、揪出内奸，稳住家族。\n\n南疆梦境大战，武庸脱困，亮出底牌八转仙蛊屋“玉清滴风小竹楼”，一战震慑南疆群雄，重振武家。之后他独自追杀方源和影宗众人，把方源逼入绝境，靠凤九歌出手方源才得以脱身。武庸凭借权谋与战力，整合南疆各大正道势力，建立南疆联盟，担任盟主。\n\n宿命大战时期，武庸率领南疆联军攻打天庭；拿手杀招“送友风”几乎当场击杀天庭八转陈衣；又以损耗自身风道道痕为代价催动“无限风”强攻天庭防线，一战扬名。",
+      "starting_cards": [],
+      "skills": [
+        {
+          "skill_id": "tiewan",
+          "label": "铁腕",
+          "type": "主公技",
+          "status": "已实装",
+          "description": "主公技。你的回合内，可暂时获得场上所有其他武家势力角色的手牌。回合结束时，依次选择任意张剩余手牌分别归还，可归还零张。回合外需要响应或打出牌时，可令同阵营角色替你响应：从你的逆时针下家起依次询问，有所需牌的第一名同阵营角色必须选牌打出，不能拒绝或取消。"
+        },
+        {
+          "skill_id": "xiongxin",
+          "label": "雄心",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "锁定技。你的手牌上限+x（x为场上存活角色的不同势力数，双势力分别计入，同名势力只计一次）。"
+        },
+        {
+          "skill_id": "yinren",
+          "label": "隐忍",
+          "type": "触发技",
+          "status": "已实装",
+          "description": "你的回合结束时，若本回合没有使用杀，你可将牌堆顶的一张牌扣在武将牌上作为“忍”。打出杀不视为使用杀。"
+        },
+        {
+          "skill_id": "qibing",
+          "label": "起兵",
+          "type": "觉醒技",
+          "status": "已实装",
+          "description": "觉醒技。准备阶段，若你的“忍”不少于五张，则觉醒，获得送友风和无限风。不扣减体力上限，不消耗“忍”。"
+        },
+        {
+          "skill_id": "songyoufeng",
+          "label": "送友风",
+          "type": "觉醒后 · 主动技",
+          "status": "已实装",
+          "description": "起兵觉醒后，出牌阶段，可将任意张“忍”移至与你距离为1的其他角色武将牌上，可分别多次发动。获得“忍”的角色在其每个回合结束后弃置一张“忍”，然后流失1点体力，直到其“忍”耗尽。"
+        },
+        {
+          "skill_id": "wuxianfeng",
+          "label": "无限风",
+          "type": "觉醒后 · 限定技",
+          "status": "已实装",
+          "description": "起兵觉醒后，出牌阶段，若你的“忍”不少于三张，可发动并弃置所有“忍”。随后手牌恒为5张：少于5张立即摸至5张，多于5张立即选择弃至5张，期间其他结算等待完成弃牌。所有角色回合的全部阶段生效，维持你自己的10个回合，发动当回合计为第1个；其他角色回合不扣次数，整局限一次。"
+        }
+      ],
+      "rule_questions": []
+    },
+    {
+      "hero_id": "jiantian_tazhu",
+      "world_id": "gusha",
+      "chapter_id": "gusha_rank_eight",
+      "label": "监天塔主",
+      "personal_name": "监天塔主",
+      "emblem": "塔",
+      "color": "819eb8",
+      "order": 3,
+      "max_health": 4,
+      "initial_health": 4,
+      "gender": 1,
+      "faction_id": "tianting",
+      "faction_label": "天庭",
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "八转 · 人族守望者 · 司命监天",
+      "story": "据《人祖传》记载，世间万事万物都受宿命蛊的安排，而监天塔便是天庭先辈们以九转宿命蛊为核心打造的传奇仙蛊屋。每一任监天塔主都背负着人族守望者的使命，观察着世间一切变化，替天庭监视天下。一旦有任何威胁到人族和天庭的变数，把它们扼杀在摇篮里就是每一任监天塔主的义务。第一次宿命大战时，监天塔主凭借着监天塔的九转杀招“命败”，纵使是天下进犯也仅仅一击便击溃。",
+      "starting_cards": [
+        "jiantian_ta"
+      ],
+      "skills": [
+        {
+          "skill_id": "siming",
+          "label": "司命",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "游戏开始，将监天塔置入你的宝物区。当你即将失去监天塔时，你扣除1点体力上限，然后防止之。失去包括被顺手牵羊或同类技能获得。特殊：耐久降至0时，司命仍扣除1点体力上限，但监天塔以最高优先级自动进入弃牌堆，不能被防止。"
+        },
+        {
+          "skill_id": "jiantian",
+          "label": "监天",
+          "type": "锁定技 · 可选观看",
+          "status": "已实装",
+          "description": "每名角色进回合前，你可观看牌堆顶的x张牌（x为你宝物区监天塔的耐久值）；每名角色回合结束后，你可观看其手牌。观看仅你可见，按确定后继续结算。"
+        },
+        {
+          "skill_id": "mingbai",
+          "label": "命败",
+          "type": "触发技",
+          "status": "已实装",
+          "description": "其他角色的出牌阶段，使用伤害牌后，你可消耗1点监天塔耐久，令此牌强制命中原本指定的全部合法目标，穿透响应、抵消、牌效免疫及伤害防止。耐久为0时不可发动。伤害牌范围为杀（含火杀、雷杀）、决斗、火攻、南蛮入侵、万箭齐发，不包含闪电。"
+        }
+      ],
+      "rule_questions": []
+    },
+    {
+      "hero_id": "longgong",
+      "world_id": "gusha",
+      "chapter_id": "gusha_pseudo_venerables",
+      "chapter_ids": [
+        "gusha_pseudo_venerables",
+        "gusha_fate_war"
+      ],
+      "label": "龙公",
+      "personal_name": "龙公",
+      "emblem": "龙",
+      "color": "b69256",
+      "order": 2,
+      "max_health": 2,
+      "initial_health": 2,
+      "gender": 1,
+      "faction_id": "tianting",
+      "faction_label": "天庭",
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "八转 · 亚仙尊 · 天庭三公之首",
+      "story": "龙公是天庭三公之首，上古八转亚仙尊，气道强者，红莲魔尊洪亭的护道者，凤金煌的师父。\n\n幼年父母为镇压太古荒兽孽龙帝藏生牺牲，他长大后独自镇压帝藏生。为延寿，开创人人如龙炼蛊法，创造龙人一族，成为龙人之祖。后宿命预示龙人将取代人族，为守护人族正统，他施展龙人寂灭，亲手灭绝全部龙人，断绝自己血脉，以此警示徒弟红莲魔尊。但红莲成尊后仍重创宿命蛊，师徒决裂。龙公在星宿仙尊意志安排下沉眠仙墓。\n\n苏醒后主持天庭，擒拿幽魂残魂、斩杀紫山真君。第一次宿命大战击败方源，修复宿命蛊。第二次宿命大战遭方源枭首，依靠三气归来复活，以燃烧寿元的龙御上宾死战。最终宿命蛊被毁，龙公寿元耗尽而亡。他以守护人族为信念，是不惜亲手毁灭自己创造种族的悲情殉道者。",
+      "starting_cards": [],
+      "skills": [
+        {
+          "skill_id": "benghuai",
+          "label": "崩坏",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "你的回合结束后，你流失1点体力。体力流失无来源，不视为受到伤害。"
+        },
+        {
+          "skill_id": "sangong",
+          "label": "三公",
+          "type": "主公技",
+          "status": "已实装",
+          "description": "主公技。你的手牌上限为3x+2（x为其他存活同势力角色数，不包含自己）。需要使用或打出手牌响应时，可令一名其他同势力角色替你响应。"
+        },
+        {
+          "skill_id": "longzu",
+          "label": "龙祖",
+          "type": "限定技",
+          "status": "已实装",
+          "description": "限定技。出牌阶段，可发动龙人寂灭，令全场龙人势力角色进入濒死且免疫桃、酒的效果。"
+        },
+        {
+          "skill_id": "longya",
+          "label": "龙牙",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "你使用的杀无距离限制且无视防具。"
+        },
+        {
+          "skill_id": "longjia",
+          "label": "龙甲",
+          "type": "锁定技 · 可选判定",
+          "status": "已实装",
+          "description": "即将受到伤害时，你可进行一次判定。若判定花色为黑色，则防止此伤害。体力流失不触发此技能。"
+        },
+        {
+          "skill_id": "qiqiang",
+          "label": "气墙",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "其他角色计算与存活天庭势力角色的距离时，距离始终+1，等同防御马效果，可与防御马叠加。"
+        },
+        {
+          "skill_id": "qizong",
+          "label": "气宗",
+          "type": "复合技",
+          "status": "已实装",
+          "description": "龙御上宾：锁定技。你每流失一点体力或受到一次伤害，增加1点“殇”标记。你即将造成伤害时，伤害值+y（y为“殇”的值）。当你的“殇”值等于13时，你阵亡。\n\n三气归来：准备阶段，可连续判定3张牌。三种不同花色：指定3名不同的其他角色（其他存活角色不足3名时，指定全部其他角色），分别指定一种花色，获得其该花色全部手牌。两种花色：回复1点体力并摸2张牌。一种花色：本轮三气归来全部失效，下一轮恢复。\n\n濒死时，没有桃或选择不吃桃之后，可弃置手牌中某一种花色的全部手牌（至少1张），将体力回复到1。本轮失效时不可发动。"
+        }
+      ],
+      "rule_questions": []
+    },
+    {
+      "hero_id": "fangfei_xianzi",
+      "world_id": "qunfang",
+      "chapter_id": "qunfang_fairies",
+      "label": "芳菲仙子",
+      "personal_name": "谭芬芬",
+      "emblem": "芳",
+      "color": "a48bb4",
+      "order": 1,
+      "max_health": 3,
+      "initial_health": 3,
+      "gender": 2,
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "掌芳菲 · 司文思 · 守纯净",
+      "age": "五千岁",
+      "story": "原型：谭芳芳，高中语文老师。芳龄35，身材纤美，小胸小脚，清丽淡雅。\n\n特点：窈窕淑女，温文尔雅，又有少妇美韵。身材相貌均是标准的东方美人。一对莲足如玉，纤细白皙，极品美足天下无双，乃平生仅见之一流。\n\n神化设计：（初版）\n身份：仙界掌管芳菲，文思与纯净的仙子。\n芳龄：五千岁。\n勾玉：3／3。\n特殊：开局自带“清贵光环”，“净魂仙气”与“琉璃白玉屐”。",
+      "initial_resource": {
+        "resource_id": "fairy_energy",
+        "label": "仙气",
+        "value": 3,
+        "maximum": 5
+      },
+      "starting_cards": [
+        "liuli_baiyuji"
+      ],
+      "skills": [
+        {
+          "skill_id": "qinggui_guanghuan",
+          "label": "清贵光环",
+          "type": "仙命技",
+          "status": "已实装",
+          "description": "仙命技，仙女篇特殊技能，不因其他效果而失效。首轮内，任何牌效和其他角色的技能效果对你即将生效时，防止之。自身技能效果不受此技能防止。"
+        },
+        {
+          "skill_id": "fanghua",
+          "label": "芳华",
+          "type": "触发技",
+          "status": "已实装",
+          "description": "准备阶段，你可观看牌堆顶五张牌，展示停留至你按下确定后继续结算。一种花色：获得这五张牌并额外摸五张牌。两种花色：每种花色任选一张获得，再从主牌堆与弃牌堆随机获得其余两种花色各一张。三种花色：获得这五张牌，回复1点体力和1点仙气。四种花色：获得这五张牌，额外摸五张牌，回复1点体力和1点仙气，并将仙灵升级至二级。"
+        },
+        {
+          "skill_id": "xianling",
+          "label": "仙灵",
+          "type": "主动技 · 视为",
+          "status": "已实装",
+          "description": "初始仙气为3／5。出牌阶段，可消耗1点仙气视为使用无中生有；消耗2点仙气视为使用桃园结义；消耗3点仙气视为使用五谷丰登。二级：无中生有不变。本次桃园结义每实际回复1点体力，或本次五谷丰登每令场上角色实际获得1张牌，芳菲仙子就在自己的结束阶段额外摸1张牌。"
+        },
+        {
+          "skill_id": "lianbu",
+          "label": "莲步",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "你每使用“净魂仙气”结束后可从牌堆获得一张“无懈可击”或“闪”。"
+        },
+        {
+          "skill_id": "zunya",
+          "label": "尊雅",
+          "type": "限定技 · 仙命",
+          "status": "已实装",
+          "description": "限定技，仙命，不因其他效果而失效。每轮开始前，你可发动此技能，防止本轮对你生效的一切牌效和其他角色的技能效果。自身技能效果不受此技能防止，自身使用的有益牌效仍会被防止。整局限一次。"
+        }
+      ],
+      "rule_questions": []
+    },
+    {
+      "hero_id": "qinbaisheng",
+      "world_id": "gusha",
+      "chapter_id": "gusha_rank_seven",
+      "label": "秦百胜",
+      "personal_name": "秦百胜",
+      "emblem": "秦",
+      "color": "927ba9",
+      "order": 4,
+      "max_health": 3,
+      "initial_health": 3,
+      "gender": 1,
+      "faction_id": "youhun",
+      "faction_label": "幽魂",
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "七转 · 影宗副宗主 · 幽魂分魂",
+      "story": "秦百胜，影宗副宗主，九转幽魂魔尊的分魂。虽不是幽魂魔尊最早一批的分魂，然而天资纵横，行事谨慎，为影宗立下汗马功劳。临死前为保全影宗有生力量，孤身拖住号称七转第一人的凤九歌。秦百胜的身上散发着崇高的理想主义精神，悍不惧死，利用大同风与凤九歌同归于尽。",
+      "starting_cards": [],
+      "skills": [
+        {
+          "skill_id": "hunya",
+          "label": "魂压",
+          "type": "触发技",
+          "status": "已实装",
+          "description": "出牌阶段开始时（判定阶段已结束，刚进入出牌阶段、首次行动前），你可弃置任意张手牌，令本出牌阶段接下来使用的前等量张牌不可响应。每张使用的牌消耗一次，包括装备牌；重铸和打出牌不消耗次数，剩余次数在本次出牌阶段结束时清零。不能响应不等于无视防具或伤害防止。延时锦囊消耗一次魂压次数，但不保存不可响应状态，判定阶段照常响应。"
+        },
+        {
+          "skill_id": "quanjian",
+          "label": "拳剑",
+          "type": "限定技",
+          "status": "已实装",
+          "description": "限定技。出牌阶段，你可选择一名其他角色，流失体力至1点，然后视为对其连续打出五张杀。每打出一张杀，在中央展示区展示一张虚拟杀。首杀基础伤害1；每次实际命中造成伤害后，后续杀伤害再加1，累计至这五张杀结束。目标阵亡时停止后续杀。打出不消耗使用杀次数、酒或魂压次数。"
+        },
+        {
+          "skill_id": "tongfeng",
+          "label": "同风",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "锁定技。造成你阵亡的角色流失体力至1点，然后翻面。无击杀来源或击杀者已阵亡时不执行。体力流失不视为伤害；翻面为切换正反面。"
+        }
+      ],
+      "rule_questions": [],
+      "chapter_ids": [
+        "gusha_rank_seven",
+        "gusha_shadow_sect"
+      ]
+    },
+    {
+      "hero_id": "boqing",
+      "world_id": "gusha",
+      "chapter_id": "gusha_rank_eight",
+      "chapter_ids": [
+        "gusha_rank_eight",
+        "gusha_shadow_sect",
+        "gusha_pseudo_venerables",
+        "gusha_rainbow_squad"
+      ],
+      "label": "薄青",
+      "personal_name": "薄青",
+      "emblem": "剑",
+      "color": "6e9eaf",
+      "order": 6,
+      "max_health": 4,
+      "initial_health": 4,
+      "gender": 1,
+      "faction_id": "youhun",
+      "faction_label": "幽魂",
+      "status": "playable",
+      "playable": true,
+      "version": "初版",
+      "subtitle": "八转 · 亚仙尊 · 影宗青正使",
+      "story": "薄青，影宗青正使、中州剑道八转亚仙尊，幽魂魔尊最早的七个分魂之一，一手开创完整剑道流派，把剑道抬到蛊界顶级强攻大道，杀招“五指拳心剑”威震五域。\n他表面是无依无靠的散修，魔道出身，纵横中州。邂逅灵缘斋仙子**墨瑶**，被爱情蛊种下情丝，动了真情，甘愿脱离影宗、转为正道，甚至把自己幽魂分魂的秘密告诉墨瑶。影宗不愿他沉沦情爱，用慧剑仙蛊斩断他的爱情道痕，薄青清醒归队；但墨瑶依旧深陷情网，成为影宗的棋子。薄青心中仍存念想，打算冲击九转尊者：一旦成尊，就不再受制于幽魂本体，还能与墨瑶相守。\n他接连渡劫，前两次勉强活下；第三次万劫，墨瑶舍身替他抵挡天劫，身死道消。薄青剑心彻底破碎，渡劫失败，身躯化为仙僵，沉眠天河源头。",
+      "starting_cards": [],
+      "skills": [
+        {
+          "skill_id": "huijian",
+          "label": "慧剑",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "锁定技。你始终免疫“乐不思蜀”。"
+        },
+        {
+          "skill_id": "jianmei",
+          "label": "剑眉",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "锁定技。你的“杀”无视防具。"
+        },
+        {
+          "skill_id": "wushuang",
+          "label": "无双",
+          "type": "锁定技",
+          "status": "已实装",
+          "description": "锁定技。你的“杀”需要两张“闪”响应。当你成为“决斗”的目标，对方响应你需要出两张“杀”。"
+        },
+        {
+          "skill_id": "boqing_quanjian",
+          "label": "拳剑",
+          "type": "触发技 · 固定次数",
+          "status": "已实装",
+          "description": "出牌阶段，你每使用一张“杀”可摸一张牌，你每回合出杀的上限恒为五。你的回合结束，你摸5-x张牌。（x为你本回合出“杀”的数量）"
+        },
+        {
+          "skill_id": "jiandun",
+          "label": "剑遁",
+          "type": "触发技",
+          "status": "已实装",
+          "description": "你即将受到伤害时，你可以弃置两张“杀”，然后防止此伤害。"
+        }
+      ],
+      "rule_questions": []
+    }
+  ],
+  "exclusive_cards": [
+    {
+      "card_id": "jiantian_ta",
+      "label": "监天塔",
+      "type": "宝物",
+      "description": "初始耐久5。耐久不为0时免疫一切弃置效果，进入手牌后仍不可弃置；顺手牵羊及同类获得不属于弃置。耐久降至0时以最高优先级自动进入弃牌堆；司命仍扣除1点体力上限，但不能防止此次入堆。"
+    },
+    {
+      "card_id": "jinghun_xianqi",
+      "label": "净魂仙气",
+      "type": "特殊锦囊",
+      "outside_count": 5,
+      "description": "此锦囊无法被无懈可击抵消。任意角色进回合前，你可以使用此牌，令其自由选择清空自己的手牌区、装备区、宝物区、判定区中的任意区域，然后选择是否消除横置与翻面状态。同一持有者在同一角色的同一次进回合前限使用一张。"
+    },
+    {
+      "card_id": "liuli_baiyuji",
+      "label": "琉璃白玉屐",
+      "type": "宝物",
+      "description": "对局开始及之后每轮开始时，你可从场外获得一张“净魂仙气”，场外总共五张，用尽后不再询问。当你的判定区置入牌时，你可从弃牌堆摸一张“净魂仙气”。当你即将失去“琉璃白玉屐”时，若弃牌堆有“净魂仙气”，随机将其中一张移出游戏，然后防止此失去；若没有，则失去照常结算。"
+    }
+  ]
+}

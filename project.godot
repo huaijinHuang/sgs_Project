@@ -9,7 +9,7 @@ config_version=5
 
 config/name="三国杀 · 试玩桌"
 run/main_scene="res://scenes/game_ui.tscn"
-config/description="三国杀游戏创新与复刻 · 大厅、身份与五选一、五人／八人牌桌。无技能测试武将，真人1号位，其余AI。"
+config/description="三国杀游戏创新与复刻 · 多世界观武将录、身份与随机五选一、五人／八人牌桌。原创武将与测试角色开发试玩，其余席位由AI控制。"
 config/features=PackedStringArray("4.2", "GDScript")
 
 [display]

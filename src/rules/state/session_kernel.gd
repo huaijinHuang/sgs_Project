@@ -35,6 +35,18 @@ const PinDianFrameScript = preload("res://src/rules/settlement/pin_dian_frame.gd
 const SlashFrameScript = preload("res://src/rules/settlement/slash_frame.gd")
 const EffectChoiceFrameScript = preload("res://src/rules/settlement/effect_choice_frame.gd")
 const SkillRegistryScript = preload("res://src/rules/skills/skill_registry.gd")
+const FairyRulesScript = preload("res://src/rules/skills/fairy_rules.gd")
+var fairy: RefCounted = FairyRulesScript.new()
+const LonggongRulesScript = preload("res://src/rules/skills/longgong_rules.gd")
+var longgong: RefCounted = LonggongRulesScript.new()
+const JiantianRulesScript = preload("res://src/rules/skills/jiantian_rules.gd")
+var jiantian: RefCounted = JiantianRulesScript.new()
+const QinbaishengRulesScript = preload("res://src/rules/skills/qinbaisheng_rules.gd")
+var qinbaisheng: RefCounted = QinbaishengRulesScript.new()
+const WuyongRulesScript = preload("res://src/rules/skills/wuyong_rules.gd")
+var wuyong: RefCounted = WuyongRulesScript.new()
+const BoqingRulesScript = preload("res://src/rules/skills/boqing_rules.gd")
+var boqing: RefCounted = BoqingRulesScript.new()
 
 ## 终局技术收尾状态（B v1.2 14.4：RUNNING / CLEANUP / FINISHED）。
 const TERMINATION_RUNNING := 0
@@ -109,6 +121,7 @@ func _init(
 	mode = p_mode
 	victory_strategy = p_victory_strategy
 	stack = SettlementStackScript.new(state)
+	zones.bind_effect_host(self)
 
 
 ## 关闭只取消执行资源，不产生游戏效果、不清除终局结果或事件日志。
@@ -424,7 +437,7 @@ func nullify_candidates(seat_id: int, effect_scope_id: int) -> Array:
 ## 校验「席位 seat_id 用手牌 card_id 对当前活动效果作用域使用无懈可击」是否合法。
 ## 返回空串表示合法；否则返回可定位原因。候选生成与提交校验共用本函数（B 14.1）。
 func nullify_problem(seat_id: int, card_id: int, effect_scope_id: int) -> String:
-	var player: RefCounted = store.player(seat_id)
+	var player: RefCounted = store.player(wuyong.provider(self, seat_id, card_id))
 	if player == null:
 		return "席位不存在：%d" % seat_id
 	if not player.alive:
@@ -634,7 +647,7 @@ func play_card(
 	reason: StringName,
 	context: Dictionary = {}
 ) -> RefCounted:
-	var player: RefCounted = store.player(seat_id)
+	var player: RefCounted = store.player(wuyong.provider(self, seat_id, card_id))
 	if player == null:
 		return zones.make_request(&"", &"", [], reason).duplicate()
 	var merged: Dictionary = context.duplicate(true)
@@ -764,7 +777,8 @@ func on_equipment_left(card_id: int, p_owner_seat_id: int) -> bool:
 	if player == null or not player.alive:
 		return false
 	var before: int = player.health
-	var restored: int = heal(p_owner_seat_id, 1)
+	var prevented: bool = fairy.prevent(self, p_owner_seat_id, p_owner_seat_id, "card", "baiyinshizi_heal")
+	var restored: int = 0 if prevented else heal(p_owner_seat_id, 1)
 	log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 		"seat_id": p_owner_seat_id,
 		"action": "baiyinshizi_heal_on_leave",
@@ -1424,6 +1438,7 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 				result.message = "终局技术收尾未完成（CLEANUP），按计算预算让出执行；不返回 NEED_INPUT"
 			_finish_advance_result(result)
 			return result
+		wuyong.enforce(self)
 		if state.pending_request != null:
 			result.status = AdvanceResultScript.STATUS_NEED_INPUT
 			result.request = state.pending_request
@@ -1453,6 +1468,7 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 			_finish_advance_result(result)
 			return result
 		if step_result.status == StepResultScript.STATUS_NEED_INPUT:
+			if wuyong.intercept_response(self, state.pending_request) or longgong.intercept_response(self, state.pending_request): continue
 			result.status = AdvanceResultScript.STATUS_NEED_INPUT
 			result.request = step_result.request
 			_finish_advance_result(result)
@@ -1583,6 +1599,7 @@ func _stack_ids() -> String:
 func step_once() -> RefCounted:
 	if _closed:
 		return StepResultScript.make_error(&"SESSION_CLOSED", "会话已关闭，不能继续推进")
+	wuyong.enforce(self)
 	var frame: RefCounted = stack.top()
 	if finished or state.victory != null:
 		return advance_until_boundary(1)
@@ -1590,6 +1607,7 @@ func step_once() -> RefCounted:
 		return advance_until_boundary(0)
 	var stepping_frame_id: int = frame.frame_id
 	var step_result: RefCounted = frame.step()
+	if step_result != null and step_result.status == StepResultScript.STATUS_NEED_INPUT and (wuyong.intercept_response(self, state.pending_request) or longgong.intercept_response(self, state.pending_request)): return StepResultScript.make_ok()
 	if frame.done:
 		var popped: RefCounted = pop_frame(stepping_frame_id)
 		if popped == null:
@@ -2053,6 +2071,11 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 		chosen = "pass"
 	if not names.has(chosen):
 		return "动作不在合法候选内：%s" % chosen
+	if chosen.begins_with("xianling_"):
+		return fairy.action_problem(self, request.seat_id, decision)
+	if chosen == "longzu": return longgong.action_problem(self, request.seat_id, decision)
+	if chosen == "quanjian": return qinbaisheng.action_problem(self, request.seat_id, decision)
+	if chosen in ["tiewan", "songyoufeng", "wuxianfeng"]: return wuyong.action_problem(self, request.seat_id, decision)
 	if chosen == "pass" and not request.can_pass:
 		return "本次询问不允许放弃"
 	if chosen == "recast":
@@ -2193,6 +2216,7 @@ func _targets_against_action_core(
 	# 全体类目标（count -1/-1）：目标集合必须与规则推得的一致（南蛮 / 万箭 / 桃园 / 五谷）。
 	if int(parsed.get("count_min", 0)) == -1 and int(parsed.get("count_max", 0)) == -1:
 		var expected: Array = evaluator.resolve_targets(parsed, seat_id, targets)
+		expected.sort() # 校验集合，不把逆时针结算队列误当成升序候选。
 		var normalized: Array = []
 		for value in targets:
 			normalized.append(int(value))
@@ -2234,6 +2258,11 @@ func _validate_choose_cards(request: RefCounted, decision: Dictionary) -> String
 
 func _validate_choose_targets(request: RefCounted, decision: Dictionary) -> String:
 	var targets: Array = decision["targets"]
+	if targets.is_empty() and request.can_pass: return ""
+	var seen := {}
+	for target in targets:
+		if seen.has(int(target)): return "不可重复选择同一角色"
+		seen[int(target)] = true
 	if targets.size() < request.min_targets or targets.size() > request.max_targets:
 		return "目标数量不合法：%d（允许 %d..%d）" % [
 			targets.size(), request.min_targets, request.max_targets,
@@ -2431,6 +2460,17 @@ func consume_pending_request() -> void:
 
 
 ## 直接提交体力扣减（只允许由伤害帧或失去体力步骤调用；回复体力请用 heal）。
+func reduce_max_health(seat_id: int, amount: int, reason: StringName) -> void:
+	var player: RefCounted = store.player(seat_id)
+	if player == null or not player.alive or amount <= 0: return
+	var before: int = player.max_health
+	player.max_health = maxi(0, player.max_health - amount)
+	player.health = mini(player.health, player.max_health)
+	state.revision += 1
+	log_event(&"PHASE_ACTION", {"seat_id": seat_id, "action": "max_health_reduced", "max_health_before": before, "max_health": player.max_health, "reason": String(reason)})
+	if player.max_health == 0: start_death(seat_id, -1, reason)
+	else: start_dying_if_needed(seat_id, -1)
+
 func apply_health_loss(seat_id: int, amount: int) -> bool:
 	var player: RefCounted = store.player(seat_id)
 	if player == null or not player.alive:
@@ -2573,7 +2613,9 @@ func discard_all_cards_of(seat_id: int, reason: StringName) -> Array:
 	var moved: Array = []
 	if player == null:
 		return moved
-	for zone_id in player.character_zone_ids():
+	var owned_zones: Array = player.character_zone_ids()
+	if reason == &"death": owned_zones.append_array([wuyong.ren_zone(seat_id), wuyong.wind_zone(seat_id)])
+	for zone_id in owned_zones:
 		var batch: Array = []
 		for card_id in zones.cards_in(zone_id):
 			batch.append(card_id)

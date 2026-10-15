@@ -9,6 +9,10 @@
 ## 事务边界：move_cards 先完成全部校验并构造 ZoneMovePlan，再交给 StateStore 一次提交；
 ## 任一校验失败即整体拒绝，修订号与所有区域列表都不改变。
 extends RefCounted
+var _effect_host_ref: WeakRef
+
+func bind_effect_host(host: RefCounted) -> void:
+	_effect_host_ref = weakref(host)
 
 const CardEnums = preload("res://src/data/card_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
@@ -130,6 +134,14 @@ func move_cards(request: RefCounted) -> RefCounted:
 		return result
 
 	# 全部校验通过：构造计划并一次性提交。
+	var effect_host: RefCounted = _effect_host_ref.get_ref() if _effect_host_ref != null else null
+	if effect_host != null and not effect_host.is_finished_session():
+		var allowed: Array = effect_host.fairy.before_move(effect_host, request)
+		allowed = effect_host.jiantian.before_move(effect_host, request, allowed)
+		moved = moved.filter(func(instance: RefCounted): return allowed.has(instance.instance_id))
+		if moved.is_empty():
+			result.succeed(revision, int(_store.state.revision))
+			return result
 	var order: Array[int] = []
 	for instance in moved:
 		order.append(instance.instance_id)
@@ -186,6 +198,8 @@ func move_cards(request: RefCounted) -> RefCounted:
 		payload["public_card_ids"] = Array(order)
 		payload["public_projection_note"] = ""
 	_journal.append(EventJournalScript.EVENT_ZONE_MOVE, payload)
+	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
+	if effect_host != null: effect_host.wuyong.after_move(effect_host)
 	return result
 
 

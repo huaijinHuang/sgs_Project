@@ -26,6 +26,7 @@ var frame: RefCounted = null
 var waiting: bool = false
 ## 本次选择命中的牌（升序，最多一张）。
 var picked_card_ids: Array = []
+var discarding: bool = false
 
 
 func initialize(p_host: RefCounted) -> void:
@@ -62,7 +63,11 @@ func ask(
 	if host == null or host.is_closed():
 		return false
 	var visible := visible_candidates(target_seat_id)
-	var has_hand: bool = host.hand_count(target_seat_id) > 0
+	discarding = reason == "effect_dismantle_pick"
+	if discarding: visible = host.jiantian.discard_candidates(host, visible)
+	var hand: Array = host.zones.cards_in(host.store.player(target_seat_id).hand_zone_id)
+	if discarding: hand = host.jiantian.discard_candidates(host, hand)
+	var has_hand: bool = not hand.is_empty()
 	if visible.is_empty() and not has_hand:
 		return false
 	var options: Array = []
@@ -119,6 +124,7 @@ func consume(target_seat_id: int) -> Array:
 		var hand: Array = host.zones.cards_in(
 			host.store.player(target_seat_id).hand_zone_id
 		)
+		if discarding: hand = host.jiantian.discard_candidates(host, hand)
 		if hand.is_empty():
 			picked_card_ids = []
 			return picked_card_ids

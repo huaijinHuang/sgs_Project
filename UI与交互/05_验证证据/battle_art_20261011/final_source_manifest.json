@@ -1,0 +1,69 @@
+{
+  "branch": "codex/project-development",
+  "base_commit": "6bba66e11df761794e8e7d9ecd708385518c2a47",
+  "state": "uncommitted implementation and self verification",
+  "final_executions": [
+    "render_v3_execution.json",
+    "fire_collateral_v1_execution.json",
+    "nullify_smooth_v1_execution.json",
+    "interaction_v2_execution.json"
+  ],
+  "cases": 27,
+  "assertions": 9246,
+  "scene_screenshots": 55,
+  "animation_capture_frames": 80,
+  "sources": [
+    {
+      "path": "src/presentation/ui/game_ui.gd",
+      "sha256": "7916b19c5902271c1150f1ab4f2f25b850d71a18a82547a631be9fb8bf0455f4"
+    },
+    {
+      "path": "src/presentation/ui/ui_session.gd",
+      "sha256": "9fd3b9c81bee99fc800468d2d9a1bc34649662b28ee68d1be4adaa6da493299c"
+    },
+    {
+      "path": "src/presentation/ui/ui_backdrop.gd",
+      "sha256": "d175b61d60e2bc584a47544fde58987a39a29d87debaa9cc117ee294cb99fafe"
+    },
+    {
+      "path": "src/presentation/ui/hero_art.gd",
+      "sha256": "91377e9942449d0f2c00628bf34670b5a7f6d226eb33c8e3d9417876e20ae251"
+    },
+    {
+      "path": "src/presentation/ui/battle_effects.gd",
+      "sha256": "8b5d3751e0cb5a9c558871aba4ab5dde9c69d2beb41892ddd62ec5001027b676"
+    },
+    {
+      "path": "src/presentation/ui/card_ornament.gd",
+      "sha256": "ec35d523488fc825c63905b1f0f5e2c4f7c13f0a9b41c4d2c30600a347e9507b"
+    },
+    {
+      "path": "tools/headless/run_battle_effects_ui_tests.gd",
+      "sha256": "ef823193112df45cfd5734de45bd1c1235c00dbc293b95916642fe23375a52fd"
+    },
+    {
+      "path": "tools/headless/run_ui_interaction_tests.gd",
+      "sha256": "d4521e67d85e383607b4f313c333f765ab5a0560c8489061cdfc064130509001"
+    },
+    {
+      "path": "tools/run_ui_capture.py",
+      "sha256": "88205e0c3191d856490fb92d3596453c57f15c403d92643608093b4b0dd781e2"
+    },
+    {
+      "path": "tools/build_battle_effects_preview.py",
+      "sha256": "26325cfce5f9438d1db7f31caf3c65a7f8857bbbcedb22a51869fd79749ce22b"
+    },
+    {
+      "path": "UI与交互/02_设计/UI-16_云庭兵锋美术与动效设计_2026-10-11.md",
+      "sha256": "9ffc10193cda712e220bb7ccda1eea8a375bd6ec416a2c25522c48c0bf193fbb"
+    },
+    {
+      "path": "UI与交互/03_GPT实施/UI-16_云庭兵锋出牌特效与美术优化_2026-10-11.md",
+      "sha256": "1cb2853421938fb7e3fac47b12db7d6ca99245753bcf785a5384fa7bdddb942f"
+    },
+    {
+      "path": "UI与交互/README.md",
+      "sha256": "44c5bbd45c94d4df1dbcbbccb76499ec917a84f6d86510251eb73ffdbce03103"
+    }
+  ]
+}

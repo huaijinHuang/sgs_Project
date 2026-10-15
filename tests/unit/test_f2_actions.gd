@@ -491,8 +491,8 @@ func _test_unsupported_target_rule_rejected(ctx: RefCounted) -> void:
 	})
 	ctx.check(bool(parsed_all_others.get("supported", false)),
 		"F3 同步：all_others 应在实现词表内被接受")
-	ctx.eq(str(evaluator.resolve_targets(parsed_all_others, 1, [])), str([2, 3, 4, 5]),
-		"F3 同步：all_others 的牌效目标应为除使用者外的全部存活角色")
+	ctx.eq(str(evaluator.resolve_targets(parsed_all_others, 1, [])), str([5, 4, 3, 2]),
+		"all_others 的牌效目标应从使用者下家起逆时针遍历全部其他存活角色")
 	# 真实数据基线：AOE 锦囊（南蛮入侵等）用 count_min/max = -1 表示「数量由规则决定」，
 	# 该约定也必须被 F3 词表接受，否则 AOE 无法进入出牌通道。
 	var nanman: RefCounted = session.catalog.definition(&"nanmanruqin")

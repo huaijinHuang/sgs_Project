@@ -70,7 +70,7 @@ class PeachEffect:
 		if target == null or not target.alive:
 			return {"ok": true, "error": ""}
 		var before: int = target.health
-		var restored: int = host.heal(target_seat_id, 1)
+		var restored: int = 0 if target.hero_runtime.get("longren_jimie", false) else host.heal(target_seat_id, 1)
 		host.log_event(EventJournalScript.EVENT_HEALTH_RECOVERED, {
 			"seat_id": target_seat_id,
 			"before": before,
@@ -107,7 +107,7 @@ class WineEffect:
 			if target_seat_id != source_seat_id:
 				return {"ok": false, "error": "酒的自救模式只能用于本人（A 2.13 第 10 问）"}
 			var before: int = player.health
-			var restored: int = host.heal(target_seat_id, 1)
+			var restored: int = 0 if player.hero_runtime.get("longren_jimie", false) else host.heal(target_seat_id, 1)
 			host.log_event(EventJournalScript.EVENT_HEALTH_RECOVERED, {
 				"seat_id": target_seat_id,
 				"before": before,

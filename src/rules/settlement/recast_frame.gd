@@ -109,6 +109,7 @@ func step() -> RefCounted:
 				"reshuffle_count": draw.reshuffle_count,
 				"empty_draw_count": draw.empty_draw_count,
 				"reason": "recast_draw",
+				"draw_summary": true,
 			})
 			step_cursor = STEP_DONE
 			return StepResultScript.make_ok()

@@ -26,16 +26,16 @@ func _run() -> void:
 	if had_settings: settings_before = FileAccess.get_file_as_string(UIModel.SETTINGS_PATH)
 	ctx.begin_suite("UI-01 actual signals, secrecy, timing and complete games")
 	ctx.begin_test("pool sampling and public counter recycle semantics")
-	ctx.eq(Pool.all().size(), 12, "explicit developer pool")
-	var first := Pool.shuffled(20261004)
-	ctx.eq(first, Pool.shuffled(20261004), "UI sampling reproducible")
+	ctx.eq(Pool.test_all().size(), 12, "explicit developer pool remains separate from originals")
+	var first := Pool.shuffled(20261004, false)
+	ctx.eq(first, Pool.shuffled(20261004, false), "UI sampling reproducible")
 	var sampled_ids := []
 	for hero in first: sampled_ids.append(hero.hero_id)
 	ctx.eq(sampled_ids, ["ui_test_08", "ui_test_05", "ui_test_04", "ui_test_11",
 		"ui_test_03", "ui_test_09", "ui_test_12", "ui_test_06",
 		"ui_test_10", "ui_test_02", "ui_test_07", "ui_test_01"],
 		"RngService migration preserves the previously recorded hero order")
-	ctx.check(first != Pool.shuffled(20261005), "different UI stream")
+	ctx.check(first != Pool.shuffled(20261005, false), "different UI stream")
 	var unique := {}
 	for hero in first: unique[hero.hero_id] = true
 	ctx.eq(unique.size(), 12, "without replacement")
@@ -69,7 +69,7 @@ func _run() -> void:
 		var mode_title := UI.text("five") if seats == 5 else UI.text("eight")
 		ctx.check(_press_prefix(table.page_root, mode_title), "mode entry signal")
 		ctx.eq(table.page, "select", "mandatory transition")
-		ctx.eq(table.model.candidates.size(), 5, "exact five candidates")
+		ctx.eq(table.model.candidates.size(), 5, "exactly five randomly sampled candidates")
 		ctx.check(table.model.runner == null, "no advance before confirmation")
 		ctx.check(table.confirm_hero_button.disabled, "unselected confirm disabled")
 		var identity: String = table.model.opening.identity
@@ -130,11 +130,14 @@ func _run() -> void:
 				var passing: bool = payload.get("pass", false) or payload.get("action_kind", "") == "pass"
 				var title: String = UI.text("end_phase") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("pass")
 				if not passing: title = UI.text("play") if observation.pending_request.kind_token == "CHOOSE_ACTION" else UI.text("respond")
+				if not passing and observation.pending_request.get("context", {}).get("reason", "") == "discard_phase": title = "确认弃牌"
 				# Target picks and bagua panel buttons commit immediately. Other
 				# choices stage a draft and require the normal confirmation bar.
 				if not table._is_target_pick(observation.pending_request) and not table._is_baguazhen(observation.pending_request):
-					var committed := _press(table.action_root, title)
-					ctx.check(committed, "hand-above command signal: " + title)
+					var command: Button = table.action_root.get_node_or_null("Pass" if passing else "Confirm")
+					var committed: bool = command != null and command.is_visible_in_tree() and not command.disabled
+					if committed: command.pressed.emit()
+					ctx.check(committed, "hand-above command signal: " + title + " / " + str(observation.pending_request.get("context", {}).get("reason", "")) + " / " + str(payload))
 					if not committed: break
 				ctx.eq(table.model.runner.session.state.input_seq, seq + 1, "one accepted input per signal")
 				if table.model.runner.session.state.input_seq != seq + 1: break
@@ -146,6 +149,11 @@ func _run() -> void:
 			while not table.play_queue.is_empty():
 				var play: Dictionary = table.play_queue.pop_front()
 				table._show_play(play)
+				if play.has("feedback"):
+					var original_feedback: Dictionary = table.model.runner.session.journal.events[int(play.seq) - 1]
+					ctx.eq(play.feedback.amount, original_feedback.amount, "health feedback equals settled amount")
+					ctx.check(str(original_feedback.type) in ["DAMAGE_APPLIED", "HEALTH_RECOVERED"], "feedback only from actual settlement")
+					continue
 				if play.has("judgment"):
 					ctx.eq(table._judgment_result, play.judgment, "actual public judgment displayed")
 					continue
@@ -263,6 +271,8 @@ func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
 					if not _press(table.own_root, "丈八蛇矛"): return false
 					for seat in action.get("targets", []):
 						if not _press_seat(table, int(seat)): return false
+				elif action.has("skill_id"):
+					if not _press(table.own_root, str(action.get("skill_label", action.skill_id))): return false
 				elif action.has("card_id"):
 					if not _press(table.hand_root, table._card_text(int(action.card_id)).replace(" ", "\n\n")): return false
 					if action.name == "recast":
@@ -293,7 +303,7 @@ func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
 				elif not _press(table.choices_root, table._card_text(card)): return false
 		"CHOOSE_TARGETS":
 			for seat in payload.targets:
-				if not _press(table.choices_root, Words_text("prototype.086") % table._seat_number(int(seat))): return false
+				if not _press_seat(table, int(seat)) and not _press(table.choices_root, Words_text("prototype.086") % table._seat_number(int(seat))): return false
 		_:
 			if table._is_baguazhen(request):
 				var option := str(payload.get("option", ""))

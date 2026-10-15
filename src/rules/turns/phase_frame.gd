@@ -108,8 +108,10 @@ func _step_default_action() -> RefCounted:
 	var seat_id := phase_seat_id()
 	match phase():
 		F2Enums.Phase.PREPARE:
-			# A 2.5：准备阶段不做事，仅提供技能触发的时机。
 			step_cursor = 2
+			host.wuyong.prepare(host, seat_id)
+			if host.fairy.has_skill(host, seat_id, "fanghua"): host.fairy.push(host, "fanghua", seat_id, [seat_id])
+			if host.longgong.sanqi_available(host, seat_id): host.longgong.push(host, "sanqi", seat_id, [seat_id])
 			return StepResultScript.make_ok()
 		F2Enums.Phase.JUDGMENT:
 			return _step_judgment_phase()
@@ -126,8 +128,9 @@ func _step_default_action() -> RefCounted:
 			step_cursor = 2
 			return StepResultScript.make_ok()
 		F2Enums.Phase.FINISH:
-			# A 2.5：结束阶段不做事，仅提供时机。
 			step_cursor = 2
+			var player: RefCounted = host.store.player(seat_id)
+			if not player.hero_runtime.get("bonus", []).is_empty(): host.fairy.push(host, "bonus", seat_id, [seat_id])
 			return StepResultScript.make_ok()
 	step_cursor = 2
 	return StepResultScript.make_ok()

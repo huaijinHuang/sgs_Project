@@ -368,6 +368,7 @@ func _use_limit_problem(seat_id: int, card_id: int, definition: RefCounted) -> S
 
 ## 杀的每回合使用次数上限（A 2.6：默认 1 次；诸葛连弩锁定技不受限）。
 func slash_limit_per_turn(seat_id: int) -> int:
+	if _host.fairy.has_skill(_host, seat_id, "boqing_quanjian"): return 5
 	var weapon_id: int = _query.weapon_card_id(seat_id)
 	if weapon_id >= 0:
 		var instance: RefCounted = _host.store.card(weapon_id)
@@ -588,6 +589,7 @@ func rescue_card_candidates(seat_id: int, dying_seat_id: int) -> Array:
 	var dying_player: RefCounted = _host.store.player(dying_seat_id)
 	if dying_player == null or not dying_player.alive or int(dying_player.health) > 0:
 		return []
+	if dying_player.hero_runtime.get("longren_jimie", false): return []
 	var result: Array = []
 	var is_self: bool = seat_id == dying_seat_id
 	for card_id in _host.zones.cards_in(player.hand_zone_id):
@@ -632,7 +634,7 @@ func _has_rescue_tag(definition: RefCounted, p_is_self: bool) -> bool:
 
 ## 校验一次「打出牌」的合法性。
 func validate_play(seat_id: int, card_id: int, definition_id: StringName) -> String:
-	var player: RefCounted = _host.store.player(seat_id)
+	var player: RefCounted = _host.store.player(_host.wuyong.provider(_host, seat_id, card_id))
 	if player == null:
 		return "席位不存在：%d" % seat_id
 	if not player.alive:

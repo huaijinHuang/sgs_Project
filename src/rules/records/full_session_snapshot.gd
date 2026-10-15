@@ -5,7 +5,9 @@ const Frames = preload("res://src/rules/settlement/frame_codec_registry.gd")
 const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const Victory = preload("res://src/rules/victory/victory_result.gd")
 const SCHEMA := "f4b-session-1"
-const CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
+const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
+const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
+const PHYSICAL_SHANG_CATALOG_SHA := "f580499eddac9624e2e2f21246184ad8b19d3aef388c4d7e448fe3081084cae6"
 
 static func content_fingerprint() -> Dictionary:
 	var result := {}
@@ -28,7 +30,8 @@ static func summaries(session: RefCounted) -> Dictionary:
 
 static func restore(snapshot: Dictionary) -> Dictionary:
 	if snapshot.get("schema") != SCHEMA: return _fail("Unsupported full snapshot schema")
-	if Canonical.digest(snapshot.get("content_fingerprint")) != Canonical.digest(content_fingerprint()): return _fail("Content fingerprint mismatch")
+	snapshot = _upgrade_shang_marks(snapshot)
+	if not _fingerprint_matches(snapshot): return _fail("Content fingerprint mismatch")
 	if not snapshot.get("rule") is Dictionary or not snapshot.get("runtime") is Dictionary or not snapshot.get("kernel") is Dictionary or not snapshot.get("victory") is Dictionary: return _fail("Invalid snapshot sections")
 	var shape_error := _preflight(snapshot.rule)
 	if shape_error != "": return _fail(shape_error)
@@ -44,7 +47,7 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not outcome.ok: return _fail("Rule snapshot rejected: " + str(outcome.problems))
 	var session: RefCounted = outcome.session
 	# Card identity is immutable content; a matching file fingerprint does not justify altered entities.
-	var immutable: Dictionary = _immutable_cards(session.state.is_test_session)
+	var immutable: Dictionary = _immutable_cards(session.state.is_test_session, session.state.cards.has(10001))
 	for key in original_rule.cards:
 		var row: Dictionary = original_rule.cards[key]
 		if not immutable.has(int(key)):
@@ -96,6 +99,8 @@ static func _validate(session: RefCounted) -> Array:
 	var problems: Array = []
 	var state: RefCounted = session.state
 	var kernel: RefCounted = session.kernel
+	var story_problem: String = kernel.fairy.state_problem(kernel)
+	if story_problem != "": problems.append(story_problem)
 	var index := {}
 	for frame in state.frames:
 		if index.has(frame.frame_id) or frame.frame_id > state.next_frame_id: problems.append("Invalid frame ID counter")
@@ -130,15 +135,18 @@ static func _validate(session: RefCounted) -> Array:
 	else: problems.append("Invalid termination state")
 	return problems
 
-static func _immutable_cards(is_test: bool) -> Dictionary:
+static func _immutable_cards(is_test: bool, include_story: bool = false) -> Dictionary:
 	var errors: Array = []
 	var content: Dictionary = load("res://src/data/content_loader.gd").load_f1_content(is_test, errors)
 	var result := {}
-	for instance in content.get("deck_instances", []) + content.get("test_instances", []):
+	var instances: Array = content.get("deck_instances", []) + content.get("test_instances", [])
+	if include_story: instances.append_array(content.get("outside_instances", []))
+	for instance in instances:
 		result[int(instance.instance_id)] = {"definition_id": String(instance.definition_id), "suit": instance.suit, "rank": instance.rank, "source_set": String(instance.source_set)}
 	return result
 
 static func _preflight(rule: Dictionary) -> String:
+	if rule.has("story_runtime") and not rule.story_runtime is Dictionary: return "Invalid story runtime"
 	for key in ["versions", "session", "counters", "rng", "turn", "zones", "cards", "players", "effect_scopes", "transient_pools", "effect_origins", "jiu_boost_used", "turn_skip_marks", "pending_request"]:
 		if not rule.get(key) is Dictionary: return "Invalid rule section: " + key
 	for key in ["frames", "journal_events", "pool_consistency"]:
@@ -160,9 +168,11 @@ static func _preflight(rule: Dictionary) -> String:
 		for card_id in row.card_ids:
 			if not card_id is int: return "Invalid card ID"
 	for row in rule.cards.values():
+		if row.has("durability") and not row.durability is int: return "Invalid card durability"
 		for key in ["suit", "rank", "transient_pool_id"]:
 			if not row.get(key) is int: return "Invalid card value"
 	for row in rule.players.values():
+		if row.has("hero_runtime") and not row.hero_runtime is Dictionary: return "Invalid hero runtime"
 		if not row.get("flags") is Array: return "Invalid player flags"
 		if not _typed_fields(row, {"gender": 0, "identity_reveal": 0, "health": 0, "max_health": 0, "alive": false, "dying": false, "is_lord": false}): return "Invalid player values"
 	for row in rule.effect_scopes.values():
@@ -185,6 +195,57 @@ static func _preflight(rule: Dictionary) -> String:
 		for key in ["target_seat_ids", "processing_card_ids", "relinked_local_keys", "dropped_live_local_keys"]:
 			if not row.get(key) is Array: return "Invalid frame array"
 	return ""
+
+static func _upgrade_shang_marks(snapshot: Dictionary) -> Dictionary:
+	var actual: Variant = snapshot.get("content_fingerprint")
+	var current := content_fingerprint()
+	var catalog_path := "res://data/heroes/original_catalog.json"
+	if not actual is Dictionary or actual.size() != current.size() or actual.get(catalog_path) != PHYSICAL_SHANG_CATALOG_SHA: return snapshot
+	for path in current:
+		if path != catalog_path and actual.get(path) != current[path]: return snapshot
+	if not snapshot.get("rule") is Dictionary: return snapshot
+	var rule: Dictionary = snapshot.rule
+	if not rule.get("players") is Dictionary or not rule.get("zones") is Dictionary or not rule.get("cards") is Dictionary: return snapshot
+	var discard_id := "zone:discard_pile"
+	if not rule.zones.get(discard_id) is Dictionary or not rule.zones[discard_id].get("card_ids") is Array: return snapshot
+	# Accept this one known rules revision only. Validate old pile/count agreement
+	# before turning it into marks; release its real cards to the discard pile.
+	for player in rule.players.values():
+		if not player is Dictionary or not player.get("hero_runtime", {}) is Dictionary: return snapshot
+		if not player.hero_runtime.get("skills", []) is Array: return snapshot
+		if not player.hero_runtime.get("skills", []).has("qizong"): continue
+		var zone_id := "zone:out_of_game:longgong_shang_%d" % int(player.get("seat_id", -1))
+		var zone: Variant = rule.zones.get(zone_id)
+		if not zone is Dictionary or not zone.get("card_ids") is Array or player.hero_runtime.get("shang_count") != zone.card_ids.size(): return snapshot
+		for id in zone.card_ids:
+			if not rule.cards.get(str(id)) is Dictionary or rule.cards[str(id)].get("current_zone_id") != zone_id: return snapshot
+	var upgraded: Dictionary = snapshot.duplicate(true)
+	upgraded.content_fingerprint = current
+	for player in upgraded.rule.players.values():
+		if not player.hero_runtime.get("skills", []).has("qizong"): continue
+		var zone_id := "zone:out_of_game:longgong_shang_%d" % int(player.seat_id)
+		for id in upgraded.rule.zones[zone_id].card_ids:
+			upgraded.rule.cards[str(id)].current_zone_id = discard_id
+			upgraded.rule.zones[discard_id].card_ids.append(id)
+		upgraded.rule.zones[zone_id].card_ids = []
+	return upgraded
+
+static func _fingerprint_matches(snapshot: Dictionary) -> bool:
+	var actual: Variant = snapshot.get("content_fingerprint")
+	var current := content_fingerprint()
+	if Canonical.digest(actual) == Canonical.digest(current): return true
+	# Explicit compatibility for prior games with no original content or story state.
+	if not actual is Dictionary or actual.size() != LEGACY_CONTENT_FILES.size(): return false
+	for path in LEGACY_CONTENT_FILES:
+		if actual.get(path) != current[path]: return false
+	if not snapshot.get("rule") is Dictionary: return false
+	var rule: Dictionary = snapshot.rule
+	if not rule.get("cards") is Dictionary or not rule.get("players") is Dictionary or not rule.get("story_runtime", {}) is Dictionary: return false
+	if rule.cards.has("10001") or not rule.get("story_runtime", {}).is_empty(): return false
+	for player in rule.get("players", {}).values():
+		if not player is Dictionary or not player.get("hero_runtime", {}) is Dictionary: return false
+		if not player.get("hero_runtime", {}).is_empty(): return false
+	return true
 
 static func _typed_fields(row: Dictionary, defaults: Dictionary) -> bool:
 	for key in defaults:

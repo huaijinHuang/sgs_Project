@@ -57,8 +57,11 @@ func _ready() -> void:
 	theme = skin
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/text/card_text_zh.json"))
 	text_names = data.texts
+	var outside: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/fairy_outside_cards.json"))
+	text_names.merge(outside.texts, true)
 	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/card_definitions.json"))
 	for item in definitions.definitions: card_rules[item.definition_id] = item
+	for item in outside.definitions: card_rules[item.definition_id] = item
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
 	background.color = BG
@@ -256,11 +259,14 @@ func _render_table() -> void:
 	current.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _card_name(face: Dictionary) -> String:
-	return str(text_names.get("card." + str(face.get("definition_id", "")), Words.text("prototype.039")))
+	var label := str(text_names.get("card." + str(face.get("definition_id", "")), Words.text("prototype.039")))
+	if face.has("durability"): label += " · 耐久%d/5" % int(face.durability)
+	return label
 
 func _card_text(card_id: int) -> String:
 	var face: Dictionary = faces.get(card_id, {})
 	if face.is_empty(): return Words.text("prototype.040")
+	if int(face.suit) < 0: return _card_name(face)
 	var suits := ["♠", "♥", "♣", "♦"]
 	return "%s %s%d" % [_card_name(face), suits[int(face.suit)], face.rank]
 
@@ -500,6 +506,7 @@ func _can_pass(request: Dictionary) -> bool:
 func _pass_payload(request: Dictionary) -> Dictionary:
 	if request.get("kind_token") == "CHOOSE_ACTION": return {"action_kind": "pass"}
 	if request.get("kind_token") == "CHOOSE_CARDS": return {"pass": true}
+	if request.get("kind_token") == "CHOOSE_TARGETS": return {"targets": []}
 	return {"option": "pass"}
 
 func _card_clicked(card_id: int) -> void:
@@ -534,19 +541,7 @@ func _toggle_target(seat: int) -> void:
 	_refresh(true)
 
 func _event_line(event: Dictionary) -> String:
-	var p: Dictionary = event.payload
-	var seat_id := int(p.get("seat_id", p.get("source_seat_id", 0)))
-	var seat := _seat_number(seat_id)
-	match event.type:
-		"TURN_STARTED": return Words.text("prototype.108") % seat
-		"CARD_USED": return Words.text("prototype.109") % [seat, text_names.get("card." + str(p.get("definition_id", "")), Words.text("prototype.110"))]
-		"CARD_RESPONDED": return Words.text("prototype.111") % [seat, text_names.get("card." + str(p.get("definition_id", "")), Words.text("prototype.110"))]
-		"DAMAGE_APPLIED": return Words.text("prototype.112") % [_seat_number(int(p.get("target_seat_id", seat_id))), p.get("amount", 0)]
-		"HEALTH_RECOVERED": return Words.text("prototype.113") % [_seat_number(int(p.get("target_seat_id", seat_id))), p.get("amount", 0)]
-		"ON_DEATH", "PLAYER_DIED": return Words.text("prototype.114") % seat
-		"CARDS_DRAWN": return Words.text("prototype.115") % seat
-		"GAME_FINISHED": return Words.text("prototype.116")
-	return ""
+	return preload("res://src/presentation/ui/battle_log.gd").new(obs, text_names).line(event)
 
 func _new_game() -> void:
 	var seats := seat_picker.get_selected_id()

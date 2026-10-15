@@ -1,0 +1,774 @@
+[
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_opaque",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_restored",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"draft_preserved": true,
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_selected_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"rules_rng_unchanged": true,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": true,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_folded",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": true,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1440x900_dragging",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1440x900_modal",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1440x900_focus_lost",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "5_1440x900_resolved",
+		"request_id": "8:7:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"save_status": 0,
+		"selected_card_discarded": true,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1440x900_lobby",
+		"request_id": "8:7:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_opaque",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_restored",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"draft_preserved": true,
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_selected_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"rules_rng_unchanged": true,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": true,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_folded",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": true,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1100x800_dragging",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1100x800_modal",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1100x800_focus_lost",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "5_1100x800_resolved",
+		"request_id": "8:7:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"save_status": 0,
+		"selected_card_discarded": true,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "5_1100x800_lobby",
+		"request_id": "8:7:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_opaque",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_restored",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"draft_preserved": true,
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_selected_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"rules_rng_unchanged": true,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": true,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_folded",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": true,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1440x900_dragging",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1440x900_modal",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1440x900_focus_lost",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1440,
+			900
+		],
+		"mode": "nullify",
+		"name": "8_1440x900_resolved",
+		"request_id": "8:10:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"save_status": 0,
+		"selected_card_discarded": true,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1440x900_lobby",
+		"request_id": "8:10:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_opaque",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_restored",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"draft_preserved": true,
+		"dragging": false,
+		"folded": false,
+		"hovered": true,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_selected_hover",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"rules_rng_unchanged": true,
+		"save_status": 0,
+		"surface_alpha": 0.850000023841858,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": true,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_folded",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"save_status": 0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": true,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1100x800_dragging",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1100x800_modal",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {
+			"card_ids": [
+				119
+			]
+		},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1100x800_focus_lost",
+		"request_id": "6:1:CHOOSE_CARDS",
+		"responses_alpha": 1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"image_size": [
+			1100,
+			800
+		],
+		"mode": "nullify",
+		"name": "8_1100x800_resolved",
+		"request_id": "8:10:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"save_status": 0,
+		"selected_card_discarded": true,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	},
+	{
+		"children_alpha": 1.0,
+		"draft": {},
+		"dragging": false,
+		"folded": false,
+		"hovered": false,
+		"mode": "nullify",
+		"name": "8_1100x800_lobby",
+		"request_id": "8:10:CHOOSE_ACTION",
+		"responses_alpha": -1.0,
+		"surface_alpha": 1.0,
+		"title_alpha": 1.0,
+		"window_focused": true
+	}
+]

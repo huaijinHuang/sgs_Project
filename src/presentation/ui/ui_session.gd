@@ -5,6 +5,7 @@ var opening: Dictionary = {}
 var candidates: Array = []
 var selected_hero: String = ""
 var speed: int = 3
+var effects_enabled: bool = true
 const DELAYS := [1800, 1400, 1000, 650, 350]
 const SETTINGS_PATH := "res://.local/UIInteraction/settings.json"
 
@@ -12,7 +13,9 @@ func _init() -> void:
 	delay_ms = DELAYS[2]
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if value is Dictionary: set_speed(int(value.get("ai_speed", 3)), false)
+		if value is Dictionary:
+			set_speed(int(value.get("ai_speed", 3)), false)
+			effects_enabled = bool(value.get("effects_enabled", true))
 
 func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
 	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
@@ -29,6 +32,7 @@ func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
 		if player.is_lord: lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
 	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
 		"identity": own.identity_id, "seat_number": own.seat_number, "lord": lord, "rows": rows}
+	# Draw five distinct candidates before the selection page is shown.
 	candidates = rows.slice(0, 5)
 	selected_hero = ""
 	probe.close()
@@ -51,7 +55,7 @@ func confirm_hero() -> bool:
 		if others[index].hero_id == selected_hero: others.remove_at(index)
 	for seat in range(1, int(opening.seats) + 1):
 		var hero: Dictionary = chosen if seat == 1 else others[seat - 2]
-		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health})
+		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health, "faction_id": hero.get("faction_id", ""), "gender": hero.get("gender", 0)})
 	# Reconstruct via the existing factory, with the SAME seed and no RNG consumed by UI selection.
 	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes)
 	if result:
@@ -84,6 +88,13 @@ func set_speed(value: int, persist: bool = true) -> void:
 	delay_ms = DELAYS[speed - 1]
 	if runner != null: runner.set_presentation_delay(delay_ms)
 	if persist:
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
-		var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-		if file != null: file.store_string(JSON.stringify({"ai_speed": speed}))
+		_save_settings()
+
+func set_effects_enabled(value: bool, persist: bool = true) -> void:
+	effects_enabled = value
+	if persist: _save_settings()
+
+func _save_settings() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled}))

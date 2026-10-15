@@ -1,0 +1,17 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_tengjia_ui_tests.gd",
+    "--",
+    "res://.local/UIWorktreeRecovery/tengjia_v1"
+  ],
+  "elapsed_seconds": 7.721505099907517,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": []
+}

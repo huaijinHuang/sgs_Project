@@ -603,9 +603,9 @@ func _test_s04_frame_recovery_and_pending_state(ctx: RefCounted) -> void:
 	var stopped: Dictionary = Fixture.auto(session, {"stop_at_reason": "trick_target_response"})
 	ctx.eq(str(stopped["stop_reason"]), "stop_at_reason", "应停在当前目标的出杀响应询问")
 	var request: RefCounted = session.pending_request()
-	ctx.check(request != null and int(request.seat_id) == 2
+	ctx.check(request != null and int(request.seat_id) == 5
 		and str(request.context.get("reason", "")) == "trick_target_response",
-		"当前目标（席位 2）应收到出杀响应询问")
+		"当前目标（使用者逆时针下家席位 5）应收到出杀响应询问")
 	if request == null:
 		ctx.end_test()
 		return
@@ -619,7 +619,7 @@ func _test_s04_frame_recovery_and_pending_state(ctx: RefCounted) -> void:
 		"插入结算期间父帧步骤游标必须保持不变（B 第 6 章第 3 条）")
 	ctx.eq(str(inside.get("step_name", "")), str(before.get("step_name", "")),
 		"插入结算期间父帧步骤名必须保持不变")
-	ctx.eq(int(inside.get("current_target_seat_id", -1)), 2, "父帧当前目标不应改变")
+	ctx.eq(int(inside.get("current_target_seat_id", -1)), 5, "父帧当前目标不应改变")
 	ctx.check(session.kernel.stack.top() != null
 		and session.kernel.stack.top().kind_token() == "DYING",
 		"栈顶应为插入的濒死帧（后进先出）")
@@ -630,7 +630,7 @@ func _test_s04_frame_recovery_and_pending_state(ctx: RefCounted) -> void:
 	ctx.eq(str(resumed["stop_reason"]), "stop_at_reason", "插入结算后应重新发布出杀响应询问")
 	var again: RefCounted = session.pending_request()
 	ctx.check(again != null and int(again.frame_id) == trick_frame_id
-		and int(again.seat_id) == 2 and str(again.context.get("reason", "")) == "trick_target_response",
+		and int(again.seat_id) == 5 and str(again.context.get("reason", "")) == "trick_target_response",
 		"重新发布的询问应来自同一父帧与同一目标")
 	ctx.check(Fixture.event_count(session, EventJournalScript.EVENT_REQUEST_OVERTAKEN) >= 1,
 		"被越过的询问应留下越过记录（B 第 10 章）")
@@ -639,12 +639,12 @@ func _test_s04_frame_recovery_and_pending_state(ctx: RefCounted) -> void:
 		"恢复后父帧游标应回到插入前的位置")
 	ctx.eq(int(after.get("target_cursor", -1)), int(before.get("target_cursor", -2)),
 		"恢复后原牌目标游标不应改变")
-	ctx.check(Fixture.cards_request(session, 2, []).accepted, "恢复后放弃出杀应被接受")
+	ctx.check(Fixture.cards_request(session, 5, []).accepted, "恢复后放弃出杀应被接受")
 	# 当前目标结算后才进入下一目标；下一目标同样先建立自己的无懈窗口，再发出出杀响应询问
 	# （P-007 变更 4 第 5、6 条），因此用带原因标记的驱动推进到该响应询问再断言。
 	var next_target: Dictionary = Fixture.auto(session, {"stop_at_reason": "trick_target_response"})
 	ctx.eq(str(next_target["stop_reason"]), "stop_at_reason", "应停在下一目标的出杀响应询问")
-	ctx.eq(int(session.store.player(2).health), 3, "当前目标未出杀应受到 1 点伤害")
+	ctx.eq(int(session.store.player(5).health), 3, "当前目标未出杀应受到 1 点伤害")
 	ctx.eq(int(session.store.player(4).health), 4,
 		"下一目标尚未结算，不应受伤（P-007 变更 3 第 1 条）")
 	var following: RefCounted = session.pending_request()

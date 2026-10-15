@@ -32,9 +32,12 @@ nullify_smooth = sys.argv[3:] == ["nullify_smooth"]
 nullify_fold = sys.argv[3:] == ["nullify_fold"]
 nullify_drag = sys.argv[3:] == ["nullify_drag"]
 hero_sidebar = sys.argv[3:] == ["hero_sidebar"]
+battle_effects = sys.argv[3:] == ["battle_effects"]
 script = "run_nullify_smooth_ui_tests.gd" if nullify_smooth else "run_nullify_flicker_ui_tests.gd" if nullify_flicker else "run_nullify_chain_ui_tests.gd" if nullify_chain else "run_judgment_ui_tests.gd" if judgment else "run_fire_collateral_ui_tests.gd" if fire_collateral else "run_target_pick_ui_tests.gd" if target_pick else "render_ui_art.gd" if art else "run_background_tests.gd" if background else "render_target_choices.gd" if target_fix else "render_ui_soft_fix.gd" if soft_fix else "render_ui_layout_fix.gd" if layout_fix else "render_ui_interaction.gd"
 if hero_sidebar:
     script = "run_hero_sidebar_ui_tests.gd"
+if battle_effects:
+    script = "run_battle_effects_ui_tests.gd"
 if nullify_fold:
     script = "run_nullify_fold_ui_tests.gd"
 if nullify_drag:
@@ -47,7 +50,7 @@ command = [str(resolve_godot()),
            "--path", str(root), "--rendering-method", "gl_compatibility",
            "--log-file", (output / f"{name}_godot.log").as_posix(),
            "--script", "res://tools/headless/" + script, "--",
-           "res://" + images.relative_to(root).as_posix(), *( ["--capture"] if background else ["capture"] if target_fix or target_pick or fire_collateral or judgment or baguazhen or settlement_windows or nullify_chain or nullify_flicker or nullify_smooth or nullify_fold or nullify_drag or hero_sidebar else [] if layout_fix or soft_fix or art else sys.argv[3:])]
+           "res://" + images.relative_to(root).as_posix(), *( ["--capture"] if background else ["capture"] if target_fix or target_pick or fire_collateral or judgment or baguazhen or settlement_windows or nullify_chain or nullify_flicker or nullify_smooth or nullify_fold or nullify_drag or hero_sidebar or battle_effects else [] if layout_fix or soft_fix or art else sys.argv[3:])]
 startup = subprocess.STARTUPINFO()
 startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
 startup.wShowWindow = 0
@@ -73,6 +76,8 @@ print(out[-2500:] + err[-2500:], flush=True)
 expected_images = 8 if nullify_smooth else 20 if nullify_flicker else 16 if nullify_chain else 24 if judgment else 16 if fire_collateral else 18 if target_pick else 38 if art else 12 if background else 2 if target_fix else 28 if soft_fix else 14 if layout_fix else 1 if sys.argv[3:] == ["hero_detail"] else 20
 if hero_sidebar:
     expected_images = 18
+if battle_effects:
+    expected_images = 31
 if nullify_fold:
     expected_images = 20
 if baguazhen:

@@ -2,6 +2,7 @@ extends SceneTree
 const Context = preload("res://tests/framework/test_context.gd")
 const SUITES := [
 	preload("res://tests/unit/test_aoe_playable_response.gd"),
+	preload("res://tests/unit/test_aoe_response_order.gd"),
 	preload("res://tests/unit/test_f3_tricks.gd"),
 	preload("res://tests/unit/test_f3_equipment.gd"),
 	preload("res://tests/unit/test_f6_ai.gd"),

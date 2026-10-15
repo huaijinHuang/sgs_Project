@@ -66,6 +66,10 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 				payload["card_ids"] = cards.slice(0, mini(cards.size() if maximum < 0 else maximum, maxi(minimum, 1)))
 		"CHOOSE_TARGETS":
 			var targets: Array = request.get("target_candidates", []).duplicate()
+			if request.get("context", {}).get("reason", "") in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target"]:
+				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation))
+				if targets.is_empty():
+					return {"ok": true, "payload": {"kind": kind, "targets": []}}
 			var minimum := int(request.get("min_targets", 0))
 			if targets.size() < minimum: return {"ok": false, "error": "NO_LEGAL_TARGETS"}
 			targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
@@ -144,7 +148,36 @@ func _target_score(seat: int, observation: Dictionary) -> float:
 	return 20.0 * _relation(seat, observation) + (5.0 - float(player.get("health", 4))) * 2.0 - float(player.get("hand_count", 0)) * 0.25
 
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+	if str(action.get("name", "")) == "wuxianfeng": return 90.0
+	if str(action.get("name", "")) == "tiewan": return 45.0
+	if str(action.get("name", "")) == "songyoufeng": return 30.0
+	if str(action.get("name", "")) == "quanjian":
+		var best := -10.0
+		for player in observation.get("players", []):
+			if not player.get("alive", false) or _known_friend(int(player.seat_id), observation): continue
+			var runtime: Dictionary = player.get("hero_runtime", {})
+			if int(observation.get("round", 0)) == 1 and runtime.get("skills", []).has("qinggui_guanghuan"): continue
+			if int(observation.get("round", 0)) > 0 and int(runtime.get("zunya_round", 0)) == int(observation.round): continue
+			best = maxf(best, 26.0 + _target_score(int(player.seat_id), observation))
+		return best
+	if str(action.get("name", "")) == "longzu":
+		var value := -1.0
+		for player in observation.get("players", []):
+			if player.get("alive", false) and player.get("faction_id", "") == "longren": value -= _relation(int(player.seat_id), observation) * 40.0
+		return value
 	if difficulty == "hash": return float(_hash_value(_key(action), request))
+	if str(action.get("name", "")).begins_with("xianling_"):
+		var own := _player(int(observation.observer_seat_id), observation)
+		var runtime: Dictionary = own.get("hero_runtime", {})
+		var round_number := int(observation.get("round", 0))
+		if int(runtime.get("zunya_round", 0)) == round_number and round_number > 0: return -10.0
+		if action.name == "xianling_1": return -10.0 if round_number == 1 else 54.0
+		if action.name == "xianling_2":
+			var score := 0.0
+			for player in observation.get("players", []):
+				if player.get("alive", false): score -= _relation(int(player.seat_id), observation) * (float(player.max_health) - float(player.health)) * 8.0
+			return score
+		return 8.0
 	if difficulty == "easy": return -float(Base._action_key(action).unicode_at(0)) - float(action.get("card_id", 0)) * 0.0001
 	var name := str(action.get("name", ""))
 	var definition := str(action.get("definition_id", ""))
@@ -185,6 +218,8 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 	return 10.0
 
 func _face(card_id: int, observation: Dictionary) -> Dictionary:
+	for face in observation.get("pending_request", {}).get("context", {}).get("private_faces", []):
+		if int(face.card_id) == card_id: return face
 	for zone in ["own_hand", "processing", "discard_pile"]:
 		for face in observation.get(zone, []):
 			if int(face.get("card_id", -1)) == card_id: return face
@@ -220,6 +255,11 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 		return (va > vb if highest else va < vb) if va != vb else a < b)
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
+	if reason == "qinbaisheng_hunya":
+		var cards: Array = request.get("card_candidates", []).duplicate()
+		if cards.size() <= 1: return true
+		_sort_cards(cards, observation, false)
+		return _card_value(int(cards[0]), observation) >= 30.0
 	if reason == "nullify_window": return true
 	if reason == "rescue_dying":
 		var target := int(request.get("context", {}).get("dying_seat_id", -1))
@@ -232,6 +272,35 @@ func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -
 
 func _option(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
 	var reason := str(request.get("context", {}).get("reason", ""))
+	if reason in ["wuyong_tiewan_offer", "wuyong_tiewan_response"]: return "发动铁腕"
+	if reason == "wuyong_yinren": return "发动隐忍"
+	if reason == "boqing_draw_offer": return "摸一张牌"
+	if reason == "jiantian_mingbai":
+		var score := 0.0
+		for target in request.get("context", {}).get("damage_targets", []): score += _relation(int(target), observation)
+		var own := _player(int(observation.observer_seat_id), observation)
+		for face in own.get("treasure", []):
+			if face.get("definition_id", "") == "jiantian_ta" and int(face.get("durability", 0)) == 1 and int(own.get("max_health", 0)) <= 1: return "pass"
+		return "发动命败" if score > 0 else "pass"
+	if reason == "longgong_sanqi_suit":
+		# No access to the target's hand; choose a suit from visible information only.
+		return options[_hash_value("sanqi_suit", request) % options.size()]
+	if reason.begins_with("fairy_"):
+		if reason == "fairy_fanghua": return "发动芳华"
+		if reason == "fairy_liuli_gain": return "获得净魂仙气"
+		if reason == "fairy_lianbu": return "获得无懈可击" if options.has("获得无懈可击") else "获得闪"
+		if reason == "fairy_zunya":
+			var own := _player(int(observation.observer_seat_id), observation)
+			return "发动尊雅" if int(observation.get("round", 0)) > 1 and int(own.get("health", 4)) <= 2 else "pass"
+		if reason == "fairy_qi_offer":
+			var target := _player(int(request.get("context", {}).get("target_seat_id", -1)), observation)
+			var useful: bool = not target.get("judgment", []).is_empty() or target.get("flags", []).has("CHAINED") or target.get("flags", []).has("FLIPPED")
+			return "使用净魂仙气" if useful and _relation(int(target.get("seat_id", -1)), observation) < 0 else "pass"
+		if reason == "fairy_qi_region":
+			if options.has("清空判定区"): return "清空判定区"
+			for option in options:
+				if option == "清空判定区" or str(option).begins_with("保留"): return option
+		if reason == "fairy_qi_states": return "消除横置与翻面"
 	if difficulty in ["normal", "hard"]:
 		if reason in ["baguazhen_confirm", "cixiongshuangguijian_confirm"]:
 			for token in ["activate_baguazhen", "activate_cixiong_shuang_gu_jian", "yes", "activate", "invoke", "confirm"]:

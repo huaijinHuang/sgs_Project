@@ -42,10 +42,23 @@ func _draw_sidebar() -> void:
 	draw_line(Vector2(sidebar_width + 4, 32), Vector2(sidebar_width + 4, size.y - 7), Color(color.lightened(0.3), 0.35), 1, true)
 	if portrait_rect.size.y > 0:
 		draw_rect(portrait_rect, Color(color, 0.13))
+		for band in range(12):
+			var strip := Rect2(portrait_rect.position + Vector2(0, portrait_rect.size.y * band / 12), Vector2(portrait_rect.size.x, portrait_rect.size.y / 12 + 1))
+			draw_rect(strip, Color(color.lightened(0.18), 0.08 * (1.0 - band / 12.0)))
 		var center := portrait_rect.get_center()
 		var radius := minf(portrait_rect.size.x * 0.30, portrait_rect.size.y * 0.38)
 		draw_circle(center, radius, Color(color, 0.12))
 		draw_arc(center, radius, 0.15, TAU - 0.15, 48, Color(color.lightened(0.3), 0.35), 1, true)
+		if radius >= 15:
+			draw_arc(center, radius + 4, PI * 0.15, PI * 1.1, 32, Color("d8ba7b", 0.20), 1, true)
+			for index in range(8):
+				var radial := Vector2.from_angle(index * TAU / 8 + PI * 0.125)
+				draw_line(center + radial * (radius - 3), center + radial * (radius + 2), Color(color.lightened(0.45), 0.28), 1, true)
+			# Bronze corner cuts frame the emblem, keeping all equipment rows outside.
+			for side in [-1, 1]:
+				var x: float = portrait_rect.position.x + 5 if side == -1 else portrait_rect.end.x - 5
+				var y := portrait_rect.position.y + 5
+				draw_polyline(PackedVector2Array([Vector2(x, y + 10), Vector2(x, y), Vector2(x - side * 10, y)]), Color("d8ba7b", 0.26), 1, true)
 	if health == -999: return
 	var count := mini(max_health, 8)
 	var pitch: float = minf(8, (sidebar_width - 8) / maxi(1, count))

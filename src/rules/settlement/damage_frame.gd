@@ -228,6 +228,12 @@ func _step_before_cause() -> RefCounted:
 		"timing": "BEFORE_CAUSE_DAMAGE",
 	})
 	_apply_damage_boosts()
+	if host.longgong.has_skill(host, source_seat_id, "qizong"):
+		local["final_amount"] = final_amount() + host.longgong.shang_count(host, source_seat_id)
+	var effect_kind: String = str(local.get("effect_kind", "card"))
+	if not host.jiantian.forced(host, int(local.get("card_id", -1))) and host.fairy.prevent(host, target_seat_id(), source_seat_id, effect_kind, "damage"):
+		local["prevented"] = true
+		local["prevent_reason"] = "fairy_immunity"
 	_apply_armor_modifiers(target)
 	if bool(local.get("prevented", false)):
 		# 伤害被完全防止：流程终止，不进入后续步骤，也不触发「受到伤害后」（A 2.13 第 13 问）。
@@ -269,6 +275,7 @@ func _apply_damage_boosts() -> void:
 ## 防具在「造成伤害时」的修正（A 3.5.2；类型与区域双重隔离，宝物牌不参与）。
 ## 青釭剑无视防具时（local["ignore_armor"]）跳过全部防具修正（A 3.5.1）。
 func _apply_armor_modifiers(target: RefCounted) -> void:
+	var force_hit: bool = host.jiantian.forced(host, int(local.get("card_id", -1)))
 	if bool(local.get("ignore_armor", false)):
 		host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
 			"target_seat_id": target_seat_id(),
@@ -285,11 +292,11 @@ func _apply_armor_modifiers(target: RefCounted) -> void:
 	match String(armor):
 		"tengjia":
 			# 藤甲：南蛮入侵、万箭齐发与普通杀对你无效；你受到火焰伤害时，此伤害加 1。
-			if cause == "nanmanruqin" or cause == "wanjianqifa":
+			if not force_hit and (cause == "nanmanruqin" or cause == "wanjianqifa"):
 				local["prevented"] = true
 				local["prevent_reason"] = "tengjia_immune_trick"
 				return
-			if cause == "slash" and attribute == CardEnums.DamageAttribute.NORMAL:
+			if not force_hit and cause == "slash" and attribute == CardEnums.DamageAttribute.NORMAL:
 				local["prevented"] = true
 				local["prevent_reason"] = "tengjia_immune_normal_slash"
 				return
@@ -304,12 +311,12 @@ func _apply_armor_modifiers(target: RefCounted) -> void:
 				})
 		"renwangdun":
 			# 仁王盾（EX，锁定技）：黑色的杀对你无效。
-			if cause == "slash" and _slash_is_black():
+			if not force_hit and cause == "slash" and _slash_is_black():
 				local["prevented"] = true
 				local["prevent_reason"] = "renwangdun_immune_black_slash"
 		"baiyinshizi":
 			# 白银狮子（锁定技）：你受到伤害时，若伤害值大于 1，防止多余的伤害。
-			if final_amount() > 1:
+			if not force_hit and final_amount() > 1:
 				host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
 					"target_seat_id": target_seat_id(),
 					"armor": "baiyinshizi",
@@ -337,6 +344,21 @@ func _slash_is_black() -> bool:
 
 ## step 2：时机「受到伤害时」。
 func _step_before_receive() -> RefCounted:
+	if not host.jiantian.forced(host, int(local.get("card_id", -1))) and not local.get("longjia_checked", false) and host.longgong.has_skill(host, target_seat_id(), "longjia"):
+		local["longjia_checked"] = true
+		host.longgong.push(host, "longjia", target_seat_id(), [], {"damage_frame_id": frame_id})
+		return StepResultScript.make_ok()
+	if not local.get("prevented", false) and not host.jiantian.forced(host, int(local.get("card_id", -1))) and not local.get("jiandun_checked", false) and host.fairy.has_skill(host, target_seat_id(), "jiandun"):
+		local["jiandun_checked"] = true
+		if host.boqing.escape_candidates(host, target_seat_id()).size() >= 2:
+			host.boqing.push(host, "jiandun", target_seat_id(), {"damage_frame_id": frame_id})
+			return StepResultScript.make_ok()
+	if local.get("prevented", false):
+		local["applied_amount"] = 0
+		host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {"source_seat_id": source_seat_id, "target_seat_id": target_seat_id(), "timing": "DAMAGE_PREVENTED", "prevented": true, "prevent_reason": local.get("prevent_reason", "")})
+		_note_child_result_if_chain_child()
+		step_cursor = STEP_DONE
+		return StepResultScript.make_ok()
 	host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
 		"source_seat_id": source_seat_id,
 		"target_seat_id": target_seat_id(),
@@ -354,7 +376,7 @@ func _step_apply() -> RefCounted:
 	if target == null:
 		return StepResultScript.make_error(&"NO_TARGET", "伤害目标席位不存在")
 	# 武器替代效果只在「杀造成的伤害」且使用者的武器满足条件时询问一次。
-	if not bool(local.get("weapon_choice_asked", false)) and _weapon_alternative_available():
+	if not host.jiantian.forced(host, int(local.get("card_id", -1))) and not bool(local.get("weapon_choice_asked", false)) and _weapon_alternative_available():
 		local["weapon_choice_asked"] = true
 		local["weapon_choice_frame_id"] = -1
 		var frame: RefCounted = host.kernel_new_choice_frame(
@@ -540,6 +562,7 @@ func _step_weapon_choice() -> RefCounted:
 		var pool: Array = []
 		for entry in host.zones.all_character_cards(target_seat_id()):
 			pool.append(int(entry["card_id"]))
+		pool = host.jiantian.discard_candidates(host, pool)
 		if pool.size() >= 2:
 			var picked: Array = [int(pool[0]), int(pool[1])]
 			host.send_to_discard(picked, &"hanbingjian_discard", {
@@ -593,6 +616,8 @@ func _step_after_receive() -> RefCounted:
 			"timing": "AFTER_RECEIVE_DAMAGE",
 		})
 	step_cursor = STEP_DYING
+	host.qinbaisheng.note_hit(host, self)
+	if int(local.get("applied_amount", 0)) > 0: host.longgong.add_shang(host, target_seat_id(), 1)
 	return StepResultScript.make_ok()
 
 

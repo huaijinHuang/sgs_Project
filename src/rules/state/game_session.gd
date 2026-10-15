@@ -74,6 +74,7 @@ var started: bool = false
 var f2_options: Dictionary = {}
 ## 生命周期关闭不等同于游戏规则终局；关闭后仍可检查已有状态和日志。
 var _closed: bool = false
+var _outside_content_enabled: bool = false
 
 
 ## 取消本会话执行并解除内核拥有关系；幂等，不改变已提交的游戏结果或日志。
@@ -94,7 +95,8 @@ func is_closed() -> bool:
 
 
 ## 正式入口：加载正式内容并建立会话；含测试定义或校验失败时拒绝开局。
-func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT) -> bool:
+func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false) -> bool:
+	_outside_content_enabled = include_story
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(false, errors)
 	if not errors.is_empty():
@@ -108,7 +110,8 @@ func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_CO
 
 
 ## 测试入口：额外加载显式标记的测试宝物数据，并在会话上写明测试标识。
-func create_default_test_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT) -> bool:
+func create_default_test_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false) -> bool:
+	_outside_content_enabled = include_story
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(true, errors)
 	if not errors.is_empty():
@@ -190,6 +193,7 @@ func _build_f2(
 	options: Dictionary,
 	is_test_session: bool
 ) -> bool:
+	_outside_content_enabled = not options.get("original_heroes", []).is_empty()
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(is_test_session, errors)
 	if not errors.is_empty():
@@ -241,6 +245,9 @@ func start_f2_game(p_options: Dictionary = {}) -> bool:
 		setup_error = "首个回合未能开始（无主公位或结算栈非空）"
 		return false
 	started = true
+	for player in state.players.values():
+		if player.hero_runtime.has("skills"):
+			kernel.fairy.push(kernel, "opening_gain", player.seat_id, [player.seat_id])
 	state.mode_id = bootstrap.mode_id
 	return true
 
@@ -350,6 +357,11 @@ func _build(
 	state.is_test_session = is_test_session
 	store = StateStoreScript.new(state)
 	store.create_fixed_zones()
+	# Empty legacy zones are retained solely to import earlier physical-shang saves.
+	for seat in range(1, p_seat_count + 1):
+		store.create_out_of_game_zone(StringName("longgong_shang_%d" % seat))
+		store.create_out_of_game_zone(StringName("wuyong_ren_%d" % seat))
+		store.create_out_of_game_zone(StringName("wuyong_wind_%d" % seat))
 	seat_count = p_seat_count
 	for index in range(p_seat_count):
 		var seat_id := index + 1
@@ -398,6 +410,22 @@ func _build(
 			return false
 
 	deck_instances = p_deck_instances
+	# Formal outside cards are excluded from the base 160-card opening shuffle.
+	if _outside_content_enabled and catalog.definition(&"jinghun_xianqi") != null:
+		var outside_errors: Array = []
+		var outside: Array = ContentLoaderScript.load_card_instances(ContentLoaderScript.FAIRY_CARDS_PATH, outside_errors)
+		if not outside_errors.is_empty():
+			setup_error = "场外牌加载失败：" + str(outside_errors)
+			return false
+		store.create_out_of_game_zone(&"fairy_supply")
+		store.create_out_of_game_zone(&"fairy_removed")
+		for instance in outside:
+			if not store.register_card(instance):
+				setup_error = "场外牌登记失败"
+				return false
+		if not store.place_initial_cards(outside, ZoneIds.out_of_game(&"fairy_supply")):
+			setup_error = "场外牌放置失败"
+			return false
 	test_instances = p_test_instances
 	state.revision = 1
 	journal.append(EventJournalScript.EVENT_SESSION_CREATED, {

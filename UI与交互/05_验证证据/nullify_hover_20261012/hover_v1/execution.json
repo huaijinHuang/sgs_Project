@@ -1,0 +1,48 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--log-file",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project\\UI与交互\\05_验证证据\\nullify_hover_20261012\\hover_v1\\engine.log",
+    "--script",
+    "res://UI与交互/05_验证证据/nullify_hover_20261012/capture_hover.gd",
+    "--",
+    "res://UI与交互/05_验证证据/nullify_hover_20261012/hover_v1"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 15.985230599995703,
+  "timed_out": false,
+  "script_errors": 0,
+  "engine_errors": [
+    "ERROR: Can't create shader cache folder, no shader caching will happen: user://"
+  ],
+  "images": [
+    "5_1100x800_folded.png",
+    "5_1100x800_hover.png",
+    "5_1100x800_opaque.png",
+    "5_1100x800_resolved.png",
+    "5_1100x800_restored.png",
+    "5_1100x800_selected_hover.png",
+    "5_1440x900_folded.png",
+    "5_1440x900_hover.png",
+    "5_1440x900_opaque.png",
+    "5_1440x900_resolved.png",
+    "5_1440x900_restored.png",
+    "5_1440x900_selected_hover.png",
+    "8_1100x800_folded.png",
+    "8_1100x800_hover.png",
+    "8_1100x800_opaque.png",
+    "8_1100x800_resolved.png",
+    "8_1100x800_restored.png",
+    "8_1100x800_selected_hover.png",
+    "8_1440x900_folded.png",
+    "8_1440x900_hover.png",
+    "8_1440x900_opaque.png",
+    "8_1440x900_resolved.png",
+    "8_1440x900_restored.png",
+    "8_1440x900_selected_hover.png"
+  ]
+}

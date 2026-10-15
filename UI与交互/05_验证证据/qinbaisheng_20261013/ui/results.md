@@ -1,0 +1,19 @@
+# 秦百胜控件交互验证
+
+- 依据：合成鼠标事件点击真实控件；1440x900、1100x800；逐张展示虚拟杀
+- 执行命令：`run_qinbaisheng_ui_tests.gd`
+- 结果：全部通过
+- 套件数：1
+- 用例数：7（通过 7，失败 0）
+- 断言数：168（失败 0）
+- 运行期错误：0（引擎 SCRIPT ERROR；任一存在即视为失败）
+
+| 套件 | 用例 | 断言 | 结果 |
+|---|---|---|---|
+| qinbaisheng_actual_controls | Qinbaisheng chapter and three skills | 4 | 通过 |
+| qinbaisheng_actual_controls | actual selection and save/load 5 | 10 | 通过 |
+| qinbaisheng_actual_controls | actual selection and save/load 8 | 10 | 通过 |
+| qinbaisheng_actual_controls | actual selection and save/load 5 | 10 | 通过 |
+| qinbaisheng_actual_controls | Hunya selection, Quanjian action/target/cost and five virtual displays 1440x900 | 62 | 通过 |
+| qinbaisheng_actual_controls | actual selection and save/load 5 | 10 | 通过 |
+| qinbaisheng_actual_controls | Hunya selection, Quanjian action/target/cost and five virtual displays 1100x800 | 62 | 通过 |

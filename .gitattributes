@@ -32,3 +32,8 @@
 "UI与交互/05_验证证据/gemini_nullify_review_20261008_01/**" -text -whitespace
 "UI与交互/05_验证证据/harvest_picker_20261009/**" -text -whitespace
 "UI与交互/06_交接与验收/*.txt" -text -whitespace
+"UI与交互/05_验证证据/*_20261011/**" -text -whitespace
+"UI与交互/05_验证证据/*_20261012/**" -text -whitespace
+"UI与交互/05_验证证据/*_20261013/**" -text -whitespace
+"UI与交互/05_验证证据/*_20261014/**" -text -whitespace
+"UI与交互/04_Gemini审查/independent_review_20261011/**" -text -whitespace

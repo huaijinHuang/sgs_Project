@@ -124,6 +124,9 @@ func _step_pick_target() -> RefCounted:
 
 ## 为当前目标建立处理器：交互式压入 EffectFrame，非交互式立即结算。
 func _step_effect() -> RefCounted:
+	if host.fairy.prevent(host, target_seat_id(), source_seat_id, "card", "basic_card"):
+		step_cursor = STEP_ADVANCE
+		return StepResultScript.make_ok()
 	var instance: RefCounted = host.store.card(card_id())
 	if instance == null:
 		return StepResultScript.make_error(&"CARD_NOT_FOUND", "牌效帧缺少实体牌")

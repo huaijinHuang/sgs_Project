@@ -1,0 +1,39 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--log-file",
+    "D:/sgs_Project/UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/battle_art_20261011/fire_collateral_v1_godot.log",
+    "--script",
+    "res://tools/headless/run_fire_collateral_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/battle_art_20261011/fire_collateral_v1",
+    "capture"
+  ],
+  "elapsed_seconds": 9.458732699975371,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "collateral5_first_1100x800.png",
+    "collateral5_first_1440x900.png",
+    "collateral5_pair_1100x800.png",
+    "collateral5_pair_1440x900.png",
+    "collateral8_first_1100x800.png",
+    "collateral8_first_1440x900.png",
+    "collateral8_pair_1100x800.png",
+    "collateral8_pair_1440x900.png",
+    "fire5_false_1100x800.png",
+    "fire5_false_1440x900.png",
+    "fire5_true_1100x800.png",
+    "fire5_true_1440x900.png",
+    "fire8_false_1100x800.png",
+    "fire8_false_1440x900.png",
+    "fire8_true_1100x800.png",
+    "fire8_true_1440x900.png"
+  ],
+  "engine_error_lines": []
+}

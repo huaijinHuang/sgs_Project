@@ -25,7 +25,14 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 		for seat in range(1, seats + 1):
 			heroes.append({"seat_id": seat, "hero_id": "prototype_test_%d" % seat,
 				"label": Words.text("prototype.118") % seat, "max_health": 4})
-	if not value.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats), {"test_heroes": heroes}):
+	var originals: Array = []
+	var tests: Array = []
+	var catalog: RefCounted = load("res://src/data/hero_catalog.gd").new()
+	catalog.load_default()
+	for row in heroes:
+		if catalog.find(str(row.hero_id)).is_empty(): tests.append(row)
+		else: originals.append({"seat_id": row.seat_id, "hero_id": row.hero_id})
+	if not value.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats), {"test_heroes": tests, "original_heroes": originals}):
 		value.close()
 		return false
 	if runner != null:

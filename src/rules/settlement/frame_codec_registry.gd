@@ -17,6 +17,12 @@ const F2Enums = preload("res://src/data/f2_enums.gd")
 
 ## 帧类型 → 帧脚本。未登记的帧类型不得写入快照，也不得从快照恢复。
 const FRAME_SCRIPTS := {
+	"BOQING": preload("res://src/rules/skills/boqing_frame.gd"),
+	"WUYONG": preload("res://src/rules/skills/wuyong_frame.gd"),
+	"FAIRY": preload("res://src/rules/skills/fairy_frame.gd"),
+	"LONGGONG": preload("res://src/rules/skills/longgong_frame.gd"),
+	"JIANTIAN": preload("res://src/rules/skills/jiantian_frame.gd"),
+	"QINBAISHENG": preload("res://src/rules/skills/qinbaisheng_frame.gd"),
 	"TURN": preload("res://src/rules/turns/turn_frame.gd"),
 	"PHASE": preload("res://src/rules/turns/phase_frame.gd"),
 	"PLAY": preload("res://src/rules/turns/play_frame.gd"),
@@ -48,7 +54,7 @@ const COMMON_FIELDS := [
 
 ## `local` 中可安全丢弃并在恢复后按帧 ID 重新链接的键（子帧对象引用）。
 ## 这些引用在 LIFO 结算下由栈顶子帧先完成，父帧恢复后按 ID 重新链接即可。
-const RELINKABLE_LOCAL_KEYS := ["nullify_frame", "trick_frame"]
+const RELINKABLE_LOCAL_KEYS := ["nullify_frame", "trick_frame", "convert_frame"]
 
 ## `local` 中承载活对象状态、无法在本批重建的键。出现即拒绝加载（不伪造状态）。
 const LIVE_STATE_LOCAL_KEYS := ["handler"]
@@ -173,6 +179,8 @@ static func relink(frame: RefCounted, p_frame_index: Dictionary) -> void:
 		return
 	var frame_type := frame_type_of(frame)
 	match frame_type:
+		"CARD_USE":
+			_relink_local(frame, "convert_frame", "convert_frame_id", p_frame_index)
 		"TRICK":
 			_relink_local(frame, "nullify_frame", "nullify_frame_id", p_frame_index)
 		"DELAYED_TRICK":

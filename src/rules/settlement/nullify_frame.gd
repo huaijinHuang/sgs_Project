@@ -291,7 +291,7 @@ func _step_resolve() -> RefCounted:
 
 ## 使用一层无懈：实体牌进入处理区，建立子作用域并把子窗口压栈。
 func _play_nullify(seat_id: int, nullify_card_id: int, current: RefCounted) -> RefCounted:
-	var player: RefCounted = host.store.player(seat_id)
+	var player: RefCounted = host.store.player(host.wuyong.provider(host, seat_id, nullify_card_id))
 	var move: RefCounted = host.zones.move_cards(host.make_masked_move_request(
 		player.hand_zone_id, host.zone_processing(), [nullify_card_id], &"nullify_card",
 		{"seat_id": seat_id, "frame_id": frame_id, "scope_id": int(current.scope_id)}
@@ -321,6 +321,8 @@ func _play_nullify(seat_id: int, nullify_card_id: int, current: RefCounted) -> R
 		frame_id, int(current.scope_id), EffectScopeScript.Kind.NULLIFY, nullify_card_id,
 		seat_id, int(current.affected_seat_id), seat_id, child_ask_order
 	)
+	# A Hunya-covered use of Nullify cannot itself receive a counter-Nullify.
+	if host.qinbaisheng.consume_use(host, seat_id): child.cursor = child.ask_order.size()
 	host.log_event(EventJournalScript.EVENT_CARD_USED, {
 		"seat_id": seat_id,
 		"card_id": nullify_card_id,

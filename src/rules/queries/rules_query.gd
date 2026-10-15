@@ -58,6 +58,7 @@ func distance_between(from_seat_id: int, to_seat_id: int) -> int:
 		return -1
 	var value := seat_distance
 	value += count_equipment_in_slot(to_seat_id, CardEnums.EquipSlot.MOUNT_PLUS)
+	if from_seat_id != to_seat_id: value += _host.longgong.distance_bonus(_host, to_seat_id)
 	value -= count_equipment_in_slot(from_seat_id, CardEnums.EquipSlot.MOUNT_MINUS)
 	return maxi(1, value)
 

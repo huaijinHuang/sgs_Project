@@ -85,6 +85,12 @@ const FRAME_KINDS_BY_TOKEN := {
 	"PLAY": 1,
 	# F4-B: stable persisted types for existing execution classes; existing enum values stay fixed.
 	"EFFECT": 2, "MULTI_EFFECT": 2, "DELAYED_TRICK": 8, "VISION": 2, "RECAST": 1,
+	"FAIRY": 12,
+	"LONGGONG": 12,
+	"JIANTIAN": 12,
+	"QINBAISHENG": 12,
+	"WUYONG": 12,
+	"BOQING": 12,
 }
 
 ## 帧持久化 schema 版本（B v1.3.2 16.8：持久化同时保存 frame_type 稳定字符串与
@@ -113,6 +119,12 @@ const FRAME_SCHEMAS := {
 	"VISION": "VISION.v1",
 	"RECAST": "RECAST.v1",
 	"PLAY": "PLAY.v1",
+	"FAIRY": "FAIRY.v1",
+	"LONGGONG": "LONGGONG.v1",
+	"JIANTIAN": "JIANTIAN.v1",
+	"QINBAISHENG": "QINBAISHENG.v1",
+	"WUYONG": "WUYONG.v1",
+	"BOQING": "BOQING.v1",
 }
 
 

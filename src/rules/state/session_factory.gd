@@ -96,6 +96,17 @@ static func bootstrap(
 					test_heroes_by_seat[int(row_dict.get("seat_id", -1))] = row_dict
 
 	# ---- 体力（A 2.2 关键设定：主公体力上限加 1）----
+	var original_catalog: RefCounted = load("res://src/data/hero_catalog.gd").new()
+	if not original_catalog.load_default():
+		result.fail("原创武将目录无效")
+		return result
+	for row in options.get("original_heroes", []):
+		var hero: Dictionary = original_catalog.find(str(row.get("hero_id", "")))
+		var seat := int(row.get("seat_id", -1))
+		if hero.is_empty() or not hero.playable or store.player(seat) == null or test_heroes_by_seat.has(seat):
+			result.fail("原创武将配置无效或尚未开放")
+			return result
+		test_heroes_by_seat[seat] = hero
 	for seat_id in state.seat_id_list():
 		var player: RefCounted = store.player(int(seat_id))
 		var row: Dictionary = test_heroes_by_seat.get(int(seat_id), {})
@@ -158,6 +169,9 @@ static func bootstrap(
 		state, store, zones, catalog, rng, journal, mode, strategy
 	)
 	result.kernel = kernel
+	if not kernel.fairy.setup(kernel):
+		result.fail("原创武将初始状态装配失败")
+		return result
 	result.ok = true
 	journal.append(EventJournalScript.EVENT_SESSION_STARTED, {
 		"mode_id": String(mode_id),

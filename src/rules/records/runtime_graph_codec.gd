@@ -16,7 +16,7 @@ const HANDLER_EXTRAS := {
 	"effect_bingliangcunduan": ["_judgment_frame", "_judgment_result"],
 	"effect_shandian": ["_judgment_frame", "_judgment_result"],
 }
-const SUPPORT_FIELDS := ["frame", "waiting", "picked_card_ids"]
+const SUPPORT_FIELDS := ["frame", "waiting", "picked_card_ids", "discarding"]
 var _objects: Array = []
 var _records: Array = []
 var _error: String = ""

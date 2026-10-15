@@ -15,12 +15,19 @@ static func resolve_observer(kernel: RefCounted, seat: int, kind: String = "auto
 static func card_face(kernel: RefCounted, card_id: int) -> Dictionary:
 	var card: RefCounted = kernel.store.card(card_id)
 	if card == null: return {}
-	return {"card_id": card_id, "definition_id": String(card.definition_id), "suit": card.suit, "rank": card.rank}
+	var face := {"card_id": card_id, "definition_id": String(card.definition_id), "suit": card.suit, "rank": card.rank}
+	if card.durability >= 0: face["durability"] = card.durability
+	return face
 
 static func faces(kernel: RefCounted, ids: Array) -> Array:
 	var result: Array = []
 	for card_id in ids: result.append(card_face(kernel, int(card_id)))
 	return result
+
+static func scope_face(kernel: RefCounted, scope: RefCounted) -> Dictionary:
+	if scope.source_card_id < 0 and scope.info.has("virtual_definition_id"):
+		return {"card_id": -1, "definition_id": str(scope.info.virtual_definition_id), "suit": -1, "rank": -1, "virtual": true}
+	return card_face(kernel, int(scope.source_card_id))
 
 static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dictionary:
 	var access := resolve_observer(kernel, seat, kind)
@@ -33,8 +40,11 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		var visible: bool = seat == int(seat_id) or player.identity_reveal != F2Enums.IdentityReveal.HIDDEN
 		var row := {}
 		var public_source: Dictionary = player.to_dict()
-		for key in ["seat_id", "label", "hero_id", "health", "max_health", "alive", "dying", "is_lord", "identity_reveal", "flags", "gender", "faction_id"]:
+		for key in ["seat_id", "label", "hero_id", "health", "max_health", "alive", "dying", "is_lord", "identity_reveal", "flags", "gender", "faction_id", "hero_runtime"]:
 			row[key] = public_source.get(key)
+		row["faction_ids"] = kernel.wuyong.factions(kernel, int(seat_id))
+		row["ren_count"] = kernel.zones.cards_in(kernel.wuyong.ren_zone(int(seat_id))).size()
+		row["wind_count"] = kernel.zones.cards_in(kernel.wuyong.wind_zone(int(seat_id))).size()
 		row["seat_number"] = seat_order.find(int(seat_id)) + 1
 		row["identity_id"] = String(player.identity_id) if visible else ""
 		row["camp_id"] = String(player.camp_id) if visible else ""
@@ -57,15 +67,19 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 	var request := project_request(kernel.state.pending_request, seat)
 	var turn: Dictionary = kernel.state.turn.to_dict() if kernel.state.turn != null else {}
 	turn["turn_seat_number"] = seat_order.find(int(turn.get("turn_seat_id", -1))) + 1
+	var sanqi := longgong_judgment_result(kernel)
 	return {"ok": true, "observer_seat_id": seat, "revision": kernel.state.revision,
 		"observer_seat_number": seat_order.find(seat) + 1, "seat_order": seat_order,
 		"session_id": String(kernel.state.session_id), "protocol_version": kernel.state.protocol_version,
 		"mode_id": String(kernel.state.mode_id), "turn": turn,
+		"round": int(kernel.fairy.round_state(kernel).get("round", 0)),
 		"players": players, "own_hand_card_ids": own_ids.duplicate(), "own_hand": faces(kernel, own_ids),
 		"main_deck_count": kernel.zones.cards_in(ZoneIds.MAIN_DECK).size(),
 		"discard_pile_count": kernel.zones.cards_in(ZoneIds.DISCARD_PILE).size(),
 		"discard_pile": faces(kernel, kernel.zones.cards_in(ZoneIds.DISCARD_PILE)),
 		"processing": faces(kernel, processing), "pin_dian": pin_states,
+		"longgong_judgments": sanqi.get("faces", []),
+		"longgong_judgment_suit_count": int(sanqi.get("suit_count", 0)),
 		"harvest_pools": harvest_pools(kernel),
 		"nullify_window": nullify_window(kernel), "judgment_display": judgment_display(kernel),
 		"suspended_nullify_windows": suspended_nullify_windows(kernel),
@@ -79,11 +93,34 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 			"card_candidate_count": request.card_candidates.size()}
 	var result: Dictionary = request.to_dict(seat).duplicate(true)
 	var context := {}
-	for key in ["reason", "phase", "target_seat_id", "actor_seat_id", "dying_seat_id", "effect_scope_id", "scope_id", "forced_slash_target_seat_id", "attribute", "pool_id", "slash_limit", "slash_used_this_turn", "need_rank", "rank_min", "rank_max", "judged_seat_id"]:
+	for key in ["reason", "phase", "target_seat_id", "actor_seat_id", "dying_seat_id", "effect_scope_id", "scope_id", "forced_slash_target_seat_id", "attribute", "pool_id", "slash_limit", "slash_used_this_turn", "need_rank", "rank_min", "rank_max", "judged_seat_id", "suit_count"]:
 		if request.context.has(key): context[key] = request.context[key]
 	result["context"] = context
+	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
+		if request.context.has(key): result.context[key] = request.context[key]
+	# This branch is reached only by the request owner; spectators receive counts.
+	if request.context.has("private_faces"): result.context["private_faces"] = request.context.private_faces.duplicate(true)
+	if request.context.has("private_view"): result.context["private_view"] = request.context.private_view
+	for key in ["damage_targets", "damage_card_name"]:
+		if request.context.has(key): result.context[key] = request.context[key].duplicate() if request.context[key] is Array else request.context[key]
 	result["dependency_token"] = request.public_dependency_token()
 	return result
+
+static func longgong_judgments(kernel: RefCounted) -> Array:
+	return longgong_judgment_result(kernel).get("faces", [])
+
+static func longgong_judgment_result(kernel: RefCounted) -> Dictionary:
+	for frame in kernel.state.frames:
+		if frame.kind_token() != "LONGGONG" or frame.local.get("operation", "") != "sanqi" or frame.step_cursor != 2: continue
+		var result: Array = []
+		for judgment in frame.local.get("judgments", []):
+			var face := card_face(kernel, int(judgment.get("final_card_id", -1)))
+			if face.is_empty(): continue
+			face["suit"] = int(judgment.get("suit", -1))
+			face["rank"] = int(judgment.get("rank", -1))
+			result.append(face)
+		return {"faces": result, "suit_count": kernel.longgong.sanqi_suit_count(frame.local.get("judgments", []))}
+	return {}
 
 ## Only public reveal history is retained here; never infer a picker from a card's
 ## current hand. This also reconstructs the display after loading a mid-pool save.
@@ -149,7 +186,7 @@ static func nullify_scope(kernel: RefCounted, scope: RefCounted, responding_seat
 		if ancestor != origin: continue
 		history.append({"scope_id": int(item.scope_id), "parent_scope_id": int(item.parent_scope_id),
 			"face": card_face(kernel, int(item.source_card_id)), "source_seat_id": int(item.source_seat_id),
-			"against_seat_id": int(parent.source_seat_id), "against_face": card_face(kernel, int(parent.source_card_id)),
+			"against_seat_id": int(parent.source_seat_id), "against_face": scope_face(kernel, parent),
 			"nullified": bool(item.nullified), "state": str(item.state_token()),
 			"active": active_path.has(int(item.scope_id))})
 	var definition: RefCounted = kernel.definition_of_card(int(origin.source_card_id))
@@ -162,8 +199,8 @@ static func nullify_scope(kernel: RefCounted, scope: RefCounted, responding_seat
 			target_count = frame.target_seat_ids.size()
 			forced_target = int(frame.local.get("forced_slash_target_seat_id", forced_target))
 	return {"scope_id": int(scope.scope_id), "root_scope_id": int(origin.scope_id), "depth": depth,
-		"face": card_face(kernel, int(scope.source_card_id)),
-		"trick_face": card_face(kernel, int(origin.source_card_id)),
+		"face": scope_face(kernel, scope),
+		"trick_face": scope_face(kernel, origin),
 		"trick_source_seat_id": int(origin.source_seat_id), "history": history,
 		"target_index": target_index, "target_count": target_count,
 		"forced_slash_target_seat_id": forced_target,
@@ -190,11 +227,16 @@ static func judgment_display(kernel: RefCounted) -> Dictionary:
 		if frame.kind_token() != "JUDGMENT": continue
 		var card_id := int(frame.local.get("final_card_id", -1))
 		if card_id < 0: continue
-		return {"face": card_face(kernel, card_id),
+		var face := card_face(kernel, card_id)
+		if frame.local.has("final_suit"): face["suit"] = int(frame.local.final_suit)
+		if frame.local.has("final_rank"): face["rank"] = int(frame.local.final_rank)
+		var request: RefCounted = kernel.state.pending_request
+		var choosing: bool = request != null and int(request.owner_frame_id) == int(frame.frame_id) and request.context.get("reason", "") == "treasure_judgment_choice"
+		return {"face": face,
 			"trick_face": card_face(kernel, int(frame.local.get("card_id", -1))),
 			"seat": int(frame.judged_seat_id()), "reason": str(frame.local.get("reason", "")),
 			"need_rank": bool(frame.local.get("need_rank", false)),
-			"choosing": true}
+			"choosing": choosing}
 	return {}
 
 static func authoritative(kernel: RefCounted, capability: RefCounted) -> Dictionary:

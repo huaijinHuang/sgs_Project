@@ -218,6 +218,12 @@ func _step_target_begin() -> RefCounted:
 		step_cursor = STEP_DONE
 		return StepResultScript.make_ok()
 	var target_seat_id := int(target_seat_ids[target_cursor])
+	if host.boqing.immune_indulgence(host, target_seat_id, host.instance_definition_id(trick_card_id())):
+		target_cursor += 1
+		return StepResultScript.make_ok()
+	if not local.get("mingbai", false) and host.fairy.prevent(host, target_seat_id, source_seat_id, "card", "trick_target"):
+		target_cursor += 1
+		return StepResultScript.make_ok()
 	var anchor_seat_id: int = _nullify_anchor_seat_id()
 	# 询问顺序：从原锦囊使用者起逆时针往下家询问所有存活角色（含使用者本人）。
 	# 使用者已阵亡时保留其原座位作为方向锚点（B 14.1 / P-007 变更 4 第 5 条）。
@@ -226,6 +232,7 @@ func _step_target_begin() -> RefCounted:
 		frame_id, -1, EffectScopeScript.Kind.TRICK_TARGET, trick_card_id(),
 		source_seat_id, target_seat_id, anchor_seat_id, ask_order
 	)
+	if local.has("virtual_definition_id"): scope.info["virtual_definition_id"] = str(local.virtual_definition_id)
 	if local.has("forced_slash_target_seat_id"):
 		scope.info["forced_slash_target_seat_id"] = int(local["forced_slash_target_seat_id"])
 	local["current_scope_id"] = int(scope.scope_id)
@@ -267,6 +274,11 @@ func _nullify_anchor_seat_id() -> int:
 # ============================================================
 
 func _step_nullify_ask() -> RefCounted:
+	if local.get("mingbai", false) or local.get("unrespondable", false):
+		var forced_scope: RefCounted = current_scope()
+		if forced_scope != null: forced_scope.state = EffectScopeScript.State.RESOLVED
+		step_cursor = STEP_TARGET_RESPONSE
+		return StepResultScript.make_ok()
 	var scope: RefCounted = current_scope()
 	if scope == null:
 		return StepResultScript.make_error(&"NO_SCOPE", "当前目标缺少效果作用域")
@@ -349,6 +361,10 @@ func _step_target_response() -> RefCounted:
 		step_cursor = STEP_TARGET_EFFECT
 		return StepResultScript.make_ok()
 	var need: StringName = handler.response_requirement()
+	if local.get("mingbai", false) or local.get("unrespondable", false):
+		local["handler_response_declined"] = true
+		step_cursor = STEP_TARGET_EFFECT
+		return StepResultScript.make_ok()
 	var candidates: Array = host.action_validator().response_card_candidates(seat_id, need)
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.kind = F2Enums.ChoiceKind.CHOOSE_CARDS
@@ -498,6 +514,8 @@ func _step_target_effect() -> RefCounted:
 	if not handler.interactive():
 		var depth_before: int = host.stack.depth()
 		var outcome: Dictionary = handler.resolve(_effect_context())
+		if int(local.get("xianling_level", 1)) >= 2 and local.get("virtual_definition_id", "") == "taoyuanjieyi":
+			host.fairy.note_bonus(host, int(local.get("current_target_seat_id", -1)), source_seat_id, int(outcome.get("amount", 0)))
 		local["effect_result"] = outcome.duplicate(true)
 		if not bool(outcome.get("ok", true)):
 			return StepResultScript.make_error(
@@ -547,6 +565,8 @@ func _effect_context() -> Dictionary:
 		"scope_id": int(local.get("current_scope_id", -1)),
 		"frame_id": frame_id,
 		"definition_id": String(local.get("definition_id", "")),
+		"mingbai": bool(local.get("mingbai", false)),
+		"unrespondable": bool(local.get("unrespondable", false)),
 	}
 	if local.has("forced_slash_target_seat_id"):
 		context["forced_slash_target_seat_id"] = int(local["forced_slash_target_seat_id"])
@@ -563,12 +583,13 @@ func _ensure_handler() -> RefCounted:
 	if local.get("handler") != null and int(local.get("handler_target_cursor", -1)) == target_cursor:
 		return local["handler"]
 	var instance: RefCounted = host.store.card(trick_card_id())
-	if instance == null:
+	if instance == null and not local.has("virtual_definition_id"):
 		return null
-	var definition: RefCounted = host.catalog.definition(instance.definition_id)
+	var definition_id: StringName = StringName(local.get("virtual_definition_id", "")) if instance == null else instance.definition_id
+	var definition: RefCounted = host.catalog.definition(definition_id)
 	if definition == null:
 		return null
-	local["definition_id"] = String(instance.definition_id)
+	local["definition_id"] = String(definition_id)
 	local["effect_id"] = String(definition.effect_id)
 	local["damage_attribute"] = int(definition.damage_attribute)
 	if definition.effect_id == &"":
@@ -665,6 +686,8 @@ func _step_pool_resolve() -> RefCounted:
 				pool.to_line() if pool != null else "池不存在",
 			]
 		)
+	if int(local.get("xianling_level", 1)) >= 2 and local.get("virtual_definition_id", "") == "wugufengdeng":
+		host.fairy.note_bonus(host, seat_id, source_seat_id, 1)
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 		"seat_id": seat_id,
 		"action": "harvest_gained",

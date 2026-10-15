@@ -164,10 +164,11 @@ func _step_death_trigger() -> RefCounted:
 		"seat_id": dead_seat_id(),
 		"killer_seat_id": killer_seat_id(),
 		"trigger": "ON_DEATH",
-		"implemented": false,
-		"note": "技能系统属 F3/F4；本批只记录时机",
+		"implemented": host.store.player(dead_seat_id()).hero_runtime.get("skills", []).has("tongfeng"),
+		"note": "登记阵亡时机，并结算已注册的阵亡技能",
 	})
 	step_cursor = STEP_REWARDS
+	host.qinbaisheng.on_death(host, dead_seat_id(), killer_seat_id())
 	return StepResultScript.make_ok()
 
 

@@ -1,0 +1,27 @@
+{
+  "primary": "D:\\sgs_Project",
+  "branch": "main",
+  "clean": true,
+  "development": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+  "restored_tracked_files": [
+    "UI与交互/README.md",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/ui_session.gd",
+    "tools/headless/run_ui_interaction_tests.gd",
+    "tools/run_ui_capture.py"
+  ],
+  "archived_new_paths": [
+    "UI与交互\\02_设计\\UI-16_云庭兵锋美术与动效设计_2026-10-11.md",
+    "UI与交互\\03_GPT实施\\UI-16_云庭兵锋出牌特效与美术优化_2026-10-11.md",
+    "UI与交互\\05_验证证据\\battle_art_20261011",
+    "src\\presentation\\ui\\battle_effects.gd",
+    "src\\presentation\\ui\\card_ornament.gd",
+    "tools\\build_battle_effects_preview.py",
+    "tools\\headless\\run_battle_effects_ui_tests.gd"
+  ],
+  "bug_fix_files_preserved": 5,
+  "cases": 221,
+  "assertions": 9130
+}

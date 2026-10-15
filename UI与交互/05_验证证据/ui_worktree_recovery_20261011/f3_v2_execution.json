@@ -1,0 +1,17 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+    "--script",
+    "res://tools/headless/run_f3_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/ui_worktree_recovery_20261011/f3_v2_results.md"
+  ],
+  "elapsed_seconds": 5.684347500093281,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "engine_error_lines": []
+}

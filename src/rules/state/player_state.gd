@@ -53,6 +53,8 @@ var alive: bool = true
 var dying: bool = false
 ## 状态标记集合，键为 F2Enums.StateFlag 的 Token，值为 true。
 var flags: Dictionary = {}
+## Public resource state. Private peeked faces live only in the owning frame.
+var hero_runtime: Dictionary = {}
 
 
 ## 初始化席位与四个角色区域 ID。
@@ -116,6 +118,7 @@ func to_dict() -> Dictionary:
 		"alive": alive,
 		"dying": dying,
 		"flags": flag_keys,
+		"hero_runtime": hero_runtime.duplicate(true),
 		"hand_zone_id": String(hand_zone_id),
 		"equipment_zone_id": String(equipment_zone_id),
 		"treasure_zone_id": String(treasure_zone_id),

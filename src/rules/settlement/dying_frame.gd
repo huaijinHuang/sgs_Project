@@ -165,6 +165,7 @@ func _step_start() -> RefCounted:
 
 ## step 1：确定当前救援者（游标）。
 func _step_select_rescuer() -> RefCounted:
+	if _dying_health() > 0: return _step_recheck()
 	var order: Array = local.get("rescuer_order", [])
 	var cursor: int = rescuer_cursor()
 	if cursor >= order.size():
@@ -235,6 +236,7 @@ func _step_resolve() -> RefCounted:
 		return _step_ask()
 	var card_ids: Array = decision.get("card_ids", [])
 	if card_ids.is_empty():
+		var declined_by_self := current_rescuer_seat_id() == dying_seat_id()
 		# 空选择：放弃救援，或已无法继续合法救援（A 2.9 第 3 条）。
 		# 推进询问游标，询问下一位角色。
 		host.log_event(EventJournalScript.EVENT_RESCUE_DECLINED, {
@@ -245,9 +247,12 @@ func _step_resolve() -> RefCounted:
 		local["rescuer_cursor"] = rescuer_cursor() + 1
 		local["rescuer_seat_id"] = -1
 		step_cursor = STEP_SELECT_RESCUER
+		if declined_by_self and not local.get("sanqi_rescue_asked", false):
+			local["sanqi_rescue_asked"] = true
+			if host.longgong.sanqi_available(host, dying_seat_id()): host.longgong.push(host, "sanqi_rescue", dying_seat_id())
 		return StepResultScript.make_ok()
 	var card_id := int(card_ids[0])
-	var rescuer: RefCounted = host.store.player(current_rescuer_seat_id())
+	var rescuer: RefCounted = host.store.player(host.wuyong.provider(host, current_rescuer_seat_id(), card_id))
 	var move: RefCounted = host.zones.move_cards(host.make_move_request(
 		rescuer.hand_zone_id, host.zone_processing(), [card_id], &"rescue_card",
 		{
@@ -274,7 +279,9 @@ func _step_resolve() -> RefCounted:
 		"dying_seat_id": dying_seat_id(),
 	})
 	var before := _dying_health()
-	var restored: int = host.heal(dying_seat_id(), 1)
+	var prevented: bool = host.fairy.prevent(host, dying_seat_id(), current_rescuer_seat_id(), "card", "rescue_tao")
+	prevented = prevented or host.store.player(dying_seat_id()).hero_runtime.get("longren_jimie", false)
+	var restored: int = 0 if prevented else host.heal(dying_seat_id(), 1)
 	var events: Array = local.get("rescue_events", [])
 	events.append({
 		"rescuer_seat_id": current_rescuer_seat_id(),

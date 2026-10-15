@@ -128,6 +128,8 @@ func step() -> RefCounted:
 		_:
 			done = true
 			result_code = &"judgment_done"
+			var parent: RefCounted = host.stack.find(int(local.get("longgong_result_parent", -1)))
+			if parent != null: parent.local["judgment_result"] = judgment_result()
 			return StepResultScript.make_ok()
 
 

@@ -1,0 +1,1277 @@
+{
+	"01_match5_lobby_1440x900": {
+		"filename": "01_match5_lobby_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "lobby",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"02_match5_pool_modal_1440x900": {
+		"filename": "02_match5_pool_modal_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "pool",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"03_match5_select_initial_1440x900": {
+		"filename": "03_match5_select_initial_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "select",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"04_match5_select_chosen_1440x900": {
+		"filename": "04_match5_select_chosen_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "select",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"05_match5_table_initial_1440x900": {
+		"filename": "05_match5_table_initial_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"06_match5_settings_operation_1440x900": {
+		"filename": "06_match5_settings_operation_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"07_match5_settings_fx_1440x900": {
+		"filename": "07_match5_settings_fx_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"08_match5_settings_match_1440x900": {
+		"filename": "08_match5_settings_match_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"09_match5_tracker_1440x900": {
+		"filename": "09_match5_tracker_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"10_match5_log_1440x900": {
+		"filename": "10_match5_log_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"11_match5_action_staged_1440x900": {
+		"filename": "11_match5_action_staged_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"12_match5_card_flight_1440x900": {
+		"filename": "12_match5_card_flight_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 1,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"13_match5_damage_feedback_1440x900": {
+		"filename": "13_match5_damage_feedback_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 1,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"14_match5_settlement_finished_1440x900": {
+		"filename": "14_match5_settlement_finished_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"15_match5_response_prompt_1440x900": {
+		"filename": "15_match5_response_prompt_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_CARDS",
+		"recent_cards_count": 2,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"16_match5_table_1100x800": {
+		"filename": "16_match5_table_1100x800.png",
+		"image_size": [
+			1100,
+			800
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1100,
+			800
+		]
+	},
+	"17_match5_table_fullscreen": {
+		"filename": "17_match5_table_fullscreen.png",
+		"image_size": [
+			2560,
+			1600
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			2560,
+			1600
+		]
+	},
+	"18_match8_table_initial_1440x900": {
+		"filename": "18_match8_table_initial_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"19_match8_table_initial_1100x800": {
+		"filename": "19_match8_table_initial_1100x800.png",
+		"image_size": [
+			1100,
+			800
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1100,
+			800
+		]
+	},
+	"20_match8_midgame_1440x900": {
+		"filename": "20_match8_midgame_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"21_match8_settlement_finished_1440x900": {
+		"filename": "21_match8_settlement_finished_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"22_match8_settlement_finished_1100x800": {
+		"filename": "22_match8_settlement_finished_1100x800.png",
+		"image_size": [
+			1100,
+			800
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 3,
+		"result_code": 0,
+		"viewport_size": [
+			1100,
+			800
+		]
+	},
+	"23_targeted_bagua_prompt_1440x900": {
+		"filename": "23_targeted_bagua_prompt_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_OPTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"24_targeted_bagua_result_1440x900": {
+		"filename": "24_targeted_bagua_result_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_ACTION",
+		"recent_cards_count": 2,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"25_targeted_wuxie_chain_1440x900": {
+		"filename": "25_targeted_wuxie_chain_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_CARDS",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"26_targeted_harvest_pool_1440x900": {
+		"filename": "26_targeted_harvest_pool_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_CARDS",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"27_targeted_judgment_display_1440x900": {
+		"filename": "27_targeted_judgment_display_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_CARDS",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"28_targeted_target_pick_1440x900": {
+		"filename": "28_targeted_target_pick_1440x900.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_OPTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"29_targeted_target_pick_1100x800": {
+		"filename": "29_targeted_target_pick_1100x800.png",
+		"image_size": [
+			1100,
+			800
+		],
+		"page": "table",
+		"pending_request": "CHOOSE_OPTION",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1100,
+			800
+		]
+	},
+	"fx_damage_feedback_f00": {
+		"filename": "fx_damage_feedback_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f01": {
+		"filename": "fx_damage_feedback_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f02": {
+		"filename": "fx_damage_feedback_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f03": {
+		"filename": "fx_damage_feedback_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f04": {
+		"filename": "fx_damage_feedback_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f05": {
+		"filename": "fx_damage_feedback_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f06": {
+		"filename": "fx_damage_feedback_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_damage_feedback_f07": {
+		"filename": "fx_damage_feedback_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f00": {
+		"filename": "fx_fire_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f01": {
+		"filename": "fx_fire_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f02": {
+		"filename": "fx_fire_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f03": {
+		"filename": "fx_fire_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f04": {
+		"filename": "fx_fire_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f05": {
+		"filename": "fx_fire_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f06": {
+		"filename": "fx_fire_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_fire_f07": {
+		"filename": "fx_fire_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f00": {
+		"filename": "fx_heal_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f01": {
+		"filename": "fx_heal_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f02": {
+		"filename": "fx_heal_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f03": {
+		"filename": "fx_heal_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f04": {
+		"filename": "fx_heal_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f05": {
+		"filename": "fx_heal_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f06": {
+		"filename": "fx_heal_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_f07": {
+		"filename": "fx_heal_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f00": {
+		"filename": "fx_heal_feedback_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f01": {
+		"filename": "fx_heal_feedback_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f02": {
+		"filename": "fx_heal_feedback_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f03": {
+		"filename": "fx_heal_feedback_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f04": {
+		"filename": "fx_heal_feedback_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f05": {
+		"filename": "fx_heal_feedback_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f06": {
+		"filename": "fx_heal_feedback_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_heal_feedback_f07": {
+		"filename": "fx_heal_feedback_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f00": {
+		"filename": "fx_slash_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f01": {
+		"filename": "fx_slash_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f02": {
+		"filename": "fx_slash_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f03": {
+		"filename": "fx_slash_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f04": {
+		"filename": "fx_slash_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f05": {
+		"filename": "fx_slash_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f06": {
+		"filename": "fx_slash_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_slash_f07": {
+		"filename": "fx_slash_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f00": {
+		"filename": "fx_thunder_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f01": {
+		"filename": "fx_thunder_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f02": {
+		"filename": "fx_thunder_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f03": {
+		"filename": "fx_thunder_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f04": {
+		"filename": "fx_thunder_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f05": {
+		"filename": "fx_thunder_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f06": {
+		"filename": "fx_thunder_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_thunder_f07": {
+		"filename": "fx_thunder_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f00": {
+		"filename": "fx_ward_f00.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f01": {
+		"filename": "fx_ward_f01.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f02": {
+		"filename": "fx_ward_f02.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f03": {
+		"filename": "fx_ward_f03.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f04": {
+		"filename": "fx_ward_f04.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f05": {
+		"filename": "fx_ward_f05.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f06": {
+		"filename": "fx_ward_f06.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	},
+	"fx_ward_f07": {
+		"filename": "fx_ward_f07.png",
+		"image_size": [
+			1440,
+			900
+		],
+		"page": "table",
+		"pending_request": "",
+		"recent_cards_count": 0,
+		"result_code": 0,
+		"viewport_size": [
+			1440,
+			900
+		]
+	}
+}

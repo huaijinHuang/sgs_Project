@@ -84,6 +84,7 @@ func step() -> RefCounted:
 				"phase": F2Enums.Phase.PLAY,
 			})
 			step_cursor = 1
+			host.qinbaisheng.play_start(host, play_seat_id())
 			return StepResultScript.make_ok()
 		1:
 			return _step_ask_action()
@@ -91,6 +92,8 @@ func step() -> RefCounted:
 			# 由 _apply_decision 决定后续游标：使用牌回到「重新询问」，结束出牌阶段进入收尾。
 			return _apply_decision()
 		3:
+			var player: RefCounted = host.store.player(play_seat_id())
+			if player != null and player.hero_runtime.has("hunya_remaining"): player.hero_runtime.hunya_remaining = 0
 			host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
 				"seat_id": play_seat_id(),
 				"phase_index": int(local.get("phase_index", F2Enums.Phase.PLAY)),
@@ -112,6 +115,10 @@ func _step_ask_action() -> RefCounted:
 		step_cursor = 3
 		return StepResultScript.make_ok()
 	var actions: Array = host.action_validator().play_phase_actions(seat_id)
+	actions.append_array(host.fairy.play_actions(host, seat_id))
+	actions.append_array(host.longgong.play_actions(host, seat_id))
+	actions.append_array(host.qinbaisheng.play_actions(host, seat_id))
+	actions.append_array(host.wuyong.play_actions(host, seat_id))
 	var request: RefCounted = host.stack.top()
 	var choice: RefCounted = host.make_choice_for_frame(request)
 	choice.kind = F2Enums.ChoiceKind.CHOOSE_ACTION
@@ -150,6 +157,22 @@ func _apply_decision() -> RefCounted:
 			"action": "end_play_phase",
 		})
 		step_cursor = 3
+		return StepResultScript.make_ok()
+	if action_name.begins_with("xianling_"):
+		host.fairy.push(host, "xianling", play_seat_id(), [play_seat_id()], {"cost": int(action_name.trim_prefix("xianling_"))})
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name == "quanjian":
+		host.qinbaisheng.push(host, "quanjian", play_seat_id())
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name in ["tiewan", "songyoufeng", "wuxianfeng"]:
+		host.wuyong.push(host, action_name, play_seat_id())
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name == "longzu":
+		host.longgong.push(host, "longzu", play_seat_id())
+		step_cursor = 1
 		return StepResultScript.make_ok()
 	if action_name == "use_vision_slash":
 		# 视为技（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1）：由视为技帧完成选牌与结算。

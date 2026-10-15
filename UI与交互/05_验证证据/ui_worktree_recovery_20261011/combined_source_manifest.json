@@ -1,0 +1,115 @@
+{
+  "development_root": "C:\\Users\\junxu\\.codex\\worktrees\\b820\\sgs_Project",
+  "branch": "codex/project-development",
+  "base_commit": "6bba66e11df761794e8e7d9ecd708385518c2a47",
+  "primary_clean": true,
+  "cases": 221,
+  "assertions": 9130,
+  "final_executions": [
+    "tengjia_v1_execution.json",
+    "battle_v1_execution.json",
+    "f3_v2_execution.json",
+    "interaction_v1_execution.json"
+  ],
+  "bug_fix_preserved": [
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "status": " M",
+      "sha256": "5cda6bfa0515da02bf4b11669d80329226d76bfce3d4421063635bee3859eb11"
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "status": " M",
+      "sha256": "f7f8a4e89d6b80d258d875386ed392177200f46986b8b5d41d9b4701446bf6ba"
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "status": " M",
+      "sha256": "cb5b87a8faed8e601f497393288059b081c48168cfcf52f188207e111cad77fe"
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "status": " M",
+      "sha256": "44c8f02775820a9df58bb1845db9986250e198bc0086b76c4ee53623d5bad217"
+    },
+    {
+      "path": "tools/headless/run_tengjia_ui_tests.gd",
+      "status": "??",
+      "sha256": "b3f2219fd72b68df0bb126d250e8512c2e5fbde52b7fcef9ebe7b491084dbeff"
+    }
+  ],
+  "sources": [
+    {
+      "path": "UI与交互/02_设计/UI-16_云庭兵锋美术与动效设计_2026-10-11.md",
+      "sha256": "9ffc10193cda712e220bb7ccda1eea8a375bd6ec416a2c25522c48c0bf193fbb"
+    },
+    {
+      "path": "UI与交互/03_GPT实施/UI-16_云庭兵锋出牌特效与美术优化_2026-10-11.md",
+      "sha256": "fbd6983532ce8f03818ff85ac98b6af1144cd7670380f34f904dc32c9de80980"
+    },
+    {
+      "path": "UI与交互/README.md",
+      "sha256": "26d818ce7493d260afd27f1cd73d55d84f744f2a8481a87ebe528f67bc05060a"
+    },
+    {
+      "path": "src/presentation/ui/battle_effects.gd",
+      "sha256": "8b5d3751e0cb5a9c558871aba4ab5dde9c69d2beb41892ddd62ec5001027b676"
+    },
+    {
+      "path": "src/presentation/ui/card_ornament.gd",
+      "sha256": "ec35d523488fc825c63905b1f0f5e2c4f7c13f0a9b41c4d2c30600a347e9507b"
+    },
+    {
+      "path": "src/presentation/ui/game_ui.gd",
+      "sha256": "7916b19c5902271c1150f1ab4f2f25b850d71a18a82547a631be9fb8bf0455f4"
+    },
+    {
+      "path": "src/presentation/ui/hero_art.gd",
+      "sha256": "91377e9942449d0f2c00628bf34670b5a7f6d226eb33c8e3d9417876e20ae251"
+    },
+    {
+      "path": "src/presentation/ui/ui_backdrop.gd",
+      "sha256": "d175b61d60e2bc584a47544fde58987a39a29d87debaa9cc117ee294cb99fafe"
+    },
+    {
+      "path": "src/presentation/ui/ui_session.gd",
+      "sha256": "9fd3b9c81bee99fc800468d2d9a1bc34649662b28ee68d1be4adaa6da493299c"
+    },
+    {
+      "path": "src/rules/settlement/card_use_frame.gd",
+      "sha256": "5cda6bfa0515da02bf4b11669d80329226d76bfce3d4421063635bee3859eb11"
+    },
+    {
+      "path": "src/rules/settlement/frame_codec_registry.gd",
+      "sha256": "f7f8a4e89d6b80d258d875386ed392177200f46986b8b5d41d9b4701446bf6ba"
+    },
+    {
+      "path": "src/rules/settlement/slash_frame.gd",
+      "sha256": "cb5b87a8faed8e601f497393288059b081c48168cfcf52f188207e111cad77fe"
+    },
+    {
+      "path": "tests/unit/test_f3_equipment.gd",
+      "sha256": "44c8f02775820a9df58bb1845db9986250e198bc0086b76c4ee53623d5bad217"
+    },
+    {
+      "path": "tools/build_battle_effects_preview.py",
+      "sha256": "26325cfce5f9438d1db7f31caf3c65a7f8857bbbcedb22a51869fd79749ce22b"
+    },
+    {
+      "path": "tools/headless/run_battle_effects_ui_tests.gd",
+      "sha256": "ef823193112df45cfd5734de45bd1c1235c00dbc293b95916642fe23375a52fd"
+    },
+    {
+      "path": "tools/headless/run_tengjia_ui_tests.gd",
+      "sha256": "b3f2219fd72b68df0bb126d250e8512c2e5fbde52b7fcef9ebe7b491084dbeff"
+    },
+    {
+      "path": "tools/headless/run_ui_interaction_tests.gd",
+      "sha256": "d4521e67d85e383607b4f313c333f765ab5a0560c8489061cdfc064130509001"
+    },
+    {
+      "path": "tools/run_ui_capture.py",
+      "sha256": "88205e0c3191d856490fb92d3596453c57f15c403d92643608093b4b0dd781e2"
+    }
+  ]
+}

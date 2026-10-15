@@ -27,6 +27,8 @@ var source_set: StringName = &""
 ## 0 表示不属于任何亮出池。它不是内容数据，只用于「成员属于本池、区域为 processing、
 ## 标签等于 pool_id」的三重一致性校验，禁止据区域 ID 反推池成员。
 var transient_pool_id: int = 0
+## Persistent physical-card resource; -1 means this card has no durability.
+var durability: int = -1
 ## 解析过程中发现的问题。
 var parse_errors: PackedStringArray = PackedStringArray()
 
@@ -37,6 +39,7 @@ func load_from_dict(data: Dictionary) -> void:
 	instance_id = int(data.get("instance_id", -1))
 	definition_id = StringName(str(data.get("definition_id", "")))
 	source_set = StringName(str(data.get("source_set", "")))
+	durability = 5 if definition_id == &"jiantian_ta" else -1
 	if instance_id < 0:
 		parse_errors.append("instance_id 缺失或非法：%s" % str(data.get("instance_id", null)))
 	if definition_id == &"":
@@ -93,4 +96,5 @@ func to_dict() -> Dictionary:
 		"current_zone_id": String(current_zone_id),
 		"source_set": String(source_set),
 		"transient_pool_id": transient_pool_id,
+		"durability": durability,
 	}

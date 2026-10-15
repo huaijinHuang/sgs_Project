@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+
+5 seats foreign-card refresh microseconds: 526
+8 seats foreign-card refresh microseconds: 510
+selection refresh microseconds: median=910 p95=1115 max=1244 samples=80
+套件数：1，用例数：4，断言数：708
+通过用例：4，失败用例：0，失败断言：0
+运行期错误：0

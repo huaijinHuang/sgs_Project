@@ -82,18 +82,18 @@ func _test_t31_t34_multitarget_windows_and_order(ctx: RefCounted) -> void:
 		if affected_order.is_empty() or int(affected_order[affected_order.size() - 1]) != affected:
 			affected_order.append(affected)
 	ctx.check(anchors_ok, "无懈询问的锚点与来源都应为原锦囊使用者，且角色目标列表为空（B 14.1）")
-	ctx.eq(str(affected_order), str([2, 3, 4, 5]), "受影响目标应按原牌目标顺序逐个建立窗口")
+	ctx.eq(str(affected_order), str([5, 4, 3, 2]), "受影响目标应从使用者下家起逆时针逐个建立窗口")
 	var begins: Array = Fixture.actions(session, "trick_target_begin")
 	var begin_targets: Array = []
 	for record in begins:
 		begin_targets.append(int((record as Dictionary).get("target_seat_id", -1)))
-	ctx.eq(str(begin_targets), str([2, 3, 4, 5]), "目标应按顺序逐个建立作用域（A 2.6 目标顺序）")
-	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([2, 3, 4, 5]),
+	ctx.eq(str(begin_targets), str([5, 4, 3, 2]), "目标应按逆时针顺序逐个建立作用域")
+	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([5, 4, 3, 2]),
 		"未被有效抵消的目标都应收到出杀响应询问（P-007 变更 4 第 6 条）")
 	# 每个目标：建立窗口 → 出杀响应 → 伤害，且上一目标伤害先于下一目标窗口。
 	var order_ok := true
 	var previous := -1
-	for target in [2, 3, 4, 5]:
+	for target in [5, 4, 3, 2]:
 		var begin_index: int = Fixture.first_action_index_for_target(session, "trick_target_begin", int(target))
 		var response_index: int = Fixture.first_request_index_for(session, "trick_target_response", int(target))
 		var damage_index: int = Fixture.first_event_index_for_target(
@@ -106,13 +106,13 @@ func _test_t31_t34_multitarget_windows_and_order(ctx: RefCounted) -> void:
 		previous = damage_index
 	ctx.check(order_ok,
 		"顺序应为 窗口 → 出杀响应 → 伤害，且上一目标完整结算后才进入下一目标")
-	var first_window_2: int = Fixture.action_index_where(session, "nullify_ask", "affected_seat_id", 2)
-	var first_window_3: int = Fixture.action_index_where(session, "nullify_ask", "affected_seat_id", 3)
-	var damage_2: int = Fixture.first_event_index_for_target(
-		session, EventJournalScript.EVENT_DAMAGE_APPLIED, 2
+	var first_window_5: int = Fixture.action_index_where(session, "nullify_ask", "affected_seat_id", 5)
+	var first_window_4: int = Fixture.action_index_where(session, "nullify_ask", "affected_seat_id", 4)
+	var damage_5: int = Fixture.first_event_index_for_target(
+		session, EventJournalScript.EVENT_DAMAGE_APPLIED, 5
 	)
-	ctx.check(first_window_2 >= 0 and first_window_2 < damage_2 and damage_2 < first_window_3,
-		"目标 3 的无懈窗口应在目标 2 完整结算之后才建立（未轮到目标不提前处理）")
+	ctx.check(first_window_5 >= 0 and first_window_5 < damage_5 and damage_5 < first_window_4,
+		"目标 4 的无懈窗口应在目标 5 完整结算之后才建立（未轮到目标不提前处理）")
 	ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), 4,
 		"四名目标各应受到 1 点伤害")
 	for target in [2, 3, 4, 5]:
@@ -147,13 +147,17 @@ func _test_aoe_response_cards_are_consumed(ctx: RefCounted) -> void:
 			var targets: Array = []
 			for seat in range(2, seats + 1): targets.append(seat)
 			ctx.check(Fixture.use_card(session, 1, aoe, targets).accepted, "全体其他角色为目标")
+			var expected_targets := targets.duplicate()
+			expected_targets.reverse()
+			responses.reverse()
+			response_ids.reverse()
 			var result := Fixture.auto(session, {"response_plan": responses, "stop_at_turn": 2})
 			ctx.eq(result.stop_reason, "stop_at_turn", "AOE 完整结算后才能进入下一回合")
-			ctx.eq(Fixture.ask_seats(result.asks, "trick_target_response"), targets, "每位目标均有独立响应窗口")
+			ctx.eq(Fixture.ask_seats(result.asks, "trick_target_response"), expected_targets, "每位目标均有独立响应窗口")
 			var events := Fixture.events(session, EventJournalScript.EVENT_CARD_RESPONDED)
 			ctx.eq(events.size(), response_ids.size(), "每次出杀／出闪均生成一次公共响应事件")
 			for index in range(response_ids.size()):
-				var seat := index + 2
+				var seat: int = int(seats) - 1 - index
 				var id := int(response_ids[index])
 				ctx.eq(session.store.card(id).current_zone_id, session.kernel.zone_discard_pile(), "响应牌经处理区进入弃牌堆")
 				ctx.eq(session.kernel.hand_count(seat), 0, "响应者确实少一张手牌")
@@ -189,21 +193,21 @@ func _test_t33_effective_nullify_skips_target_response(ctx: RefCounted) -> void:
 	})
 	var asks: Array = result["asks"]
 	ctx.eq(str(result["stop_reason"]), "stop_at_turn", "驱动应正常收敛")
-	ctx.eq(str(Fixture.asks_for_affected(asks, 2)), str([1, 1, 5, 4, 3, 2]),
+	ctx.eq(str(Fixture.asks_for_affected(asks, 5)), str([1, 1, 5, 4, 3, 2]),
 		"使用无懈后，反无懈子窗口应从该无懈使用者起逆时针询问全部存活角色")
-	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([3, 4, 5]),
-		"被有效抵消的目标 2 不应再收到出杀询问，后续目标照常（P-007 变更 4 第 6 条）")
-	ctx.eq(int(session.store.player(2).health), 4, "被抵消的目标 2 不应受到伤害")
+	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([4, 3, 2]),
+		"被有效抵消的目标 5 不应再收到出杀询问，后续目标照常（P-007 变更 4 第 6 条）")
+	ctx.eq(int(session.store.player(5).health), 4, "被抵消的目标 5 不应受到伤害")
 	ctx.eq(int(session.store.player(3).health), 3, "目标 3 应正常受到伤害")
 	var effective: Array = Fixture.actions(session, "nullify_effective")
 	ctx.eq(effective.size(), 1, "应记录一次无懈生效")
 	if effective.size() == 1:
-		ctx.eq(int((effective[0] as Dictionary).get("affected_seat_id", -1)), 2,
-			"生效的无懈应只抵消当前目标（席位 2）")
-	var target_scope: RefCounted = Fixture.scope_of_affected(session, 2)
-	ctx.check(target_scope != null, "应存在目标 2 的原锦囊作用域")
+		ctx.eq(int((effective[0] as Dictionary).get("affected_seat_id", -1)), 5,
+			"生效的无懈应只抵消当前目标（席位 5）")
+	var target_scope: RefCounted = Fixture.scope_of_affected(session, 5)
+	ctx.check(target_scope != null, "应存在目标 5 的原锦囊作用域")
 	if target_scope != null:
-		ctx.check(bool(target_scope.nullified), "目标 2 的作用域应被标记为已抵消（B 14.1）")
+		ctx.check(bool(target_scope.nullified), "目标 5 的作用域应被标记为已抵消（B 14.1）")
 		ctx.eq(int(target_scope.source_seat_id), 1, "原作用域来源应为锦囊使用者")
 		ctx.eq(str(target_scope.kind_token()), "TRICK_TARGET", "原作用域类型应为 TRICK_TARGET")
 	ctx.end_test()
@@ -284,18 +288,18 @@ func _test_t32_counter_nullify_resumes_window(ctx: RefCounted) -> void:
 	})
 	var asks: Array = result["asks"]
 	ctx.eq(str(result["stop_reason"]), "stop_at_turn", "驱动应正常收敛")
-	# 目标 2 的窗口询问序列：原窗口(1)→5 使用；子窗口(5,4,3,2,1)→1 使用反无懈；
+	# 目标 5 的窗口询问序列：原窗口(1)→5 使用；子窗口(5,4,3,2,1)→1 使用反无懈；
 	# 孙窗口(1,5,4,3,2)全放弃；原窗口从保存游标续问(4,3,2)。
-	ctx.eq(str(Fixture.asks_for_affected(asks, 2)),
+	ctx.eq(str(Fixture.asks_for_affected(asks, 5)),
 		str([1, 5, 5, 4, 3, 2, 1, 1, 5, 4, 3, 2, 4, 3, 2]),
 		"反无懈抵消后原窗口应从未询问处继续，不漏问尚未询问者（P-007 变更 4 第 5 条）")
 	ctx.eq(Fixture.actions(session, "nullify_countered").size(), 1, "应记录一次无懈被反无懈抵消")
-	var target_scope: RefCounted = Fixture.scope_of_affected(session, 2)
-	ctx.check(target_scope != null, "应存在目标 2 的原作用域")
+	var target_scope: RefCounted = Fixture.scope_of_affected(session, 5)
+	ctx.check(target_scope != null, "应存在目标 5 的原作用域")
 	if target_scope != null:
 		ctx.check(not bool(target_scope.nullified),
 			"使用的无懈被反无懈抵消后，原目标效果不应被抵消")
-	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([2, 3, 4, 5]),
+	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([5, 4, 3, 2]),
 		"无懈最终被抵消时，当前目标仍应收到出闪询问（T32）")
 	ctx.eq(int(session.store.player(2).health), 3, "目标 2 未出闪应受到伤害")
 	ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), 4,
@@ -319,11 +323,11 @@ func _test_t35_order_error_rejected(ctx: RefCounted) -> void:
 	session.advance()
 	var request: RefCounted = session.pending_request()
 	ctx.check(request != null and str(request.context.get("reason", "")) == "nullify_window",
-		"应先建立当前目标（席位 2）的无懈窗口")
+		"应先建立当前目标（席位 5）的无懈窗口")
 	if request == null:
 		ctx.end_test()
 		return
-	ctx.eq(Fixture.first_request_index_for(session, "trick_target_response", 2), -1,
+	ctx.eq(Fixture.first_request_index_for(session, "trick_target_response", 5), -1,
 		"无懈窗口未结束前不得先发出目标出杀询问（T35）")
 	var signature: String = session.state_signature()
 	var revision := int(session.state.revision)
@@ -371,7 +375,7 @@ func _test_t35_order_error_rejected(ctx: RefCounted) -> void:
 	var result: Dictionary = Fixture.auto(session, {"stop_at_turn": 2})
 	var asks: Array = result["asks"]
 	ctx.eq(str(result["stop_reason"]), "stop_at_turn", "驱动应正常收敛")
-	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([2, 3, 4, 5]),
+	ctx.eq(str(Fixture.ask_seats(asks, "trick_target_response")), str([5, 4, 3, 2]),
 		"窗口关闭后才按目标顺序询问出杀（T35 正确顺序）")
 	ctx.end_test()
 
@@ -519,14 +523,14 @@ func _test_t36_terminal_stops_remaining_effects(ctx: RefCounted) -> void:
 		ctx.end_test()
 		return
 	ctx.check(Fixture.advance_to_play(session), "应能推进到出牌阶段")
-	# 把当前回合让给反贼席位 3，使其 AOE 能覆盖主公席位 1（并使其成为首个目标）。
-	# 置景必须在席位 3 的出牌询问发布之前完成，否则请求令牌会因手牌/体力变化而失效。
+	# 席位 2 的逆时针下家是主公席位 1，使主公成为首个 AOE 目标。
+	# 置景必须在席位 2 的出牌询问发布之前完成，否则请求令牌会因手牌/体力变化而失效。
 	session.kernel.consume_pending_request()
-	session.kernel.start_turn(3)
-	ctx.check(Fixture.give(session, 3, [Fixture.C_NANMAN]), "测试置景：席位 3 持南蛮入侵")
+	session.kernel.start_turn(2)
+	ctx.check(Fixture.give(session, 2, [Fixture.C_NANMAN]), "测试置景：席位 2 持南蛮入侵")
 	Fixture.set_health(session, 1, 1)
-	ctx.check(Fixture.advance_to_play(session), "应能推进到席位 3 的出牌阶段")
-	ctx.check(Fixture.use_card(session, 3, Fixture.C_NANMAN, [1, 2, 4, 5]).accepted, "使用南蛮应被接受")
+	ctx.check(Fixture.advance_to_play(session), "应能推进到席位 2 的出牌阶段")
+	ctx.check(Fixture.use_card(session, 2, Fixture.C_NANMAN, [1, 3, 4, 5]).accepted, "使用南蛮应被接受")
 	var result: Dictionary = Fixture.auto(session)
 	ctx.eq(str(result["stop_reason"]), "no_request:FINISHED", "终局后应完成技术收尾并返回 FINISHED")
 	ctx.check(session.state.victory != null, "主公阵亡后应立即产生终局结果（A 2.3 判定表第 4 行）")
@@ -537,12 +541,12 @@ func _test_t36_terminal_stops_remaining_effects(ctx: RefCounted) -> void:
 	if begins.size() == 1:
 		ctx.eq(int((begins[0] as Dictionary).get("target_seat_id", -1)), 1,
 			"只有首个目标（主公）完成了目标建立")
-	for target in [2, 4, 5]:
+	for target in [3, 4, 5]:
 		ctx.check(session.store.player(int(target)).alive, "席位 %d 不应受影响" % int(target))
 		ctx.eq(int(session.store.player(int(target)).health), 4, "席位 %d 不应受到伤害" % int(target))
 	ctx.eq(Fixture.first_event_index_for_target(
-		session, EventJournalScript.EVENT_DAMAGE_APPLIED, 2
-	), -1, "后续目标 2 不得再受到伤害")
+		session, EventJournalScript.EVENT_DAMAGE_APPLIED, 3
+	), -1, "后续目标 3 不得再受到伤害")
 	ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), 1,
 		"只应有首个目标的伤害结算")
 	ctx.check(Fixture.ask_seats(result["asks"], "trick_target_response").size() == 1,

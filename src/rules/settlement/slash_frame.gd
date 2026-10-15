@@ -9,8 +9,8 @@
 ##       BEFORE_CAUSE_DAMAGE / AFTER_SLASH_DODGED 时机表与 AFTER_LEAVING_EQUIPMENT）、
 ##       14.4（终局后停止后续牌效）。
 ##
-## 每个目标依次结算：指定目标后（TARGET_CONFIRMED）→ 询问闪 →
-##   未打出闪：伤害（含酒增伤、古锭刀、朱雀羽扇属性转换、仁王盾／藤甲免疫判定）
+## 每个目标依次结算：指定目标后（TARGET_CONFIRMED）→ 藤甲普通杀无效判定 → 询问闪 →
+##   未打出闪：伤害（含酒增伤、古锭刀、朱雀羽扇属性转换、仁王盾免疫判定）
 ##   打出闪：杀被抵消（含八卦阵的「视为打出闪」判定）→ 青龙偃月刀可继续使用一张杀 /
 ##           贯石斧可弃两张牌令此杀依然造成伤害
 ##
@@ -133,6 +133,7 @@ func step() -> RefCounted:
 			return _step_dodge_effect()
 		STEP_NEXT_TARGET:
 			target_cursor += 1
+			local.erase("wushuang_dodges")
 			local.erase("dodge_asked")
 			local.erase("baguazhen_asked")
 			local.erase("ignore_armor")
@@ -175,6 +176,9 @@ func _step_target_confirmed() -> RefCounted:
 		step_cursor = STEP_DONE
 		return StepResultScript.make_ok()
 	var target_player := current_target_player()
+	if not local.get("mingbai", false) and host.fairy.prevent(host, target, source_seat_id, "card", "slash"):
+		step_cursor = STEP_NEXT_TARGET
+		return StepResultScript.make_ok()
 	if target_player == null or not target_player.alive:
 		# 已阵亡角色不再参与任何结算（A 2.9）。
 		step_cursor = STEP_NEXT_TARGET
@@ -183,8 +187,9 @@ func _step_target_confirmed() -> RefCounted:
 	if int(local.get("confirmed_target_cursor", -1)) == target_cursor and not host.top_frame_is(self):
 		return StepResultScript.make_ok()
 	local["confirmed_target_cursor"] = target_cursor
+	if host.longgong.has_skill(host, source_seat_id, "longya") or host.fairy.has_skill(host, source_seat_id, "jianmei"): local["ignore_armor"] = true
 	var source: RefCounted = host.store.player(source_seat_id)
-	if source != null and source.alive:
+	if source != null and source.alive and not local.get("played_slash", false):
 		var weapon: StringName = host.rules_query().weapon_definition_id(source_seat_id)
 		match String(weapon):
 			"cixiongshuanggujian":
@@ -296,6 +301,7 @@ func _request_dual_sword_choice(target_seat_id: int) -> bool:
 	var options: Array = host.feasible_options(
 		context, ["discard_one_card", "let_source_draw_one"]
 	)
+	if host.jiantian.discard_candidates(host, host.zones.cards_in(target.hand_zone_id)).is_empty(): options.erase("discard_one_card")
 	var frame: RefCounted = host.kernel_new_choice_frame(
 		target_seat_id,
 		F2Enums.ChoiceKind.CHOOSE_OPTION,
@@ -328,6 +334,24 @@ func _step_ask_dodge() -> RefCounted:
 	if target == null or not target.alive:
 		step_cursor = STEP_NEXT_TARGET
 		return StepResultScript.make_ok()
+	# 藤甲（A 3.5.2）：普通杀对你无效，必须在发布闪请求之前结束此目标的牌效。
+	# 此时已处理指定目标后的武器效果，且属性已包含朱雀羽扇的声明转换。
+	if not bool(local.get("mingbai", false)) and not bool(local.get("ignore_armor", false)) \
+			and host.rules_query().armor_definition_id(target_seat_id) == &"tengjia" \
+			and int(local.get("damage_attribute", CardEnums.DamageAttribute.NORMAL)) == CardEnums.DamageAttribute.NORMAL:
+		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": target_seat_id,
+			"action": "tengjia_immune_normal_slash",
+			"source_seat_id": source_seat_id,
+			"target_seat_id": target_seat_id,
+			"card_id": slash_card_id(),
+			"armor": "tengjia",
+			"timing": "SLASH_ASK_DODGE",
+		})
+		step_cursor = STEP_NEXT_TARGET
+		return StepResultScript.make_ok()
+	if local.get("mingbai", false): return _apply_slash_damage("mingbai")
+	if local.get("unrespondable", false): return _apply_slash_damage("hunya")
 	# 八卦阵（A 3.5.2）：当你需要使用或打出一张闪时，可进行判定；若为红色，视为你使用或打出了
 	# 一张闪。每次需要闪时只询问一次（baguazhen_asked 在本次目标内保持）。
 	if _baguazhen_available(target_seat_id) and not bool(local.get("baguazhen_asked", false)):
@@ -368,6 +392,8 @@ func _step_ask_dodge() -> RefCounted:
 		"target_seat_id": target_seat_id,
 		"card_id": slash_card_id(),
 		"armor_ignored": bool(local.get("ignore_armor", false)),
+		"required_responses": 2 if host.fairy.has_skill(host, source_seat_id, "wushuang") else 1,
+		"completed_responses": int(local.get("wushuang_dodges", 0)),
 	}
 	host.publish_request(self, request)
 	local["dodge_asked"] = true
@@ -461,6 +487,7 @@ func _play_dodge(dodge_card_id: int) -> RefCounted:
 		"against_card_id": slash_card_id(),
 		"source_seat_id": source_seat_id,
 	})
+	if _needs_second_dodge(): return StepResultScript.make_ok()
 	host.log_event(EventJournalScript.EVENT_SLASH_DODGED, {
 		"seat_id": target_seat_id,
 		"source_seat_id": source_seat_id,
@@ -474,7 +501,20 @@ func _play_dodge(dodge_card_id: int) -> RefCounted:
 # 闪被抵消后的插入处理（A 3.5.1 青龙偃月刀 / 贯石斧；B 第 7 章 AFTER_SLASH_DODGED）
 # ============================================================
 
+func _needs_second_dodge() -> bool:
+	if not host.fairy.has_skill(host, source_seat_id, "wushuang"): return false
+	local["wushuang_dodges"] = int(local.get("wushuang_dodges", 0)) + 1
+	if int(local.wushuang_dodges) >= 2: return false
+	local.erase("baguazhen_asked")
+	local.erase("decision")
+	step_cursor = STEP_ASK_DODGE
+	return true
+
+
 func _after_slash_dodged(target_seat_id: int) -> RefCounted:
+	if local.get("played_slash", false):
+		step_cursor = STEP_NEXT_TARGET
+		return StepResultScript.make_ok()
 	var source: RefCounted = host.store.player(source_seat_id)
 	if source == null or not source.alive:
 		step_cursor = STEP_NEXT_TARGET
@@ -482,6 +522,9 @@ func _after_slash_dodged(target_seat_id: int) -> RefCounted:
 	var weapon: StringName = host.rules_query().weapon_definition_id(source_seat_id)
 	match String(weapon):
 		"qinglongyanyuedao":
+			if host.fairy.has_skill(host, source_seat_id, "boqing_quanjian") and host.state.turn.turn_seat_id == source_seat_id and host.slash_used_this_turn() >= 5:
+				step_cursor = STEP_NEXT_TARGET
+				return StepResultScript.make_ok()
 			# 你使用杀被闪抵消后，可对其继续使用一张杀。
 			var candidates: Array = host.action_validator().response_card_candidates(source_seat_id, &"sha")
 			if candidates.is_empty():
@@ -508,6 +551,7 @@ func _after_slash_dodged(target_seat_id: int) -> RefCounted:
 			discardable.append_array(host.zones.cards_in(source.hand_zone_id))
 			discardable.append_array(host.zones.cards_in(source.equipment_zone_id))
 			discardable.append_array(host.zones.cards_in(source.treasure_zone_id))
+			discardable = host.jiantian.discard_candidates(host, discardable)
 			discardable.sort()
 			if discardable.size() < 2:
 				step_cursor = STEP_NEXT_TARGET
@@ -560,7 +604,8 @@ func _resolve_qinglong() -> RefCounted:
 	host.consume_pending_request()
 	# 内层杀作为新的杀结算帧压入栈顶：本帧不是栈顶，直到内层杀完整结算并弹栈后才会被再次推进，
 	# 因此此处直接指向「下一个目标」即可保证「先完整结算内层杀，再回到本帧推进目标」。
-	var inner_frame: RefCounted = host.new_slash_frame(source_seat_id, [target_seat_id], new_slash_id)
+	var inner_frame: RefCounted = host.new_slash_frame(source_seat_id, [target_seat_id], new_slash_id, {"unrespondable": host.qinbaisheng.consume_use(host, source_seat_id)})
+	host.boqing.used_slash(host, source_seat_id)
 	local["qinglong_inner_frame_id"] = int(inner_frame.frame_id)
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 		"seat_id": source_seat_id,
@@ -631,6 +676,7 @@ func _resolve_dual_sword() -> RefCounted:
 		# 目标弃置一张手牌；压入选择帧由目标自己选。
 		var target := current_target_player()
 		var candidates: Array = host.zones.cards_in(target.hand_zone_id)
+		candidates = host.jiantian.discard_candidates(host, candidates)
 		if candidates.is_empty():
 			# 最后防线：候选生成与提交校验都已禁止无手牌目标选择「弃置一张手牌」
 			# （AUD-F3-Q02），因此本分支不应可达。若仍到达，绝不静默跳过代价，
@@ -671,6 +717,7 @@ func _dual_sword_source_draw() -> RefCounted:
 		"count": draw.drawn_card_ids.size(),
 		"card_ids": Array(draw.drawn_card_ids),
 		"reason": "cixiongshuangguijian",
+		"draw_summary": true,
 	})
 	step_cursor = STEP_ASK_DODGE
 	return StepResultScript.make_ok()
@@ -766,6 +813,7 @@ func _step_dodge_judgment() -> RefCounted:
 			"virtual": true,
 			"cause": "baguazhen",
 		})
+		if _needs_second_dodge(): return StepResultScript.make_ok()
 		host.log_event(EventJournalScript.EVENT_SLASH_DODGED, {
 			"seat_id": current_target_seat_id(),
 			"source_seat_id": source_seat_id,
@@ -786,11 +834,11 @@ func _apply_slash_damage(cause: String) -> RefCounted:
 	var target_seat_id := current_target_seat_id()
 	# 基础伤害为 1；酒增伤与古锭刀加伤由伤害帧在「造成伤害时」统一计算
 	# （A v1.8 3.2 酒 / A 3.5.1 古锭刀），此处只把上下文交给伤害帧。
-	var amount := 1
+	var amount := 1 + int(local.get("quanjian_bonus", 0))
 	# 古锭刀：锁定技，你使用杀造成伤害时，若目标没有手牌，此伤害加 1（A 3.5.1）。
 	var source: RefCounted = host.store.player(source_seat_id)
 	if source != null and source.alive:
-		if host.rules_query().weapon_definition_id(source_seat_id) == &"gudingdao" \
+		if not local.get("played_slash", false) and host.rules_query().weapon_definition_id(source_seat_id) == &"gudingdao" \
 				and host.hand_count(target_seat_id) == 0:
 			amount += 1
 			host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
@@ -807,6 +855,7 @@ func _apply_slash_damage(cause: String) -> RefCounted:
 	if host.stack.top() != null and host.stack.top().kind_token() == "DAMAGE":
 		# 把本次杀的上下文交给伤害帧（无视防具影响防具修正；酒增伤由伤害帧累加）。
 		host.stack.top().local["ignore_armor"] = ignore_armor_flag
+		if local.has("quanjian_frame_id"): host.stack.top().local["quanjian_frame_id"] = int(local.quanjian_frame_id)
 		if int(local.get("wine_boost", 0)) > 0:
 			host.stack.top().local["wine_boost"] = int(local.get("wine_boost", 0))
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {

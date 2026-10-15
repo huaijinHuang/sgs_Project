@@ -1,9 +1,13 @@
 extends RefCounted
+var outside_cards: Dictionary = {}
 const Modes = preload("res://src/data/mode_repository.gd")
 var cards: Dictionary = {}
 var definitions: Array = []
 
 func _init() -> void:
+	var outside: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/fairy_outside_cards.json"))
+	for row in outside.instances:
+		outside_cards[int(row.instance_id)] = {"card_id": int(row.instance_id), "definition_id": row.definition_id, "suit": -1, "rank": -1}
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/basic_deck_160.json"))
 	var suits := ["黑桃", "红桃", "梅花", "方块"]
 	var ranks := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -68,6 +72,7 @@ func remaining_identities(observation: Dictionary) -> Dictionary:
 func played_face(payload: Dictionary) -> Dictionary:
 	var id := int(payload.get("card_id", -1))
 	if cards.has(id): return cards[id].duplicate(true)
+	if outside_cards.has(id): return outside_cards[id].duplicate(true)
 	if id == -1 and str(payload.get("definition_id", "")) != "":
 		return {"card_id": -1, "definition_id": payload.definition_id, "suit": -1, "rank": -1, "virtual": true}
 	return {}

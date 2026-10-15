@@ -119,6 +119,14 @@ func step() -> RefCounted:
 
 ## step 0：回合开始。
 func _step_begin(player: RefCounted) -> RefCounted:
+	if not bool(local.get("fairy_boundary_done", false)):
+		local["fairy_boundary_done"] = true
+		host.fairy.before_turn(host, turn_seat_id())
+		if not host.top_frame_is(self): return StepResultScript.make_ok()
+	if not local.get("jiantian_before_done", false):
+		local["jiantian_before_done"] = true
+		host.jiantian.boundary(host, turn_seat_id(), "before_turn")
+		if not host.top_frame_is(self): return StepResultScript.make_ok()
 	host.state.turn.begin_turn(turn_seat_id(), int(host.state.turn.turn_number) + 1)
 	host.log_event(EventJournalScript.EVENT_TURN_STARTED, {
 		"seat_id": turn_seat_id(),
@@ -231,13 +239,30 @@ func _clear_phase_skip_marker(player: RefCounted, phase: int) -> void:
 
 ## step 2：回合结束。
 func _step_end(player: RefCounted) -> RefCounted:
+	if not local.get("boqing_turn_end_done", false):
+		local["boqing_turn_end_done"] = true
+		host.boqing.turn_end(host, turn_seat_id())
+		if not host.top_frame_is(self): return StepResultScript.make_ok()
+	if not local.get("wuyong_turn_end_done", false):
+		local["wuyong_turn_end_done"] = true
+		if host.fairy.has_skill(host, turn_seat_id(), "yinren") or not host.zones.cards_in(host.wuyong.wind_zone(turn_seat_id())).is_empty():
+			host.wuyong.turn_end(host, turn_seat_id())
+			return StepResultScript.make_ok()
+	if not local.get("longgong_turn_end_done", false):
+		local["longgong_turn_end_done"] = true
+		host.state.turn.enter_phase(-1, -1)
+		host.log_event(EventJournalScript.EVENT_TURN_ENDED, {"seat_id": turn_seat_id(), "turn_number": int(host.state.turn.turn_number)})
+		var seats: Array = [turn_seat_id()] if host.longgong.has_skill(host, turn_seat_id(), "benghuai") else []
+		if not seats.is_empty():
+			host.longgong.push(host, "turn_end", turn_seat_id(), seats, {"seats": seats})
+			return StepResultScript.make_ok()
 	# 注意：结束阶段的「阶段结束」时机由该阶段自己的 PhaseFrame 记录（每个阶段恰好一次）；
+	if not local.get("jiantian_after_done", false):
+		local["jiantian_after_done"] = true
+		host.jiantian.boundary(host, turn_seat_id(), "after_turn")
+		if not host.top_frame_is(self): return StepResultScript.make_ok()
 	# 本步骤只负责记录回合结束，不再重复记录 PHASE_ENDED。
 	host.state.turn.enter_phase(-1, -1)
-	host.log_event(EventJournalScript.EVENT_TURN_ENDED, {
-		"seat_id": turn_seat_id(),
-		"turn_number": int(host.state.turn.turn_number),
-	})
 	# 回合结束：把「开始下一回合」登记为待执行动作，由推进循环在本帧被移除之后调用，
 	# 避免新回合帧在旧回合帧仍是栈顶时被压入（那样新帧的父帧会指向一个即将消失的帧）。
 	host.pending_next_turn_from_seat = turn_seat_id()

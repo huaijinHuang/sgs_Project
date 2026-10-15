@@ -114,10 +114,10 @@ func _step_compute() -> RefCounted:
 		return StepResultScript.make_ok()
 	var hand_size: int = host.hand_count(seat_id)
 	# A 2.13 第 19 问：手牌上限等于当前体力值；负体力按 0 处理（须弃光手牌）。
-	var limit: int = maxi(0, player.health)
+	var limit: int = host.longgong.hand_limit(host, seat_id)
 	local["hand_size"] = hand_size
 	local["hand_limit"] = limit
-	local["required"] = maxi(0, hand_size - limit)
+	local["required"] = mini(maxi(0, hand_size - limit), host.jiantian.discard_candidates(host, host.zones.cards_in(player.hand_zone_id)).size())
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 		"seat_id": seat_id,
 		"action": "discard_phase_compute",
@@ -137,6 +137,7 @@ func _step_ask() -> RefCounted:
 	var seat_id := discard_seat_id()
 	var player: RefCounted = host.store.player(seat_id)
 	var candidates: Array = host.zones.cards_in(player.hand_zone_id)
+	candidates = host.jiantian.discard_candidates(host, candidates)
 	candidates.sort()
 	var required := int(local["required"])
 	var request: RefCounted = host.make_choice_for_frame(self)

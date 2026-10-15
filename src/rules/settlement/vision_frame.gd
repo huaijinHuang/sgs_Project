@@ -182,8 +182,10 @@ func _step_resolve() -> RefCounted:
 	host.new_slash_frame(source_seat_id, Array(target_seat_ids), -1, {
 		"definition_id": "sha",
 		"cause": "vision_slash",
+		"unrespondable": host.qinbaisheng.consume_use(host, source_seat_id),
 	})
 	step_cursor = STEP_FINISH
+	host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()
 
 

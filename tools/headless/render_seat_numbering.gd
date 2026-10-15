@@ -61,9 +61,8 @@ func _run() -> void:
 				ctx.check(_has_text(screen.own_root if id == 1 else screen.table_root,
 					"%d 号 · %s" % [number, "你" if id == 1 else "AI"]), "将框显示统一座次")
 				var line := screen._event_line({"type": "TURN_STARTED", "payload": {"seat_id": id}})
-				ctx.eq(line, Words.text("prototype.108") % number, "战况使用相同座次")
-				ctx.eq(screen._event_line({"type": "DAMAGE_APPLIED", "payload": {"target_seat_id": id, "amount": 1}}),
-					Words.text("prototype.112") % [number, 1], "伤害目标使用相同座次")
+				ctx.check(line.begins_with("%d号位（%s）" % [number, player.label]), "战况使用相同座次与角色名")
+				ctx.check(screen._event_line({"type": "DAMAGE_APPLIED", "payload": {"target_seat_id": id, "amount": 1}}).contains("对%d号位（%s）造成1点" % [number, player.label]), "伤害目标使用相同座次与角色名")
 			var action := {"name": "use_card", "targets": [int(screen.obs.seat_order[0])],
 				"forced_slash_target_seat_id": int(screen.obs.seat_order[1])}
 			ctx.check(screen._action_text(action).contains(Words.text("prototype.094") % 1), "动作目标文案指向一号位")

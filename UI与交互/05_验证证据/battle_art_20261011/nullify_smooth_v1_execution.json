@@ -1,0 +1,31 @@
+{
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "D:\\sgs_Project",
+    "--rendering-method",
+    "gl_compatibility",
+    "--log-file",
+    "D:/sgs_Project/UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/battle_art_20261011/nullify_smooth_v1_godot.log",
+    "--script",
+    "res://tools/headless/run_nullify_smooth_ui_tests.gd",
+    "--",
+    "res://UI\u4e0e\u4ea4\u4e92/05_\u9a8c\u8bc1\u8bc1\u636e/battle_art_20261011/nullify_smooth_v1",
+    "capture"
+  ],
+  "elapsed_seconds": 5.0934656001627445,
+  "exit": 0,
+  "script_errors": 0,
+  "timed_out": false,
+  "images": [
+    "smooth5_before.png",
+    "smooth5_closed.png",
+    "smooth5_counter.png",
+    "smooth5_selection.png",
+    "smooth8_before.png",
+    "smooth8_closed.png",
+    "smooth8_counter.png",
+    "smooth8_selection.png"
+  ],
+  "engine_error_lines": []
+}

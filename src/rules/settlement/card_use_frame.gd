@@ -151,6 +151,7 @@ func _step_declare() -> RefCounted:
 		"card_class": CardEnums.card_class_label(host.catalog.card_class_of(instance.definition_id)),
 		"targets": Array(target_seat_ids),
 		"frame_step": "declared",
+		"forced_slash_target_seat_id": int(local.get("forced_slash_target_seat_id", -1)),
 	})
 	if _zhuque_conversion_available(instance):
 		# 朱雀羽扇：你可将一张普通杀当火焰杀使用（A 3.5.1）。
@@ -166,6 +167,8 @@ func _step_declare() -> RefCounted:
 			}
 		)
 		local["convert_frame_id"] = int(choice_frame.frame_id)
+		# 子选择帧完成后先弹栈；保留引用才能读取朱雀羽扇的真实选择。
+		local["convert_frame"] = choice_frame
 		step_cursor = STEP_CONVERT
 		return StepResultScript.make_ok()
 	step_cursor = STEP_TO_PROCESSING
@@ -206,12 +209,15 @@ func _used_card_is_last_hand_card() -> bool:
 
 ## 消费朱雀羽扇的属性转换选择（不选则保持普通杀）。
 func _step_convert() -> RefCounted:
-	var choice_frame: RefCounted = host.stack.find(int(local.get("convert_frame_id", -1)))
+	var choice_frame: RefCounted = local.get("convert_frame", null)
+	if choice_frame == null:
+		choice_frame = host.stack.find(int(local.get("convert_frame_id", -1)))
 	if choice_frame != null and not choice_frame.done:
 		return StepResultScript.make_ok()
 	var decision: Dictionary = {}
 	if choice_frame != null:
 		decision = choice_frame.decision()
+	local.erase("convert_frame")
 	if str(decision.get("option", "")) == "convert_to_fire":
 		local["damage_attribute_override"] = CardEnums.DamageAttribute.FIRE
 		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
@@ -245,6 +251,7 @@ func _step_pay_cost() -> RefCounted:
 		return StepResultScript.make_error(&"NO_DEFINITION", "牌定义不存在")
 	if host.action_validator().is_slash_definition(definition.definition_id):
 		host.note_slash_used()
+		host.wuyong.used_slash(host, source_seat_id, definition.definition_id)
 		# 酒增伤：本回合已设置的增伤标记在该席位使用杀时消耗（A v1.8 3.2）。
 		if host.consume_jiu_boost(source_seat_id):
 			local["wine_boost_consumed"] = true
@@ -253,7 +260,12 @@ func _step_pay_cost() -> RefCounted:
 				"action": "wine_boost_consumed",
 				"card_id": used_card_id(),
 			})
+	var hunya_applies: bool = host.qinbaisheng.consume_use(host, source_seat_id)
+	# Delayed tricks spend the quota at use time but retain no response ban.
+	local["unrespondable"] = hunya_applies and not definition.is_delayed_trick()
 	step_cursor = STEP_EFFECT
+	host.jiantian.offer_mingbai(host, self)
+	if host.action_validator().is_slash_definition(definition.definition_id): host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()
 
 
@@ -265,17 +277,26 @@ func _step_effect() -> RefCounted:
 	var card_class: int = definition.card_class
 
 	# 装备牌与宝物牌：没有独立牌效，按 default_destination 置入（A 2.5 / TR-17）。
+	# 置入区域是使用流程，不属于清贵光环／尊雅防止的牌效。
 	if card_class == CardEnums.CardClass.EQUIPMENT or card_class == CardEnums.CardClass.TREASURE:
 		return _place_to_destination(definition)
 
 	# 延时锦囊：置入目标判定区并登记原使用者锚点；无懈窗口在判定阶段 T4 建立（A 2.12 T4 / B 14.1）。
 	if definition.is_delayed_trick():
+		if not target_seat_ids.is_empty() and host.boqing.immune_indulgence(host, int(target_seat_ids[0]), definition.definition_id):
+			step_cursor = STEP_FINISH
+			return StepResultScript.make_ok()
+		if not target_seat_ids.is_empty() and host.fairy.prevent(host, int(target_seat_ids[0]), source_seat_id, "card", "delayed_trick_place"):
+			step_cursor = STEP_FINISH
+			return StepResultScript.make_ok()
 		return _place_delayed_trick(definition)
 
 	# 杀：走 SlashFrame（多目标、装备时机、属性伤害；基本牌杀没有锦囊无懈窗口）。
 	if host.action_validator().is_slash_definition(definition.definition_id):
 		var slash_extra := {
 			"definition_id": String(definition.definition_id),
+			"mingbai": bool(local.get("mingbai", false)),
+			"unrespondable": bool(local.get("unrespondable", false)),
 		}
 		if local.has("damage_attribute_override"):
 			# 朱雀羽扇：本张杀按火焰属性结算（A 3.5.1）。
@@ -342,6 +363,8 @@ func _step_effect() -> RefCounted:
 	trick_frame.processing_card_ids = [used_card_id()]
 	trick_frame.local["card_id"] = used_card_id()
 	trick_frame.local["targets"] = effect_targets
+	trick_frame.local["mingbai"] = bool(local.get("mingbai", false))
+	trick_frame.local["unrespondable"] = bool(local.get("unrespondable", false))
 	# F4-A：全局准备建立的专属池交给 TrickFrame 的逐目标池选牌步骤驱动（B 15.5）。
 	var global_pool_id: int = int(local.get("global_pool_id", 0))
 	if global_pool_id > 0:
@@ -482,6 +505,9 @@ func _step_finish() -> RefCounted:
 		))
 		if not move.ok:
 			return StepResultScript.make_error(move.error_code, move.message)
+	if instance != null and instance.current_zone_id == host.zone_processing() and not host.jiantian.discardable(host, card_id):
+		var returned: RefCounted = host.zones.move_cards(host.make_move_request(host.zone_processing(), host.store.player(source_seat_id).hand_zone_id, [card_id], &"indestructible_use_return", {"seat_id": source_seat_id}))
+		if not returned.ok: return StepResultScript.make_error(returned.error_code, returned.message)
 	if instance != null and not host.is_finished_session():
 		host.log_event(EventJournalScript.EVENT_CARD_USE_FINISHED, {
 			"seat_id": source_seat_id,

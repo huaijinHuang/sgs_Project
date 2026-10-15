@@ -77,6 +77,7 @@ static func export(session: RefCounted) -> Dictionary:
 			"current_zone_id": String(instance.current_zone_id),
 			"source_set": String(instance.source_set),
 			"transient_pool_id": int(instance.transient_pool_id),
+			"durability": int(instance.durability),
 		}
 	var players_out := {}
 	for seat_id in state.seat_id_list():
@@ -136,6 +137,7 @@ static func export(session: RefCounted) -> Dictionary:
 		"effect_origins": _string_keyed(state.effect_origins),
 		"jiu_boost_used": _string_keyed(state.jiu_boost_used),
 		"turn_skip_marks": _string_keyed(state.turn_skip_marks),
+		"story_runtime": state.story_runtime.duplicate(true),
 		"pending_request": _request_to_dict(state.pending_request),
 		"frames": frames_out,
 		"journal_events": Array(session.journal.events).duplicate(true),
@@ -266,9 +268,9 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 	var session: RefCounted = (load(GAME_SESSION_PATH) as GDScript).new()
 	var built := false
 	if bool(session_info.get("is_test_session", false)):
-		built = session.create_default_test_session(int(rng_data.get("seed", 0)), seat_count)
+		built = session.create_default_test_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"))
 	else:
-		built = session.create_default_session(int(rng_data.get("seed", 0)), seat_count)
+		built = session.create_default_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"))
 	if not built or not session.is_ready():
 		problems.append("内容装配失败，无法重建会话：%s" % session.setup_error)
 		return {"ok": false, "session": null, "problems": problems}
@@ -302,6 +304,7 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 		instance.source_set = StringName(str(row.get("source_set", "")))
 		instance.current_zone_id = &""
 		instance.transient_pool_id = int(row.get("transient_pool_id", 0))
+		instance.durability = int(row.get("durability", instance.durability))
 
 	var zones_data: Dictionary = snapshot.get("zones", {})
 	var located := {}
@@ -344,13 +347,18 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 
 	# ---- 席位 ----
 	var players_data: Dictionary = snapshot.get("players", {})
+	if not snapshot.get("story_runtime", {}) is Dictionary:
+		return {"ok": false, "session": null, "problems": ["Invalid story runtime"]}
 	for key in players_data.keys():
 		var player: RefCounted = store.player(int(key))
 		if player == null:
 			problems.append("快照引用了不存在的席位：%s" % str(key))
 			continue
 		var row: Dictionary = players_data[key]
+		if not row.get("hero_runtime", {}) is Dictionary:
+			return {"ok": false, "session": null, "problems": ["Invalid hero runtime"]}
 		player.hero_id = StringName(str(row.get("hero_id", "")))
+		player.hero_runtime = row.get("hero_runtime", {}).duplicate(true)
 		player.label = StringName(str(row.get("label", "")))
 		player.identity_id = StringName(str(row.get("identity_id", "")))
 		player.camp_id = StringName(str(row.get("camp_id", "")))
@@ -381,6 +389,7 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 	state.next_pool_id = int(counters.get("next_pool_id", 0))
 	state.termination_state = int(counters.get("termination_state", 0))
 	state.game_finished_logged = bool(counters.get("game_finished_logged", false))
+	state.story_runtime = snapshot.get("story_runtime", {}).duplicate(true)
 	state.mode_id = StringName(str(session_info.get("mode_id", "classic_identity_5")))
 	state.protocol_version = String(versions.get("protocol_version", VersionDeclaration.PROTOCOL_VERSION))
 
@@ -510,6 +519,10 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 		return {"ok": false, "session": null, "problems": problems}
 
 	session.kernel = kernel
+	var story_problem: String = kernel.fairy.state_problem(kernel)
+	if story_problem != "":
+		session.close()
+		return {"ok": false, "session": null, "problems": [story_problem]}
 	session.started = bool(session_info.get("started", true))
 	session.state.session_id = StringName(str(session_info.get("session_id", "")))
 	return {"ok": true, "session": session, "problems": []}

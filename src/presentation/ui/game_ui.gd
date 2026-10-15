@@ -1,11 +1,23 @@
 extends "res://src/presentation/prototype/prototype_table.gd"
 const UIModel = preload("res://src/presentation/ui/ui_session.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+const HeroLibrary = preload("res://src/presentation/ui/hero_library.gd")
+const HeroCatalog = preload("res://src/data/hero_catalog.gd")
+var library_filters := {"world_id": "", "chapter_id": "", "query": "", "test_only": false}
+var detail_hero: Dictionary = {}
+var detail_tab: String = "story"
+var fairy_choice_panel: Panel
+var longgong_judgment_panel: Panel
+var _fairy_choice_key: String = ""
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
 const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
 const HeroArt = preload("res://src/presentation/ui/hero_art.gd")
 const ChainOverlay = preload("res://src/presentation/ui/chain_overlay.gd")
 const CardBack = preload("res://src/presentation/ui/card_back.gd")
+const BattleEffects = preload("res://src/presentation/ui/battle_effects.gd")
+const CardOrnament = preload("res://src/presentation/ui/card_ornament.gd")
+var battle_effects: Control
+var _feedback_floor: int = 0
 const TableBackground = preload("res://src/presentation/ui/table_background.gd")
 const UI = preload("res://src/presentation/ui/ui_words.gd")
 const RngService = preload("res://src/rules/randomness/rng_service.gd")
@@ -62,6 +74,11 @@ var _nullify_selecting_request: String = ""
 var _nullify_collapsed: bool = false
 var _nullify_position := Vector2.INF
 var _nullify_dragging: bool = false
+var _nullify_hovered: bool = false
+var _nullify_mouse_position := Vector2.INF
+var _nullify_hover_tween: Tween
+const NULLIFY_HOVER_ALPHA: float = 0.85
+const NULLIFY_HOVER_DURATION: float = 0.16
 var _window_positions: Dictionary = {}
 var _drag_window: String = ""
 var _window_drag_offset := Vector2.ZERO
@@ -100,6 +117,11 @@ func _ready() -> void:
 	recent_root = Control.new()
 	recent_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(recent_root)
+	battle_effects = BattleEffects.new()
+	battle_effects.name = "BattleEffects"
+	battle_effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	battle_effects.set_enabled(model.effects_enabled)
+	add_child(battle_effects)
 	page_root = Control.new()
 	page_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(page_root)
@@ -121,6 +143,7 @@ func _ready() -> void:
 	judgment_root.visible = false
 	add_child(judgment_root)
 	get_window().focus_exited.connect(_stop_window_drag)
+	get_window().focus_exited.connect(func(): _nullify_mouse_position = Vector2.INF; _reset_nullify_hover())
 	modal_root = Control.new()
 	modal_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_root.visible = false
@@ -163,6 +186,9 @@ func _toggle_fullscreen() -> void:
 		_fullscreen_button.text = "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）"
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_nullify_mouse_position = event.position
+		_update_nullify_hover()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		_toggle_fullscreen()
 		get_viewport().set_input_as_handled()
@@ -292,14 +318,17 @@ func _layout() -> void:
 	if page_root != null and page != "table": _show_page(page)
 	if modal_root != null and modal_root.visible:
 		if modal_kind == "tracker": _layout_tracker_dialog()
+		if modal_kind == "hero": _layout_hero_detail()
 		dialog_box.position = (size - dialog_box.size) * 0.5
 	_refresh(true)
 
 func _process(delta: float) -> void:
+	_update_nullify_hover()
 	if page != "table": return
 	if modal_root.visible:
 		if modal_kind == "tracker": _update_counter()
 		return
+	battle_effects.advance(delta)
 	display_hold = maxf(0, display_hold - delta)
 	_judgment_hold = maxf(0, _judgment_hold - delta)
 	_sync_plays()
@@ -321,6 +350,8 @@ func _refresh(force: bool = false) -> void:
 	if holding != _last_result_holding: force = true
 	_last_result_holding = holding
 	super._refresh(force)
+	_render_fairy_choice()
+	_render_longgong_judgments()
 	_render_harvest(force)
 	_render_target_pick(force)
 	_render_judgment(force)
@@ -339,11 +370,16 @@ func _show_page(next: String) -> void:
 	side_root.visible = false
 	own_root.visible = next == "table"
 	recent_root.visible = next == "table"
+	battle_effects.visible = next == "table"
 	action_root.visible = next == "table"
 	page_root.visible = next != "table"
 	harvest_root.visible = next == "table" and not obs.get("harvest_pools", []).is_empty()
 	if next != "table":
+		if is_instance_valid(fairy_choice_panel): fairy_choice_panel.hide()
+		if is_instance_valid(longgong_judgment_panel): longgong_judgment_panel.hide()
+		battle_effects.clear_effects()
 		_stop_window_drag()
+		_reset_nullify_hover()
 		judgment_root.hide()
 		target_pick_root.hide()
 		_clear(target_pick_root)
@@ -422,7 +458,8 @@ func _build_selection() -> void:
 	row.position = Vector2(left, 392 if compact else 406)
 	row.add_theme_constant_override("separation", 18)
 	page_root.add_child(row)
-	var card_width: float = (width - 72) / 5.0
+	var candidate_count: int = maxi(1, model.candidates.size())
+	var card_width: float = (width - 18 * (candidate_count - 1)) / candidate_count
 	for hero in model.candidates:
 		var id: String = hero.hero_id
 		var button := _hero_tile(row, hero, Vector2(card_width, 232 if compact else 252), func(): _select_hero(id))
@@ -446,15 +483,16 @@ func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: C
 	button.add_theme_stylebox_override("hover", _hero_surface(Color("2b4141"), JADE, true))
 	button.add_theme_stylebox_override("pressed", _hero_surface(Color("30433c"), GOLD, true))
 	_hero_art(button, dimensions, Color(str(hero.color)), dimensions.y - 105)
-	_hero_label(button, "TestBadge", "开发武将", Rect2(12, 10, dimensions.x - 24, 24), 14, MUTED)
+	var formal := hero.has("world_id")
+	_hero_label(button, "TestBadge", ("原创 · 可试玩" if hero.get("playable", false) else "原创 · 构建中") if formal else "开发测试", Rect2(12, 10, dimensions.x - 24, 24), 14, MUTED)
 	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), 64, Color(str(hero.color)).lightened(0.4))
 	emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var title := _hero_label(button, "HeroName", str(hero.label), Rect2(12, dimensions.y - 88, dimensions.x - 24, 34), 22, INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var note := _hero_label(button, "HeroNote", "体力 4  ·  无技能", Rect2(12, dimensions.y - 47, dimensions.x - 24, 26), 15, JADE)
+	var note := _hero_label(button, "HeroNote", "体力 %d  ·  %s" % [int(hero.max_health), "%d个技能" % hero.skills.size() if formal else "无技能"], Rect2(12, dimensions.y - 47, dimensions.x - 24, 26), 15, JADE)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.tooltip_text = str(hero.label) + "\n" + UI.text("test_hero")
+	button.tooltip_text = str(hero.label) + "\n" + (str(hero.get("subtitle", "")) if formal else UI.text("test_hero"))
 	for child in button.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return button
 
@@ -462,7 +500,7 @@ func _select_hero(id: String) -> void:
 	if not model.choose_hero(id): return
 	for key in hero_buttons:
 		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(Color("2c413a") if id == key else Color("1e3035"), GOLD if id == key else BORDER, id == key))
-		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "开发武将"
+		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "原创武将" if Pool.find(str(key)).has("world_id") else "开发测试"
 	selected_label.text = UI.text("selected") + "：" + str(Pool.find(id).label)
 	confirm_hero_button.disabled = false
 
@@ -473,29 +511,93 @@ func _confirm_hero() -> void:
 	setup_seed = _random_seed()
 
 func _build_pool() -> void:
-	_label(page_root, "武将池 · 开发测试", 32, GOLD).position = Vector2(40, 110)
-	_label(page_root, UI.text("pool_note"), 15, MUTED).position = Vector2(40, 164)
+	_label(page_root, "武将录", 32, GOLD).position = Vector2(40, 100)
+	_label(page_root, "循世界而入，随篇章识人", 15, MUTED).position = Vector2(40, 147)
 	_button(page_root, UI.text("back"), _return_lobby).position = Vector2(size.x - 190, 28)
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(40, 215)
-	scroll.size = Vector2(size.x - 80, size.y - 285)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page_root.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 6 if size.x >= 1320 else 5
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
-	scroll.add_child(grid)
-	for hero in Pool.all():
-		var row: Dictionary = hero
-		_hero_tile(grid, hero, Vector2((size.x - 80 - (grid.columns - 1) * 18) / grid.columns, 252), func(): _open_hero_detail(row))
+	var library := HeroLibrary.new()
+	library.position = Vector2(40, 190)
+	library.size = Vector2(size.x - 80, size.y - 260)
+	library.tile_requested.connect(_hero_tile)
+	library.state = library_filters.duplicate(true)
+	library.hero_selected.connect(_open_hero_detail)
+	library.filters_changed.connect(func(value: Dictionary): library_filters = value)
+	page_root.add_child(library)
 
 func _open_hero_detail(hero: Dictionary) -> void:
+	detail_hero = hero.duplicate(true)
+	detail_tab = "story"
 	_open_modal("hero")
-	_label(modal_content, str(hero.label), 28, GOLD)
-	_label(modal_content, str(hero.emblem), 76, Color(str(hero.color)).lightened(0.3))
-	_label(modal_content, "基础体力 4 · 无技能测试武将", 18, INK)
-	_dialog_text("用于验证选将、将框和牌桌流程。正式武将及主动技能将在需求方完成设计后接入。")
+	_build_hero_detail()
+
+func _build_hero_detail() -> void:
+	_clear(modal_content)
+	var hero := detail_hero
+	var catalog := HeroCatalog.new()
+	catalog.load_default()
+	var formal := hero.has("world_id")
+	var personal_name := str(hero.get("personal_name", ""))
+	_label(modal_content, str(hero.label) + (" · " + personal_name if formal and personal_name != "" and personal_name != str(hero.label) else ""), 28, GOLD)
+	var breadcrumb := catalog.world_label(hero.get("world_id", "")) + " / " + catalog.hero_chapter_label(hero) if formal else "开发测试角色"
+	_label(modal_content, breadcrumb + "  ·  基础体力 %d" % int(hero.max_health), 16, JADE)
+	if formal:
+		var resource: Dictionary = hero.get("initial_resource", {})
+		var resource_text: String = "%s %d/%d · " % [resource.label, resource.value, resource.maximum] if not resource.is_empty() else ""
+		var age := str(hero.get("age", ""))
+		var faction_text: String = "势力：%s · " % str(hero.faction_label) if hero.has("faction_label") else ""
+		_label(modal_content, faction_text + resource_text + (age + " · " if age != "" else "") + ("可试玩" if hero.playable else "构建中"), 15, MUTED)
+	var tabs := HFlowContainer.new()
+	tabs.name = "DetailTabs"
+	tabs.add_theme_constant_override("h_separation", 12)
+	modal_content.add_child(tabs)
+	for tab in ["story", "skills", "cards"] if formal else ["story"]:
+		var tab_id: String = tab
+		var caption: String = {"story": "角色故事", "skills": "技能", "cards": "专属牌"}[tab]
+		var button := _button(tabs, ("● " if detail_tab == tab else "") + caption, func(): detail_tab = tab_id; _build_hero_detail(), Vector2(150, 40))
+		button.name = "Tab_" + tab_id
+	var scroll := ScrollContainer.new()
+	scroll.name = "DetailScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	modal_content.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.name = "Body"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	scroll.add_child(body)
+	if detail_tab == "story":
+		_detail_text(body, hero.get("subtitle", "基础规则测试角色"), 22, GOLD)
+		_detail_text(body, hero.get("story", "用于验证选将、将框和牌桌流程。"), 18, INK)
+		if formal:
+			_detail_text(body, ("开局自带清贵光环、净魂仙气与琉璃白玉屐。" if hero.hero_id == "fangfei_xianzi" else "") + "主公体力加成沿用当前身份模式。", 16, MUTED)
+			if not hero.playable: _detail_text(body, "技能与专属牌正在接入规则结算，完成验证后开放选将。", 16, JADE)
+	elif detail_tab == "skills":
+		for skill in hero.skills:
+			_detail_text(body, skill.label + " · " + skill.type, 22, GOLD)
+			_detail_text(body, skill.description, 17, INK)
+	elif detail_tab == "cards":
+		for id in hero.starting_cards:
+			var card: Dictionary = catalog.exclusive_card(str(id))
+			_detail_text(body, card.label + " · " + card.type, 22, GOLD)
+			_detail_text(body, card.description, 17, INK)
+	_layout_hero_detail()
+
+func _detail_text(parent: Node, value: String, font_size: int, tint: Color) -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.text = value
+	label.add_theme_font_size_override("normal_font_size", font_size)
+	label.add_theme_color_override("default_color", tint)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.fit_content = true
+	label.scroll_active = false
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(label)
+	return label
+
+func _layout_hero_detail() -> void:
+	dialog_box.size = Vector2(minf(860, size.x - 64), minf(720, size.y - 80))
+	dialog_box.position = (size - dialog_box.size) * 0.5
+	dialog_box.get_node("Close").position = Vector2(dialog_box.size.x - 102, 15)
+	modal_content.size = dialog_box.size - Vector2(48, 98)
 
 func _return_lobby() -> void:
 	if model.runner != null:
@@ -513,12 +615,14 @@ func _load_game() -> void:
 		model.cancel_opening()
 		_reset_plays()
 		_show_page("table")
+		# Keep existing public-card reconstruction, without replaying past health hits.
+		if not model.events.is_empty(): _feedback_floor = int(model.events[-1].seq)
 	elif page != "table": _show_page(page)
 	else: _refresh(true)
 
 func _render_table() -> void:
 	# Request IDs/revisions change on every pass; portraits and public zones do not.
-	var key := str([obs.get("players", []), obs.get("turn", {}), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+	var key := str([obs.get("players", []), obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
 	if key == _table_visual_key and table_root.get_child_count() > 0: return
 	_table_visual_key = key
 	seat_centers.clear()
@@ -552,11 +656,12 @@ func _render_table() -> void:
 	var turn: Dictionary = obs.get("turn", {})
 	var phase := int(turn.get("phase", -1))
 	var heading := "%d 号位 · %s阶段" % [_seat_number(int(turn.get("turn_seat_id", 0))), phase_names[phase] if phase >= 0 and phase < 6 else "准备"]
+	if int(turn.get("turn_number", 0)) == 0: heading = "开局准备"
 	if obs.get("victory", {}).get("finished", false):
 		var camps := {"camp_lord": "主公阵营获胜", "camp_rebel": "反贼阵营获胜", "camp_spy": "内奸获胜"}
 		heading = str(camps.get(obs.victory.get("winning_camp", ""), "本局结束"))
 	phase_title.text = heading
-	phase_note.text = "第 %d 回合 · 摸牌堆 %d · 弃牌堆 %d" % [int(turn.get("turn_number", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
+	phase_note.text = "第 %d 轮 · 摸牌堆 %d · 弃牌堆 %d" % [int(obs.get("round", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
 	var public_label := _fixed_label(table_root, "PublicAreaLabel", UI.text("public_area") + " · " + UI.text("recent"), Rect2(_public_anchor() - table_root.position - Vector2(0, 26), Vector2(226, 20)), 12, MUTED)
 	public_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	public_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -595,8 +700,10 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var body_x: float = column + 8
 	var body_width: float = dimensions.x - body_x - 8
 	var rows := _public_card_rows(player)
+	var runtime: Dictionary = player.get("hero_runtime", {})
 	var body_height: float = dimensions.y - 65
 	var portrait_height: float = clampf(body_height - maxf(24, rows.size() * 25) - 8, 0, 96)
+	if runtime.has("shang_count"): portrait_height = maxf(76, portrait_height)
 	if player.get("flags", []).has("CHAINED"): portrait_height = maxf(26, portrait_height)
 	art.sidebar_width = column
 	art.portrait_rect = Rect2(body_x, 32, body_width, portrait_height)
@@ -609,12 +716,28 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var glyph_size: int = 42 if portrait_height >= 64 else 28 if portrait_height >= 40 else 16
 	var glyph_rect: Rect2 = art.portrait_rect
+	if runtime.has("shang_count"): glyph_rect.size.y -= 28
 	if player.get("flags", []).has("CHAINED"):
 		glyph_rect.size.y = maxf(0, glyph_rect.size.y - 11)
+	if runtime.has("shang_count"): glyph_size = 42 if glyph_rect.size.y >= 64 else 28 if glyph_rect.size.y >= 40 else 16
 	var glyph := _fixed_label(card, "HeroEmblem", emblem, glyph_rect, glyph_size, tint.lightened(0.4) if player.alive else MUTED)
 	glyph.visible = portrait_height >= 24
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var shang: Label = card.get_node_or_null("ShangMark")
+	if runtime.has("shang_count"):
+		shang = _fixed_label(card, "ShangMark", "殇 %d" % int(runtime.shang_count), Rect2(art.portrait_rect.get_center().x - 30, art.portrait_rect.end.y - 28, 60, 26), 13, Color("f4d5a2") if player.alive else MUTED)
+		var badge_style := _style(Color("542b31"), Color("bd856b"), 5)
+		badge_style.content_margin_top = 2
+		badge_style.content_margin_bottom = 2
+		badge_style.content_margin_left = 4
+		badge_style.content_margin_right = 4
+		shang.add_theme_stylebox_override("normal", badge_style)
+		shang.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		shang.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		shang.tooltip_text = "殇标记：伤害+%d；达到13时阵亡" % int(runtime.shang_count)
+		shang.show()
+	elif shang != null: shang.hide()
 	if player.get("flags", []).has("CHAINED") and not card.has_node("ChainOverlay"):
 		var chains := ChainOverlay.new()
 		chains.name = "ChainOverlay"
@@ -655,6 +778,20 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	for flag in player.flags:
 		if states.has(str(flag)): flags.append(states[str(flag)])
 	var state_text := "阵亡" if not player.alive else " · ".join(flags) if not flags.is_empty() else "已选目标" if selected else "当前回合" if active else "无技能测试将"
+	if runtime.has("boqing_slash_count") and player.alive:
+		state_text = "拳剑 · 本回合用杀%d／5" % (int(runtime.boqing_slash_count) if int(runtime.boqing_slash_turn) == int(obs.get("turn", {}).get("turn_number", -2)) else 0)
+	if runtime.has("quanjian_used") and player.alive:
+		state_text = "魂压%d · 拳剑%s" % [int(runtime.get("hunya_remaining", 0)), "已用" if runtime.quanjian_used else "可用"]
+	if runtime.has("shang_count") and player.alive:
+		state_text = "殇%d/13 · 龙祖%s" % [runtime.shang_count, "已用" if runtime.get("longzu_used", false) else "可用"]
+	if runtime.has("qibing_awakened") and player.alive:
+		state_text = "忍%d · %s" % [int(player.get("ren_count", 0)), "觉醒" if runtime.qibing_awakened else "隐忍"]
+		if int(runtime.wuxianfeng_remaining) > 0: state_text += " · 风%d" % int(runtime.wuxianfeng_remaining)
+	if int(player.get("wind_count", 0)) > 0 and player.alive: state_text = "送友风 · 忍%d" % int(player.wind_count)
+	if runtime.has("energy") and player.alive:
+		state_text = "仙气%d/%d · 仙灵%d" % [runtime.energy, runtime.energy_max, runtime.xianling_level]
+		if int(runtime.get("zunya_round", 0)) == int(obs.get("round", 0)) and int(obs.get("round", 0)) > 0: state_text = "尊雅 · 本轮守护"
+		elif int(obs.get("round", 0)) == 1: state_text = "清贵光环 · 首轮"
 	if _is_collateral_selection() and selected:
 		state_text = "① 出杀者" if selected_target == seat else "② 被杀者"
 	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else GOLD if selected or active else MUTED)
@@ -734,7 +871,7 @@ func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
 
 func _render_skill_strip() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
-	var key := str([request.get("actions", []), request.get("candidates_visible", false), model.autoplay, size])
+	var key := str([request.get("actions", []), request.get("candidates_visible", false), obs.get("players", []), obs.get("round", 0), model.autoplay, size])
 	var strip: VBoxContainer = own_root.get_node_or_null("SkillStrip")
 	if strip == null:
 		strip = VBoxContainer.new()
@@ -743,6 +880,17 @@ func _render_skill_strip() -> void:
 	elif strip.get_meta("visual_key", "") == key: return
 	strip.set_meta("visual_key", key)
 	_clear(strip)
+	var xianling_level := 1
+	for player in obs.get("players", []):
+		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("energy"):
+			var runtime: Dictionary = player.hero_runtime
+			xianling_level = int(runtime.xianling_level)
+			_label(strip, "仙气 %d/%d · 仙灵%s级" % [runtime.energy, runtime.energy_max, "二" if xianling_level >= 2 else "一"], 13, JADE)
+		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("qibing_awakened"):
+			_label(strip, "忍 %d · 起兵%s" % [player.get("ren_count", 0), "已觉醒" if player.hero_runtime.qibing_awakened else "未觉醒"], 13, JADE)
+			_label(strip, "无限风 %s" % ("剩余%d回合" % int(player.hero_runtime.wuxianfeng_remaining) if int(player.hero_runtime.wuxianfeng_remaining) > 0 else "已用" if player.hero_runtime.wuxianfeng_used else "未用"), 13, JADE)
+		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("shang_count"):
+			_label(strip, "殇 %d/13 · 三气归来%s" % [player.hero_runtime.shang_count, "本轮失效" if int(player.hero_runtime.sanqi_disabled_round) == int(obs.get("round", 0)) else "可用"], 13, JADE)
 	strip.position = Vector2(-144, 44 if size.x < 1320 or size.y < 860 else 6)
 	strip.size.x = 136
 	# Only real legal candidates may create a usable button. No invented skill actions.
@@ -758,7 +906,16 @@ func _render_skill_strip() -> void:
 				found = true
 			if not action.has("skill_id"): continue
 			var value: Dictionary = action.duplicate(true)
-			_button(strip, str(action.get("skill_label", action.skill_id)), func(): _choose_action(value), Vector2(136, 38))
+			var skill_button := _button(strip, str(action.get("skill_label", action.skill_id)), func(): _choose_action(value), Vector2(136, 38))
+			skill_button.add_theme_font_size_override("font_size", 14)
+			if action.skill_id == "xianling":
+				skill_button.custom_minimum_size.y = 48
+				if xianling_level < 2:
+					skill_button.tooltip_text = "一级仙灵：视为使用对应锦囊，没有结束阶段追加摸牌。芳华出现四种花色才会升级至二级。"
+				elif action.name == "xianling_1":
+					skill_button.tooltip_text = "二级仙灵：无中生有效果不变，没有结束阶段追加摸牌。"
+				else:
+					skill_button.tooltip_text = "二级仙灵：本次桃园实际回复的体力，或本次五谷实际获得的牌，都会计入你自己的结束阶段追加摸牌。"
 			found = true
 	if not found: _label(strip, UI.text("no_skill"), 12, MUTED)
 
@@ -796,21 +953,18 @@ func _render_hand() -> void:
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
 			button.add_theme_color_override(state, Color(0, 0, 0, 0))
 		button.disabled = not _card_allowed(card_id)
-		var paper := Color("f1ead8") if not button.disabled else Color("c0c2b6")
-		button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
-		button.add_theme_stylebox_override("disabled", _style(paper, Color("8b9a90"), 8))
-		button.add_theme_stylebox_override("hover", _hero_surface(Color("fff5dc"), JADE, true))
-		button.add_theme_stylebox_override("pressed", _hero_surface(Color("e7d8b7"), GOLD, true))
+		_hand_card_styles(button, button.disabled, selected)
 		var ink := Color("a74237") if int(face.suit) in [1, 3] else Color("243a36")
+		_add_card_ornament(button, Vector2(width, 148), face)
 		var suits := ["♠", "♥", "♣", "♦"]
 		var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-		_fixed_label(button, "SuitRank", "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]], Rect2(12, 9, width - 24, 28), 20, ink)
+		_fixed_label(button, "SuitRank", "专属牌" if int(face.suit) < 0 else "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]], Rect2(12, 9, width - 24, 28), 20, ink)
 		var card_name := _card_name(face)
 		var title := _fixed_label(button, "CardName", card_name, Rect2(10, 49, width - 20, 60), 26 if card_name.length() <= 2 else 20 if card_name.length() <= 4 else 18, ink)
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var note := _fixed_label(button, "CardState", "已选择" if selected else "可使用" if not button.disabled else "待时机", Rect2(12, 120, width - 24, 20), 11, Color("586b5d"))
+		var note := _fixed_label(button, "CardState", "✓ 已选择" if selected else "可选择" if not button.disabled else "待时机", Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.tooltip_text = _card_text(card_id) + "\n" + _card_help(face)
 		button.set_meta("visual_state", [button.disabled, selected])
@@ -830,12 +984,14 @@ func _render_hand() -> void:
 	call_deferred("_update_hand_scroll_controls")
 
 func _hand_action_hint() -> String:
+	if obs.get("pending_request", {}).get("context", {}).get("reason", "") == "qinbaisheng_hunya": return "魂压：选任意张手牌 → 确认弃牌"
 	var request: Dictionary = obs.get("pending_request", {})
 	if obs.get("victory", {}).get("finished", false): return "本局结束，可返回大厅再开一局。"
 	if _is_target_pick(request) and _choices_visible(): return "点击目标的一张牌，立即结算。"
 	if _is_nullify(request):
 		return "是 → 选择无懈可击 → 确认使用" if not _nullify_selecting(request) else "已选择 %d 张无懈可击，可确认使用。" % draft.get("card_ids", []).size()
 	if _vision_slash_active: return "丈八蛇矛：选择两张手牌，再选择杀的目标。"
+	if request.get("context", {}).get("reason", "") == "discard_phase": return _request_hint(request)
 	if _is_chain_selection() or _is_collateral_selection(): return _request_hint(request)
 	return "选牌 → 选目标 → 确认" if _choices_visible() and not _result_holding() else UI.text("waiting")
 
@@ -846,10 +1002,20 @@ func _update_hand_card(button: Button, card_id: int) -> void:
 	if button.get_meta("visual_state", []) == state: return
 	button.set_meta("visual_state", state)
 	button.disabled = disabled
-	var paper := Color("c0c2b6") if disabled else Color("f1ead8")
-	button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
-	button.add_theme_stylebox_override("disabled", _style(paper, Color("8b9a90"), 8))
-	button.get_node("CardState").text = "已选择" if selected else "可使用" if not disabled else "待时机"
+	_hand_card_styles(button, disabled, selected)
+	button.get_node("CardState").text = "✓ 已选择" if selected else "可选择" if not disabled else "待时机"
+	button.get_node("CardState").add_theme_color_override("font_color", Color("155f50") if selected else Color("586b5d"))
+
+func _hand_card_styles(button: Button, disabled: bool, selected: bool) -> void:
+	var paper := Color("c0c2b6") if disabled else Color("d2f0df") if selected else Color("f1ead8")
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var edge := Color("087562") if selected else Color("8b9a90") if disabled else JADE if state == "hover" else Color("bcb79f")
+		var surface := _hero_surface(paper, edge, selected)
+		surface.set_border_width_all(4 if selected else 1)
+		button.add_theme_stylebox_override(state, surface)
+	var focus := _style(Color(0, 0, 0, 0), Color("087562") if selected else GOLD, 9)
+	focus.set_border_width_all(3 if selected else 1)
+	button.add_theme_stylebox_override("focus", focus)
 
 func _scroll_hand(direction: int) -> void:
 	hand_scroll.scroll_horizontal += direction * int(hand_scroll.size.x * 0.75)
@@ -884,7 +1050,7 @@ func _render_side() -> void:
 	var waiting: bool = _choices_visible() and not _is_target_pick(request) and not _is_baguazhen(request) and not _result_holding()
 	var nullifying := _is_nullify(request)
 	var choosing_action: bool = request.get("kind_token", "") == "CHOOSE_ACTION"
-	side_root.visible = waiting and not nullifying and not choosing_action
+	side_root.visible = waiting and not nullifying and not choosing_action and request.get("context", {}).get("private_faces", []).is_empty() and not request.get("context", {}).has("private_view")
 	choice_scroll = null
 	if side_root.visible:
 		var hint := _label(choices_root, _request_hint(request), 13, JADE)
@@ -902,7 +1068,16 @@ func _render_side() -> void:
 		else: _build_choices(choices, request)
 		for child in choices.get_children():
 			if child is Button: child.custom_minimum_size.x = content_width - 12
-	var confirm_title := UI.text("play") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("respond")
+	var confirm_title := "确认弃牌" if request.get("context", {}).get("reason", "") == "discard_phase" else UI.text("play") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("respond")
+	if request.get("context", {}).get("reason", "") == "qinbaisheng_hunya": confirm_title = "确认弃牌"
+	if request.get("context", {}).get("reason", "") == "qinbaisheng_quanjian": confirm_title = "发动拳剑"
+	var wu_reason: String = request.get("context", {}).get("reason", "")
+	if wu_reason == "boqing_jiandun": confirm_title = "发动剑遁"
+	if wu_reason == "boqing_draw_offer": confirm_title = "确认选择"
+	if wu_reason == "wuyong_wuxianfeng_discard": confirm_title = "确认弃牌"
+	if wu_reason == "wuyong_tiewan_forced": confirm_title = "确认替打"
+	if wu_reason == "wuyong_tiewan_return": confirm_title = "确认归还"
+	if wu_reason == "wuyong_songyoufeng_cards": confirm_title = "移出所选忍"
 	var confirm: Button = action_root.get_node_or_null("Confirm")
 	if confirm == null:
 		confirm = _button(action_root, confirm_title, func(): _submit_ui(_payload()), Vector2(170, 44))
@@ -912,17 +1087,23 @@ func _render_side() -> void:
 	confirm.text = confirm_title
 	confirm.disabled = not waiting or not _draft_ready() or nullifying and not _nullify_selecting(request)
 	var pass_title := UI.text("end_phase") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("pass")
+	if request.get("context", {}).get("reason", "") == "qinbaisheng_hunya": pass_title = "不发动魂压"
+	if request.get("context", {}).get("reason", "") == "qinbaisheng_quanjian": pass_title = "放弃拳剑"
+	if wu_reason == "boqing_jiandun": pass_title = "放弃剑遁"
+	if wu_reason == "boqing_draw_offer": pass_title = "放弃摸牌"
 	var pass_button: Button = action_root.get_node_or_null("Pass")
 	if pass_button == null:
 		pass_button = _button(action_root, pass_title, func(): _submit_ui(_pass_payload(obs.get("pending_request", {}))), Vector2(190, 44))
 		pass_button.name = "Pass"
 	pass_button.text = pass_title
 	pass_button.disabled = not waiting or not _can_pass(request)
+	pass_button.visible = wu_reason != "wuyong_tiewan_forced"
 	var cancel: Button = action_root.get_node_or_null("Cancel")
 	if cancel == null:
 		cancel = _button(action_root, UI.text("cancel"), func(): _clear_draft(); _refresh(true), Vector2(130, 44))
 		cancel.name = "Cancel"
 	cancel.disabled = draft.is_empty() and selected_card < 0 and selected_target < 0
+	cancel.visible = wu_reason != "wuyong_tiewan_forced"
 	var compact: bool = size.x < 1320 or size.y < 860
 	confirm.custom_minimum_size.x = 130 if compact else 170
 	pass_button.custom_minimum_size.x = 140 if compact else 190
@@ -947,6 +1128,17 @@ func _selected_recast_action() -> Dictionary:
 func _draft_ready() -> bool:
 	if _vision_slash_active:
 		return draft.get("targets", []).size() == 1 and draft.get("card_ids", []).size() == 2
+	var request: Dictionary = obs.get("pending_request", {})
+	if request.get("kind_token", "") == "CHOOSE_TARGETS":
+		var targets: Array = draft.get("targets", [])
+		return targets.size() >= int(request.get("min_targets", 0)) and targets.size() <= int(request.get("max_targets", 0)) and targets.all(func(seat: int): return request.get("target_candidates", []).has(seat))
+	if request.get("kind_token", "") == "CHOOSE_CARDS":
+		var ids: Array = draft.get("card_ids", [])
+		if ids.size() < int(request.get("min_count", 0)): return false
+		if int(request.get("max_count", -1)) >= 0 and ids.size() > int(request.max_count): return false
+		for id in ids:
+			if not request.get("card_candidates", []).has(id): return false
+		return not draft.is_empty() or int(request.get("min_count", 0)) == 0
 	return not draft.is_empty()
 
 func _begin_vision_slash() -> void:
@@ -1136,11 +1328,150 @@ func _choose_action(action: Dictionary) -> void:
 	super._choose_action(action)
 
 func _request_hint(request: Dictionary) -> String:
+	var fairy_reason := str(request.get("context", {}).get("reason", ""))
+	if fairy_reason == "qinbaisheng_hunya": return "魂压：弃置任意张手牌，接下来使用的等量张牌不可响应；也可放弃。"
+	if fairy_reason == "qinbaisheng_quanjian": return "拳剑：选择一名其他角色，流失体力至1点并连续打出五张杀。确认后消耗限定次数。"
+	if fairy_reason.begins_with("wuyong_"):
+		if fairy_reason == "wuyong_tiewan_return": return "铁腕：选择任意张手牌归还%d号角色，也可不归还。" % _seat_number(int(request.context.get("target_seat_id", -1)))
+		if fairy_reason == "wuyong_wuxianfeng_discard": return "无限风：手牌超出5张，必须选择%d张弃置后继续。" % int(request.get("min_count", 0))
+		return {"wuyong_tiewan_offer": "铁腕：是否收取所有其他武家角色的手牌？", "wuyong_tiewan_response": "铁腕：自行响应，或强制同阵营角色按逆时针替你响应。", "wuyong_tiewan_forced": "铁腕：你必须替武庸响应，请选择一张符合要求的牌，不能拒绝。", "wuyong_yinren": "隐忍：本回合未使用杀，是否扣置牌堆顶一张牌作为忍？", "wuyong_songyoufeng_target": "送友风：选择与你距离为1的其他角色。", "wuyong_songyoufeng_cards": "送友风：选择任意张忍移给目标；选完后确认。"}.get(fairy_reason, "请确认武庸技能选择")
+	if fairy_reason.begins_with("jiantian_"):
+		if fairy_reason == "jiantian_mingbai": return "命败：消耗1点耐久，令「%s」强制命中全部原目标？" % request.get("context", {}).get("damage_card_name", "伤害牌")
+		return {"jiantian_before_turn": "监天：是否观看牌堆顶的牌？", "jiantian_after_turn": "监天：是否观看%d号角色的手牌？" % _seat_number(int(request.get("context", {}).get("target_seat_id", -1))), "jiantian_mingbai": "命败：消耗1耐久，令本次伤害牌的全部原目标强制命中，穿透响应、抵消、免疫及伤害防止。", "jiantian_view": "监天：仅你可见。按确定后继续结算。"}.get(fairy_reason, "请确认监天塔主技能")
+	if fairy_reason.begins_with("longgong_"):
+		if fairy_reason == "longgong_sanqi_targets": return "三气归来：选择%d名不同的其他角色，或放弃获取手牌。" % int(request.get("min_targets", 3))
+		return {"longgong_longjia": "龙甲：是否判定？黑色可防止本次伤害。", "longgong_longzu": "龙祖：是否发动龙人寂灭？整局限一次。", "longgong_sanqi": "准备阶段：是否发动三气归来？", "longgong_sanqi_result": "三气归来：%d种花色，确定后继续结算。" % int(request.get("context", {}).get("suit_count", 0)), "longgong_sanqi_targets": "三气归来：选择三名不同的其他角色。", "longgong_sanqi_suit": "三气归来：指定%d号角色的一种花色，获得其该花色全部手牌。" % _seat_number(int(request.get("context", {}).get("target_seat_id", -1))), "longgong_sanqi_rescue": "三气归来：可弃置某种花色的全部手牌，将体力回复到1。", "longgong_sangong": "三公：自行响应，或令一名同势力角色替你响应。", "longgong_sangong_response": "三公：是否替主公响应？"}.get(fairy_reason, "请确认龙公技能选择")
+	if fairy_reason == "boqing_jiandun": return "剑遁：可弃置两张杀（含火杀、雷杀），防止本次%d点伤害；也可放弃。已选%d／2张。" % [int(request.context.get("damage_amount", 0)), draft.get("card_ids", []).size()]
+	if fairy_reason == "boqing_draw_offer": return "拳剑：本次使用杀，可摸一张牌，或放弃。"
+	if fairy_reason in ["slash_target_response", "duel_response"] and int(request.context.get("required_responses", 1)) == 2: return "无双：需连续打出两张%s，当前第%d／2张；放弃则受到伤害。" % ["闪" if fairy_reason == "slash_target_response" else "杀", int(request.context.get("completed_responses", 0)) + 1]
+	if fairy_reason == "discard_phase":
+		return "弃牌：已选 %d／应弃 %d 张，选齐后确认。" % [draft.get("card_ids", []).size(), int(request.get("min_count", 0))]
+	if fairy_reason.begins_with("fairy_"):
+		return {"fairy_liuli_gain": "琉璃白玉屐：是否获得一张净魂仙气？", "fairy_zunya": "新一轮：尊雅整局限一次，是否发动？", "fairy_fanghua": "准备阶段：是否发动芳华？", "fairy_fanghua_pick": "芳华：观看顶五张，从当前花色中选一张。", "fairy_qi_offer": "回合开始前：是否对即将行动的角色使用净魂仙气？", "fairy_qi_region": "净魂仙气：由你选择是否清空当前区域。", "fairy_qi_states": "净魂仙气：是否解除横置与翻面？", "fairy_lianbu": "莲步：从牌堆获得无懈可击或闪。"}.get(fairy_reason, "请确认技能选择")
 	if _is_collateral_selection():
 		if selected_target < 0: return "借刀杀人：① 先选择装备武器的出杀者。"
 		return "借刀杀人：① %d号出杀；② 请选择其攻击范围内的被杀者。再次点击出杀者可重选。" % _seat_number(selected_target)
 	if _is_chain_selection(): return "铁索连环：选择1至2名角色（含自己），再次点击取消。"
 	return super._request_hint(request)
+
+func _option_text(value: Variant) -> String:
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("boqing_") and str(value) != "pass": return str(value)
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("wuyong_") and str(value) != "pass": return str(value)
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("jiantian_") and str(value) != "pass": return str(value)
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("longgong_") and str(value) != "pass": return str(value)
+	return super._option_text(value)
+
+func _render_fairy_choice() -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	var faces_private: Array = request.get("context", {}).get("private_faces", [])
+	var tower_view: bool = request.get("context", {}).has("private_view")
+	var visible: bool = page == "table" and _choices_visible() and (tower_view or not faces_private.is_empty())
+	if not visible:
+		if is_instance_valid(fairy_choice_panel): fairy_choice_panel.hide()
+		_fairy_choice_key = ""
+		return
+	var key := str([request, draft, size])
+	if key == _fairy_choice_key: return
+	_fairy_choice_key = key
+	if not is_instance_valid(fairy_choice_panel):
+		fairy_choice_panel = Panel.new()
+		fairy_choice_panel.name = "FanghuaPrivateCards"
+		add_child(fairy_choice_panel)
+		move_child(modal_root, get_child_count() - 1)
+	_clear(fairy_choice_panel)
+	fairy_choice_panel.show()
+	var reveal: bool = tower_view or request.get("context", {}).get("reason", "") == "fairy_fanghua_reveal"
+	fairy_choice_panel.size = Vector2(minf(760, size.x - 100), 330 if reveal else 278)
+	fairy_choice_panel.position = Vector2((size.x - fairy_choice_panel.size.x) * 0.5, maxf(140, size.y * 0.38 - 100))
+	fairy_choice_panel.add_theme_stylebox_override("panel", _style(PANEL, Color("a48bb4"), 12))
+	var title := "芳华 · 顶五张 · 仅你可见"
+	var ren_pick: bool = request.get("context", {}).get("reason", "") == "wuyong_songyoufeng_cards"
+	if ren_pick: title = "送友风 · 选择忍 · 仅你可见"
+	if tower_view: title = "监天 · %s · 仅你可见" % ("牌堆顶%d张" % faces_private.size() if request.context.private_view == "before_turn" else "%d号角色手牌（%d张）" % [_seat_number(int(request.context.target_seat_id)), faces_private.size()])
+	_fixed_label(fairy_choice_panel, "Title", title, Rect2(18, 12, fairy_choice_panel.size.x - 36, 30), 20, GOLD)
+	var summaries := ["没有花色", "一种花色：获得这五张，再摸五张。", "两种花色：每种选一张，再随机获得另外两种花色各一张。", "三种花色：获得这五张，回复1体力与1仙气。", "四种花色：获得这五张，再摸五张，回复1体力与1仙气，仙灵升至二级。"]
+	var result_text: String = summaries[clampi(int(request.get("context", {}).get("suit_count", 0)), 0, 4)] if reveal else _request_hint(request)
+	if tower_view: result_text = "没有手牌。按确定继续。" if faces_private.is_empty() else "只观看，不改变牌序。可横向滚动查看全部牌，按确定继续。"
+	var result_label := _fixed_label(fairy_choice_panel, "Result", result_text, Rect2(18, 44, fairy_choice_panel.size.x - 36, 44), 15, JADE)
+	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.name = "PrivateCards"
+	row.position = Vector2(18, 94)
+	row.add_theme_constant_override("separation", 10)
+	fairy_choice_panel.add_child(row)
+	if tower_view or ren_pick:
+		fairy_choice_panel.remove_child(row)
+		var scroll := ScrollContainer.new()
+		scroll.name = "PrivateScroll"
+		scroll.position = Vector2(18, 94)
+		scroll.size = Vector2(fairy_choice_panel.size.x - 36, 172)
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		fairy_choice_panel.add_child(scroll)
+		scroll.add_child(row)
+	var suits := ["♠", "♥", "♣", "♦"]
+	for face in faces_private:
+		var id := int(face.card_id)
+		var chosen: bool = draft.get("card_ids", []).has(id)
+		var mark: String = suits[int(face.suit)] + str(face.rank) if int(face.suit) in range(4) else "无花色 · 无点数"
+		var caption: String = ("✓\n" if chosen else "") + _card_name(face) + "\n\n" + mark
+		var button := _button(row, caption, func(): _toggle_card(id), Vector2(128 if tower_view or ren_pick else (fairy_choice_panel.size.x - 76) / 5, 160))
+		button.name = "PrivateCard%d" % id
+		button.disabled = reveal or not request.card_candidates.has(id)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var surface := _hero_surface(Color("304f47") if chosen else Color("1e3035"), Color("29e2c1") if chosen else BORDER, chosen)
+			surface.set_border_width_all(4 if chosen else 1)
+			button.add_theme_stylebox_override(state, surface)
+		button.add_theme_color_override("font_disabled_color", INK if reveal else MUTED)
+	if reveal:
+		var confirm := _button(fairy_choice_panel, "确定", func(): _submit_ui({"option": "确定"}), Vector2(150, 42))
+		confirm.name = "ConfirmJiantian" if tower_view else "ConfirmFanghua"
+		confirm.position = Vector2((fairy_choice_panel.size.x - 150) * 0.5, 270)
+		confirm.disabled = _result_holding()
+
+func _render_longgong_judgments() -> void:
+	var faces: Array = obs.get("longgong_judgments", [])
+	if page != "table" or faces.is_empty():
+		if is_instance_valid(longgong_judgment_panel): longgong_judgment_panel.hide()
+		return
+	play_queue = play_queue.filter(func(play: Dictionary): return play.get("judgment", {}).get("reason", "") != "longgong_sanqi")
+	if _judgment_result.get("reason", "") == "longgong_sanqi":
+		_judgment_result = {}
+		_judgment_hold = 0
+		display_hold = 0
+	if not is_instance_valid(longgong_judgment_panel):
+		longgong_judgment_panel = Panel.new()
+		longgong_judgment_panel.name = "LonggongJudgments"
+		add_child(longgong_judgment_panel)
+		move_child(modal_root, get_child_count() - 1)
+	var request: Dictionary = obs.get("pending_request", {})
+	var key := str([faces, obs.get("longgong_judgment_suit_count", 0), request, size, _result_holding()])
+	longgong_judgment_panel.show()
+	if longgong_judgment_panel.get_meta("visual_key", "") == key: return
+	longgong_judgment_panel.set_meta("visual_key", key)
+	_clear(longgong_judgment_panel)
+	longgong_judgment_panel.size = Vector2(minf(600, size.x - 100), 310)
+	longgong_judgment_panel.position = Vector2((size.x - longgong_judgment_panel.size.x) * 0.5, maxf(132, size.y * 0.38 - 90))
+	longgong_judgment_panel.add_theme_stylebox_override("panel", _style(PANEL, GOLD, 12))
+	_fixed_label(longgong_judgment_panel, "Title", "三气归来 · 三张判定牌", Rect2(18, 10, 560, 30), 20, GOLD)
+	var summaries := ["无判定结果", "一种花色：本轮三气归来失效。", "两种花色：回复1点体力，摸2张牌。", "三种花色：获得其他角色指定花色的全部手牌。"]
+	_fixed_label(longgong_judgment_panel, "Result", summaries[clampi(int(obs.get("longgong_judgment_suit_count", 0)), 0, 3)], Rect2(18, 44, longgong_judgment_panel.size.x - 36, 30), 15, JADE)
+	var row := HBoxContainer.new()
+	row.name = "Cards"
+	row.position = Vector2(18, 84)
+	row.add_theme_constant_override("separation", 12)
+	longgong_judgment_panel.add_child(row)
+	for face in faces:
+		var suit := int(face.get("suit", -1))
+		var rank := int(face.get("rank", -1))
+		var mark: String = (["♠", "♥", "♣", "♦"][suit] if suit in range(4) else "无花色") + (str(rank) if rank > 0 else "（本次判定）")
+		var button := _button(row, _card_name(face) + "\n\n" + mark, func(): pass, Vector2((longgong_judgment_panel.size.x - 60) / 3, 156))
+		button.disabled = true
+		button.add_theme_color_override("font_disabled_color", INK)
+	if _choices_visible() and request.get("context", {}).get("reason", "") == "longgong_sanqi_result":
+		var confirm := _button(longgong_judgment_panel, "确定", func(): _submit_ui({"option": "确定"}), Vector2(150, 42))
+		confirm.name = "ConfirmSanqi"
+		confirm.position = Vector2((longgong_judgment_panel.size.x - 150) * 0.5, 252)
+		confirm.disabled = _result_holding()
 
 func _auto_choose_single() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
@@ -1227,6 +1558,28 @@ func _toggle_nullify_fold() -> void:
 func _clamp_nullify_position(pos: Vector2) -> Vector2:
 	return _clamp_window_position(judgment_panel, pos)
 
+func _update_nullify_hover() -> void:
+	if not is_instance_valid(judgment_panel): return
+	var hovered: bool = (page == "table" and _judgment_mode == "nullify"
+		and judgment_panel.is_visible_in_tree() and not modal_root.visible
+		and not _nullify_collapsed and not _nullify_dragging and get_window().has_focus()
+		and not obs.get("nullify_window", {}).is_empty()
+		and _nullify_mouse_position != Vector2.INF
+		and Rect2(Vector2.ZERO, judgment_panel.size).has_point(judgment_panel.get_global_transform_with_canvas().affine_inverse() * _nullify_mouse_position))
+	if hovered == _nullify_hovered: return
+	_nullify_hovered = hovered
+	if _nullify_hover_tween != null: _nullify_hover_tween.kill()
+	# Fade only the panel surface; labels, history and response controls stay crisp.
+	_nullify_hover_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_nullify_hover_tween.tween_property(judgment_panel, "self_modulate:a", NULLIFY_HOVER_ALPHA if hovered else 1.0, NULLIFY_HOVER_DURATION)
+
+func _reset_nullify_hover() -> void:
+	_nullify_hovered = false
+	if _nullify_hover_tween != null:
+		_nullify_hover_tween.kill()
+		_nullify_hover_tween = null
+	if is_instance_valid(judgment_panel): judgment_panel.self_modulate.a = 1.0
+
 func _nullify_drag_input(event: InputEvent) -> void:
 	_window_drag_input(event, "nullify")
 
@@ -1249,6 +1602,7 @@ func _window_drag_input(event: InputEvent, kind: String) -> void:
 		if event.pressed:
 			_drag_window = kind
 			_nullify_dragging = kind == "nullify"
+			if _nullify_dragging: _reset_nullify_hover()
 			var pointer: Vector2 = panel.get_parent().get_global_transform_with_canvas().affine_inverse() * event.global_position
 			_window_drag_offset = pointer - panel.position
 		else: _stop_window_drag()
@@ -1326,6 +1680,7 @@ func _layout_nullify_fold(window: Dictionary) -> void:
 	intent.add_theme_font_size_override("font_size", 14)
 	var responses: Control = judgment_panel.get_node_or_null("Responses")
 	if responses != null: responses.position.y = 158 if _nullify_collapsed else 278
+	if _nullify_collapsed: _reset_nullify_hover()
 
 func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: String, owner: int = -1, node_name: String = "") -> void:
 	var card_name := node_name if node_name != "" else "JudgmentCard" if caption == "判定牌" else "EffectCard"
@@ -1346,7 +1701,7 @@ func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: Strin
 	var rank := int(face.get("rank", -1))
 	var ink := Color("a74237") if suit in [1, 3] else Color("243a36")
 	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-	var mark := "%s %s" % [["♠", "♥", "♣", "♦"][suit], ranks[rank]] if suit >= 0 and rank >= 1 else "无花色 / 点数"
+	var mark: String = (["♠", "♥", "♣", "♦"][suit] if suit in range(4) else "无花色") + " " + (ranks[rank] if rank in range(1, 14) else "无点数")
 	_fixed_label(card, "SuitRank", mark, Rect2(10, 8, 92, 26), 18, ink)
 	var title := _fixed_label(card, "CardName", _card_name(face), Rect2(8, 44, 96, 66), 22, ink)
 	title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
@@ -1447,6 +1802,12 @@ func _nullify_context(window: Dictionary) -> String:
 
 func _render_judgment(_force: bool = false) -> void:
 	if judgment_root == null: return
+	# Once all three results are available, keep the aggregate result alone.
+	# A queued single-card animation may still belong to an earlier judgment.
+	if page == "table" and not obs.get("longgong_judgments", []).is_empty():
+		judgment_root.hide()
+		recent_root.hide()
+		return
 	var window: Dictionary = obs.get("nullify_window", {})
 	var state: Dictionary = obs.get("judgment_display", {})
 	if state.is_empty() and _judgment_hold > 0:
@@ -1460,6 +1821,7 @@ func _render_judgment(_force: bool = false) -> void:
 	judgment_root.visible = page == "table" and (not window.is_empty() or not state.is_empty() or suspended != "")
 	recent_root.visible = page == "table" and (not judgment_root.visible or window.is_empty() and state.is_empty())
 	if not judgment_root.visible:
+		_reset_nullify_hover()
 		if _drag_window in ["nullify", "judgment", "baguazhen"]: _stop_window_drag()
 		# Keep the mounted controls until the next mode needs them. Hiding a completed
 		# display must not invalidate references or allocate a fresh panel next time.
@@ -1481,6 +1843,7 @@ func _render_judgment(_force: bool = false) -> void:
 	var history_key := str([window.get("root_scope_id", -1), history_ids])
 	var history_scroll := -1
 	var mode := "nullify" if not window.is_empty() else "judgment" if not state.is_empty() else "notice"
+	if mode != "nullify" or settled: _reset_nullify_hover()
 	if mode != "nullify": _nullify_dragging = false
 	if is_instance_valid(judgment_panel) and judgment_panel.get_parent() == judgment_root:
 		var previous: ScrollContainer = judgment_panel.get_node_or_null("NullifyHistory")
@@ -1632,11 +1995,10 @@ func _render_target_pick(force: bool = false) -> void:
 	var width := minf(860, size.x - 48)
 	var visible_rows := mini(2, maxi(1, ceili(float(hand_count) / columns)))
 	var hand_height := 28 + visible_rows * 158 if hand_count > 0 else 50
-	var public_count := 0
+	var public_height := 0
 	for zone in ["equipment", "judgment", "treasure"]:
-		for face in player.get(zone, []):
-			if options.has("card:%d" % int(face.card_id)): public_count += 1
-	var public_height := 30 + ceili(float(public_count) / columns) * 68 if public_count > 0 else 0
+		var count: int = player.get(zone, []).size()
+		if count > 0: public_height += 36 + ceili(float(count) / columns) * 74
 	var height := minf(128 + hand_height + public_height, size.y - 100)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
@@ -1688,9 +2050,9 @@ func _render_target_pick(force: bool = false) -> void:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		target_pick_buttons.append(button)
 	for zone in ["equipment", "judgment", "treasure"]:
-		var public_cards: Array = []
-		for face in player.get(zone, []):
-			if options.has("card:%d" % int(face.card_id)): public_cards.append(face)
+		# Public faces remain visible even when the rules exclude them from
+		# legal options (for example a tower with positive durability).
+		var public_cards: Array = player.get(zone, [])
 		if public_cards.is_empty(): continue
 		_label(content, {"equipment": "装备区", "judgment": "判定区", "treasure": "宝物区"}[zone] + "（公开牌）", 16, GOLD)
 		var grid := GridContainer.new()
@@ -1701,10 +2063,16 @@ func _render_target_pick(force: bool = false) -> void:
 		for face in public_cards:
 			var id := int(face.card_id)
 			var option := "card:%d" % id
-			var button := _button(grid, _card_text(id).replace(" ", "\n"), func(): _target_pick_clicked(option, request_id), Vector2(104, 64))
+			var selectable: bool = options.has(option)
+			var unavailable := "不可弃置" if request.context.reason == "effect_dismantle_pick" else "不可选择"
+			var text := _card_text(id).replace(" · ", "\n").replace(" ", "\n")
+			if not selectable: text += "\n" + unavailable
+			var button := _button(grid, text, func(): _target_pick_clicked(option, request_id), Vector2(104, 64))
 			button.name = "PublicCard%d" % id
+			button.disabled = not selectable
+			button.add_theme_color_override("font_disabled_color", MUTED)
 			button.add_theme_font_size_override("font_size", 14)
-			button.tooltip_text = _card_text(id) + "\n点击%s此牌" % verb
+			button.tooltip_text = _card_text(id) + ("\n点击%s此牌" % verb if selectable else "\n" + unavailable)
 			target_pick_buttons.append(button)
 
 func _target_pick_clicked(option: String, request_id: String) -> void:
@@ -1828,6 +2196,10 @@ func _sync_plays() -> void:
 		var seq := int(event.seq)
 		if seq <= play_cursor: continue
 		play_cursor = seq
+		if str(event.type) in ["DAMAGE_APPLIED", "HEALTH_RECOVERED"]:
+			if seq > _feedback_floor and int(event.payload.get("amount", 0)) > 0:
+				play_queue.append({"seq": seq, "feedback": event.payload.duplicate(true), "recovery": str(event.type) == "HEALTH_RECOVERED"})
+			continue
 		if str(event.type) == "PHASE_ACTION" and event.payload.get("action", "") == "trick_nullify_window_closed":
 			play_queue.append({"seq": seq, "judgment": {"nullify_result": true, "window": event.payload.window.duplicate(true)}})
 			continue
@@ -1850,6 +2222,12 @@ func _sync_plays() -> void:
 			continue
 		if str(event.type) == "ZONE_MOVE":
 			var p: Dictionary = event.payload
+			# 拆桥完成弃置后牌面已公开；只展示事件中的被弃牌，不读取目标其余手牌。
+			if p.get("reason", "") == "trick_dismantle" and p.get("target_zone_id", "") == "zone:discard_pile":
+				for public_face in p.get("public_card_faces", []):
+					var discarded_face: Dictionary = public_face
+					if discarded_face.is_empty(): continue
+					play_queue.append({"face": discarded_face.duplicate(true), "seat": int(p.get("source_owner", p.get("target_seat_id", 1))), "targets": [], "discarded": true, "seq": seq})
 			for value in p.get("card_ids", []):
 				var id := int(value)
 				if p.get("target_zone_id", "") == "zone:processing":
@@ -1864,6 +2242,7 @@ func _sync_plays() -> void:
 		if face.is_empty(): continue
 		var play := {"face": face, "seat": int(event.payload.get("seat_id", event.payload.get("source_seat_id", 1))),
 			"targets": _played_targets(event), "effect_target": event.payload.get("effect_target", {}).duplicate(), "seq": seq}
+		if event.payload.get("skill_id", "") == "quanjian": play["quanjian_index"] = int(event.payload.get("slash_index", 0))
 		var id := int(face.card_id)
 		if str(event.type) == "CARD_RESPONDED" or face.get("virtual", false) or departures.has(id):
 			play_queue.append(play)
@@ -1903,6 +2282,9 @@ func _played_targets(event: Dictionary) -> Array:
 
 func _played_caption(play: Dictionary) -> String:
 	var user := "%d号" % _seat_number(int(play.seat))
+	if play.get("discarded", false): return "%s\n过河拆桥弃置" % user
+	if play.has("quanjian_index"):
+		return "%s 拳剑 %d/5\n对 %d号" % [user, int(play.quanjian_index), _seat_number(int(play.targets[0]))]
 	if play.get("reveal", false): return "%s 火攻展示" % user
 	var definition: Dictionary = card_rules.get(str(play.face.get("definition_id", "")), {})
 	if definition.get("tags", []).has("aoe"): return "%s 使用" % user
@@ -1919,6 +2301,14 @@ func _played_caption(play: Dictionary) -> String:
 	return "%s 对 %s号" % [user, "、".join(numbers)]
 
 func _show_play(play: Dictionary) -> void:
+	if play.has("feedback"):
+		var feedback: Dictionary = play.feedback
+		var seat := int(feedback.get("target_seat_id", feedback.get("seat_id", -1)))
+		var style := "heal" if play.recovery else "fire" if int(feedback.get("attribute", 0)) == CardEnums.DamageAttribute.FIRE else "thunder" if int(feedback.get("attribute", 0)) == CardEnums.DamageAttribute.THUNDER else "slash"
+		if seat_centers.has(seat): battle_effects.feedback(style, seat_centers[seat], int(feedback.amount), play.recovery)
+		# Feedback keeps the user's existing pace and adds no rules-side wait.
+		display_hold = minf(0.55, model.delay_ms / 1000.0) if model.effects_enabled else 0.0
+		return
 	if play.has("judgment"):
 		_judgment_result = play.judgment.duplicate(true)
 		_judgment_hold = maxf(1.8, model.delay_ms / 1000.0)
@@ -1935,10 +2325,11 @@ func _show_play(play: Dictionary) -> void:
 	panel.add_theme_stylebox_override("panel", _style(Color("f2ead8"), GOLD, 8))
 	recent_root.add_child(panel)
 	var face: Dictionary = play.face
+	_add_card_ornament(panel, panel.size, face)
 	var suits := ["♠", "♥", "♣", "♦"]
 	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 	var ink := Color("ae514c") if int(face.suit) in [1, 3] else Color("283333")
-	var caption := "视为牌" if face.get("virtual", false) else "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]]
+	var caption := "视为牌" if face.get("virtual", false) else "专属牌" if int(face.suit) < 0 else "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]]
 	_label(panel, caption, 18, ink).position = Vector2(12, 10)
 	var title := _label(panel, _card_name(face), 18, ink)
 	title.position = Vector2(12, 50)
@@ -1964,9 +2355,21 @@ func _show_play(play: Dictionary) -> void:
 	usage.tooltip_text = description
 	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
 	panel.position = origin - panel.size * 0.5
-	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat, "reveal": play.get("reveal", false)})
+	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat, "reveal": play.get("reveal", false), "discarded": play.get("discarded", false)})
 	position_recent_cards(true)
+	var target_points: Array = []
+	for seat in play.get("targets", []):
+		if seat_centers.has(int(seat)): target_points.append(seat_centers[int(seat)])
+	var landing := _public_anchor() + Vector2((recent_cards.size() - 1) * 60, 0) + panel.size * 0.5
+	battle_effects.play_card(BattleEffects.style_for(card_rules.get(str(face.get("definition_id", "")), {})), origin, landing, target_points, play.get("reveal", false))
 	display_hold = model.delay_ms / 1000.0
+
+func _add_card_ornament(parent: Control, dimensions: Vector2, face: Dictionary) -> void:
+	var ornament := CardOrnament.new()
+	ornament.name = "CardOrnament"
+	ornament.size = dimensions
+	ornament.style = BattleEffects.style_for(card_rules.get(str(face.get("definition_id", "")), {}))
+	parent.add_child(ornament)
 
 func _public_anchor() -> Vector2:
 	if obs.get("players", []).size() == 5:
@@ -2010,6 +2413,10 @@ func position_recent_cards(animated: bool) -> void:
 		else: card.position = target
 
 func _reset_plays() -> void:
+	_nullify_mouse_position = Vector2.INF
+	_reset_nullify_hover()
+	if battle_effects != null: battle_effects.clear_effects()
+	_feedback_floor = 0
 	_stop_window_drag()
 	_window_positions.clear()
 	if motion != null and motion.is_running(): motion.kill()
@@ -2035,6 +2442,7 @@ func _reset_plays() -> void:
 
 func _open_modal(kind: String) -> void:
 	_stop_window_drag()
+	_reset_nullify_hover()
 	_clear(modal_root)
 	modal_root.visible = true
 	modal_kind = kind
@@ -2081,9 +2489,10 @@ func _settings_content() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 12)
 	modal_content.add_child(tabs)
-	_button(tabs, UI.text("operation"), func(): modal_tab = "operation"; _open_modal("settings"), Vector2(130, 38))
-	_button(tabs, UI.text("match"), func(): modal_tab = "match"; _open_modal("settings"), Vector2(130, 38))
-	_button(tabs, UI.text("background"), func(): modal_tab = "background"; _open_modal("settings"), Vector2(130, 38))
+	_button(tabs, UI.text("operation"), func(): modal_tab = "operation"; _open_modal("settings"), Vector2(110, 38))
+	_button(tabs, UI.text("match"), func(): modal_tab = "match"; _open_modal("settings"), Vector2(110, 38))
+	_button(tabs, UI.text("background"), func(): modal_tab = "background"; _open_modal("settings"), Vector2(110, 38))
+	_button(tabs, "特效", func(): modal_tab = "effects"; _open_modal("settings"), Vector2(110, 38))
 	if modal_tab == "operation":
 		speed_label = _label(modal_content, "", 20, JADE)
 		_update_speed_label()
@@ -2101,6 +2510,18 @@ func _settings_content() -> void:
 		_fullscreen_button = _button(modal_content, "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）", _toggle_fullscreen, Vector2(500, 38))
 		_fullscreen_button.name = "Fullscreen"
 		_dialog_text("窗口放大或全屏时，卡牌、文字与按钮会一起等比例放大。")
+	elif modal_tab == "effects":
+		_label(modal_content, "云庭 · 兵锋", 22, GOLD)
+		var toggle := CheckButton.new()
+		toggle.name = "BattleEffectsToggle"
+		toggle.text = "出牌与结算特效"
+		toggle.button_pressed = model.effects_enabled
+		toggle.custom_minimum_size = Vector2(500, 42)
+		toggle.toggled.connect(func(value: bool): model.set_effects_enabled(value); battle_effects.set_enabled(value))
+		modal_content.add_child(toggle)
+		_dialog_text("飞牌金线、兵锋刀光、火焰与雷弧，让每次出牌更有层次。")
+		_dialog_text("实际受到伤害或回复体力时，武将旁显示体力变化。")
+		_dialog_text("关闭后保留卡牌移动与全部操作提示。")
 	elif modal_tab == "background":
 		_background_content()
 	else:

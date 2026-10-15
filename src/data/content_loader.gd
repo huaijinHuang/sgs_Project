@@ -19,6 +19,7 @@ const ContentCatalogScript = preload("res://src/data/content_catalog.gd")
 const BASE_DEFINITIONS_PATH := "res://data/cards/card_definitions.json"
 const BASE_DECK_PATH := "res://data/cards/basic_deck_160.json"
 const BASE_TEXT_PATH := "res://data/text/card_text_zh.json"
+const FAIRY_CARDS_PATH := "res://data/cards/fairy_outside_cards.json"
 ## 测试内容路径（不进入正式内容清单）。
 const TREASURE_TEST_PATH := "res://tests/fixtures/treasure_test_cards.json"
 ## 期望值路径（牌表校验用；来源为 A 的表格，不是实际数据）。
@@ -120,6 +121,8 @@ static func load_base_catalog(errors: Array) -> RefCounted:
 	catalog.catalog_id = &"base_definitions_160"
 	load_definitions_into(catalog, BASE_DEFINITIONS_PATH, false, errors)
 	load_texts_into(catalog, BASE_TEXT_PATH, errors)
+	load_definitions_into(catalog, FAIRY_CARDS_PATH, false, errors)
+	load_texts_into(catalog, FAIRY_CARDS_PATH, errors)
 	return catalog
 
 
@@ -159,6 +162,7 @@ static func load_f1_content(
 	var expectation := load_expectation(errors)
 	return {
 		"catalog": catalog,
+		"outside_instances": load_card_instances(FAIRY_CARDS_PATH, errors),
 		"deck_instances": deck_instances,
 		"test_instances": test_instances,
 		"expectation": expectation,

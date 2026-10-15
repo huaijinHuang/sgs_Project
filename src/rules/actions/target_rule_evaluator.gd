@@ -170,7 +170,7 @@ func legal_targets(parsed: Dictionary, source_seat_id: int) -> Array:
 ##   - none        → []（无目标牌效，如闪）
 ##   - self        → [使用者本人]
 ##   - all         → 全部存活角色
-##   - all_others  → 除使用者外的全部存活角色
+##   - all_others  → 从使用者下家起，逆时针的全部其他存活角色
 ##   - one / one_other / one_or_two → 由调用方传入的已声明目标（声明阶段已校验）
 ## 调用方必须先经 validate_targets 校验声明目标，本函数不再重复放宽条件。
 func resolve_targets(parsed: Dictionary, source_seat_id: int, declared_targets: Array) -> Array:
@@ -186,7 +186,9 @@ func resolve_targets(parsed: Dictionary, source_seat_id: int, declared_targets: 
 			return _host.state.alive_seat_id_list()
 		&"all_others":
 			var others: Array = []
-			for seat_id in _host.state.alive_seat_id_list():
+			# 南蛮／万箭逐目标结算沿实际回合方向，从使用者下家开始。
+			# 声明目标是集合；内部 ID 升序及提交排列都不能决定响应顺序。
+			for seat_id in _host.alive_ring_counter_clockwise(source_seat_id):
 				if int(seat_id) != source_seat_id:
 					others.append(int(seat_id))
 			return others
@@ -222,6 +224,8 @@ func validate_targets(parsed: Dictionary, source_seat_id: int, targets: Array) -
 	# 调用方给出的集合必须与 resolve_targets 推得的集合一致，不做区间比较。
 	if count_min == -1 and count_max == -1:
 		var expected: Array = resolve_targets(parsed, source_seat_id, targets)
+		# 这里只比较目标集合，不要求声明排列等于牌效结算顺序。
+		expected.sort()
 		var normalized_sorted: Array = []
 		normalized_sorted.assign(normalized)
 		normalized_sorted.sort()
@@ -269,6 +273,7 @@ func target_problem(parsed: Dictionary, source_seat_id: int, target_seat_id: int
 			return problem
 	var range_token := StringName(str(parsed.get("range", "")))
 	if range_token == &"attack_range":
+		if _host.longgong.has_skill(_host, source_seat_id, "longya"): return ""
 		var distance: int = _query.distance_between(source_seat_id, target_seat_id)
 		var attack_range: int = _query.attack_range_of_seat(source_seat_id)
 		if distance < 0:
