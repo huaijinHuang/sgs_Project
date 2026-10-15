@@ -5,6 +5,7 @@ signal filters_changed(state: Dictionary)
 signal tile_requested(parent: Node, hero: Dictionary, dimensions: Vector2, callback: Callable)
 const Catalog = preload("res://src/data/hero_catalog.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+const Visuals = preload("res://src/presentation/ui/visual_theme.gd")
 var catalog: RefCounted = Catalog.new()
 var state := {"world_id": "", "chapter_id": "", "query": "", "test_only": false}
 var world_filter: OptionButton
@@ -65,6 +66,8 @@ func _ready() -> void:
 	summary = Label.new()
 	summary.name = "Summary"
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.add_theme_color_override("font_color", Visuals.MUTED)
+	summary.add_theme_font_size_override("font_size", 14)
 	add_child(summary)
 	scroll = ScrollContainer.new()
 	scroll.name = "LibraryScroll"
@@ -102,6 +105,9 @@ func _refresh() -> void:
 		empty.name = "EmptyState"
 		empty.text = "没有符合条件的武将，试试其他关键词或分类。"
 		empty.custom_minimum_size.y = 90
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		empty.add_theme_color_override("font_color", Visuals.MUTED)
 		sections.add_child(empty)
 	elif state.test_only:
 		_add_section("开发测试角色", heroes)
@@ -117,6 +123,7 @@ func _add_section(title: String, heroes: Array) -> void:
 	var heading := Label.new()
 	heading.text = title + "  ·  %d 位" % heroes.size()
 	heading.add_theme_font_size_override("font_size", 22)
+	heading.add_theme_color_override("font_color", Visuals.GOLD)
 	sections.add_child(heading)
 	var grid := GridContainer.new()
 	grid.name = "HeroGrid%d" % sections.get_child_count()

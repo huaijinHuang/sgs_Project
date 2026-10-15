@@ -76,6 +76,7 @@ func _draw_play(effect: Dictionary) -> void:
 	var alpha := sin(t * PI) * 0.8
 	var center: Vector2 = effect.destination
 	_draw_ring(center, 32 + t * 44, color, alpha * 0.45)
+	_draw_sparks(center, t, color, alpha * 0.7, 9)
 	if effect.reveal: return
 	# These are use/response gestures. Only settled health events draw numbers.
 	if effect.style in ["ward", "heal", "equip"]:
@@ -94,6 +95,8 @@ func _draw_feedback(effect: Dictionary) -> void:
 	var alpha := minf(1, (1 - t) * 3)
 	var color := tint_for(effect.style) if effect.recovery else Color("f09a7c")
 	var center: Vector2 = effect.center
+	_draw_ring(center, 18 + t * 60, color, alpha * (1 - t) * 0.65)
+	_draw_sparks(center, t, color, alpha, 12)
 	_draw_symbol(effect.style, center, t, tint_for(effect.style), alpha)
 	var font := get_theme_font("font")
 	var caption := ("+" if effect.recovery else "−") + str(effect.amount)
@@ -160,6 +163,13 @@ func _draw_symbol(style: String, center: Vector2, t: float, color: Color, alpha:
 
 func _draw_ring(center: Vector2, radius: float, color: Color, alpha: float) -> void:
 	draw_arc(center, radius, 0, TAU, 64, Color(color, alpha), 1.2, true)
+
+func _draw_sparks(center: Vector2, t: float, color: Color, alpha: float, count: int) -> void:
+	for index in range(count):
+		var direction := Vector2.from_angle(index * TAU / count + 0.3)
+		var reach := 18 + t * (44 + index % 3 * 13)
+		var point := center + direction * reach + Vector2(0, t * t * 18)
+		draw_line(point, point - direction * (5 - t * 3), Color(color, alpha * (1 - t)), 1.5, true)
 
 func _stroke(points: PackedVector2Array, color: Color, alpha: float, width: float) -> void:
 	draw_polyline(points, Color(color, alpha * 0.10), width + 9, true)

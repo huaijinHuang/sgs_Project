@@ -12,7 +12,7 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("101c23"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("0c1822"))
 	if background_texture != null:
 		if size.x <= 0 or size.y <= 0: return
 		var image_size := background_texture.get_size()
@@ -23,23 +23,30 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.06, 0.07, 0.32))
 		_draw_table_frame()
 		return
-	for band in range(60):
-		var shade := Color("101c23").lerp(Color("284b49"), 0.50 * (1.0 - float(band) / 59))
-		draw_rect(Rect2(0, size.y * band / 60.0, size.x, size.y / 60.0 + 2), shade)
-	for layer in range(3):
+	for band in range(80):
+		var shade := Color("0c1822").lerp(Color("23454b"), 0.62 * (1.0 - float(band) / 79))
+		draw_rect(Rect2(0, size.y * band / 80.0, size.x, size.y / 80.0 + 2), shade)
+	# A bronze moon and distant mountain ridges form a quiet, scalable ink landscape.
+	var moon := Vector2(size.x * 0.83, size.y * 0.25)
+	for ring in range(8, 0, -1):
+		draw_circle(moon, 54 + ring * 9, Color(0.88, 0.75, 0.48, 0.006))
+	draw_circle(moon, 52, Color("d8ba7b", 0.08 if table_mode else 0.20))
+	draw_arc(moon, 60, -PI * 0.8, PI * 0.5, 80, Color("d8ba7b", 0.18), 1, true)
+	for layer in range(5):
 		var points := PackedVector2Array([Vector2(0, size.y)])
 		for step in range(97):
 			var x := size.x * step / 96.0
-			var wave := step / 6.0
-			var y := size.y * (0.62 + layer * 0.065) + (sin(wave * 0.7 + layer * 2) + sin(wave * 1.1 + layer) * 0.24) * size.y * 0.045
+			var wave := step / 8.0
+			var y := size.y * (0.48 + layer * 0.09) + (sin(wave * 0.7 + layer * 2) + sin(wave * 2.3 + layer) * 0.22 + sin(wave * 4.2) * 0.08) * size.y * (0.09 - layer * 0.009)
 			points.append(Vector2(x, y))
 		points.append(size)
-		draw_colored_polygon(points, Color("203b3d").lerp(Color("122329"), layer / 2.0))
-	var center := Vector2(size.x * 0.51, size.y * 0.45)
-	for radius in [105.0, 118.0, 240.0]:
-		draw_arc(center, radius, 0, TAU, 96, Color(0.52, 0.72, 0.65, 0.07), 1.0, true)
+		draw_colored_polygon(points, Color("243f46").lerp(Color("0c1d27"), layer / 4.0))
+		if layer < 2: draw_polyline(points.slice(1, points.size() - 1), Color("83ada3", 0.08), 1, true)
 	_draw_clouds()
-	draw_line(Vector2(24, 102), Vector2(size.x - 24, 102), Color("34474b"), 1)
+	# Gallery frame and understated gold navigation rule.
+	draw_line(Vector2(40, 82), Vector2(size.x - 40, 82), Color("d8ba7b", 0.22), 1)
+	for x in [20.0, size.x - 20]:
+		draw_line(Vector2(x, 22), Vector2(x, size.y - 22), Color("d8ba7b", 0.09), 1)
 	_draw_table_frame()
 
 func _draw_table_frame() -> void:

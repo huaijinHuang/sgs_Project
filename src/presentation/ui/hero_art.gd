@@ -22,6 +22,7 @@ func _draw() -> void:
 	draw_colored_polygon(wash, Color(color, 0.09))
 	var center := Vector2(size.x * 0.5, portrait_height * 0.52 + 10)
 	var radius := minf(size.x * 0.27, portrait_height * 0.34)
+	_draw_landscape(Rect2(6, 6, size.x - 12, portrait_height - 2), color)
 	draw_circle(center, radius, Color(color, 0.10))
 	draw_arc(center, radius, 0.15, TAU - 0.15, 64, Color(color.lightened(0.3), 0.38), 1, true)
 	draw_arc(center, radius + 5, 0.6, PI + 0.7, 40, Color(color, 0.24), 1, true)
@@ -42,6 +43,7 @@ func _draw_sidebar() -> void:
 	draw_line(Vector2(sidebar_width + 4, 32), Vector2(sidebar_width + 4, size.y - 7), Color(color.lightened(0.3), 0.35), 1, true)
 	if portrait_rect.size.y > 0:
 		draw_rect(portrait_rect, Color(color, 0.13))
+		_draw_landscape(portrait_rect, color)
 		for band in range(12):
 			var strip := Rect2(portrait_rect.position + Vector2(0, portrait_rect.size.y * band / 12), Vector2(portrait_rect.size.x, portrait_rect.size.y / 12 + 1))
 			draw_rect(strip, Color(color.lightened(0.18), 0.08 * (1.0 - band / 12.0)))
@@ -68,3 +70,14 @@ func _draw_sidebar() -> void:
 		var rect := Rect2(start + index * pitch, 61, pitch - 2, 7)
 		draw_rect(rect, pip_color if alive and index < health else Color("30443e"))
 		draw_rect(rect, Color(pip_color, 0.35), false, 1)
+
+func _draw_landscape(rect: Rect2, color: Color) -> void:
+	if rect.size.y < 28: return
+	for layer in range(3):
+		var ridge := PackedVector2Array([Vector2(rect.position.x, rect.end.y)])
+		for index in range(21):
+			var u := float(index) / 20
+			var height := 0.55 + layer * 0.13 + sin(u * 9 + color.r * 7 + layer * 2) * 0.15 + sin(u * 19 + layer) * 0.04
+			ridge.append(rect.position + Vector2(u * rect.size.x, height * rect.size.y))
+		ridge.append(rect.end)
+		draw_colored_polygon(ridge, Color(color.darkened(0.35 + layer * 0.15), 0.42))

@@ -6,6 +6,8 @@ var candidates: Array = []
 var selected_hero: String = ""
 var speed: int = 3
 var effects_enabled: bool = true
+var sound_enabled: bool = true
+var sound_volume: float = 0.55
 const DELAYS := [1800, 1400, 1000, 650, 350]
 const SETTINGS_PATH := "res://.local/UIInteraction/settings.json"
 
@@ -16,6 +18,8 @@ func _init() -> void:
 		if value is Dictionary:
 			set_speed(int(value.get("ai_speed", 3)), false)
 			effects_enabled = bool(value.get("effects_enabled", true))
+			sound_enabled = bool(value.get("sound_enabled", true))
+			sound_volume = clampf(float(value.get("sound_volume", 0.55)), 0, 1)
 
 func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
 	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
@@ -97,4 +101,9 @@ func set_effects_enabled(value: bool, persist: bool = true) -> void:
 func _save_settings() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
 	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled}))
+	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume}))
+
+func set_sound(active: bool, level: float, persist: bool = true) -> void:
+	sound_enabled = active
+	sound_volume = clampf(level, 0, 1)
+	if persist: _save_settings()

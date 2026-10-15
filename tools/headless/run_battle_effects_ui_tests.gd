@@ -32,6 +32,12 @@ func _run() -> void:
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
 	screen.model.close()
+	# Let the audio thread consume stop commands before tearing down SceneTree.
+	screen.ui_audio.reset()
+	await create_timer(0.06).timeout
+	root.remove_child(screen)
+	screen.queue_free()
+	await process_frame
 	quit(0 if ctx.all_passed() else 1)
 
 func _slash_path(seats: int, dodge: bool) -> void:

@@ -10,6 +10,10 @@ func _ready() -> void:
 func _draw() -> void:
 	if size.x < 30: return
 	var ink := Effects.tint_for(style).darkened(0.36)
+	# Fine paper fibers and an inset rule retain legibility beneath card labels.
+	for y in range(8, int(size.y) - 6, 5):
+		draw_line(Vector2(7, y), Vector2(size.x - 7, y), Color(0.42, 0.36, 0.23, 0.025), 1)
+	draw_line(Vector2(9, size.y - 8), Vector2(size.x - 9, size.y - 8), Color(ink, 0.20), 1)
 	var center := Vector2(size.x * 0.5, 78)
 	# Quiet watermark leaves suit, card name and use caption legible.
 	draw_arc(center, 27, 0, TAU, 48, Color(ink, 0.09), 1.0, true)
