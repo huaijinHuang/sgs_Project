@@ -88,8 +88,9 @@ func _run() -> void:
 		var fingerprint: PackedByteArray = sound.clips.click.data
 		for previous in fingerprints: ctx.check(fingerprint != previous, "styles have distinct waveforms")
 		fingerprints.append(fingerprint)
-		_check_bank(str(palette.id))
-	ctx.eq(sound.banks.size(), 5, "all five sound banks cache independently")
+		if palette.id == Audio.Development2.STYLE_ID: _check_imported_bank()
+		else: _check_bank(str(palette.id))
+	ctx.eq(sound.banks.size(), Audio.Palette.STYLES.size(), "all sound banks cache independently")
 	sound.set_style("invalid-style")
 	ctx.eq(sound.style, Audio.Palette.DEFAULT, "unknown style safely falls back")
 	ctx.end_test()
@@ -118,13 +119,34 @@ func _run() -> void:
 	sound.stop()
 	sound.queue_free()
 	await process_frame
-	ctx.check(await AudioCleanup.wait_for_release(self, streams), "all five banks release their buffers")
+	ctx.check(await AudioCleanup.wait_for_release(self, streams), "all banks release their buffers")
 	ctx.end_test()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
-	file.store_string(ctx.to_markdown("五套音效风格与点击反馈回归", "separate input voices, bank switching, levels and preview cancellation", "run_audio_style_tests.gd"))
+	file.store_string(ctx.to_markdown("六套音效风格与点击反馈回归", "separate input voices, original WAV bank, levels and preview cancellation", "run_audio_style_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
 	quit(0 if ctx.all_passed() else 1)
+
+func _check_imported_bank() -> void:
+	var seen := {}
+	ctx.eq(sound.clips.size(), Audio.Development2.CUE_MAP.size(), "all imported cue aliases are available")
+	for cue in Audio.Development2.CUE_MAP:
+		var source_cue: String = Audio.Development2.CUE_MAP[cue]
+		var raw := FileAccess.get_file_as_bytes(Audio.Development2.AUDIO_FILES[source_cue])
+		var clip: AudioStreamWAV = sound.clips[cue]
+		ctx.eq(raw.slice(0, 4).get_string_from_ascii(), "RIFF", "source is a WAV container")
+		ctx.eq(int(raw.decode_u16(20)), 1, "source is PCM")
+		ctx.eq(int(raw.decode_u16(22)), 1, "source is mono")
+		ctx.eq(int(raw.decode_u16(34)), 16, "source is 16-bit")
+		ctx.eq(raw.slice(36, 40).get_string_from_ascii(), "data", "source has canonical PCM header")
+		ctx.eq(int(raw.decode_u32(40)), raw.size() - 44, "complete source sample data")
+		ctx.eq(clip.data, raw.slice(44), "original source waveform preserved for " + cue)
+		ctx.eq(clip.mix_rate, int(raw.decode_u32(24)), "source sample rate preserved")
+		seen[source_cue] = true
+	ctx.eq(seen.size(), 8, "all eight source assets are used")
+	var count: int = sound.played_count
+	sound.play("death")
+	ctx.eq(sound.played_count, count, "source style keeps unsupported death cue silent")
 
 func _check_bank(palette: String) -> void:
 	for cue in sound.clips:

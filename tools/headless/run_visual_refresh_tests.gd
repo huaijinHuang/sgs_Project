@@ -66,7 +66,7 @@ func _repeated_audio_lifecycle() -> void:
 		ctx.check(await AudioCleanup.wait_for_release(self, playbacks), "stopped playback released after returning to lobby")
 		ctx.eq(screen.page, "lobby", "returned to lobby")
 		ctx.eq(screen.ui_audio.get_child_count(), 3, "voice node count stays bounded")
-		ctx.eq(screen.ui_audio.clips.size(), 14, "audio bank stays bounded")
+		ctx.eq(screen.ui_audio.clips.size(), stream_ids.size(), "audio bank stays bounded")
 		var current_voice_ids: Array = []
 		for voice in screen.ui_audio.players: current_voice_ids.append(voice.get_instance_id())
 		ctx.eq(current_voice_ids, voice_ids, "matches reuse the same voice nodes")
@@ -99,8 +99,8 @@ func _pages_and_audio() -> void:
 	var toggle: CheckButton = screen.modal_content.get_node("SoundToggle")
 	var slider: HSlider = screen.modal_content.get_node("SoundVolume")
 	var picker: OptionButton = screen.modal_content.find_child("SoundStyle", true, false)
-	ctx.eq(picker.item_count, 5, "five source styles available")
-	for index in range(5):
+	ctx.eq(picker.item_count, 6, "six styles including imported WAV bank available")
+	for index in range(screen.AudioPalette.STYLES.size()):
 		await _click(picker)
 		var popup := picker.get_popup()
 		ctx.check(popup.visible, "style dropdown opens through viewport input")
@@ -132,7 +132,7 @@ func _pages_and_audio() -> void:
 	counts = screen.ui_audio.played_count
 	await _click(screen.modal_content.get_node("SoundPreview"))
 	ctx.check(screen.ui_audio.played_count > counts and screen.ui_audio.preview_active, "preview button starts current bank sequence")
-	ctx.eq(screen.ui_audio.clips.size(), 14, "all source cues synthesized")
+	ctx.eq(screen.ui_audio.clips.size(), 13, "all imported cue aliases loaded")
 	for cue in screen.ui_audio.clips:
 		var stream: AudioStreamWAV = screen.ui_audio.clips[cue]
 		ctx.check(stream.get_length() > 0.04 and stream.data.size() > 0, "valid audio stream " + cue)

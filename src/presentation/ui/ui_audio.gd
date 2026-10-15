@@ -1,6 +1,7 @@
 extends Node
 ## Selectable sound banks. Direct interaction and automatic battle effects use separate voices/clocks.
 const Palette = preload("res://src/presentation/ui/audio_palette.gd")
+const Development2 = preload("res://src/presentation/ui/audio_development2.gd")
 const RATE := 22050
 const VOICES := 3
 const SILENT_CUES := ["hover", "open", "judgment"]
@@ -41,7 +42,10 @@ func set_style(value: String) -> void:
 	style = next
 	if not banks.has(style):
 		var bank := {}
-		for cue in CUES: bank[cue] = _synthesize(cue, style)
+		if style == Development2.STYLE_ID:
+			bank = Development2.load_bank()
+		else:
+			for cue in CUES: bank[cue] = _synthesize(cue, style)
 		banks[style] = bank
 	clips = banks[style]
 
