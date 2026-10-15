@@ -1,13 +1,15 @@
 extends "res://src/presentation/prototype/prototype_session.gd"
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Observe = preload("res://src/rules/observation/observation_builder.gd")
+const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 var opening: Dictionary = {}
 var candidates: Array = []
 var selected_hero: String = ""
 var speed: int = 3
 var effects_enabled: bool = true
 var sound_enabled: bool = true
-var sound_volume: float = 0.55
+var sound_volume: float = 0.65
+var sound_style: String = AudioPalette.DEFAULT
 const DELAYS := [1800, 1400, 1000, 650, 350]
 const SETTINGS_PATH := "res://.local/UIInteraction/settings.json"
 
@@ -19,7 +21,8 @@ func _init() -> void:
 			set_speed(int(value.get("ai_speed", 3)), false)
 			effects_enabled = bool(value.get("effects_enabled", true))
 			sound_enabled = bool(value.get("sound_enabled", true))
-			sound_volume = clampf(float(value.get("sound_volume", 0.55)), 0, 1)
+			sound_volume = clampf(float(value.get("sound_volume", 0.65)), 0, 1)
+			sound_style = AudioPalette.resolve(str(value.get("sound_style", AudioPalette.DEFAULT)))
 
 func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
 	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
@@ -101,9 +104,13 @@ func set_effects_enabled(value: bool, persist: bool = true) -> void:
 func _save_settings() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
 	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume}))
+	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume, "sound_style": sound_style}))
 
-func set_sound(active: bool, level: float, persist: bool = true) -> void:
-	sound_enabled = active
-	sound_volume = clampf(level, 0, 1)
+func set_sound(on: bool, gain: float, persist: bool = true) -> void:
+	sound_enabled = on
+	sound_volume = clampf(gain, 0, 1)
+	if persist: _save_settings()
+
+func set_sound_style(value: String, persist: bool = true) -> void:
+	sound_style = AudioPalette.resolve(value)
 	if persist: _save_settings()

@@ -16,6 +16,7 @@ func _run() -> void:
 	var had_settings := FileAccess.file_exists(Settings.SETTINGS_PATH)
 	var settings_before := FileAccess.get_file_as_string(Settings.SETTINGS_PATH) if had_settings else ""
 	root.size = Vector2i(1440, 900)
+	root.gui_embed_subwindows = true
 	screen = Screen.new()
 	root.add_child(screen)
 	screen.qa_pause = true
@@ -48,27 +49,29 @@ func _repeated_audio_lifecycle() -> void:
 	ctx.begin_test("repeated matches retain a fixed audio bank and release stopped playback")
 	var voice_ids: Array = []
 	var stream_ids: Dictionary = {}
-	for voice in screen.ui_audio.voices: voice_ids.append(voice.get_instance_id())
-	for cue in screen.ui_audio.streams: stream_ids[cue] = screen.ui_audio.streams[cue].get_instance_id()
+	for voice in screen.ui_audio.players: voice_ids.append(voice.get_instance_id())
+	for cue in screen.ui_audio.clips: stream_ids[cue] = screen.ui_audio.clips[cue].get_instance_id()
 	for cycle in range(12):
 		var seats := 5 if cycle % 2 == 0 else 8
 		ctx.check(screen.model.start(20261015 + cycle, seats), "start match %d" % cycle)
 		screen._reset_plays()
 		screen._show_page("table")
-		for cue in ["deal", "slash", "damage", "heal", "victory", "defeat", "fire", "thunder"]:
-			screen._play_sound(cue)
+		screen._play_sound("click")
+		screen._play_sound("damage")
+		screen.ui_audio._process(1.2)
+		screen._play_sound("heal")
 		var playbacks := AudioCleanup.playback_references(screen.ui_audio)
-		ctx.eq(playbacks.size(), 8, "exercise all audio voices")
+		ctx.eq(playbacks.size(), 3, "exercise separate input and battle voices")
 		screen._return_lobby()
 		ctx.check(await AudioCleanup.wait_for_release(self, playbacks), "stopped playback released after returning to lobby")
 		ctx.eq(screen.page, "lobby", "returned to lobby")
-		ctx.eq(screen.ui_audio.get_child_count(), 8, "voice node count stays bounded")
-		ctx.eq(screen.ui_audio.streams.size(), 17, "audio bank stays bounded")
+		ctx.eq(screen.ui_audio.get_child_count(), 3, "voice node count stays bounded")
+		ctx.eq(screen.ui_audio.clips.size(), 14, "audio bank stays bounded")
 		var current_voice_ids: Array = []
-		for voice in screen.ui_audio.voices: current_voice_ids.append(voice.get_instance_id())
+		for voice in screen.ui_audio.players: current_voice_ids.append(voice.get_instance_id())
 		ctx.eq(current_voice_ids, voice_ids, "matches reuse the same voice nodes")
 		for cue in stream_ids:
-			ctx.eq(screen.ui_audio.streams[cue].get_instance_id(), stream_ids[cue], "matches reuse audio buffer " + cue)
+			ctx.eq(screen.ui_audio.clips[cue].get_instance_id(), stream_ids[cue], "matches reuse audio buffer " + cue)
 	ctx.end_test()
 
 func _pages_and_audio() -> void:
@@ -95,6 +98,23 @@ func _pages_and_audio() -> void:
 	await _settle()
 	var toggle: CheckButton = screen.modal_content.get_node("SoundToggle")
 	var slider: HSlider = screen.modal_content.get_node("SoundVolume")
+	var picker: OptionButton = screen.modal_content.find_child("SoundStyle", true, false)
+	ctx.eq(picker.item_count, 5, "five source styles available")
+	for index in range(5):
+		await _click(picker)
+		var popup := picker.get_popup()
+		ctx.check(popup.visible, "style dropdown opens through viewport input")
+		popup.set_focused_item(index)
+		for pressed in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = KEY_ENTER
+			event.pressed = pressed
+			root.push_input(event, false)
+		await process_frame
+		var expected: String = screen.AudioPalette.STYLES[index].id
+		ctx.eq(screen.ui_audio.style, expected, "style selection immediately changes bank")
+		ctx.eq(Settings.new().sound_style, expected, "style persists on restart")
+	ctx.check(screen.dialog_box.get_global_rect().encloses(picker.get_global_rect()), "style picker fits dialog")
 	ctx.check(screen.dialog_box.get_global_rect().encloses(slider.get_global_rect()), "audio slider fits dialog")
 	await _capture("audio_settings")
 	slider.value = 31
@@ -102,23 +122,25 @@ func _pages_and_audio() -> void:
 	# Toggle via control input. CheckButton derives Button and uses the same routing.
 	await _click(toggle)
 	ctx.check(not screen.ui_audio.enabled, "mute control disables audio")
-	var counts: Dictionary = screen.ui_audio.played_counts.duplicate()
+	var counts: int = screen.ui_audio.played_count
 	screen._play_sound("damage")
-	ctx.eq(screen.ui_audio.played_counts, counts, "muting suppresses playback")
+	ctx.eq(screen.ui_audio.played_count, counts, "muting suppresses playback")
 	var restored := Settings.new()
 	ctx.check(not restored.sound_enabled and is_equal_approx(restored.sound_volume, 0.31), "audio preferences survive restart")
 	await _click(toggle)
-	screen.ui_audio.last_played.clear()
-	await _click(screen.modal_content.get_node("PreviewSound"))
-	ctx.check(int(screen.ui_audio.played_counts.get("heal", 0)) > 0, "preview button plays sound")
-	ctx.eq(screen.ui_audio.streams.size(), 17, "all cues synthesized")
-	for cue in screen.ui_audio.streams:
-		var stream: AudioStreamWAV = screen.ui_audio.streams[cue]
+	screen.ui_audio.stop()
+	counts = screen.ui_audio.played_count
+	await _click(screen.modal_content.get_node("SoundPreview"))
+	ctx.check(screen.ui_audio.played_count > counts and screen.ui_audio.preview_active, "preview button starts current bank sequence")
+	ctx.eq(screen.ui_audio.clips.size(), 14, "all source cues synthesized")
+	for cue in screen.ui_audio.clips:
+		var stream: AudioStreamWAV = screen.ui_audio.clips[cue]
 		ctx.check(stream.get_length() > 0.04 and stream.data.size() > 0, "valid audio stream " + cue)
 	# Save two original sounds as reviewable artifacts, from exactly the runtime bank.
-	ctx.eq(screen.ui_audio.streams.victory.save_to_wav(output + "/victory.wav"), OK, "export actual victory cue")
-	ctx.eq(screen.ui_audio.streams.slash.save_to_wav(output + "/slash.wav"), OK, "export actual slash cue")
+	ctx.eq(screen.ui_audio.clips.victory.save_to_wav(output + "/victory.wav"), OK, "export actual victory cue")
+	ctx.eq(screen.ui_audio.clips.slash.save_to_wav(output + "/slash.wav"), OK, "export actual slash cue")
 	screen._close_modal()
+	ctx.check(not screen.ui_audio.preview_active, "closing settings cancels preview")
 	ctx.end_test()
 
 func _terminal(seats: int, camp: String) -> void:
@@ -172,11 +194,17 @@ func _terminal(seats: int, camp: String) -> void:
 	screen._close_modal()
 	screen._sync_plays()
 	ctx.check(not screen.play_queue.is_empty(), "actual terminal events are queued for presentation")
-	var damage_sounds := int(screen.ui_audio.played_counts.get("damage", 0))
+	# Verify a real settled damage entry independently of the source cooldown.
+	screen.ui_audio.stop()
+	var health_plays: Array = screen.play_queue.filter(func(play: Dictionary): return play.has("feedback") and not play.recovery)
+	ctx.check(not health_plays.is_empty(), "terminal events contain settled damage")
+	if not health_plays.is_empty():
+		var damage_sounds: int = screen.ui_audio.played_count
+		screen._show_play(health_plays[0])
+		ctx.eq(screen.ui_audio.played_count, damage_sounds + 1, "settled health event plays damage audio")
 	for tick in range(100):
 		if screen.page != "table": break
 		screen._process(10.0)
-	ctx.check(int(screen.ui_audio.played_counts.get("damage", 0)) > damage_sounds, "settled health events play damage audio")
 	ctx.eq(screen.page, "result", "terminal automatically opens result")
 	for dimensions in [Vector2i(1440, 900), Vector2i(1100, 800)]:
 		root.size = dimensions
@@ -207,9 +235,9 @@ func _terminal(seats: int, camp: String) -> void:
 	screen._load_game()
 	screen.set_process(false)
 	screen._sync_plays()
-	var audio_before: Dictionary = screen.ui_audio.played_counts.duplicate()
+	var audio_before: int = screen.ui_audio.played_count
 	while not screen.play_queue.is_empty(): screen._show_play(screen.play_queue.pop_front())
-	ctx.eq(screen.ui_audio.played_counts, audio_before, "load never replays historical event audio")
+	ctx.eq(screen.ui_audio.played_count, audio_before, "load never replays historical event audio")
 	screen.display_hold = 0
 	screen._judgment_hold = 0
 	screen._maybe_show_result()

@@ -18,11 +18,11 @@ const BattleEffects = preload("res://src/presentation/ui/battle_effects.gd")
 const CardOrnament = preload("res://src/presentation/ui/card_ornament.gd")
 const VisualTheme = preload("res://src/presentation/ui/visual_theme.gd")
 const UIAudio = preload("res://src/presentation/ui/ui_audio.gd")
+const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 const MatchResult = preload("res://src/presentation/ui/match_result.gd")
 var ui_audio: Node
 var _result_presented: bool = false
 var _audio_floor: int = 0
-var _notice_request: String = ""
 var _result_button: Button
 var battle_effects: Control
 var _feedback_floor: int = 0
@@ -116,6 +116,8 @@ func _ready() -> void:
 	super._ready()
 	add_child(ui_audio)
 	ui_audio.configure(model.sound_enabled, model.sound_volume)
+	ui_audio.set_style(model.sound_style)
+	_wire_ui_tree(self)
 	_apply_visual_theme()
 	background_preferences.load_saved()
 	backdrop = Backdrop.new()
@@ -218,6 +220,15 @@ func _on_ui_node_added(node: Node) -> void:
 	if node is BaseButton and is_ancestor_of(node):
 		_wire_button.call_deferred(node.get_instance_id())
 
+func _button(parent: Node, value: String, callback: Callable, min_size: Vector2 = Vector2(0, 38)) -> Button:
+	var button := super._button(parent, value, callback, min_size)
+	_wire_button(button.get_instance_id())
+	return button
+
+func _wire_ui_tree(node: Node) -> void:
+	if node is BaseButton: _wire_button(node.get_instance_id())
+	for child in node.get_children(): _wire_ui_tree(child)
+
 func _wire_button(id: int) -> void:
 	var button := instance_from_id(id) as BaseButton
 	if button == null or button.is_queued_for_deletion() or button.has_meta("feedback_wired"): return
@@ -225,12 +236,10 @@ func _wire_button(id: int) -> void:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.mouse_entered.connect(func():
 		if not button.disabled:
-			_play_sound("hover")
 			_hover_feedback(button, true))
 	button.mouse_exited.connect(func(): _hover_feedback(button, false))
-	button.focus_entered.connect(func():
-		if not button.disabled: _play_sound("hover"))
-	button.pressed.connect(func(): _play_sound("click"))
+	button.pressed.connect(func():
+		_play_sound("select" if str(button.name).begins_with("Seat") or button.has_node("CardState") else "click"))
 
 func _hover_feedback(button: BaseButton, highlighted: bool) -> void:
 	if button.has_meta("hover_tween"):
@@ -409,11 +418,6 @@ func _refresh(force: bool = false) -> void:
 		labels.append("%s %d" % [IDENTITIES[id], counts.get(StringName(id), 0)])
 	identities_label.text = "  ·  ".join(labels)
 	if is_instance_valid(_result_button): _result_button.visible = bool(obs.get("victory", {}).get("finished", false))
-	var request: Dictionary = obs.get("pending_request", {})
-	var request_id := str(request.get("request_id", ""))
-	if request.get("candidates_visible", false) and not model.autoplay and not obs.get("victory", {}).get("finished", false) and request_id != _notice_request:
-		_notice_request = request_id
-		_play_sound("turn")
 
 func _show_page(next: String) -> void:
 	if next == "result":
@@ -576,7 +580,6 @@ func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: C
 
 func _select_hero(id: String) -> void:
 	if not model.choose_hero(id): return
-	_play_sound("select")
 	for key in hero_buttons:
 		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(Color("2c413a") if id == key else Color("1e3035"), GOLD if id == key else BORDER, id == key))
 		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "原创武将" if Pool.find(str(key)).has("world_id") else "开发测试"
@@ -588,7 +591,6 @@ func _confirm_hero() -> void:
 	_reset_plays()
 	_show_page("table")
 	setup_seed = _random_seed()
-	_play_sound("deal")
 
 func _maybe_show_result() -> void:
 	if _result_presented or page != "table" or modal_root.visible: return
@@ -2302,6 +2304,9 @@ func _sync_plays() -> void:
 		var seq := int(event.seq)
 		if seq <= play_cursor: continue
 		play_cursor = seq
+		if str(event.type) == "CHARACTER_DIED" and seq > _audio_floor:
+			_play_sound("death")
+			continue
 		if str(event.type) in ["DAMAGE_APPLIED", "HEALTH_RECOVERED"]:
 			if seq > _feedback_floor and int(event.payload.get("amount", 0)) > 0:
 				play_queue.append({"seq": seq, "feedback": event.payload.duplicate(true), "recovery": str(event.type) == "HEALTH_RECOVERED"})
@@ -2418,7 +2423,6 @@ func _show_play(play: Dictionary) -> void:
 		display_hold = minf(0.55, model.delay_ms / 1000.0) if model.effects_enabled else 0.0
 		return
 	if play.has("judgment"):
-		if audible: _play_sound("judgment")
 		_judgment_result = play.judgment.duplicate(true)
 		_judgment_hold = maxf(1.8, model.delay_ms / 1000.0)
 		display_hold = _judgment_hold
@@ -2434,7 +2438,9 @@ func _show_play(play: Dictionary) -> void:
 	panel.add_theme_stylebox_override("panel", _style(Color("f2ead8"), GOLD, 8))
 	recent_root.add_child(panel)
 	var face: Dictionary = play.face
-	if audible: _play_sound("deal" if play.get("reveal", false) or play.get("discarded", false) else BattleEffects.style_for(card_rules.get(str(face.get("definition_id", "")), {})))
+	# Match the source bank's quiet AI/reveal policy and skip historical uses.
+	if audible and int(play.get("seat", -1)) == 1 and not play.get("reveal", false) and not play.get("discarded", false):
+		_play_sound(BattleEffects.style_for(card_rules.get(str(face.get("definition_id", "")), face)))
 	_add_card_ornament(panel, panel.size, face)
 	var suits := ["♠", "♥", "♣", "♦"]
 	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -2525,8 +2531,7 @@ func position_recent_cards(animated: bool) -> void:
 func _reset_plays() -> void:
 	_result_presented = false
 	_audio_floor = 0
-	_notice_request = ""
-	if is_instance_valid(ui_audio): ui_audio.reset()
+	if is_instance_valid(ui_audio): ui_audio.stop()
 	_nullify_mouse_position = Vector2.INF
 	_reset_nullify_hover()
 	if battle_effects != null: battle_effects.clear_effects()
@@ -2590,6 +2595,7 @@ func _open_modal(kind: String) -> void:
 	_animate_entry(dialog_box)
 
 func _close_modal() -> void:
+	if is_instance_valid(ui_audio): ui_audio.cancel_preview()
 	if background_dialog != null: background_dialog.hide()
 	modal_root.visible = false
 	modal_kind = ""
@@ -2629,28 +2635,55 @@ func _settings_content() -> void:
 		_fullscreen_button.name = "Fullscreen"
 		_dialog_text("窗口放大或全屏时，卡牌、文字与按钮会一起等比例放大。")
 	elif modal_tab == "audio":
-		_label(modal_content, "听见每一次交锋", 22, GOLD)
+		dialog_box.size.y = 570
+		dialog_box.position = (size - dialog_box.size) * 0.5
+		modal_content.size.y = dialog_box.size.y - 100
+		modal_content.add_theme_constant_override("separation", 10)
+		_label(modal_content, "选择你的交锋之声", 22, GOLD)
+		var style_row := HBoxContainer.new()
+		style_row.add_theme_constant_override("separation", 14)
+		modal_content.add_child(style_row)
+		_label(style_row, "音效风格", 16, JADE)
+		var picker := OptionButton.new()
+		picker.name = "SoundStyle"
+		picker.custom_minimum_size = Vector2(414, 38)
+		var selected_style := 0
+		for index in range(AudioPalette.STYLES.size()):
+			var item: Dictionary = AudioPalette.STYLES[index]
+			picker.add_item(str(item.label))
+			if item.id == model.sound_style: selected_style = index
+		picker.select(selected_style)
+		style_row.add_child(picker)
+		var style_note := _dialog_text(str(AudioPalette.STYLES[selected_style].note))
+		style_note.name = "SoundStyleNote"
+		picker.item_selected.connect(func(index: int):
+			var item: Dictionary = AudioPalette.STYLES[index]
+			model.set_sound_style(str(item.id))
+			ui_audio.set_style(model.sound_style)
+			style_note.text = str(item.note)
+			ui_audio.play("select"))
 		var toggle := CheckButton.new()
 		toggle.name = "SoundToggle"
 		toggle.text = "启用游戏音效"
 		toggle.button_pressed = model.sound_enabled
+		toggle.toggled.connect(func(value: bool): model.set_sound(value, model.sound_volume); ui_audio.configure(value, model.sound_volume))
 		modal_content.add_child(toggle)
-		toggle.toggled.connect(func(active: bool): model.set_sound(active, model.sound_volume); ui_audio.configure(active, model.sound_volume))
-		var caption := _label(modal_content, "音效音量  %d%%" % roundi(model.sound_volume * 100), 17, JADE)
-		var slider := HSlider.new()
-		slider.name = "SoundVolume"
-		slider.min_value = 0
-		slider.max_value = 100
-		slider.step = 1
-		slider.value = model.sound_volume * 100
-		slider.custom_minimum_size = Vector2(500, 32)
-		slider.value_changed.connect(func(value: float):
-			model.set_sound(model.sound_enabled, value / 100.0)
+		var volume_label := _label(modal_content, "音效音量  %d%%" % int(model.sound_volume * 100), 17, JADE)
+		var volume := HSlider.new()
+		volume.name = "SoundVolume"
+		volume.min_value = 0
+		volume.max_value = 100
+		volume.step = 1
+		volume.value = model.sound_volume * 100
+		volume.custom_minimum_size = Vector2(500, 32)
+		volume.value_changed.connect(func(value: float):
+			model.set_sound(model.sound_enabled, value / 100)
 			ui_audio.configure(model.sound_enabled, model.sound_volume)
-			caption.text = "音效音量  %d%%" % int(value))
-		modal_content.add_child(slider)
-		_button(modal_content, "试听 · 金玉和鸣", func(): _play_sound("heal"), Vector2(220, 38)).name = "PreviewSound"
-		_dialog_text("点击、出牌、伤害、回复与胜负均有独立音效。音量与静音设置会自动保存。")
+			volume_label.text = "音效音量  %d%%" % int(value))
+		modal_content.add_child(volume)
+		var preview_button := _button(modal_content, "试听当前风格 · 点击 / 受伤 / 回复", func(): ui_audio.preview(), Vector2(500, 38))
+		preview_button.name = "SoundPreview"
+		_dialog_text("按钮、选牌与选目标即时反馈；悬停静音，战斗音效单独限频。")
 	elif modal_tab == "effects":
 		_label(modal_content, "云庭 · 兵锋", 22, GOLD)
 		var toggle := CheckButton.new()

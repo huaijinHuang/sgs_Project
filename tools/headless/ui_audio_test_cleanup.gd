@@ -15,12 +15,13 @@ static func wait_for_release(tree: SceneTree, references: Array, timeout_ms: int
 
 static func stream_references(audio: Node) -> Array:
 	var references: Array = []
-	for stream in audio.streams.values(): references.append(weakref(stream))
+	for bank in audio.banks.values():
+		for stream in bank.values(): references.append(weakref(stream))
 	return references
 
 static func playback_references(audio: Node) -> Array:
 	var references: Array = []
-	for voice in audio.voices:
+	for voice in audio.players:
 		if voice.has_stream_playback(): references.append(weakref(voice.get_stream_playback()))
 	return references
 
@@ -30,7 +31,7 @@ static func dispose_screen(tree: SceneTree, screen: Control) -> bool:
 	var streams := stream_references(screen.ui_audio)
 	# Prevent deferred hover/focus callbacks from starting another sound.
 	screen.ui_audio.configure(false, 0.0)
-	screen.ui_audio.reset()
+	screen.ui_audio.stop()
 	screen.model.close()
 	screen.queue_free()
 	await tree.process_frame
