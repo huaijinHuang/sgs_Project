@@ -1,0 +1,29 @@
+WorkerThreadPool: 32 threads, 9 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tools/headless/run_battle_effects_ui_tests.gd remapped: res://tools/headless/run_battle_effects_ui_tests.gd
+Completed load for: 'res://tools/headless/run_battle_effects_ui_tests.gd' remapped 'res://tools/headless/run_battle_effects_ui_tests.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://src/rules/effects/handlers/basic_cards.gd remapped: res://src/rules/effects/handlers/basic_cards.gd
+Completed load for: 'res://src/rules/effects/handlers/basic_cards.gd' remapped 'res://src/rules/effects/handlers/basic_cards.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/instant_tricks.gd remapped: res://src/rules/effects/handlers/instant_tricks.gd
+Completed load for: 'res://src/rules/effects/handlers/instant_tricks.gd' remapped 'res://src/rules/effects/handlers/instant_tricks.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/delayed_tricks.gd remapped: res://src/rules/effects/handlers/delayed_tricks.gd
+Completed load for: 'res://src/rules/effects/handlers/delayed_tricks.gd' remapped 'res://src/rules/effects/handlers/delayed_tricks.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/equipment.gd remapped: res://src/rules/effects/handlers/equipment.gd
+Completed load for: 'res://src/rules/effects/handlers/equipment.gd' remapped 'res://src/rules/effects/handlers/equipment.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/treasure.gd remapped: res://src/rules/effects/handlers/treasure.gd
+Completed load for: 'res://src/rules/effects/handlers/treasure.gd' remapped 'res://src/rules/effects/handlers/treasure.gd' at thread -1
+套件数：1，用例数：10，断言数：165
+通过用例：10，失败用例：0，失败断言：0
+运行期错误：0
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

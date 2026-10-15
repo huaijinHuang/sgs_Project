@@ -2,6 +2,7 @@ extends "res://tools/headless/run_fire_collateral_ui_tests.gd"
 const Effects = preload("res://src/presentation/ui/battle_effects.gd")
 const Cards = preload("res://src/data/card_enums.gd")
 const Settings = preload("res://src/presentation/ui/ui_session.gd")
+const AudioCleanup = preload("res://tools/headless/ui_audio_test_cleanup.gd")
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -26,18 +27,14 @@ func _run() -> void:
 		await _element_damage_and_heal(seats)
 		await _art_gallery(seats)
 	await _settings_and_lifecycle()
+	ctx.begin_test("audio buffers released before engine shutdown")
+	ctx.check(await AudioCleanup.dispose_screen(self, screen), "all synthesized audio buffers are released")
+	ctx.end_test()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
 	if file == null: ctx.record_harness_failure("evidence", "cannot write report")
 	else: file.store_string(ctx.to_markdown("云庭兵锋：真实出牌、公开结算与美术预览", "UI art and event-driven effects", "run_battle_effects_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
-	# Let the audio thread consume stop commands before tearing down SceneTree.
-	screen.ui_audio.reset()
-	await create_timer(0.06).timeout
-	root.remove_child(screen)
-	screen.queue_free()
-	await process_frame
 	quit(0 if ctx.all_passed() else 1)
 
 func _slash_path(seats: int, dodge: bool) -> void:

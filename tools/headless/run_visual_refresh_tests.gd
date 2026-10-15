@@ -3,6 +3,7 @@ extends "res://tools/headless/run_fire_collateral_ui_tests.gd"
 const DeathFixture = preload("res://tests/fixtures/f2_fixture.gd")
 const Result = preload("res://src/presentation/ui/match_result.gd")
 const Settings = preload("res://src/presentation/ui/ui_session.gd")
+const AudioCleanup = preload("res://tools/headless/ui_audio_test_cleanup.gd")
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -27,6 +28,10 @@ func _run() -> void:
 	for seats in [5, 8]:
 		for camp in ["camp_lord", "camp_rebel", "camp_spy"]:
 			await _terminal(seats, camp)
+	await _repeated_audio_lifecycle()
+	ctx.begin_test("audio buffers released before engine shutdown")
+	ctx.check(await AudioCleanup.dispose_screen(self, screen), "all synthesized audio buffers are released")
+	ctx.end_test()
 	if had_settings:
 		var restore := FileAccess.open(Settings.SETTINGS_PATH, FileAccess.WRITE)
 		restore.store_string(settings_before)
@@ -37,11 +42,34 @@ func _run() -> void:
 	file.close()
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
-	root.remove_child(screen)
-	screen.queue_free()
-	await process_frame
 	quit(0 if ctx.all_passed() else 1)
+
+func _repeated_audio_lifecycle() -> void:
+	ctx.begin_test("repeated matches retain a fixed audio bank and release stopped playback")
+	var voice_ids: Array = []
+	var stream_ids: Dictionary = {}
+	for voice in screen.ui_audio.voices: voice_ids.append(voice.get_instance_id())
+	for cue in screen.ui_audio.streams: stream_ids[cue] = screen.ui_audio.streams[cue].get_instance_id()
+	for cycle in range(12):
+		var seats := 5 if cycle % 2 == 0 else 8
+		ctx.check(screen.model.start(20261015 + cycle, seats), "start match %d" % cycle)
+		screen._reset_plays()
+		screen._show_page("table")
+		for cue in ["deal", "slash", "damage", "heal", "victory", "defeat", "fire", "thunder"]:
+			screen._play_sound(cue)
+		var playbacks := AudioCleanup.playback_references(screen.ui_audio)
+		ctx.eq(playbacks.size(), 8, "exercise all audio voices")
+		screen._return_lobby()
+		ctx.check(await AudioCleanup.wait_for_release(self, playbacks), "stopped playback released after returning to lobby")
+		ctx.eq(screen.page, "lobby", "returned to lobby")
+		ctx.eq(screen.ui_audio.get_child_count(), 8, "voice node count stays bounded")
+		ctx.eq(screen.ui_audio.streams.size(), 17, "audio bank stays bounded")
+		var current_voice_ids: Array = []
+		for voice in screen.ui_audio.voices: current_voice_ids.append(voice.get_instance_id())
+		ctx.eq(current_voice_ids, voice_ids, "matches reuse the same voice nodes")
+		for cue in stream_ids:
+			ctx.eq(screen.ui_audio.streams[cue].get_instance_id(), stream_ids[cue], "matches reuse audio buffer " + cue)
+	ctx.end_test()
 
 func _pages_and_audio() -> void:
 	ctx.begin_test("lobby selection library settings and audio controls")

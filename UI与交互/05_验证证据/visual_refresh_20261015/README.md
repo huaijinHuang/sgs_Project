@@ -1,5 +1,7 @@
 # 云庭视觉、音效与终局结算 · 2026-10-15
 
+后续提交复核曾在 headless 战斗测试退出时复现 4 个音频对象残留；已将固定延时清理改为等待资源实际释放，并补充重复开局检查。原生窗口与 headless 均通过，详见 [音频生命周期复核](../audio_lifecycle_20261015/README.md)。下方统计保留本次原始验证记录。
+
 本次实现与验证位于 `C:\Users\junxu\.codex\worktrees\34d4\sgs_Project`，分支 `codex/project-development3`。从该目录的 `开始试玩.cmd` 启动；启动器明确传递当前工作区的 `--path`。本次未修改规则引擎、身份胜负策略或对局随机源。
 
 ## 已实现

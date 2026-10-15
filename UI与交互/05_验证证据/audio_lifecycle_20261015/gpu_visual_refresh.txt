@@ -1,0 +1,67 @@
+WorkerThreadPool: 32 threads, 9 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Accessibility: AccessKit driver loaded.
+Native OpenGL API detected: 3.3: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+NVAPI: Init OK!
+NVAPI: Disabled OpenGL threaded optimization successfully
+NVAPI: Disabled G-SYNC for windowed mode successfully
+Accessibility: window 0 adapter created.
+SDL: Init OK!
+Using "winink" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: bee18989514f6a232119b26275104080f65178f16b1e471a8bfd337d9dba9535
+Shader 'SkeletonShaderGLES3' SHA256: 1d027e976fb388941a58e8d96c7484257b132cb30584e8b2155a95fc475657ac
+Shader 'ParticlesShaderGLES3' SHA256: f15293439da2c3daebf6db0a5166fab9801a950ad9358b2812ce354f736e10ba
+Shader 'ParticlesCopyShaderGLES3' SHA256: 9958bb9e2912410a0fea68f5498f8be820a1a47c39e39f306eb7aaacf864a340
+Shader 'CopyShaderGLES3' SHA256: 2d1a03c8a32102b7a900401130c3d38e588ae36402f17b635a17aea9ad951bf8
+Shader 'CubemapFilterShaderGLES3' SHA256: b153d5dee75f8114ffc5ac642fa5334a42048073807c24462dd6393384459cea
+Shader 'GlowShaderGLES3' SHA256: a60217296ce2bd025bf87929e26ead214563a0142ed04bc4489a432a25c01031
+Shader 'PostShaderGLES3' SHA256: eb9907512647acdaaea18a0cea2a316f99adb7f8bcaf280066cec3eddcf261db
+Shader 'FeedShaderGLES3' SHA256: b1192ed24bb15150d27a65fd2b36162cab0addccaeb7ce5cb912afc46ffc9a0f
+Shader 'CanvasShaderGLES3' SHA256: fb706ad3bdd8dcdff99ff1e0cfb2764881b27f9a4d8ba06e34823a6e81996b6d
+Shader 'CanvasOcclusionShaderGLES3' SHA256: 4fc42471d219ea48e073f40714681a19439f8d24389a4f90405683abb85b2635
+Shader 'SceneShaderGLES3' SHA256: 7963c5f1b55b153ebde066f75c91fc19793d8307c480c714d28424c1a2155051
+Shader 'SkyShaderGLES3' SHA256: c16247356c630ef62e99c6b7ede7167e2e7a967db2d0b7ad4a005045effb6b4f
+Shader 'TexBlitShaderGLES3' SHA256: dadb259d4dc5c1409c255c36632862567116e612e622bd0a81e350f11ea757ac
+OpenGL API 3.3.0 NVIDIA 582.05 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060 Laptop GPU
+WASAPI: Activated output_device using IAudioClient3 interface
+WASAPI: wFormatTag = 65534
+WASAPI: nChannels = 2
+WASAPI: nSamplesPerSec = 48000
+WASAPI: nAvgBytesPerSec = 384000
+WASAPI: nBlockAlign = 8
+WASAPI: wBitsPerSample = 32
+WASAPI: cbSize = 22
+WASAPI: mix_rate = 48000
+WASAPI: fundamental_period_frames = 480
+WASAPI: min_period_frames = 480
+WASAPI: max_period_frames = 480
+WASAPI: selected a period frame size of 480
+WASAPI: detected 2 channels
+WASAPI: audio buffer frames: 480 calculated latency: 10ms
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tools/headless/run_visual_refresh_tests.gd remapped: res://tools/headless/run_visual_refresh_tests.gd
+Completed load for: 'res://tools/headless/run_visual_refresh_tests.gd' remapped 'res://tools/headless/run_visual_refresh_tests.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://src/rules/effects/handlers/basic_cards.gd remapped: res://src/rules/effects/handlers/basic_cards.gd
+Completed load for: 'res://src/rules/effects/handlers/basic_cards.gd' remapped 'res://src/rules/effects/handlers/basic_cards.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/instant_tricks.gd remapped: res://src/rules/effects/handlers/instant_tricks.gd
+Completed load for: 'res://src/rules/effects/handlers/instant_tricks.gd' remapped 'res://src/rules/effects/handlers/instant_tricks.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/delayed_tricks.gd remapped: res://src/rules/effects/handlers/delayed_tricks.gd
+Completed load for: 'res://src/rules/effects/handlers/delayed_tricks.gd' remapped 'res://src/rules/effects/handlers/delayed_tricks.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/equipment.gd remapped: res://src/rules/effects/handlers/equipment.gd
+Completed load for: 'res://src/rules/effects/handlers/equipment.gd' remapped 'res://src/rules/effects/handlers/equipment.gd' at thread -1
+Loading resource: res://src/rules/effects/handlers/treasure.gd remapped: res://src/rules/effects/handlers/treasure.gd
+Completed load for: 'res://src/rules/effects/handlers/treasure.gd' remapped 'res://src/rules/effects/handlers/treasure.gd' at thread -1
+套件数：1，用例数：9，断言数：673
+通过用例：9，失败用例：0，失败断言：0
+运行期错误：0
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.
