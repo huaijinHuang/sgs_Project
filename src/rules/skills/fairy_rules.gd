@@ -46,15 +46,23 @@ static func setup(host: RefCounted) -> bool:
 static func protected(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> bool:
 	var player: RefCounted = host.store.player(target)
 	if player == null or not player.alive: return false
-	# 清贵光环与尊雅都只防止其他角色的技能，自身视为牌的牌效仍按牌效判定。
+	# 清贵光环与尊雅均只防止其他来源的牌效和技能，自身效果正常生效。
 	if effect_kind == "skill" and source == target: return false
 	var round_number := int(host.state.story_runtime.get("round", 0))
-	if has_skill(host, target, "zunya") and int(player.hero_runtime.get("zunya_round", 0)) == round_number and round_number > 0: return true
-	return has_skill(host, target, "qinggui_guanghuan") and round_number == 1 and (effect_kind == "card" or source != target)
+	if source != target and has_skill(host, target, "zunya") and int(player.hero_runtime.get("zunya_round", 0)) == round_number and round_number > 0: return true
+	return has_skill(host, target, "qinggui_guanghuan") and round_number == 1 and source != target
+
+## 当前实际生效的仙命技保护（zunya / qinggui_guanghuan）；无保护时返回空字符串。
+## 供 prevent() 记录防止来源，也供【命败】穿透时在伤害结算处给出明确战况。
+static func protection_skill(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> String:
+	if not protected(host, target, source, effect_kind): return ""
+	var round_number := int(host.state.story_runtime.get("round", 0))
+	if has_skill(host, target, "zunya") and int(host.store.player(target).hero_runtime.get("zunya_round", 0)) == round_number and round_number > 0: return "zunya"
+	return "qinggui_guanghuan"
 
 static func prevent(host: RefCounted, target: int, source: int, effect_kind: String = "card", reason: String = "") -> bool:
-	if not protected(host, target, source, effect_kind): return false
-	var protection := "zunya" if has_skill(host, target, "zunya") and int(host.store.player(target).hero_runtime.get("zunya_round", 0)) == int(host.state.story_runtime.get("round", 0)) else "qinggui_guanghuan"
+	var protection := protection_skill(host, target, source, effect_kind)
+	if protection == "": return false
 	host.log_event(&"PHASE_ACTION", {"seat_id": target, "source_seat_id": source, "action": "fairy_effect_prevented", "effect_kind": effect_kind, "reason": reason, "protection_skill": protection, "round": int(host.state.story_runtime.get("round", 0))})
 	return true
 

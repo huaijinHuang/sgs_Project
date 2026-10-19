@@ -1,0 +1,360 @@
+{
+  "schema": "ds-r7-log-scan-1",
+  "scanned_files": 8,
+  "environment_signature_total": 8,
+  "environment_signature_note": "sandbox cannot read the Windows root certificate store; one hit per engine start",
+  "unexpected": {
+    "failure_marker": [
+      [
+        "engine_0.log",
+        {
+          "line": 14,
+          "text": "FAILED GAME: seats=8 seed=784101 focal=2 arm=c_v7easy policy=v7_easy err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "engine_1.log",
+        {
+          "line": 11,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6hard policy=v6_hard err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "engine_1.log",
+        {
+          "line": 12,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v7normal policy=v7_normal err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "engine_1.log",
+        {
+          "line": 13,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6normal policy=v6_normal err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "stdout_0.log",
+        {
+          "line": 14,
+          "text": "FAILED GAME: seats=8 seed=784101 focal=2 arm=c_v7easy policy=v7_easy err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "stdout_1.log",
+        {
+          "line": 11,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6hard policy=v6_hard err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "stdout_1.log",
+        {
+          "line": 12,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v7normal policy=v7_normal err=TICK_LIMIT_EXCEEDED"
+        }
+      ],
+      [
+        "stdout_1.log",
+        {
+          "line": 13,
+          "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6normal policy=v6_normal err=TICK_LIMIT_EXCEEDED"
+        }
+      ]
+    ]
+  },
+  "files": [
+    {
+      "file": "engine_0.log",
+      "bytes": 1620,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {
+        "failure_marker": [
+          {
+            "line": 14,
+            "text": "FAILED GAME: seats=8 seed=784101 focal=2 arm=c_v7easy policy=v7_easy err=TICK_LIMIT_EXCEEDED"
+          }
+        ]
+      },
+      "informational": {
+        "shard_failure_counter": [
+          {
+            "line": 15,
+            "text": "Completed shard=0/4 seats=8 seed=784101 games_done=387 failures=1 illegal=0"
+          },
+          {
+            "line": 16,
+            "text": "Completed shard=0/4 seats=8 seed=784105 games_done=459 failures=1 illegal=0"
+          },
+          {
+            "line": 17,
+            "text": "Completed shard=0/4 seats=8 seed=784109 games_done=531 failures=1 illegal=0"
+          },
+          {
+            "line": 18,
+            "text": "Completed shard=0/4 seats=8 seed=784113 games_done=603 failures=1 illegal=0"
+          },
+          {
+            "line": 19,
+            "text": "Completed shard=0/4 seats=8 seed=784117 games_done=675 failures=1 illegal=0"
+          },
+          {
+            "line": 20,
+            "text": "Completed shard=0/4 seats=8 seed=784121 games_done=747 failures=1 illegal=0"
+          },
+          {
+            "line": 21,
+            "text": "Completed shard=0/4 seats=8 seed=784125 games_done=819 failures=1 illegal=0"
+          },
+          {
+            "line": 22,
+            "text": "Completed shard=0/4 seats=8 seed=784129 games_done=891 failures=1 illegal=0"
+          },
+          {
+            "line": 23,
+            "text": "Experiment stage=validation shard=0/4 total_games=891 failures=1 illegal=0 elapsed_s=3013.99"
+          }
+        ]
+      }
+    },
+    {
+      "file": "engine_1.log",
+      "bytes": 1814,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {
+        "failure_marker": [
+          {
+            "line": 11,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6hard policy=v6_hard err=TICK_LIMIT_EXCEEDED"
+          },
+          {
+            "line": 12,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v7normal policy=v7_normal err=TICK_LIMIT_EXCEEDED"
+          },
+          {
+            "line": 13,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6normal policy=v6_normal err=TICK_LIMIT_EXCEEDED"
+          }
+        ]
+      },
+      "informational": {
+        "shard_failure_counter": [
+          {
+            "line": 14,
+            "text": "Completed shard=1/4 seats=5 seed=783120 games_done=225 failures=3 illegal=0"
+          },
+          {
+            "line": 15,
+            "text": "Completed shard=1/4 seats=5 seed=783124 games_done=270 failures=3 illegal=0"
+          },
+          {
+            "line": 16,
+            "text": "Completed shard=1/4 seats=5 seed=783128 games_done=315 failures=3 illegal=0"
+          },
+          {
+            "line": 17,
+            "text": "Completed shard=1/4 seats=8 seed=784102 games_done=387 failures=3 illegal=0"
+          },
+          {
+            "line": 18,
+            "text": "Completed shard=1/4 seats=8 seed=784106 games_done=459 failures=3 illegal=0"
+          },
+          {
+            "line": 19,
+            "text": "Completed shard=1/4 seats=8 seed=784110 games_done=531 failures=3 illegal=0"
+          },
+          {
+            "line": 20,
+            "text": "Completed shard=1/4 seats=8 seed=784114 games_done=603 failures=3 illegal=0"
+          },
+          {
+            "line": 21,
+            "text": "Completed shard=1/4 seats=8 seed=784118 games_done=675 failures=3 illegal=0"
+          },
+          {
+            "line": 22,
+            "text": "Completed shard=1/4 seats=8 seed=784122 games_done=747 failures=3 illegal=0"
+          },
+          {
+            "line": 23,
+            "text": "Completed shard=1/4 seats=8 seed=784126 games_done=819 failures=3 illegal=0"
+          },
+          {
+            "line": 24,
+            "text": "Completed shard=1/4 seats=8 seed=784130 games_done=891 failures=3 illegal=0"
+          },
+          {
+            "line": 25,
+            "text": "Experiment stage=validation shard=1/4 total_games=891 failures=3 illegal=0 elapsed_s=3214.82"
+          }
+        ]
+      }
+    },
+    {
+      "file": "engine_2.log",
+      "bytes": 1527,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {}
+    },
+    {
+      "file": "engine_3.log",
+      "bytes": 1527,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {}
+    },
+    {
+      "file": "stdout_0.log",
+      "bytes": 1620,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {
+        "failure_marker": [
+          {
+            "line": 14,
+            "text": "FAILED GAME: seats=8 seed=784101 focal=2 arm=c_v7easy policy=v7_easy err=TICK_LIMIT_EXCEEDED"
+          }
+        ]
+      },
+      "informational": {
+        "shard_failure_counter": [
+          {
+            "line": 15,
+            "text": "Completed shard=0/4 seats=8 seed=784101 games_done=387 failures=1 illegal=0"
+          },
+          {
+            "line": 16,
+            "text": "Completed shard=0/4 seats=8 seed=784105 games_done=459 failures=1 illegal=0"
+          },
+          {
+            "line": 17,
+            "text": "Completed shard=0/4 seats=8 seed=784109 games_done=531 failures=1 illegal=0"
+          },
+          {
+            "line": 18,
+            "text": "Completed shard=0/4 seats=8 seed=784113 games_done=603 failures=1 illegal=0"
+          },
+          {
+            "line": 19,
+            "text": "Completed shard=0/4 seats=8 seed=784117 games_done=675 failures=1 illegal=0"
+          },
+          {
+            "line": 20,
+            "text": "Completed shard=0/4 seats=8 seed=784121 games_done=747 failures=1 illegal=0"
+          },
+          {
+            "line": 21,
+            "text": "Completed shard=0/4 seats=8 seed=784125 games_done=819 failures=1 illegal=0"
+          },
+          {
+            "line": 22,
+            "text": "Completed shard=0/4 seats=8 seed=784129 games_done=891 failures=1 illegal=0"
+          },
+          {
+            "line": 23,
+            "text": "Experiment stage=validation shard=0/4 total_games=891 failures=1 illegal=0 elapsed_s=3013.99"
+          }
+        ]
+      }
+    },
+    {
+      "file": "stdout_1.log",
+      "bytes": 1814,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {
+        "failure_marker": [
+          {
+            "line": 11,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6hard policy=v6_hard err=TICK_LIMIT_EXCEEDED"
+          },
+          {
+            "line": 12,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v7normal policy=v7_normal err=TICK_LIMIT_EXCEEDED"
+          },
+          {
+            "line": 13,
+            "text": "FAILED GAME: seats=5 seed=783120 focal=4 arm=c_v6normal policy=v6_normal err=TICK_LIMIT_EXCEEDED"
+          }
+        ]
+      },
+      "informational": {
+        "shard_failure_counter": [
+          {
+            "line": 14,
+            "text": "Completed shard=1/4 seats=5 seed=783120 games_done=225 failures=3 illegal=0"
+          },
+          {
+            "line": 15,
+            "text": "Completed shard=1/4 seats=5 seed=783124 games_done=270 failures=3 illegal=0"
+          },
+          {
+            "line": 16,
+            "text": "Completed shard=1/4 seats=5 seed=783128 games_done=315 failures=3 illegal=0"
+          },
+          {
+            "line": 17,
+            "text": "Completed shard=1/4 seats=8 seed=784102 games_done=387 failures=3 illegal=0"
+          },
+          {
+            "line": 18,
+            "text": "Completed shard=1/4 seats=8 seed=784106 games_done=459 failures=3 illegal=0"
+          },
+          {
+            "line": 19,
+            "text": "Completed shard=1/4 seats=8 seed=784110 games_done=531 failures=3 illegal=0"
+          },
+          {
+            "line": 20,
+            "text": "Completed shard=1/4 seats=8 seed=784114 games_done=603 failures=3 illegal=0"
+          },
+          {
+            "line": 21,
+            "text": "Completed shard=1/4 seats=8 seed=784118 games_done=675 failures=3 illegal=0"
+          },
+          {
+            "line": 22,
+            "text": "Completed shard=1/4 seats=8 seed=784122 games_done=747 failures=3 illegal=0"
+          },
+          {
+            "line": 23,
+            "text": "Completed shard=1/4 seats=8 seed=784126 games_done=819 failures=3 illegal=0"
+          },
+          {
+            "line": 24,
+            "text": "Completed shard=1/4 seats=8 seed=784130 games_done=891 failures=3 illegal=0"
+          },
+          {
+            "line": 25,
+            "text": "Experiment stage=validation shard=1/4 total_games=891 failures=3 illegal=0 elapsed_s=3214.82"
+          }
+        ]
+      }
+    },
+    {
+      "file": "stdout_2.log",
+      "bytes": 1527,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {}
+    },
+    {
+      "file": "stdout_3.log",
+      "bytes": 1527,
+      "environment_signature_lines": [
+        3
+      ],
+      "matches": {}
+    }
+  ]
+}

@@ -33,6 +33,7 @@ static func before_move(host: RefCounted, request: RefCounted, candidates: Array
 	for id in candidates:
 		var card: RefCounted = host.store.card(int(id))
 		if card.definition_id != &"jiantian_ta": continue
+		if request.reason == &"death": continue
 		# Discard immunity has priority over Siming, so an immune discard costs no HP cap.
 		if request.target_zone_id == Zones.DISCARD_PILE and card.durability > 0:
 			allowed.erase(id)

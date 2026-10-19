@@ -1,0 +1,72 @@
+{
+  "schema": "f6-bot-experiment-execution-1",
+  "stage": "pilot",
+  "shards": 2,
+  "started_utc": "2026-10-19T03:01:38.016570+00:00",
+  "finished_utc": "2026-10-19T03:02:35.932022+00:00",
+  "elapsed_seconds": 57.92200000002049,
+  "engine": "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+  "plan_path": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\tests\\data\\f6_bot_round4_single_shard_test_plan.json",
+  "plan_sha256": "0f6ecf9637f15b765a5da0514c334e83b4813e90bd29a408c59ee0b4edd9c781",
+  "commands": [
+    [
+      "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+      "--log-file",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round4_20261019\\test_multi_shard_serial\\engine_0.log",
+      "--script",
+      "res://tools/headless/run_f6_bot_experiment.gd",
+      "--",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/GeminiF6Round4_20261019/test_multi_shard_serial",
+      "pilot",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/f6_bot_round4_single_shard_test_plan.json",
+      "0",
+      "2"
+    ],
+    [
+      "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+      "--log-file",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round4_20261019\\test_multi_shard_serial\\engine_1.log",
+      "--script",
+      "res://tools/headless/run_f6_bot_experiment.gd",
+      "--",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/GeminiF6Round4_20261019/test_multi_shard_serial",
+      "pilot",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/f6_bot_round4_single_shard_test_plan.json",
+      "1",
+      "2"
+    ]
+  ],
+  "return_codes": [
+    0,
+    0
+  ],
+  "failed_shards_count": 0,
+  "process_records": [
+    {
+      "pid": 55652,
+      "requested_priority": "idle",
+      "actual_priority": 64,
+      "priority_class_name": "IDLE",
+      "requested_max_cpus": 1,
+      "requested_affinity_mask": 1,
+      "actual_affinity_mask": 1,
+      "affinity_success": true
+    },
+    {
+      "pid": 77884,
+      "requested_priority": "idle",
+      "actual_priority": 64,
+      "priority_class_name": "IDLE",
+      "requested_max_cpus": 1,
+      "requested_affinity_mask": 1,
+      "actual_affinity_mask": 1,
+      "affinity_success": true
+    }
+  ]
+}

@@ -1,0 +1,975 @@
+{
+  "schema": "f6-bot-experiment-results-1",
+  "stage": "pilot",
+  "shards": 2,
+  "plan_sha256": "0f6ecf9637f15b765a5da0514c334e83b4813e90bd29a408c59ee0b4edd9c781",
+  "plan": {
+    "schema": "f6-bot-experiment-plan-1",
+    "name": "F6 Bot Strategy Round 4 Single Shard Integration Test Plan",
+    "date_declared": "2026-10-19 America/New_York",
+    "policy_version": "6",
+    "baseline_policy_id": "baseline-difficulty-visible:2",
+    "new_policy_id": "new-difficulty-visible:6",
+    "uniform_policy_id": "uniform-visible:1",
+    "max_ticks_per_game": 12000,
+    "analysis": {
+      "bootstrap_repetitions": 10000,
+      "bootstrap_seed": 20261020,
+      "confidence_level": 0.95
+    },
+    "comparisons": [
+      "new_hard_vs_baseline_hard",
+      "new_hard_vs_uniform",
+      "tier_differentiation"
+    ],
+    "pilot": {
+      "5": [
+        936001
+      ],
+      "8": []
+    },
+    "validation": {
+      "5": [
+        936001
+      ],
+      "8": []
+    }
+  },
+  "engine": "4.7.2-stable (official)",
+  "failures": 0,
+  "illegal_inputs": 0,
+  "total_games": 30,
+  "elapsed_us": 57922000,
+  "games": [
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 290,
+        "max": 4316,
+        "mean": 271.734482758621,
+        "p95": 1094
+      },
+      "events": 2385,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "baseline_hard",
+      "focal_seat": 1,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 290,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 291,
+        "max": 8672,
+        "mean": 2064.86597938144,
+        "p95": 5075
+      },
+      "ticks": 291,
+      "total_game_us": 1130738,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 290,
+        "max": 4071,
+        "mean": 276.137931034483,
+        "p95": 1240
+      },
+      "events": 2372,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_hard",
+      "focal_seat": 1,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 290,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 291,
+        "max": 7671,
+        "mean": 2026.04467353952,
+        "p95": 4848
+      },
+      "ticks": 291,
+      "total_game_us": 1112414,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 271,
+        "max": 3851,
+        "mean": 435.391143911439,
+        "p95": 1063
+      },
+      "events": 2356,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_hard",
+      "focal_seat": 1,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 271,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 272,
+        "max": 9309,
+        "mean": 2074.81985294118,
+        "p95": 4666
+      },
+      "ticks": 272,
+      "total_game_us": 1037068,
+      "turns": 18,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 576,
+        "max": 4143,
+        "mean": 498.626736111111,
+        "p95": 1256
+      },
+      "events": 4973,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "uniform",
+      "focal_seat": 1,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 576,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 577,
+        "max": 10158,
+        "mean": 2304.18544194107,
+        "p95": 5209
+      },
+      "ticks": 577,
+      "total_game_us": 2320781,
+      "turns": 43,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 296,
+        "max": 6500,
+        "mean": 347.530405405405,
+        "p95": 1469
+      },
+      "events": 2454,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_easy",
+      "focal_seat": 1,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 296,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 297,
+        "max": 11580,
+        "mean": 2379.60269360269,
+        "p95": 5875
+      },
+      "ticks": 297,
+      "total_game_us": 1271331,
+      "turns": 16,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 298,
+        "max": 5497,
+        "mean": 297.93288590604,
+        "p95": 1369
+      },
+      "events": 2361,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_normal",
+      "focal_seat": 1,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 298,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 299,
+        "max": 11484,
+        "mean": 2171.90635451505,
+        "p95": 5307
+      },
+      "ticks": 299,
+      "total_game_us": 1303199,
+      "turns": 13,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 294,
+        "max": 7207,
+        "mean": 304.06462585034,
+        "p95": 1023
+      },
+      "events": 2406,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "baseline_hard",
+      "focal_seat": 2,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 294,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 295,
+        "max": 13811,
+        "mean": 2293.04745762712,
+        "p95": 5291
+      },
+      "ticks": 295,
+      "total_game_us": 1178994,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 301,
+        "max": 4477,
+        "mean": 291.375415282392,
+        "p95": 1109
+      },
+      "events": 2608,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_hard",
+      "focal_seat": 2,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 301,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 302,
+        "max": 8274,
+        "mean": 2092.28476821192,
+        "p95": 5186
+      },
+      "ticks": 302,
+      "total_game_us": 1147604,
+      "turns": 18,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 316,
+        "max": 4673,
+        "mean": 374.601265822785,
+        "p95": 1065
+      },
+      "events": 2799,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_hard",
+      "focal_seat": 2,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 316,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 317,
+        "max": 8754,
+        "mean": 1959.60883280757,
+        "p95": 3995
+      },
+      "ticks": 317,
+      "total_game_us": 1160199,
+      "turns": 25,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 576,
+        "max": 3680,
+        "mean": 491.831597222222,
+        "p95": 1244
+      },
+      "events": 4973,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "uniform",
+      "focal_seat": 2,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 576,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 577,
+        "max": 9512,
+        "mean": 2270.64991334489,
+        "p95": 4880
+      },
+      "ticks": 577,
+      "total_game_us": 2319384,
+      "turns": 43,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 374,
+        "max": 9291,
+        "mean": 362.620320855615,
+        "p95": 1443
+      },
+      "events": 3276,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_easy",
+      "focal_seat": 2,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 374,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 375,
+        "max": 14312,
+        "mean": 2358.104,
+        "p95": 5546
+      },
+      "ticks": 375,
+      "total_game_us": 1522838,
+      "turns": 23,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 306,
+        "max": 5213,
+        "mean": 294.584967320261,
+        "p95": 1315
+      },
+      "events": 2616,
+      "focal_camp": "camp_rebel",
+      "focal_identity": "rebel",
+      "focal_policy": "new_normal",
+      "focal_seat": 2,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 306,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 307,
+        "max": 9284,
+        "mean": 2052.71009771987,
+        "p95": 5190
+      },
+      "ticks": 307,
+      "total_game_us": 1167127,
+      "turns": 18,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 294,
+        "max": 5167,
+        "mean": 334.231292517007,
+        "p95": 1405
+      },
+      "events": 2406,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "baseline_hard",
+      "focal_seat": 3,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 294,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 295,
+        "max": 9986,
+        "mean": 2545.92542372881,
+        "p95": 6142
+      },
+      "ticks": 295,
+      "total_game_us": 1334742,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 294,
+        "max": 5322,
+        "mean": 269.234693877551,
+        "p95": 1121
+      },
+      "events": 2406,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "new_hard",
+      "focal_seat": 3,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 294,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 295,
+        "max": 10970,
+        "mean": 2010.96949152542,
+        "p95": 4899
+      },
+      "ticks": 295,
+      "total_game_us": 1121983,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 368,
+        "max": 4142,
+        "mean": 546.258152173913,
+        "p95": 1625
+      },
+      "events": 3822,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "new_hard",
+      "focal_seat": 3,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 368,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 369,
+        "max": 11357,
+        "mean": 2604.44173441734,
+        "p95": 6334
+      },
+      "ticks": 369,
+      "total_game_us": 1652491,
+      "turns": 39,
+      "winning_camp": "camp_lord"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 576,
+        "max": 4111,
+        "mean": 513.904513888889,
+        "p95": 1334
+      },
+      "events": 4973,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "uniform",
+      "focal_seat": 3,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 576,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 577,
+        "max": 11410,
+        "mean": 2370.55285961872,
+        "p95": 4986
+      },
+      "ticks": 577,
+      "total_game_us": 2347035,
+      "turns": 43,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 304,
+        "max": 3703,
+        "mean": 257.404605263158,
+        "p95": 791
+      },
+      "events": 2490,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "new_easy",
+      "focal_seat": 3,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 304,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 305,
+        "max": 7828,
+        "mean": 2124.7868852459,
+        "p95": 4783
+      },
+      "ticks": 305,
+      "total_game_us": 1168365,
+      "turns": 16,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 294,
+        "max": 4415,
+        "mean": 268.5,
+        "p95": 1106
+      },
+      "events": 2406,
+      "focal_camp": "camp_lord",
+      "focal_identity": "loyalist",
+      "focal_policy": "new_normal",
+      "focal_seat": 3,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 294,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 295,
+        "max": 8409,
+        "mean": 2056.89152542373,
+        "p95": 5149
+      },
+      "ticks": 295,
+      "total_game_us": 1125053,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 294,
+        "max": 5501,
+        "mean": 277.316326530612,
+        "p95": 1247
+      },
+      "events": 2406,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "baseline_hard",
+      "focal_seat": 4,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 294,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 295,
+        "max": 10383,
+        "mean": 2067.02711864407,
+        "p95": 5089
+      },
+      "ticks": 295,
+      "total_game_us": 1142067,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 352,
+        "max": 7075,
+        "mean": 365.616477272727,
+        "p95": 1532
+      },
+      "events": 3034,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "new_hard",
+      "focal_seat": 4,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 352,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 353,
+        "max": 11329,
+        "mean": 2296.57223796034,
+        "p95": 5425
+      },
+      "ticks": 353,
+      "total_game_us": 1430093,
+      "turns": 21,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 268,
+        "max": 7181,
+        "mean": 419.279850746269,
+        "p95": 1173
+      },
+      "events": 2150,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "new_hard",
+      "focal_seat": 4,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 268,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 269,
+        "max": 11555,
+        "mean": 1992.56133828996,
+        "p95": 4325
+      },
+      "ticks": 269,
+      "total_game_us": 996461,
+      "turns": 12,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 576,
+        "max": 4096,
+        "mean": 502.185763888889,
+        "p95": 1302
+      },
+      "events": 4973,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "uniform",
+      "focal_seat": 4,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 576,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 577,
+        "max": 10337,
+        "mean": 2320.47660311958,
+        "p95": 5248
+      },
+      "ticks": 577,
+      "total_game_us": 2323275,
+      "turns": 43,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 138,
+        "max": 6698,
+        "mean": 406.760869565217,
+        "p95": 2256
+      },
+      "events": 1098,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "new_easy",
+      "focal_seat": 4,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 138,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 139,
+        "max": 11011,
+        "mean": 2141.07194244604,
+        "p95": 6102
+      },
+      "ticks": 139,
+      "total_game_us": 546850,
+      "turns": 7,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 352,
+        "max": 6950,
+        "mean": 364.068181818182,
+        "p95": 1611
+      },
+      "events": 3034,
+      "focal_camp": "camp_spy",
+      "focal_identity": "spy",
+      "focal_policy": "new_normal",
+      "focal_seat": 4,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 352,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 353,
+        "max": 12213,
+        "mean": 2289.05099150142,
+        "p95": 5941
+      },
+      "ticks": 353,
+      "total_game_us": 1402326,
+      "turns": 21,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 279,
+        "max": 4194,
+        "mean": 277.007168458781,
+        "p95": 1352
+      },
+      "events": 2253,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "baseline_hard",
+      "focal_seat": 5,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 279,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 280,
+        "max": 8404,
+        "mean": 2002.26071428571,
+        "p95": 4814
+      },
+      "ticks": 280,
+      "total_game_us": 1031236,
+      "turns": 13,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_a_baseline",
+      "decision_us": {
+        "count": 352,
+        "max": 4900,
+        "mean": 321.161931818182,
+        "p95": 1561
+      },
+      "events": 3110,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "new_hard",
+      "focal_seat": 5,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 352,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 353,
+        "max": 9113,
+        "mean": 2314.6940509915,
+        "p95": 5760
+      },
+      "ticks": 353,
+      "total_game_us": 1419313,
+      "turns": 21,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 345,
+        "max": 4609,
+        "mean": 413.446376811594,
+        "p95": 980
+      },
+      "events": 3723,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "new_hard",
+      "focal_seat": 5,
+      "focal_win": 1,
+      "illegal_inputs": 0,
+      "inputs": 345,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 346,
+        "max": 9214,
+        "mean": 2217.61849710983,
+        "p95": 4301
+      },
+      "ticks": 346,
+      "total_game_us": 1415806,
+      "turns": 42,
+      "winning_camp": "camp_lord"
+    },
+    {
+      "comparison": "comp_b_uniform",
+      "decision_us": {
+        "count": 576,
+        "max": 3769,
+        "mean": 478.550347222222,
+        "p95": 1250
+      },
+      "events": 4973,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "uniform",
+      "focal_seat": 5,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 576,
+      "ok": true,
+      "opponent_policy": "uniform",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 577,
+        "max": 9980,
+        "mean": 2217.14558058925,
+        "p95": 4768
+      },
+      "ticks": 577,
+      "total_game_us": 2252379,
+      "turns": 43,
+      "winning_camp": "camp_rebel"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 297,
+        "max": 3762,
+        "mean": 279.902356902357,
+        "p95": 1212
+      },
+      "events": 2367,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "new_easy",
+      "focal_seat": 5,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 297,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 298,
+        "max": 7909,
+        "mean": 1994.53020134228,
+        "p95": 4876
+      },
+      "ticks": 298,
+      "total_game_us": 1078022,
+      "turns": 14,
+      "winning_camp": "camp_spy"
+    },
+    {
+      "comparison": "comp_c_tiers",
+      "decision_us": {
+        "count": 289,
+        "max": 4259,
+        "mean": 304.512110726644,
+        "p95": 1292
+      },
+      "events": 2400,
+      "focal_camp": "camp_lord",
+      "focal_identity": "lord",
+      "focal_policy": "new_normal",
+      "focal_seat": 5,
+      "focal_win": 0,
+      "illegal_inputs": 0,
+      "inputs": 289,
+      "ok": true,
+      "opponent_policy": "baseline_normal",
+      "seats": 5,
+      "seed": 936001,
+      "tick_us": {
+        "count": 290,
+        "max": 8893,
+        "mean": 2204.83103448276,
+        "p95": 5171
+      },
+      "ticks": 290,
+      "total_game_us": 1140846,
+      "turns": 15,
+      "winning_camp": "camp_spy"
+    }
+  ]
+}

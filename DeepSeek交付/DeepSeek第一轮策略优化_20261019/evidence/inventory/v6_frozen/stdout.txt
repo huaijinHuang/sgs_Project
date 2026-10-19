@@ -1,0 +1,278 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INVENTORY decisions=1911 games=5
+{
+	"attack_target_buckets": {
+		"enemy": 134,
+		"friend": 0,
+		"neutral": 36
+	},
+	"attacks_on_neutral": 36,
+	"attacks_on_protected": 3,
+	"attacks_zero_damage": 2,
+	"by_kind": {
+		"CHOOSE_ACTION": 477,
+		"CHOOSE_CARDS": 1301,
+		"CHOOSE_OPTION": 130,
+		"CHOOSE_TARGETS": 3
+	},
+	"by_reason": {
+		"baguazhen_confirm": 19,
+		"boqing_draw_offer": 7,
+		"discard_phase": 35,
+		"duel_response": 14,
+		"effect_dismantle_pick": 17,
+		"effect_snatch_pick": 14,
+		"fairy_fanghua": 5,
+		"fairy_fanghua_reveal": 5,
+		"fairy_liuli_gain": 5,
+		"fairy_qi_offer": 19,
+		"fairy_zunya": 5,
+		"guanshifu_discard_two": 2,
+		"harvest_choose": 20,
+		"huogong_discard": 9,
+		"huogong_show": 9,
+		"jiedaosharen_command": 5,
+		"longgong_longjia": 7,
+		"longgong_sanqi": 5,
+		"longgong_sanqi_result": 5,
+		"longgong_sanqi_suit": 6,
+		"longgong_sanqi_targets": 2,
+		"nullify_window": 940,
+		"qinbaisheng_hunya": 2,
+		"qinbaisheng_quanjian": 1,
+		"qinglong_continue_slash": 3,
+		"rescue_dying": 122,
+		"slash_target_response": 109,
+		"trick_target_response": 31,
+		"weapon_damage_alternative": 7,
+		"zhuqueyushan_convert": 4
+	},
+	"decisions": 1911,
+	"games": 5,
+	"games_detail": [
+		{
+			"participants": [
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 1
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 2
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "lord",
+					"seat": 3
+				},
+				{
+					"camp": "camp_spy",
+					"identity": "spy",
+					"seat": 4
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 5
+				}
+			],
+			"seats": 5,
+			"seed": 741001,
+			"ticks": 163,
+			"turns": 14,
+			"winning_camp": "camp_rebel"
+		},
+		{
+			"participants": [
+				{
+					"camp": "camp_spy",
+					"identity": "spy",
+					"seat": 1
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 2
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "lord",
+					"seat": 3
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 4
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 5
+				}
+			],
+			"seats": 5,
+			"seed": 741002,
+			"ticks": 366,
+			"turns": 39,
+			"winning_camp": "camp_lord"
+		},
+		{
+			"participants": [
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 1
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 2
+				},
+				{
+					"camp": "camp_spy",
+					"identity": "spy",
+					"seat": 3
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 4
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "lord",
+					"seat": 5
+				}
+			],
+			"seats": 5,
+			"seed": 741003,
+			"ticks": 400,
+			"turns": 60,
+			"winning_camp": "camp_lord"
+		},
+		{
+			"participants": [
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 1
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 2
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 3
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "lord",
+					"seat": 4
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 5
+				},
+				{
+					"camp": "camp_spy",
+					"identity": "spy",
+					"seat": 6
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 7
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 8
+				}
+			],
+			"seats": 8,
+			"seed": 742001,
+			"ticks": 327,
+			"turns": 14,
+			"winning_camp": "camp_rebel"
+		},
+		{
+			"participants": [
+				{
+					"camp": "camp_spy",
+					"identity": "spy",
+					"seat": 1
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 2
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 3
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "lord",
+					"seat": 4
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 5
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 6
+				},
+				{
+					"camp": "camp_lord",
+					"identity": "loyalist",
+					"seat": 7
+				},
+				{
+					"camp": "camp_rebel",
+					"identity": "rebel",
+					"seat": 8
+				}
+			],
+			"seats": 8,
+			"seed": 742002,
+			"ticks": 660,
+			"turns": 19,
+			"winning_camp": "camp_rebel"
+		}
+	],
+	"neutral_attack_by_identity": {
+		"lord": 12,
+		"loyalist": 3,
+		"rebel": 21
+	},
+	"option_default_reasons": {
+		"effect_dismantle_pick": 17,
+		"effect_snatch_pick": 14,
+		"fairy_fanghua_reveal": 5,
+		"longgong_sanqi_result": 5,
+		"weapon_damage_alternative": 7,
+		"zhuqueyushan_convert": 4
+	},
+	"pass_by_identity": {
+		"lord": 38,
+		"loyalist": 31,
+		"rebel": 51,
+		"spy": 13
+	},
+	"pass_chosen": 133,
+	"passed_over_attack": 37,
+	"tao_at_full_hp": 4,
+	"wine_uses": 7
+}

@@ -248,7 +248,7 @@ func _restore_response() -> RefCounted:
 	request.context["sangong_done"] = true
 	host.publish_request(parent, request)
 	# Parent response frames compare the authoritative ask seq on consumption.
-	for key in ["current_ask_seq", "asked_request_seq", "dodge_request_seq"]:
+	for key in ["current_ask_seq", "asked_request_seq", "dodge_request_seq", "response_request_seq"]:
 		if parent.local.has(key): parent.local[key] = int(request.seq)
 	parent.local["reask_required"] = false
 	done = true

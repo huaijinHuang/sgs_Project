@@ -1,0 +1,772 @@
+--- a/src/ai/controllers/difficulty_ai_controller.gd
++++ b/src/ai/controllers/difficulty_ai_controller.gd
+@@ -4,7 +4,7 @@
+ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
+ const CardEnums = preload("res://src/data/card_enums.gd")
+ const POLICY_ID := "difficulty-visible"
+-const POLICY_VERSION := "3"
++const POLICY_VERSION := "4"
+ const DIFFICULTIES := ["easy", "normal", "hard", "hash"]
+ const ATTACKS := ["sha", "huosha", "leisha", "juedou", "huogong", "shunshouqianyang", "guohechaiqiao", "lebusishu", "bingliangcunduan", "jiedao"]
+ 
+@@ -37,12 +37,41 @@
+ 	var t_num := int(turn.get("turn_number", 0))
+ 	var p_idx := int(turn.get("phase_index", 0))
+ 	var t_seat := int(turn.get("turn_seat_id", 0))
+-	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
++	var round_num := int(observation.get("round", 0))
++	var obs_seat := int(observation.get("observer_seat_id", -1))
++	var own := _player(obs_seat, observation)
+ 	var hp := int(own.get("health", 0))
++	var max_hp := int(own.get("max_health", 0))
++	var ren := int(own.get("ren_count", 0))
+ 	var hand_ids: Array = observation.get("own_hand_card_ids", []).duplicate()
+ 	hand_ids.sort()
+-	var ren := int(own.get("ren_count", 0))
+-	return "%d:%d:%d:%d:%s:%d:%d" % [t_num, p_idx, t_seat, hp, str(hand_ids), event_cursor, ren]
++
++	var own_eq: Array = []
++	for eq in own.get("equipment", []):
++		own_eq.append(str(eq.get("definition_id", eq.get("card_id", ""))))
++	own_eq.sort()
++	var own_flags: Array = own.get("flags", []).duplicate()
++	own_flags.sort()
++
++	var player_states: Array = []
++	for p in observation.get("players", []):
++		var seat := int(p.get("seat_id", -1))
++		var alive: bool = p.get("alive", false)
++		var php := int(p.get("health", 0))
++		var phand := int(p.get("hand_count", 0))
++		var peq: Array = []
++		for eq in p.get("equipment", []):
++			peq.append(str(eq.get("definition_id", eq.get("card_id", ""))))
++		peq.sort()
++		var pflags: Array = p.get("flags", []).duplicate()
++		pflags.sort()
++		player_states.append("%d:%d:%d:%d:%s:%s" % [seat, 1 if alive else 0, php, phand, str(peq), str(pflags)])
++	player_states.sort()
++
++	return "%d:%d:%d:%d:%d:%d:%d:%d:%s:%s:%s:%s" % [
++		round_num, t_num, p_idx, t_seat, obs_seat, hp, max_hp, ren,
++		str(hand_ids), str(own_eq), str(own_flags), str(player_states)
++	]
+ 
+ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 	if not observation.get("ok", false) or not request.get("candidates_visible", false): return {"ok": false, "error": "NOT_OWN_REQUEST"}
+@@ -50,7 +79,7 @@
+ 	_learn(observation)
+ 	
+ 	var cur_key := _state_key(observation)
+-	if cur_key != last_attempted_state_key:
++	if last_attempted_state_key != "" and cur_key != last_attempted_state_key:
+ 		cancelled_actions.clear()
+ 	
+ 	var kind := str(request.get("kind_token", ""))
+@@ -83,8 +112,12 @@
+ 				_sort_cards(cost, observation, false)
+ 				if cost.size() < 2: return {"ok": false, "error": "VISION_COST_MISSING"}
+ 				payload["card_ids"] = cost.slice(0, 2)
+-			last_attempted_action = payload.action_kind
+-			last_attempted_state_key = cur_key
++			if payload.action_kind == "pass":
++				last_attempted_action = ""
++				last_attempted_state_key = ""
++			else:
++				last_attempted_action = payload.action_kind
++				last_attempted_state_key = cur_key
+ 		"CHOOSE_CARDS":
+ 			var cards: Array = request.get("card_candidates", []).duplicate()
+ 			var minimum := int(request.get("min_count", 0))
+@@ -92,8 +125,8 @@
+ 			var reason := str(request.get("context", {}).get("reason", ""))
+ 			if request.get("can_pass", false) and (_pass_cards(reason, observation, request) or cards.size() < minimum):
+ 				payload["pass"] = true
+-				if last_attempted_action != "":
+-					cancelled_actions[last_attempted_action] = cur_key
++				if last_attempted_action != "" and reason in ["wuyong_songyoufeng_cards", "action_cost"]:
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 			else:
+ 				if cards.size() < minimum: return {"ok": false, "error": "NO_LEGAL_CARDS"}
+ 				if reason == "pin_dian_submit" and difficulty in ["normal", "hard"]:
+@@ -114,12 +147,12 @@
+ 				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation))
+ 				if targets.is_empty():
+ 					if last_attempted_action != "":
+-						cancelled_actions[last_attempted_action] = cur_key
++						cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 					return {"ok": true, "payload": {"kind": kind, "targets": []}}
+ 			var minimum := int(request.get("min_targets", 0))
+ 			if targets.size() < minimum:
+ 				if last_attempted_action != "":
+-					cancelled_actions[last_attempted_action] = cur_key
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 				return {"ok": false, "error": "NO_LEGAL_TARGETS"}
+ 			targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
+ 			payload["targets"] = targets.slice(0, minimum)
+@@ -129,12 +162,12 @@
+ 			if options.is_empty():
+ 				if not request.get("can_pass", false): return {"ok": false, "error": "NO_LEGAL_OPTIONS"}
+ 				payload["pass"] = true
+-				if last_attempted_action != "":
+-					cancelled_actions[last_attempted_action] = cur_key
++				if last_attempted_action != "" and not str(request.get("context", {}).get("reason", "")).begins_with("inserted_"):
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 			else:
+ 				var opt: Variant = _option(options, request, observation)
+-				if str(opt) in ["pass", "放弃", "自行响应"] and last_attempted_action != "":
+-					cancelled_actions[last_attempted_action] = cur_key
++				if str(opt) in ["pass", "放弃", "自行响应"] and last_attempted_action != "" and not str(request.get("context", {}).get("reason", "")).begins_with("inserted_"):
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 				payload["option"] = opt
+ 				if kind == "JUDGMENT_CHOICE": payload["rank"] = clampi(1, int(request.get("context", {}).get("rank_min", 1)), int(request.get("context", {}).get("rank_max", 13)))
+ 		_: return {"ok": false, "error": "UNKNOWN_REQUEST:" + kind}
+@@ -324,6 +357,51 @@
+ 		if def in ["huosha", "leisha", "huogong"]:
+ 			return true
+ 	return false
++
++func _effective_wine_attack_eval(observation: Dictionary, request: Dictionary) -> Dictionary:
++	var best_enemy_hp := 999
++	var has_kill := false
++	var valid_attack_found := false
++	for candidate in request.get("actions", []):
++		var def := str(candidate.get("definition_id", ""))
++		var aname := str(candidate.get("name", ""))
++		var is_attack := (def in ["sha", "huosha", "leisha"] or aname == "use_vision_slash")
++		if not is_attack:
++			continue
++		if _harms_known_friend(candidate, observation):
++			continue
++		var targets: Array = candidate.get("targets", [])
++		for tgt in targets:
++			var target_seat := int(tgt)
++			if _relation(target_seat, observation) <= 0:
++				continue
++			var tp := _player(target_seat, observation)
++			if not tp.get("alive", false):
++				continue
++			var blocked := false
++			for equip in tp.get("equipment", []):
++				var edef := str(equip.get("definition_id", ""))
++				if edef == "renwangdun" and def in ["sha", "huosha", "leisha"]:
++					var cface := _face(int(candidate.get("card_id", -1)), observation)
++					if _is_black_suit(int(cface.get("suit", -1))):
++						blocked = true
++						break
++				elif edef == "tengjia" and def == "sha":
++					blocked = true
++					break
++			if blocked:
++				continue
++			valid_attack_found = true
++			var thp := int(tp.get("health", 4))
++			if thp < best_enemy_hp:
++				best_enemy_hp = thp
++			if thp <= 2:
++				has_kill = true
++	return {
++		"valid_attack_found": valid_attack_found,
++		"has_kill": has_kill,
++		"best_enemy_hp": best_enemy_hp
++	}
+ 
+ func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+ 	var aname := str(action.get("name", ""))
+@@ -372,10 +450,30 @@
+ 				if player.get("alive", false): score -= _relation(int(player.seat_id), observation) * (float(player.max_health) - float(player.health)) * 8.0
+ 			return score
+ 		return 8.0
++
++	var definition := str(action.get("definition_id", ""))
++	if definition == "jiu":
++		var eval := _effective_wine_attack_eval(observation, request)
++		var own := _player(int(observation.observer_seat_id), observation)
++		var own_hp := int(own.get("health", 4))
++		if not eval.valid_attack_found:
++			return -100.0 if difficulty == "easy" else -20.0
++		if own_hp <= 1:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -100.0 if difficulty == "easy" else -10.0
++		elif own_hp == 2:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -48.0 if difficulty == "easy" else (20.0 if difficulty in ["normal", "hard"] else 15.0)
++		else:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -48.0 if difficulty == "easy" else (24.0 if eval.best_enemy_hp >= 2 else 18.0)
++
+ 	if difficulty == "easy": return -float(Base._action_key(action).unicode_at(0)) - float(action.get("card_id", 0)) * 0.0001
+ 	
+ 	var name := str(action.get("name", ""))
+-	var definition := str(action.get("definition_id", ""))
+ 	if name == "pass": return 0.0
+ 	if name == "recast":
+ 		if _has_attribute_attack(observation):
+@@ -394,15 +492,6 @@
+ 		var wounded := float(own.get("max_health", 4)) - float(own.get("health", 4))
+ 		return 60.0 + wounded * 5.0 if wounded > 0 else -10.0
+ 	if definition == "wuzhongshengyou": return 55.0
+-	if definition == "jiu":
+-		if int(own.get("health", 4)) <= 1:
+-			return 60.0
+-		for candidate in request.get("actions", []):
+-			if str(candidate.get("definition_id", "")) in ["sha", "huosha", "leisha"] and not _harms_known_friend(candidate, observation):
+-				for tgt in candidate.get("targets", []):
+-					if int(_player(int(tgt), observation).get("health", 4)) >= 2: return 22.0
+-				return 18.0
+-		return -2.0
+ 	if definition == "shandian": return -5.0
+ 	if definition in ["nanmanruqin", "wanjianqifa", "taoyuanjieyi"]:
+ 		var score := 0.0
+@@ -647,20 +736,57 @@
+ 	}
+ 
+ func restore(data: Dictionary) -> bool:
+-	if data.get("type") != "ai" or data.get("schema") != "f6-ai-1" or str(data.get("policy_version", "")) != POLICY_VERSION or data.get("difficulty") not in DIFFICULTIES: return false
+-	var level := str(data.difficulty)
+-	if data.get("policy_id") != ("hash-visible" if level == "hash" else POLICY_ID): return false
+-	for key in ["decisions", "event_cursor", "think_delay_ms"]:
+-		if not data.get(key) is int or int(data[key]) < 0: return false
+-	if int(data.think_delay_ms) > 60000 or not data.get("lord_tendency") is Dictionary: return false
+-	for seat in data.lord_tendency:
+-		if not seat is int or seat <= 0 or seat > 8 or not data.lord_tendency[seat] is int or absi(data.lord_tendency[seat]) > 12: return false
+-	difficulty = level
+-	think_delay_ms = data.think_delay_ms
+-	decisions = data.decisions
+-	event_cursor = data.event_cursor
+-	lord_tendency = data.lord_tendency.duplicate(true)
+-	cancelled_actions = data.get("cancelled_actions", {}).duplicate(true)
+-	last_attempted_action = str(data.get("last_attempted_action", ""))
+-	last_attempted_state_key = str(data.get("last_attempted_state_key", ""))
++	if not data is Dictionary: return false
++	if data.get("type") != "ai" or data.get("schema") != "f6-ai-1": return false
++	var ver: Variant = data.get("policy_version")
++	if not ver is String or ver != POLICY_VERSION: return false
++	var diff: Variant = data.get("difficulty")
++	if not diff is String or diff not in DIFFICULTIES: return false
++	var pid: Variant = data.get("policy_id")
++	var expected_pid: String = "hash-visible" if diff == "hash" else POLICY_ID
++	if not pid is String or pid != expected_pid: return false
++
++	var dec: Variant = data.get("decisions")
++	if not dec is int or int(dec) < 0: return false
++	var cur: Variant = data.get("event_cursor")
++	if not cur is int or int(cur) < 0: return false
++	var delay: Variant = data.get("think_delay_ms")
++	if not delay is int or int(delay) < 0 or int(delay) > 60000: return false
++
++	var tendency: Variant = data.get("lord_tendency")
++	if not tendency is Dictionary: return false
++	for seat in tendency:
++		if not seat is int or int(seat) <= 0 or int(seat) > 8: return false
++		var val: Variant = tendency[seat]
++		if not val is int or absi(int(val)) > 12: return false
++
++	var cancelled: Variant = data.get("cancelled_actions")
++	if not cancelled is Dictionary: return false
++	for action_name in cancelled:
++		if not (action_name is String or action_name is StringName): return false
++		if str(action_name).is_empty(): return false
++		var skey: Variant = cancelled[action_name]
++		if not skey is String or str(skey).is_empty(): return false
++
++	var last_act: Variant = data.get("last_attempted_action")
++	if not last_act is String: return false
++	var last_key: Variant = data.get("last_attempted_state_key")
++	if not last_key is String: return false
++
++	var s_last_act: String = str(last_act)
++	var s_last_key: String = str(last_key)
++	if s_last_act.is_empty() != s_last_key.is_empty():
++		return false
++	if not s_last_act.is_empty():
++		if cancelled.has(s_last_act) and cancelled[s_last_act] != s_last_key:
++			return false
++
++	difficulty = str(diff)
++	think_delay_ms = int(delay)
++	decisions = int(dec)
++	event_cursor = int(cur)
++	lord_tendency = tendency.duplicate(true)
++	cancelled_actions = cancelled.duplicate(true)
++	last_attempted_action = s_last_act
++	last_attempted_state_key = s_last_key
+ 	return true
+--- a/src/ai/sessions/controller_registry.gd
++++ b/src/ai/sessions/controller_registry.gd
+@@ -5,6 +5,7 @@
+ const Scripted = preload("res://src/ai/controllers/scripted_controller.gd")
+ const Player = preload("res://src/presentation/controllers/player_controller.gd")
+ const BASELINE_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
++const REWORK1_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
+ var controllers: Dictionary = {}
+ 
+ func register(seat: int, controller: RefCounted) -> bool:
+@@ -35,6 +36,12 @@
+ 				elif pid in [DifficultyAI.POLICY_ID, "hash-visible"]:
+ 					if ver == DifficultyAI.POLICY_VERSION:
+ 						controller = DifficultyAI.new()
++					elif ver == "3":
++						if ResourceLoader.exists(REWORK1_DIFFICULTY_PATH):
++							var r1_script: GDScript = load(REWORK1_DIFFICULTY_PATH)
++							controller = r1_script.new()
++						else:
++							return {"ok": false, "error": "LEGACY_POLICY_UNAVAILABLE:3"}
+ 					elif ver == "2":
+ 						if ResourceLoader.exists(BASELINE_DIFFICULTY_PATH):
+ 							var baseline_script: GDScript = load(BASELINE_DIFFICULTY_PATH)
+--- a/tools/run_parallel_experiment.py
++++ b/tools/run_parallel_experiment.py
+@@ -58,14 +58,18 @@
+     commands = []
+     run_start_time = time.time()
+ 
++    project_root = Path(__file__).resolve().parent.parent
+     for shard_id in range(num_shards):
+         log_path = output_root / f"shard_{shard_id}.log"
++        engine_log_path = output_root / f"engine_{shard_id}.log"
+         log_file = open(log_path, "w", encoding="utf-8")
+         log_files.append(log_file)
+ 
+         cmd = [
+             godot_cmd,
+             "--headless",
++            "--path", str(project_root),
++            "--log-file", str(engine_log_path),
+             "--script",
+             "res://tools/headless/run_f6_bot_experiment.gd",
+             "--",
+@@ -81,7 +85,7 @@
+             cmd,
+             stdout=log_file,
+             stderr=subprocess.STDOUT,
+-            cwd=str(Path(__file__).resolve().parent.parent),
++            cwd=str(project_root),
+         )
+         processes.append((shard_id, p, log_path))
+         print(f"  [Shard {shard_id}/{num_shards}] launched (PID {p.pid}) -> {log_path.name}")
+@@ -149,45 +153,166 @@
+     return merge_rc
+ 
+ 
+-def merge_shards(output_root: Path, stage: str, num_shards: int, total_elapsed_s: float = 0.0, expected_plan_sha256: str = "") -> int:
++def merge_shards(output_root: Path, stage: str, num_shards: int, total_elapsed_s: float = 0.0, expected_plan_sha256: str = "", plan_path: Path = None) -> int:
++    output_root = output_root.resolve()
+     missing_shards = [s for s in range(num_shards) if not (output_root / f"results_shard_{s}.json").exists()]
+     if missing_shards:
+         print(f"Aborting merge: missing shard results for shards {missing_shards}")
+         return 1
+ 
++    # Require and verify plan hash
++    if not expected_plan_sha256:
++        if plan_path and plan_path.is_file():
++            expected_plan_sha256 = hashlib.sha256(plan_path.read_bytes()).hexdigest()
++        elif (output_root / "execution.json").is_file():
++            try:
++                exec_meta = json.loads((output_root / "execution.json").read_text(encoding="utf-8"))
++                expected_plan_sha256 = exec_meta.get("plan_sha256", "")
++            except Exception:
++                pass
++    if not expected_plan_sha256:
++        print("Error: Missing expected plan hash. Hash validation cannot be skipped.")
++        return 1
++
++    # Load and validate first shard for base metadata
++    shard0_path = output_root / "results_shard_0.json"
++    with open(shard0_path, "r", encoding="utf-8") as f:
++        base_data = json.load(f)
++
++    plan = base_data.get("plan", {})
++    if not isinstance(plan, dict) or plan.get("schema") != "f6-bot-experiment-plan-1":
++        if plan_path and plan_path.is_file():
++            try:
++                plan = json.loads(plan_path.read_text(encoding="utf-8"))
++            except Exception:
++                pass
++    if not isinstance(plan, dict) or plan.get("schema") != "f6-bot-experiment-plan-1":
++        print("Error: Invalid or missing plan structure in shards.")
++        return 1
++
++    # Derive expected tasks from plan and stage
++    expected_tasks = set()
++    seeds_config = plan.get(stage, {})
++    if not isinstance(seeds_config, dict):
++        print(f"Error: Stage '{stage}' not found in plan!")
++        return 1
++
++    for seats in [5, 8]:
++        seeds_for_seats = seeds_config.get(str(seats), [])
++        for s in seeds_for_seats:
++            s_int = int(s)
++            for focal in range(1, seats + 1):
++                # Comp A: new_hard vs baseline_hard
++                expected_tasks.add((seats, s_int, focal, "comp_a_baseline", "new_hard", "baseline_normal"))
++                expected_tasks.add((seats, s_int, focal, "comp_a_baseline", "baseline_hard", "baseline_normal"))
++                # Comp B: new_hard vs uniform
++                expected_tasks.add((seats, s_int, focal, "comp_b_uniform", "new_hard", "uniform"))
++                expected_tasks.add((seats, s_int, focal, "comp_b_uniform", "uniform", "uniform"))
++                # Comp C: 3 tiers
++                expected_tasks.add((seats, s_int, focal, "comp_c_tiers", "new_normal", "baseline_normal"))
++                expected_tasks.add((seats, s_int, focal, "comp_c_tiers", "new_easy", "baseline_normal"))
++
++    if len(expected_tasks) == 0:
++        print(f"Error: Plan defines 0 tasks for stage={stage}!")
++        return 1
++
++    expected_engine = base_data.get("engine", "")
+     all_games = []
+-    total_failures = 0
+-    total_illegal = 0
+-    base_data = None
+-    seen_keys = set()
++    seen_tasks = set()
+ 
+     for shard_id in range(num_shards):
+         shard_json_path = output_root / f"results_shard_{shard_id}.json"
+         with open(shard_json_path, "r", encoding="utf-8") as f:
+             data = json.load(f)
+-        
+-        # Verify shard consistency
++
++        # Validate shard envelope
++        if data.get("schema") != "f6-bot-experiment-results-1":
++            print(f"Error: Shard {shard_id} schema mismatch: {data.get('schema')}")
++            return 1
++        if data.get("stage") != stage:
++            print(f"Error: Shard {shard_id} stage mismatch: expected {stage}, got {data.get('stage')}")
++            return 1
++        if data.get("shard_id") != shard_id:
++            print(f"Error: Shard {shard_id} declared shard_id {data.get('shard_id')} mismatch!")
++            return 1
++        if data.get("num_shards") != num_shards:
++            print(f"Error: Shard {shard_id} declared num_shards {data.get('num_shards')} mismatch with {num_shards}")
++            return 1
++
+         shard_plan_sha = data.get("plan_sha256", "")
+-        if expected_plan_sha256 and shard_plan_sha and shard_plan_sha != expected_plan_sha256:
++        if shard_plan_sha != expected_plan_sha256:
+             print(f"Error: Shard {shard_id} plan_sha256 mismatch! Expected {expected_plan_sha256}, got {shard_plan_sha}")
+             return 1
+ 
+-        if base_data is None:
+-            base_data = data
+-        
+-        for g in data.get("games", []):
+-            gkey = (g.get("seats", 0), g.get("seed", 0), g.get("focal_seat", 0), g.get("comparison", ""), g.get("focal_policy", ""))
+-            if gkey in seen_keys:
+-                print(f"Error: Duplicate game found across shards: {gkey}")
++        shard_engine = data.get("engine", "")
++        if not shard_engine:
++            print(f"Error: Shard {shard_id} missing engine string!")
++            return 1
++        if shard_engine != expected_engine:
++            print(f"Error: Engine mismatch between shard 0 ({expected_engine}) and shard {shard_id} ({shard_engine})")
++            return 1
++
++        games = data.get("games", [])
++        if not isinstance(games, list):
++            print(f"Error: Shard {shard_id} games is not a list!")
++            return 1
++        if len(games) != data.get("total_games", -1):
++            print(f"Error: Shard {shard_id} total_games declaration mismatch: games={len(games)}, total_games={data.get('total_games')}")
++            return 1
++
++        recomputed_shard_failures = sum(1 for g in games if not g.get("ok", False))
++        if recomputed_shard_failures != data.get("failures", -1):
++            print(f"Error: Shard {shard_id} failures declaration mismatch: actual={recomputed_shard_failures}, declared={data.get('failures')}")
++            return 1
++
++        recomputed_shard_illegals = sum(int(g.get("illegal_inputs", 0)) for g in games)
++        if recomputed_shard_illegals != data.get("illegal_inputs", -1):
++            print(f"Error: Shard {shard_id} illegal_inputs declaration mismatch: actual={recomputed_shard_illegals}, declared={data.get('illegal_inputs')}")
++            return 1
++
++        for g in games:
++            task_key = (
++                int(g.get("seats", 0)),
++                int(g.get("seed", 0)),
++                int(g.get("focal_seat", 0)),
++                str(g.get("comparison", "")),
++                str(g.get("focal_policy", "")),
++                str(g.get("opponent_policy", ""))
++            )
++            if task_key not in expected_tasks:
++                print(f"Error: Shard {shard_id} contains unexpected or invalid game task: {task_key}")
+                 return 1
+-            seen_keys.add(gkey)
++            if task_key in seen_tasks:
++                print(f"Error: Duplicate game task found across shards: {task_key}")
++                return 1
++            seen_tasks.add(task_key)
+             all_games.append(g)
+ 
+-        total_failures += data.get("failures", 0)
+-        total_illegal += data.get("illegal_inputs", 0)
++    # Validate complete task coverage
++    if seen_tasks != expected_tasks:
++        missing = expected_tasks - seen_tasks
++        extra = seen_tasks - expected_tasks
++        print("Error: Incomplete experiment plan execution!")
++        print(f"  Expected tasks: {len(expected_tasks)}")
++        print(f"  Executed tasks: {len(seen_tasks)}")
++        if missing:
++            print(f"  Missing tasks ({len(missing)}): {list(missing)[:5]}...")
++        if extra:
++            print(f"  Extra tasks ({len(extra)}): {list(extra)[:5]}...")
++        return 1
++
++    # Recompute totals from verified games
++    total_failures = sum(1 for g in all_games if not g.get("ok", False))
++    total_illegal = sum(int(g.get("illegal_inputs", 0)) for g in all_games)
+ 
+     # Sort games deterministically
+-    all_games.sort(key=lambda g: (g.get("seats", 0), g.get("seed", 0), g.get("focal_seat", 0), g.get("comparison", ""), g.get("focal_policy", "")))
++    all_games.sort(key=lambda g: (
++        int(g.get("seats", 0)),
++        int(g.get("seed", 0)),
++        int(g.get("focal_seat", 0)),
++        str(g.get("comparison", "")),
++        str(g.get("focal_policy", ""))
++    ))
+ 
+     if total_elapsed_s <= 0.0 and (output_root / "execution.json").is_file():
+         try:
+@@ -200,9 +325,9 @@
+         "schema": "f6-bot-experiment-results-1",
+         "stage": stage,
+         "shards": num_shards,
+-        "plan_sha256": base_data.get("plan_sha256", "") if base_data else expected_plan_sha256,
+-        "plan": base_data.get("plan", {}) if base_data else {},
+-        "engine": base_data.get("engine", "") if base_data else "",
++        "plan_sha256": expected_plan_sha256,
++        "plan": plan,
++        "engine": expected_engine,
+         "failures": total_failures,
+         "illegal_inputs": total_illegal,
+         "total_games": len(all_games),
+@@ -230,7 +355,10 @@
+ 
+     args = parser.parse_args()
+     if args.merge_only:
+-        return merge_shards(args.output_root, args.stage, args.num_shards)
++        expected_sha = ""
++        if args.plan_path and args.plan_path.is_file():
++            expected_sha = hashlib.sha256(args.plan_path.read_bytes()).hexdigest()
++        return merge_shards(args.output_root, args.stage, args.num_shards, 0.0, expected_sha, args.plan_path)
+     return run_experiment(args.output_root, args.stage, args.plan_path, args.num_shards, args.godot_cmd, args.force)
+ 
+ 
+--- a/tests/unit/test_f6_ai_enhanced.gd
++++ b/tests/unit/test_f6_ai_enhanced.gd
+@@ -157,7 +157,7 @@
+ 	ctx.end_test()
+ 
+ func _test_wine_retention_at_low_hp(ctx: RefCounted) -> void:
+-	ctx.begin_test("wine retention at 1 HP: discards slash and retains wine for survival")
++	ctx.begin_test("wine retention and usage: play phase vs dying rescue across tiers")
+ 	var ai := AI.new()
+ 	ai.configure("hard")
+ 	var obs := {
+@@ -174,10 +174,64 @@
+ 	var val_slash := ai._card_value(11, obs)
+ 	ctx.check(val_wine > val_slash, "wine value at 1 HP is higher than slash")
+ 	
+-	var req := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "card_candidates": [10, 11], "min_count": 1, "max_count": 1, "context": {"reason": "discard_phase"}}
+-	var choice := ai.choose(obs, req)
+-	ctx.check(choice.ok, "choice ok")
+-	ctx.eq(choice.payload.card_ids, [11], "discards slash 11, retains wine 10")
++	# Discard phase: retains wine
++	var req_discard := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "card_candidates": [10, 11], "min_count": 1, "max_count": 1, "context": {"reason": "discard_phase"}}
++	var choice_disc := ai.choose(obs, req_discard)
++	ctx.check(choice_disc.ok, "discard choice ok")
++	ctx.eq(choice_disc.payload.card_ids, [11], "discards slash 11, retains wine 10")
++	
++	# Scenario 1: 1 HP, only Wine and Pass available (no follow-up attack).
++	# Across easy, normal, hard: MUST choose pass, must NOT drink wine!
++	var act_wine := {"name": "use_card", "definition_id": "jiu", "card_id": 10, "targets": [1]}
++	var req_wine_only := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [act_wine, {"name": "pass"}], "context": {}}
++	for tier in ["easy", "normal", "hard"]:
++		var tier_ai := AI.new()
++		tier_ai.configure(tier)
++		var c_no_slash := tier_ai.choose(obs, req_wine_only)
++		ctx.eq(c_no_slash.payload.action_kind, "pass", tier + " passes instead of drinking wine when having no slash")
++	
++	# Scenario 2: 1 HP, Wine + Slash present, but enemy has Renwang Shield against black slash (no effective attack).
++	var obs_shield := obs.duplicate(true)
++	obs_shield.players[2].equipment = [{"definition_id": "renwangdun"}] # Seat 3 has Renwang Shield
++	var act_black_slash := {"name": "use_card", "definition_id": "sha", "card_id": 11, "targets": [3]}
++	var req_blocked := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [act_wine, act_black_slash, {"name": "pass"}], "context": {}}
++	for tier in ["easy", "normal", "hard"]:
++		var tier_ai := AI.new()
++		tier_ai.configure(tier)
++		var c_blocked := tier_ai.choose(obs_shield, req_blocked)
++		ctx.check(c_blocked.payload.action_kind != "use_card" or c_blocked.payload.card_id != 10, tier + " does not drink wine when slash is blocked by Renwang Shield")
++	
++	# Scenario 3: 1 HP, Wine + Slash present against 3-HP enemy (effective attack, but not a kill).
++	# Normal & Hard attack with slash directly without wasting the survival wine.
++	var req_effective := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [act_wine, act_black_slash, {"name": "pass"}], "context": {}}
++	var hard_ai := AI.new()
++	hard_ai.configure("hard")
++	var c_eff := hard_ai.choose(obs, req_effective)
++	ctx.eq(c_eff.payload.action_kind, "use_card", "hard chooses to attack")
++	ctx.eq(c_eff.payload.card_id, 11, "hard attacks with slash directly without drinking survival wine at 1 HP")
++	
++	# Scenario 4: 1 HP, Wine + Slash present against 2-HP enemy (clear lethal kill opportunity!).
++	# Wine boost (+1) deals 2 damage, securing the kill. AI should proactively drink wine.
++	var obs_kill := obs.duplicate(true)
++	obs_kill.players[2].health = 2 # Enemy seat 3 has 2 HP
++	for tier in ["easy", "normal", "hard"]:
++		var tier_ai := AI.new()
++		tier_ai.configure(tier)
++		var c_kill := tier_ai.choose(obs_kill, req_effective)
++		ctx.eq(c_kill.payload.action_kind, "use_card", tier + " uses card for kill opportunity")
++		ctx.eq(c_kill.payload.card_id, 10, tier + " drinks wine first to secure kill on 2-HP enemy")
++	
++	# Scenario 5: Dying self-rescue. Observer at 0 HP (dying).
++	# Has both Wine (10) and Peach (12). AI rescues self with Wine first, saving Peach.
++	var obs_dying := obs.duplicate(true)
++	obs_dying.players[0].health = 0
++	obs_dying.own_hand = [{"card_id": 10, "definition_id": "jiu"}, {"card_id": 12, "definition_id": "tao"}]
++	var req_rescue := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "card_candidates": [10, 12], "min_count": 1, "max_count": 1, "context": {"reason": "rescue_dying", "dying_seat_id": 1}}
++	for tier in ["normal", "hard"]:
++		var tier_ai := AI.new()
++		tier_ai.configure(tier)
++		var c_rescue := tier_ai.choose(obs_dying, req_rescue)
++		ctx.eq(c_rescue.payload.card_ids, [10], tier + " rescues self using wine before peach")
+ 	ctx.end_test()
+ 
+ func _test_tiesuolianhuan_combo_vs_recast(ctx: RefCounted) -> void:
+@@ -237,14 +291,24 @@
+ 	# Simulate cancellation memory in case action was forced
+ 	ai.last_attempted_action = "songyoufeng"
+ 	ai.last_attempted_state_key = ai._state_key(obs)
++	obs.public_events = [{"seq": 10, "type": "PHASE_ACTION", "payload": {"action": "fixture_request"}}]
+ 	var req_targets := {"kind_token": "CHOOSE_TARGETS", "candidates_visible": true, "target_candidates": [2, 5], "min_targets": 1, "max_targets": 1, "context": {"reason": "wuyong_songyoufeng_target"}}
++	obs.public_events = [{"seq": 11, "type": "PHASE_ACTION", "payload": {"action": "fixture_target_prompt"}}]
+ 	var choice_t := ai.choose(obs, req_targets)
+ 	ctx.eq(choice_t.payload.targets, [], "targets filtered to empty")
+ 	ctx.check(ai.cancelled_actions.has("songyoufeng"), "recorded cancellation")
+ 	
+-	# Next CHOOSE_ACTION in same state must not choose songyoufeng
++	# Public events sequence advances to 12 (as normal inquiry/cancel events occur)
++	obs.public_events = [{"seq": 12, "type": "PHASE_ACTION", "payload": {"action": "fixture_cancel_complete"}}]
+ 	var choice2 := ai.choose(obs, req_action)
+-	ctx.eq(choice2.payload.action_kind, "pass", "does not repeat songyoufeng after cancellation")
++	ctx.eq(choice2.payload.action_kind, "pass", "does not repeat songyoufeng after public event progress")
++	
++	# Also verify inserted response (like nullify_window pass) does not corrupt cancelled_actions
++	var nullify_req := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "can_pass": true, "card_candidates": [10], "min_count": 1, "max_count": 1, "context": {"reason": "nullify_window"}}
++	obs["nullify_window"] = {"trick_face": {"definition_id": "lebusishu"}, "target_seat_id": 4, "expected_effective": true}
++	var inserted_choice := ai.choose(obs, nullify_req)
++	ctx.check(inserted_choice.payload.get("pass", false), "passes inserted nullify on enemy")
++	ctx.check(not ai.cancelled_actions.has("pass"), "inserted response pass does not falsely blacklist unrelated action")
+ 	ctx.end_test()
+ 
+ func _test_wuxiekeji_harm_protection(ctx: RefCounted) -> void:
+@@ -445,9 +509,69 @@
+ 	var new_ai: RefCounted = AI.new()
+ 	new_ai.configure("hard")
+ 	var new_snap: Dictionary = new_ai.snapshot()
+-	ctx.eq(new_snap.get("policy_version"), "3", "new AI policy has version 3")
+-	
+-	# Tampered policy version
++	ctx.eq(new_snap.get("policy_version"), "4", "new AI policy has version 4")
++	
++	# Verify version 3 archive restores exact version 3 script without silent replacement
++	var r1_snap := {"policy_id": "difficulty-visible", "policy_version": "3", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
++	var r1_res: Dictionary = Registry.from_snapshot({1: r1_snap}, [1])
++	ctx.check(r1_res.ok, "loaded rework 1 (version 3) snapshot successfully")
++	ctx.eq(r1_res.registry.controllers[1].get_script().resource_path, "res://Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 3 script without silent replacement")
++	
++	# Corrupted snapshot field validations & atomic state protection
++	var original_state: Dictionary = new_ai.snapshot()
++	
++	# 1. cancelled_actions as a String (Codex issue 2 reproduction)
++	var bad_cancelled_str: Dictionary = original_state.duplicate(true)
++	bad_cancelled_str["cancelled_actions"] = "invalid_string"
++	bad_cancelled_str["difficulty"] = "normal"
++	bad_cancelled_str["decisions"] = 999
++	ctx.eq(new_ai.restore(bad_cancelled_str), false, "rejects string cancelled_actions")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after string cancelled_actions rejection")
++	
++	# 2. cancelled_actions with non-string key or value
++	var bad_cancelled_key: Dictionary = original_state.duplicate(true)
++	bad_cancelled_key["cancelled_actions"] = {123: "key"}
++	ctx.eq(new_ai.restore(bad_cancelled_key), false, "rejects integer key in cancelled_actions")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after invalid cancelled key")
++	
++	var bad_cancelled_val: Dictionary = original_state.duplicate(true)
++	bad_cancelled_val["cancelled_actions"] = {"songyoufeng": 123}
++	ctx.eq(new_ai.restore(bad_cancelled_val), false, "rejects integer value in cancelled_actions")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after invalid cancelled value")
++	
++	# 3. last_attempted_action / last_attempted_state_key type errors
++	var bad_act_type: Dictionary = original_state.duplicate(true)
++	bad_act_type["last_attempted_action"] = 123
++	ctx.eq(new_ai.restore(bad_act_type), false, "rejects integer last_attempted_action")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after bad act type")
++	
++	var bad_key_type: Dictionary = original_state.duplicate(true)
++	bad_key_type["last_attempted_state_key"] = true
++	ctx.eq(new_ai.restore(bad_key_type), false, "rejects boolean last_attempted_state_key")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after bad key type")
++	
++	# 4. Correlation mismatch: action without key or key without action
++	var mismatch_act: Dictionary = original_state.duplicate(true)
++	mismatch_act["last_attempted_action"] = "songyoufeng"
++	mismatch_act["last_attempted_state_key"] = ""
++	ctx.eq(new_ai.restore(mismatch_act), false, "rejects action present but state key empty")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after correlation mismatch")
++	
++	var mismatch_key: Dictionary = original_state.duplicate(true)
++	mismatch_key["last_attempted_action"] = ""
++	mismatch_key["last_attempted_state_key"] = "some_state_key"
++	ctx.eq(new_ai.restore(mismatch_key), false, "rejects action empty but state key present")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after correlation mismatch")
++	
++	# 5. Cancelled actions key correlation mismatch
++	var mismatch_cancelled: Dictionary = original_state.duplicate(true)
++	mismatch_cancelled["cancelled_actions"] = {"songyoufeng": "key_A"}
++	mismatch_cancelled["last_attempted_action"] = "songyoufeng"
++	mismatch_cancelled["last_attempted_state_key"] = "key_B"
++	ctx.eq(new_ai.restore(mismatch_cancelled), false, "rejects cancelled action key mismatch with last_attempted_state_key")
++	ctx.eq(new_ai.snapshot(), original_state, "state unchanged after cancelled correlation mismatch")
++
++	# 6. Tampered policy version
+ 	var tampered: Dictionary = new_snap.duplicate(true)
+ 	tampered["policy_version"] = "99"
+ 	var reg_res: Dictionary = Registry.from_snapshot({1: tampered}, [1])
+--- /dev/null
++++ b/tests/data/f6_bot_round2_experiment_plan.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "f6-bot-experiment-plan-1",
++  "name": "F6 Three Kingdoms Kill Bot Strategy Enhancement Second Rework Validation Plan",
++  "date_declared": "2026-10-18 America/New_York",
++  "policy_version": "4",
++  "baseline_policy_id": "baseline-difficulty-visible:2",
++  "new_policy_id": "new-difficulty-visible:4",
++  "uniform_policy_id": "uniform-visible:2",
++  "max_ticks_per_game": 12000,
++  "analysis": {
++    "bootstrap_repetitions": 10000,
++    "bootstrap_seed": 20261018,
++    "confidence_level": 0.95
++  },
++  "comparisons": [
++    "new_hard_vs_baseline_hard",
++    "new_hard_vs_uniform",
++    "tier_differentiation"
++  ],
++  "pilot": {
++    "5": [930001, 930002, 930003, 930004, 930005, 930006, 930007, 930008, 930009, 930010],
++    "8": [940001, 940002, 940003, 940004, 940005, 940006, 940007, 940008, 940009, 940010]
++  },
++  "validation": {
++    "5": [980001, 980002, 980003, 980004, 980005, 980006, 980007, 980008, 980009, 980010, 980011, 980012, 980013, 980014, 980015, 980016, 980017, 980018, 980019, 980020],
++    "8": [990001, 990002, 990003, 990004, 990005, 990006, 990007, 990008, 990009, 990010, 990011, 990012, 990013, 990014, 990015, 990016, 990017, 990018, 990019, 990020]
++  }
++}

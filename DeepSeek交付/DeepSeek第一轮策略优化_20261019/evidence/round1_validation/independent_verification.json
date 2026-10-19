@@ -1,0 +1,365 @@
+{
+  "schema": "ds-r7-independent-verification-1",
+  "out_dir": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run",
+  "plan": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\tests\\data\\ds_r7_experiment_plan.json",
+  "stage": "validation",
+  "num_shards": 4,
+  "passed": true,
+  "checks": [
+    {
+      "check": "execution.schema",
+      "ok": true,
+      "detail": "schema='ds-r7-experiment-execution-1'",
+      "data": null
+    },
+    {
+      "check": "execution.stage",
+      "ok": true,
+      "detail": "execution.stage='validation' expected='validation'",
+      "data": null
+    },
+    {
+      "check": "execution.shards",
+      "ok": true,
+      "detail": "execution.shards=4 expected=4",
+      "data": null
+    },
+    {
+      "check": "execution.plan_sha256",
+      "ok": true,
+      "detail": "execution.plan_sha256='d533134cdf5aab1c04bb19bd63456e2ff625699cebaabc3f517a2886b2a9bf2e' actual_plan_sha='d533134cdf5aab1c04bb19bd63456e2ff625699cebaabc3f517a2886b2a9bf2e'",
+      "data": null
+    },
+    {
+      "check": "execution.started_epoch",
+      "ok": true,
+      "detail": "started_epoch=1792394582.5846367",
+      "data": null
+    },
+    {
+      "check": "execution.utc_window",
+      "ok": true,
+      "detail": "started_utc='2026-10-19T07:23:02.584636+00:00' finished_utc='2026-10-19T08:16:42.469662+00:00'",
+      "data": null
+    },
+    {
+      "check": "execution.elapsed_positive",
+      "ok": true,
+      "detail": "elapsed_seconds=3219.8910000000033",
+      "data": null
+    },
+    {
+      "check": "execution.shard_timeout",
+      "ok": true,
+      "detail": "shard_timeout_seconds=3600.0",
+      "data": null
+    },
+    {
+      "check": "execution.shards_detail_count",
+      "ok": true,
+      "detail": "shards_detail=4 expected=4",
+      "data": null
+    },
+    {
+      "check": "execution.shards_detail_fields",
+      "ok": true,
+      "detail": "per-shard pid/exit/timeout/priority/affinity/logs/utc all verified",
+      "data": null
+    },
+    {
+      "check": "execution.no_timeouts",
+      "ok": true,
+      "detail": "timed_out_shards=[]",
+      "data": null
+    },
+    {
+      "check": "execution.return_codes_are_success_or_declared_failure",
+      "ok": true,
+      "detail": "return_codes=[1, 1, 0, 0] (0 = clean shard, 1 = shard with failed/illegal games; anything else would mean a crash)",
+      "data": null
+    },
+    {
+      "check": "samples.file_exists",
+      "ok": true,
+      "detail": "process_samples.json exists",
+      "data": null
+    },
+    {
+      "check": "samples.owned_all_present",
+      "ok": true,
+      "detail": "owned found=[21844, 45968, 57920, 65768] expected=[21844, 45968, 57920, 65768]",
+      "data": null
+    },
+    {
+      "check": "samples.owned_count",
+      "ok": true,
+      "detail": "owned_engine_process_count=4 expected=4",
+      "data": null
+    },
+    {
+      "check": "samples.owned_priority_below_normal",
+      "ok": true,
+      "detail": "owned_priority_all_below_normal=True",
+      "data": null
+    },
+    {
+      "check": "samples.owned_affinity_authorized",
+      "ok": true,
+      "detail": "owned_affinity_all_authorized=True",
+      "data": null
+    },
+    {
+      "check": "samples.owned_affinity_per_shard",
+      "ok": true,
+      "detail": "owned per-shard affinity masks: {0: 1, 1: 2, 2: 4, 3: 8}",
+      "data": null
+    },
+    {
+      "check": "shards.envelope_and_rows",
+      "ok": true,
+      "detail": "all shard envelopes, required row fields and task declarations verified",
+      "data": null
+    },
+    {
+      "check": "shards.task_coverage",
+      "ok": true,
+      "detail": "covered=3510 expected=3510 missing=0 unexpected=0",
+      "data": null
+    },
+    {
+      "check": "tasks.per_arm_and_cell_coverage",
+      "ok": true,
+      "detail": "cells=390 expected_cells_per_arm=390; per-arm counts={'c_uniform': 390, 'c_v2hard': 390, 'c_v6easy': 390, 'c_v6hard': 390, 'c_v6normal': 390, 'c_v7easy': 390, 'c_v7hard': 390, 'c_v7normal': 390, 'c_v7vsuni': 390}",
+      "data": null
+    },
+    {
+      "check": "rows.per_game_timeout_bound",
+      "ok": true,
+      "detail": "max total_game_us=45.357s (per-game guard is 180s)",
+      "data": null
+    },
+    {
+      "check": "execution.return_codes_match_declared_failures",
+      "ok": true,
+      "detail": "return_codes=[1, 1, 0, 0] expected_from_shards=[1, 1, 0, 0]",
+      "data": null
+    },
+    {
+      "check": "run.failed_game_snapshots",
+      "ok": true,
+      "detail": "failed_*.json snapshots=4, recomputed failed games=4 (contract 2.4: failures preserved verbatim, never re-run or dropped)",
+      "data": null
+    },
+    {
+      "check": "merged.results_absent_ok",
+      "ok": true,
+      "detail": "results.json absent (raw failures=4 illegal=0)",
+      "data": null
+    },
+    {
+      "check": "logs.engine_log_count",
+      "ok": true,
+      "detail": "engine logs=4 expected=4",
+      "data": null
+    },
+    {
+      "check": "logs.contract0_noise_present",
+      "ok": true,
+      "detail": "certificate-store noise lines=8 across 8 logs",
+      "data": null
+    },
+    {
+      "check": "logs.no_script_parse_compile_invalid_warning_leak",
+      "ok": true,
+      "detail": "fatal/warning/leak lines (excluding contract-0 noise)=0",
+      "data": null
+    },
+    {
+      "check": "controller.frozen_sha256",
+      "ok": true,
+      "detail": "controller path=DeepSeek交付\\DeepSeek第一轮策略优化_20261019\\baseline_materials\\frozen_v7_difficulty_ai_controller.gd sha256=2b19cb9566fc1d18c2b38c71daecbe5110341a1cdcb83c1ec58062a3d133a4f0 expected=2b19cb9566fc1d18c2b38c71daecbe5110341a1cdcb83c1ec58062a3d133a4f0",
+      "data": null
+    }
+  ],
+  "details": {
+    "plan_sha256": "d533134cdf5aab1c04bb19bd63456e2ff625699cebaabc3f517a2886b2a9bf2e",
+    "expected_task_count": 3510,
+    "execution_schema": "ds-r7-experiment-execution-1",
+    "shard_pids": {
+      "0": 65768,
+      "1": 57920,
+      "2": 45968,
+      "3": 21844
+    },
+    "expected_masks": {
+      "0": 1,
+      "1": 2,
+      "2": 4,
+      "3": 8
+    },
+    "process_sample": {
+      "engine_process_count": 4,
+      "owned_engine_process_count": 4,
+      "foreign_engine_process_count": 0,
+      "foreign_engine_processes": []
+    },
+    "shard_failures": {
+      "0": 1,
+      "1": 3,
+      "2": 0,
+      "3": 0
+    },
+    "shard_illegal": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "failed_game_snapshots": [
+      "failed_5_783120_4_c_v6hard_v6_hard.json",
+      "failed_5_783120_4_c_v6normal_v6_normal.json",
+      "failed_5_783120_4_c_v7normal_v7_normal.json",
+      "failed_8_784101_2_c_v7easy_v7_easy.json"
+    ],
+    "max_total_game_us": 45357198,
+    "cells": 390,
+    "shard_game_counts": {
+      "0": 891,
+      "1": 891,
+      "2": 864,
+      "3": 864
+    },
+    "raw_total_games": 3510,
+    "raw_failures": 4,
+    "raw_illegal": 0,
+    "log_scan": {
+      "files": 8,
+      "known_noise_lines": 8,
+      "fatal_total": 0,
+      "per_file": [
+        {
+          "file": "engine_0.log",
+          "exists": true,
+          "bytes": 1620,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "engine_1.log",
+          "exists": true,
+          "bytes": 1814,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "engine_2.log",
+          "exists": true,
+          "bytes": 1527,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "engine_3.log",
+          "exists": true,
+          "bytes": 1527,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "stdout_0.log",
+          "exists": true,
+          "bytes": 1643,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "stdout_1.log",
+          "exists": true,
+          "bytes": 1839,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "stdout_2.log",
+          "exists": true,
+          "bytes": 1549,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        },
+        {
+          "file": "stdout_3.log",
+          "exists": true,
+          "bytes": 1549,
+          "known_noise": 1,
+          "fatal": {
+            "script_error": 0,
+            "parse_error": 0,
+            "compile_error": 0,
+            "invalid_call": 0,
+            "warning": 0,
+            "leak": 0
+          },
+          "fatal_total": 0
+        }
+      ]
+    },
+    "controller_sha256": "2b19cb9566fc1d18c2b38c71daecbe5110341a1cdcb83c1ec58062a3d133a4f0",
+    "controller_path": "DeepSeek交付\\DeepSeek第一轮策略优化_20261019\\baseline_materials\\frozen_v7_difficulty_ai_controller.gd"
+  }
+}

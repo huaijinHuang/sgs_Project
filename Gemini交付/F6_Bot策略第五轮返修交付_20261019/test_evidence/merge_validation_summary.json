@@ -1,0 +1,53 @@
+[
+  {
+    "case": "empty_results",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "missing_one_game",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "duplicate_task",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "extra_task",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "shrunken_embedded_plan_full_sha",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "mismatched_embedded_plans",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "complete_legal_data",
+    "status": "PASS",
+    "rc": 0,
+    "games": 1560
+  },
+  {
+    "case": "missing_shard_file",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "plan_sha_mismatch",
+    "status": "PASS",
+    "rc": 1
+  },
+  {
+    "case": "stale_results_cleanup",
+    "status": "PASS",
+    "rc": 1
+  }
+]

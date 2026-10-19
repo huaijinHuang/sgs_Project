@@ -1,0 +1,29 @@
+# 行为清单对照（同 5 局开发种子、hard、全席位插桩；v6=frozen v6，v7=v7final）
+
+## inventory_v6b
+decisions=1911 games=5
+attack_target_buckets={'enemy': 134, 'friend': 0, 'neutral': 36}
+attacks_on_neutral=36
+attacks_on_protected=3
+attacks_zero_damage=2
+wine_uses=7
+tao_at_full_hp=4
+pass_chosen=133
+passed_over_attack=37
+games_detail=[[5, 741001, "camp_rebel", 163], [5, 741002, "camp_lord", 366], [5, 741003, "camp_lord", 400], [8, 742001, "camp_rebel", 327], [8, 742002, "camp_rebel", 660]]
+baguazhen_confirm_choices={"decline": 19}
+pick_one_choices={"effect_dismantle_pick->random_hand": 8, "effect_snatch_pick->random_hand": 7, "effect_dismantle_pick->card:54": 2, "effect_dismantle_pick->card:4": 1, "effect_snatch_pick->card:87": 1, "effect_snatch_pick->card:123": 1, "effect_snatch_pick->card:3": 1, "effect_dismantle_pick->card:83": 1, "effect_dismantle_pick->card:159": 1, "effect_dismantle_pick->card:81": 1, "effect_snatch_pick->card:83": 1, "effect_dismantle_pick->card:94": 1, "effect_dismantle_pick->card:14": 1, "effect_snatch_pick->card:14": 1, "effect_dismantle_pick->card:57": 1, "effect_snatch_pick->card:121": 1, "effect_snatch_pick->card:93": 1}
+
+## inventory_v7final
+decisions=2681 games=5
+attack_target_buckets={'enemy': 191, 'friend': 0, 'neutral': 16}
+attacks_on_neutral=16
+attacks_on_protected=1
+attacks_zero_damage=0
+wine_uses=4
+tao_at_full_hp=1
+pass_chosen=224
+passed_over_attack=39
+games_detail=[[5, 741001, "camp_rebel", 117], [5, 741002, "camp_lord", 772], [5, 741003, "camp_lord", 250], [8, 742001, "camp_rebel", 320], [8, 742002, "camp_rebel", 1227]]
+baguazhen_confirm_choices={"use_baguazhen": 10}
+pick_one_choices={"effect_dismantle_pick->random_hand": 8, "effect_snatch_pick->random_hand": 9, "effect_dismantle_pick->card:83": 2, "effect_dismantle_pick->card:87": 1, "effect_dismantle_pick->card:84": 2, "effect_snatch_pick->card:18": 1, "effect_snatch_pick->card:54": 1, "effect_dismantle_pick->card:81": 2, "effect_snatch_pick->card:87": 3, "effect_snatch_pick->card:3": 2, "effect_snatch_pick->card:159": 1, "effect_dismantle_pick->card:121": 1, "effect_dismantle_pick->card:54": 1, "effect_snatch_pick->card:83": 1, "effect_dismantle_pick->card:7": 1, "effect_dismantle_pick->card:3": 1, "effect_snatch_pick->card:81": 1, "effect_snatch_pick->card:86": 1, "effect_dismantle_pick->card:4": 1, "effect_dismantle_pick->card:15": 1, "effect_dismantle_pick->card:94": 1, "effect_dismantle_pick->card:35": 1}

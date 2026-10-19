@@ -1,0 +1,259 @@
+{
+  "schema": "f6-bot-experiment-analysis-1",
+  "stage": "validation",
+  "results_sha256": "add532eec596f5b4ae60142937f97ceb7549d48bcc65516523cbc2dc1379ab3f",
+  "total_games": 1560,
+  "failures": 12,
+  "illegal_inputs": 0,
+  "elapsed_seconds": 909.407,
+  "comparison_a": {
+    "5": {
+      "paired_blocks": 20,
+      "macro_new_hard": 0.41875,
+      "macro_baseline_hard": 0.36875,
+      "macro_difference": 0.05,
+      "bootstrap_95_ci": [
+        0.0125,
+        0.09375
+      ],
+      "sign_test": {
+        "positive": 7,
+        "negative": 1,
+        "ties": 12,
+        "p_value": 0.03515625
+      },
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.55,
+          "baseline_hard_win_rate": 0.45,
+          "win_rate_diff": 0.1
+        },
+        "loyalist": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.4,
+          "baseline_hard_win_rate": 0.5,
+          "win_rate_diff": -0.1
+        },
+        "rebel": {
+          "pairs": 40,
+          "new_hard_win_rate": 0.425,
+          "baseline_hard_win_rate": 0.325,
+          "win_rate_diff": 0.1
+        },
+        "spy": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.3,
+          "baseline_hard_win_rate": 0.2,
+          "win_rate_diff": 0.1
+        }
+      }
+    },
+    "8": {
+      "paired_blocks": 20,
+      "macro_new_hard": 0.25,
+      "macro_baseline_hard": 0.27499999999999997,
+      "macro_difference": -0.025,
+      "bootstrap_95_ci": [
+        -0.065625,
+        0.00625
+      ],
+      "sign_test": {
+        "positive": 1,
+        "negative": 4,
+        "ties": 15,
+        "p_value": 0.96875
+      },
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.1,
+          "baseline_hard_win_rate": 0.1,
+          "win_rate_diff": 0.0
+        },
+        "loyalist": {
+          "pairs": 40,
+          "new_hard_win_rate": 0.05,
+          "baseline_hard_win_rate": 0.025,
+          "win_rate_diff": 0.025
+        },
+        "rebel": {
+          "pairs": 80,
+          "new_hard_win_rate": 0.8,
+          "baseline_hard_win_rate": 0.825,
+          "win_rate_diff": -0.025
+        },
+        "spy": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.05,
+          "baseline_hard_win_rate": 0.15,
+          "win_rate_diff": -0.1
+        }
+      }
+    }
+  },
+  "comparison_b": {
+    "5": {
+      "paired_blocks": 20,
+      "macro_new_hard": 0.7125,
+      "macro_uniform": 0.33749999999999997,
+      "macro_difference": 0.375,
+      "bootstrap_95_ci": [
+        0.29375,
+        0.45625
+      ],
+      "sign_test": {
+        "positive": 19,
+        "negative": 0,
+        "ties": 1,
+        "p_value": 1.9073486328125e-06
+      },
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.75,
+          "uniform_win_rate": 0.35,
+          "win_rate_diff": 0.4
+        },
+        "loyalist": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.7,
+          "uniform_win_rate": 0.35,
+          "win_rate_diff": 0.35
+        },
+        "rebel": {
+          "pairs": 40,
+          "new_hard_win_rate": 0.75,
+          "uniform_win_rate": 0.5,
+          "win_rate_diff": 0.25
+        },
+        "spy": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.65,
+          "uniform_win_rate": 0.15,
+          "win_rate_diff": 0.5
+        }
+      }
+    },
+    "8": {
+      "paired_blocks": 20,
+      "macro_new_hard": 0.5,
+      "macro_uniform": 0.3125,
+      "macro_difference": 0.1875,
+      "bootstrap_95_ci": [
+        0.084375,
+        0.28125
+      ],
+      "sign_test": {
+        "positive": 15,
+        "negative": 2,
+        "ties": 3,
+        "p_value": 0.0011749267578125
+      },
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.5,
+          "uniform_win_rate": 0.25,
+          "win_rate_diff": 0.25
+        },
+        "loyalist": {
+          "pairs": 40,
+          "new_hard_win_rate": 0.325,
+          "uniform_win_rate": 0.25,
+          "win_rate_diff": 0.075
+        },
+        "rebel": {
+          "pairs": 80,
+          "new_hard_win_rate": 0.925,
+          "uniform_win_rate": 0.75,
+          "win_rate_diff": 0.175
+        },
+        "spy": {
+          "pairs": 20,
+          "new_hard_win_rate": 0.25,
+          "uniform_win_rate": 0.0,
+          "win_rate_diff": 0.25
+        }
+      }
+    }
+  },
+  "comparison_c": {
+    "5": {
+      "monotonic_ordering": false,
+      "tiers": {
+        "new_hard": {
+          "total_games": 100,
+          "macro_win_rate": 0.41875,
+          "role_win_rates": {
+            "lord": 0.55,
+            "loyalist": 0.4,
+            "rebel": 0.425,
+            "spy": 0.3
+          },
+          "mean_decision_us": 359.92311583413107
+        },
+        "new_normal": {
+          "total_games": 100,
+          "macro_win_rate": 0.4375,
+          "role_win_rates": {
+            "lord": 0.6,
+            "loyalist": 0.4,
+            "rebel": 0.4,
+            "spy": 0.35
+          },
+          "mean_decision_us": 345.02124611349006
+        },
+        "new_easy": {
+          "total_games": 100,
+          "macro_win_rate": 0.28750000000000003,
+          "role_win_rates": {
+            "lord": 0.4,
+            "loyalist": 0.4,
+            "rebel": 0.3,
+            "spy": 0.05
+          },
+          "mean_decision_us": 330.38762062463576
+        }
+      }
+    },
+    "8": {
+      "monotonic_ordering": true,
+      "tiers": {
+        "new_hard": {
+          "total_games": 160,
+          "macro_win_rate": 0.25,
+          "role_win_rates": {
+            "lord": 0.1,
+            "loyalist": 0.05,
+            "rebel": 0.8,
+            "spy": 0.05
+          },
+          "mean_decision_us": 1259.4104160434304
+        },
+        "new_normal": {
+          "total_games": 160,
+          "macro_win_rate": 0.228125,
+          "role_win_rates": {
+            "lord": 0.0,
+            "loyalist": 0.075,
+            "rebel": 0.7875,
+            "spy": 0.05
+          },
+          "mean_decision_us": 1271.3770909106431
+        },
+        "new_easy": {
+          "total_games": 160,
+          "macro_win_rate": 0.221875,
+          "role_win_rates": {
+            "lord": 0.05,
+            "loyalist": 0.05,
+            "rebel": 0.7875,
+            "spy": 0.0
+          },
+          "mean_decision_us": 1239.5898572960298
+        }
+      }
+    }
+  }
+}

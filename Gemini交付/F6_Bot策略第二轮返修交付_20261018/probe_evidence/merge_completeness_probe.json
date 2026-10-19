@@ -1,0 +1,11 @@
+{
+  "empty_shard_rejected": true,
+  "rc_empty": 1,
+  "empty_results_written": false,
+  "missing_tasks_rejected": true,
+  "rc_missing": 1,
+  "missing_results_written": false,
+  "actual_validation_accepted": true,
+  "rc_actual_val": 0,
+  "expected_planned_tasks": 1560
+}

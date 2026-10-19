@@ -27,7 +27,7 @@ var hand_scroll: ScrollContainer
 var _choice_request: String = ""
 var qa_pause: bool = false
 var setup_seats: int = 5
-var setup_level: int = 1
+var setup_level: int = 0
 var setup_seed: int = 20261003
 const BG = Color("101c23")
 const TABLE = Color("18312f")
@@ -334,7 +334,7 @@ func _build_settings() -> void:
 	seat_picker.item_selected.connect(func(index: int): setup_seats = 8 if index == 1 else 5)
 	settings.add_child(seat_picker)
 	level_picker = OptionButton.new()
-	for title in [Words.text("prototype.055"), Words.text("prototype.056"), Words.text("prototype.057")]: level_picker.add_item(title)
+	for title in [Words.text("prototype.056"), Words.text("prototype.057")]: level_picker.add_item(title)
 	level_picker.select(setup_level)
 	level_picker.item_selected.connect(func(index: int): setup_level = index)
 	settings.add_child(level_picker)
@@ -545,7 +545,7 @@ func _event_line(event: Dictionary) -> String:
 
 func _new_game() -> void:
 	var seats := seat_picker.get_selected_id()
-	var level: String = ["easy", "normal", "hard"][level_picker.selected]
+	var level: String = Model.NEW_GAME_DIFFICULTIES[level_picker.selected]
 	var seed_value := int(seed_input.value)
 	if model.start(seed_value, seats, level):
 		_clear_draft()

@@ -1,0 +1,65 @@
+# 开发集对照（NOT the formal validation）
+# v7 (final v7, before the v8 spy revert) vs handover v6, on the 20+20 seeds that the
+# previous round already published (985001-985020 / 995001-995020). These seeds are
+# development data; the formal validation is round1 (783101+/784101+) and round2
+# (786101+/787101+). Uniform-arm cross-process determinism check is included.
+
+DETERMINISM uniform arm: compared=260 differing=0
+
+=== levels (v7 run) ===
+  V7 5p new_hard     [comp_a_baseline] n=100 macro= 38.12% lord=50.0 loyalist=45.0 rebel=47.5 spy=10.0
+  V7 5p baseline_hard[comp_a_baseline] n=100 macro= 36.88% lord=45.0 loyalist=35.0 rebel=47.5 spy=20.0
+  V7 5p new_normal   [comp_c_tiers] n=100 macro= 36.25% lord=45.0 loyalist=40.0 rebel=45.0 spy=15.0
+  V7 5p new_easy     [comp_c_tiers] n=100 macro= 35.62% lord=30.0 loyalist=55.0 rebel=47.5 spy=10.0
+  V7 5p uniform      [comp_b_uniform] n=100 macro= 35.00% lord=40.0 loyalist=40.0 rebel=35.0 spy=25.0
+  V7 5p new_hard     [comp_b_uniform] n=100 macro= 55.00% lord=60.0 loyalist=40.0 rebel=85.0 spy=35.0
+  V7 8p new_hard     [comp_a_baseline] n=160 macro= 39.69% lord=45.0 loyalist=40.0 rebel=73.8 spy=0.0
+  V7 8p baseline_hard[comp_a_baseline] n=160 macro= 33.75% lord=30.0 loyalist=32.5 rebel=67.5 spy=5.0
+  V7 8p new_normal   [comp_c_tiers] n=160 macro= 37.19% lord=40.0 loyalist=40.0 rebel=68.8 spy=0.0
+  V7 8p new_easy     [comp_c_tiers] n=160 macro= 28.44% lord=25.0 loyalist=25.0 rebel=63.7 spy=0.0
+  V7 8p uniform      [comp_b_uniform] n=160 macro= 31.25% lord=25.0 loyalist=25.0 rebel=75.0 spy=0.0
+  V7 8p new_hard     [comp_b_uniform] n=160 macro= 48.12% lord=40.0 loyalist=47.5 rebel=85.0 spy=20.0
+
+=== paired ===
+5p v7hard - v6hard: mean=+1.25pp ci95=[-7.50,+9.38] blocks=20 pairs=100 missing=0 sign+5/-4 p1=0.5000
+    roles: lord=+10.0(n=20) loyalist=+5.0(n=20) rebel=-5.0(n=40) spy=-5.0(n=20)
+    blocks=[0.0, 25.0, 25.0, 0.0, -12.5, -50.0, 0.0, 0.0, 25.0, 0.0, 0.0, -25.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, -25.0, 37.5]
+5p v7normal - v6normal: mean=+0.00pp ci95=[-8.12,+6.25] blocks=20 pairs=100 missing=0 sign+3/-1 p1=0.3125
+    roles: lord=+5.0(n=20) loyalist=-5.0(n=20) rebel=+0.0(n=40) spy=+0.0(n=20)
+    blocks=[0.0, 0.0, 25.0, 25.0, 0.0, -62.5, 0.0, 0.0, 0.0, 0.0, 0.0, 12.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+5p v7easy - v6easy: mean=-0.62pp ci95=[-5.00,+3.75] blocks=20 pairs=100 missing=0 sign+2/-2 p1=0.6875
+    roles: lord=-10.0(n=20) loyalist=+5.0(n=20) rebel=+7.5(n=40) spy=-5.0(n=20)
+    blocks=[25.0, 0.0, 0.0, -25.0, -25.0, 0.0, 0.0, 0.0, 12.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+5p v7hard - v7normal: mean=+1.88pp ci95=[-6.25,+10.00] blocks=20 pairs=100 missing=0 sign+4/-2 p1=0.3438
+    roles: lord=+5.0(n=20) loyalist=+5.0(n=20) rebel=+2.5(n=40) spy=-5.0(n=20)
+    blocks=[0.0, 0.0, 0.0, 0.0, 0.0, 12.5, 0.0, 0.0, 25.0, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, -25.0, 50.0]
+5p v7normal - v7easy: mean=+0.62pp ci95=[-9.38,+10.62] blocks=20 pairs=100 missing=0 sign+4/-4 p1=0.6367
+    roles: lord=+15.0(n=20) loyalist=-15.0(n=20) rebel=-2.5(n=40) spy=+5.0(n=20)
+    blocks=[0.0, 0.0, 0.0, 50.0, 0.0, -50.0, 0.0, 0.0, -37.5, 0.0, -25.0, 50.0, 0.0, 0.0, 12.5, 25.0, 0.0, 0.0, 0.0, -12.5]
+5p v7hard - v2hard: mean=+1.25pp ci95=[-5.62,+7.50] blocks=20 pairs=100 missing=0 sign+5/-3 p1=0.3633
+    roles: lord=+5.0(n=20) loyalist=+10.0(n=20) rebel=+0.0(n=40) spy=-10.0(n=20)
+    blocks=[25.0, 0.0, 25.0, 0.0, -37.5, -12.5, 0.0, 0.0, 0.0, 0.0, 0.0, 12.5, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, -25.0, 12.5]
+5p v7hard - uniform: mean=+20.00pp ci95=[+8.12,+32.50] blocks=20 pairs=100 missing=0 sign+12/-2 p1=0.0065
+    roles: lord=+20.0(n=20) loyalist=+0.0(n=20) rebel=+50.0(n=40) spy=+10.0(n=20)
+    blocks=[-25.0, 75.0, 0.0, 25.0, 75.0, 50.0, 12.5, 25.0, 0.0, 50.0, 25.0, 0.0, -25.0, 0.0, 0.0, 0.0, 37.5, 12.5, 50.0, 12.5]
+8p v7hard - v6hard: mean=+4.06pp ci95=[+0.31,+8.12] blocks=20 pairs=160 missing=0 sign+6/-1 p1=0.0625
+    roles: lord=+5.0(n=20) loyalist=+7.5(n=40) rebel=+3.8(n=80) spy=+0.0(n=20)
+    blocks=[0.0, 25.0, -12.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 18.8, 12.5, 25.0, 6.2, 0.0, 6.2, 0.0, 0.0, 0.0]
+8p v7normal - v6normal: mean=+2.19pp ci95=[-0.62,+5.62] blocks=20 pairs=160 missing=0 sign+4/-1 p1=0.1875
+    roles: lord=+5.0(n=20) loyalist=+2.5(n=40) rebel=+1.2(n=80) spy=+0.0(n=20)
+    blocks=[0.0, 25.0, 12.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.2, 0.0, 12.5, 0.0, 0.0, -12.5, 0.0, 0.0, 0.0]
+8p v7easy - v6easy: mean=-0.62pp ci95=[-1.56,+0.00] blocks=20 pairs=160 missing=0 sign+0/-2 p1=1.0000
+    roles: lord=+0.0(n=20) loyalist=-2.5(n=40) rebel=+0.0(n=80) spy=+0.0(n=20)
+    blocks=[0.0, 0.0, -6.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -6.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+8p v7hard - v7normal: mean=+2.50pp ci95=[-3.12,+9.06] blocks=20 pairs=160 missing=0 sign+4/-3 p1=0.5000
+    roles: lord=+5.0(n=20) loyalist=+0.0(n=40) rebel=+5.0(n=80) spy=+0.0(n=20)
+    blocks=[0.0, -6.2, -18.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0, 12.5, -18.8, 6.2, 0.0, 25.0, 0.0, 0.0, 0.0]
+8p v7normal - v7easy: mean=+8.75pp ci95=[+0.62,+18.12] blocks=20 pairs=160 missing=0 sign+7/-2 p1=0.0898
+    roles: lord=+15.0(n=20) loyalist=+15.0(n=40) rebel=+5.0(n=80) spy=+0.0(n=20)
+    blocks=[0.0, 68.8, 37.5, 0.0, 0.0, 12.5, 0.0, 0.0, 0.0, -6.2, 0.0, -25.0, 0.0, 37.5, 31.2, 0.0, 12.5, 0.0, 6.2, 0.0]
+8p v7hard - v2hard: mean=+5.94pp ci95=[+1.88,+10.62] blocks=20 pairs=160 missing=0 sign+6/-0 p1=0.0156
+    roles: lord=+15.0(n=20) loyalist=+7.5(n=40) rebel=+6.2(n=80) spy=-5.0(n=20)
+    blocks=[0.0, 37.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 18.8, 12.5, 18.8, 12.5, 0.0, 18.8, 0.0, 0.0, 0.0]
+8p v7hard - uniform: mean=+16.88pp ci95=[+9.38,+25.31] blocks=20 pairs=160 missing=0 sign+14/-0 p1=0.0001
+    roles: lord=+15.0(n=20) loyalist=+22.5(n=40) rebel=+10.0(n=80) spy=+20.0(n=20)
+    blocks=[25.0, 12.5, 50.0, 12.5, 31.2, 6.2, 0.0, 0.0, 0.0, 12.5, 25.0, 37.5, 0.0, 6.2, 12.5, 0.0, 12.5, 0.0, 68.8, 25.0]

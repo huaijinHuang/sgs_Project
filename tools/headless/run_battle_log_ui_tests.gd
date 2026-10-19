@@ -3,6 +3,8 @@ const Project = preload("res://src/rules/observation/event_projector.gd")
 const Log = preload("res://src/presentation/ui/battle_log.gd")
 const Game = preload("res://src/rules/state/game_session.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
+const Enums = preload("res://src/data/f2_enums.gd")
+const Use = preload("res://src/rules/settlement/card_use_frame.gd")
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -22,6 +24,7 @@ func _run() -> void:
 		await _hidden_log(seats)
 		await _response_logs(seats)
 	await _skill_logs()
+	await _mingbai_pierce_log()
 	_edge_cases()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
 	file.store_string(ctx.to_markdown("详细战况：真实出牌、结算、暗牌与存档回归", "5/8 players", "run_battle_log_ui_tests.gd"))
@@ -194,14 +197,18 @@ func _edge_cases() -> void:
 	ctx.check(not virtual.contains("黑桃") and not virtual.contains("红桃"), "no invented physical card for virtual use")
 	ctx.check(log.line({"type": "HEALTH_RECOVERED", "payload": {"seat_id": 1, "amount": 0}}).contains("回复0点"), "zero recovery is honest")
 	ctx.check(log.line({"type": "CARD_USED", "payload": {"seat_id": 1, "definition_id": "sha"}}).contains("使用【杀】"), "legacy projected fields do not crash")
+	var pierced := log.line({"type": "PHASE_ACTION", "payload": {"action": "mingbai_pierced_fairy", "seat_id": 1, "source_seat_id": 2, "protection_skill": "qinggui_guanghuan", "effect_kind": "card"}})
+	ctx.check(pierced.contains("清贵光环") and pierced.contains("命败") and pierced.contains("未能防止"), "Mingbai pierce line names the fairy protection")
+	var zunya_pierced := log.line({"type": "PHASE_ACTION", "payload": {"action": "mingbai_pierced_fairy", "seat_id": 1, "source_seat_id": 2, "protection_skill": "zunya", "effect_kind": "card"}})
+	ctx.check(zunya_pierced.contains("尊雅"), "Mingbai pierce line resolves Zunya")
 	ctx.end_test()
 
-func _skill_session(hero: String) -> RefCounted:
+func _skill_session(hero: String, extra: Array = [], round_number: int = 2, hero_seat: int = 1) -> RefCounted:
 	var session := Game.new()
-	ctx.check(session.create_default_test_f2_session(20261013, 5, &"classic_identity_5", {"deal_starting_hands": false, "original_heroes": [{"seat_id": 1, "hero_id": hero}]}), "create real original hero")
+	ctx.check(session.create_default_test_f2_session(20261013, 5, &"classic_identity_5", {"deal_starting_hands": false, "original_heroes": [{"seat_id": hero_seat, "hero_id": hero}] + extra}), "create real original hero")
 	session.state.frames.clear()
 	session.state.pending_request = null
-	session.state.story_runtime = {"round": 2, "remaining": [1, 2, 3, 4, 5]}
+	session.state.story_runtime = {"round": round_number, "remaining": [1, 2, 3, 4, 5]}
 	screen.model.close()
 	screen.model.start(20261013, 5)
 	screen.model.runner.attach(session)
@@ -227,6 +234,12 @@ func _skill_logs() -> void:
 	for event in projected.events:
 		if event.payload.get("action", "") == "jiantian_viewed":
 			ctx.check(not event.payload.has("private_faces") and not event.payload.has("card_ids") and not event.payload.has("card_face"), "private skill reveals no cards")
+	var pierced_event := {"seq": 9001, "type": "PHASE_ACTION", "action": "mingbai_pierced_fairy", "seat_id": 1, "source_seat_id": 2, "protection_skill": "qinggui_guanghuan", "effect_kind": "card", "card_id": -1}
+	var pierced_projection := Project.project(session.kernel, [pierced_event], -2, "spectator")
+	var pierced_payload: Dictionary = pierced_projection.events[0].payload
+	ctx.eq(pierced_payload.get("action", ""), "mingbai_pierced_fairy", "pierce log action projected")
+	ctx.eq(pierced_payload.get("protection_skill", ""), "qinggui_guanghuan", "pierce log protection projected")
+	ctx.check(screen._event_line(pierced_projection.events[0]).contains("被【命败】强制穿透"), "pierce log rendered from projected event")
 	session = _skill_session("fangfei_xianzi")
 	var top: Array = []
 	for suit in [0, 1, 2, 3, 0]:
@@ -255,4 +268,42 @@ func _skill_logs() -> void:
 	screen._open_modal("log")
 	await _capture("skill_log_1100x800")
 	screen._close_modal()
+	ctx.end_test()
+
+func _mingbai_pierce_log() -> void:
+	ctx.begin_test("real Mingbai pierce against Qinggui appears in the battle log")
+	# 1号位监天塔主（宝物区塔），2号位芳菲仙子（首轮清贵光环），3号位普通角色使用杀。
+	var session := _skill_session("fangfei_xianzi", [{"seat_id": 1, "hero_id": "jiantian_tazhu"}], 1, 2)
+	session.state.turn.begin_turn(3, int(session.state.turn.turn_number) + 1)
+	session.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
+	var sha := int(Fixture.card_ids_of(&"sha")[0])
+	ctx.check(Fixture.give(session, 3, [sha]), "give real Sha to the damage card user")
+	var use := Use.new()
+	use.source_seat_id = 3
+	use.target_seat_ids = [2]
+	use.local = {"card_id": sha}
+	session.kernel.push_frame(use)
+	ctx.check(_wait_for(session, "jiantian_mingbai"), "Mingbai offered for the damage card")
+	_skill_answer(session, {"option": "发动命败"})
+	var hp: int = session.store.player(2).health
+	for _index in range(200):
+		if session.state.frames.is_empty(): break
+		var request: RefCounted = session.pending_request()
+		if request != null:
+			ctx.check(false, "unexpected request after Mingbai")
+			_skill_answer(session, {"option": "pass"})
+			continue
+		var result: RefCounted = session.kernel.step_once()
+		if result.status == &"ERROR":
+			ctx.check(false, "advance: " + result.message)
+			break
+	ctx.eq(session.store.player(2).health, hp - 1, "Qinggui protection is pierced by real Mingbai")
+	var lines := _lines()
+	ctx.check(_has(lines, "的【清贵光环】被【命败】强制穿透"), "battle log states the aura was pierced")
+	var file := FileAccess.open(output + "/mingbai_pierce.txt", FileAccess.WRITE)
+	if file != null: file.store_string("\n".join(lines))
+	ctx.check(screen.model.save().ok, "save session with pierce event")
+	screen._load_game()
+	screen.set_process(false)
+	ctx.check(_has(_lines(), "的【清贵光环】被【命败】强制穿透"), "pierce line survives save/load")
 	ctx.end_test()

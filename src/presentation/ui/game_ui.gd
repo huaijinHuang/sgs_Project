@@ -218,19 +218,18 @@ func _apply_visual_theme() -> void:
 
 func _on_ui_node_added(node: Node) -> void:
 	if node is BaseButton and is_ancestor_of(node):
-		_wire_button.call_deferred(node.get_instance_id())
+		_wire_button.call_deferred(node)
 
 func _button(parent: Node, value: String, callback: Callable, min_size: Vector2 = Vector2(0, 38)) -> Button:
 	var button := super._button(parent, value, callback, min_size)
-	_wire_button(button.get_instance_id())
+	_wire_button(button)
 	return button
 
 func _wire_ui_tree(node: Node) -> void:
-	if node is BaseButton: _wire_button(node.get_instance_id())
+	if node is BaseButton: _wire_button(node)
 	for child in node.get_children(): _wire_ui_tree(child)
 
-func _wire_button(id: int) -> void:
-	var button := instance_from_id(id) as BaseButton
+func _wire_button(button: BaseButton) -> void:
 	if button == null or button.is_queued_for_deletion() or button.has_meta("feedback_wired"): return
 	button.set_meta("feedback_wired", true)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -509,7 +508,7 @@ func _build_lobby() -> void:
 
 func _begin_mode(seats: int) -> void:
 	setup_seats = seats
-	var difficulty: String = ["easy", "normal", "hard"][setup_level]
+	var difficulty: String = UIModel.NEW_GAME_DIFFICULTIES[setup_level]
 	if model.prepare(setup_seed, seats, difficulty):
 		_preview_identity = str(model.opening.identity)
 		_show_page("select")
@@ -727,7 +726,7 @@ func _load_game() -> void:
 
 func _render_table() -> void:
 	# Request IDs/revisions change on every pass; portraits and public zones do not.
-	var key := str([obs.get("players", []), obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+	var key := str([obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
 	if key == _table_visual_key and table_root.get_child_count() > 0: return
 	_table_visual_key = key
 	seat_centers.clear()
@@ -778,7 +777,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
 	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
 	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
-	var key := str([player, pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
+	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
 	if card != null and card.get_meta("visual_key", "") == key: return
 	if card == null:
 		card = _button(parent, "", func(): _seat_clicked(seat), dimensions)
@@ -872,6 +871,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": Color("b8a6d2")}
 	var identity_label := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(8, dimensions.y - 29, column - 8, 23), 14 if column < 48 else 16, identity_colors.get(str(player.identity_id), MUTED))
 	identity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_render_identity_note(card, player, Rect2(6, dimensions.y - 30, column - 4, 25), identity_colors)
 	var health_label := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(8, 33, column - 8, 23), 14 if column < 48 else 16, WARN if int(player.health) <= 1 else JADE)
 	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var extras: Array = []
@@ -912,7 +912,50 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		marker.size = Vector2(dimensions.x - 28, 3)
 		marker.visible = active
 	for child in card.get_children():
-		if child is Control and child.name != "Equipment": child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if child is Control and child.name not in ["Equipment", "IdentityNote"]: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _render_identity_note(card: Button, player: Dictionary, rect: Rect2, colors: Dictionary) -> void:
+	var seat := int(player.seat_id)
+	var unknown := seat != 1 and str(player.identity_id) == ""
+	card.get_node("Identity").visible = not unknown
+	var button: MenuButton = card.get_node_or_null("IdentityNote")
+	if not unknown:
+		if button != null:
+			button.get_popup().hide()
+			button.hide()
+		return
+	if button == null:
+		button = MenuButton.new()
+		button.name = "IdentityNote"
+		button.flat = false
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.switch_on_hover = false
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 12)
+		var popup := button.get_popup()
+		popup.add_item("清除标记", 0)
+		popup.add_item("暂定忠臣", 1)
+		popup.add_item("暂定反贼", 2)
+		popup.add_item("暂定内奸", 3)
+		popup.id_pressed.connect(func(id: int):
+			if id >= 0 and id < UIModel.IDENTITY_NOTES.size() and model.set_identity_note(seat, UIModel.IDENTITY_NOTES[id]):
+				_refresh(true))
+		card.add_child(button)
+	var identity: String = model.identity_notes.get(seat, "")
+	button.text = {"loyalist": "忠?", "rebel": "反?", "spy": "内?"}.get(identity, "标记")
+	button.tooltip_text = "点击暂定身份：忠臣 / 反贼 / 内奸，可随时清除。" if identity == "" else "暂定身份：%s（个人判断）\n点击修改或清除标记。" % IDENTITIES.get(identity, "")
+	var color: Color = colors.get(identity, MUTED)
+	for state in ["normal", "hover", "pressed"]:
+		var style := _style(Color("20383b") if state == "normal" else Color("30494a"), color, 4)
+		style.content_margin_left = 2
+		style.content_margin_right = 2
+		style.content_margin_top = 1
+		style.content_margin_bottom = 1
+		button.add_theme_stylebox_override(state, style)
+		button.add_theme_color_override("font_color" if state == "normal" else "font_%s_color" % state, color)
+	button.position = rect.position
+	button.size = rect.size
+	button.show()
 
 func _public_card_rows(player: Dictionary) -> Array:
 	var rows: Array = []
@@ -1069,10 +1112,10 @@ func _render_hand() -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var note := _fixed_label(button, "CardState", "✓ 已选择" if selected else "可选择" if not button.disabled else "待时机", Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
+		var note := _fixed_label(button, "CardState", _hand_card_state(card_id, button.disabled, selected), Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.tooltip_text = _card_text(card_id) + "\n" + _card_help(face)
-		button.set_meta("visual_state", [button.disabled, selected])
+		button.tooltip_text = _hand_card_tooltip(card_id, button.disabled)
+		button.set_meta("visual_state", [button.disabled, selected, note.text, button.tooltip_text])
 	hand_scroll.set_deferred("scroll_horizontal", previous_scroll)
 	hand_previous = _button(hand_root, "‹", func(): _scroll_hand(-1), Vector2(32, 28))
 	hand_previous.name = "HandPrevious"
@@ -1098,17 +1141,49 @@ func _hand_action_hint() -> String:
 	if _vision_slash_active: return "丈八蛇矛：选择两张手牌，再选择杀的目标。"
 	if request.get("context", {}).get("reason", "") == "discard_phase": return _request_hint(request)
 	if _is_chain_selection() or _is_collateral_selection(): return _request_hint(request)
+	if _choices_visible() and not _result_holding() and request.get("kind_token") == "CHOOSE_ACTION":
+		for face in obs.get("own_hand", []):
+			var reason := _slash_unavailable_reason(int(face.card_id))
+			if reason == "无攻击目标": return "杀：当前无攻击目标，请检查攻击范围、坐骑和距离技能。"
 	return "选牌 → 选目标 → 确认" if _choices_visible() and not _result_holding() else UI.text("waiting")
+
+func _slash_unavailable_reason(card_id: int) -> String:
+	if faces.get(card_id, {}).get("definition_id", "") not in ["sha", "huosha", "leisha"]: return ""
+	var request: Dictionary = obs.get("pending_request", {})
+	if not _choices_visible() or _result_holding() or request.get("kind_token") != "CHOOSE_ACTION" or _card_allowed(card_id): return ""
+	var context: Dictionary = request.get("context", {})
+	if not context.has("slash_limit") or not context.has("slash_used_this_turn"): return ""
+	return "次数已用尽" if int(context.slash_used_this_turn) >= int(context.slash_limit) else "无攻击目标"
+
+func _hand_card_state(card_id: int, disabled: bool, selected: bool) -> String:
+	if selected: return "✓ 已选择"
+	if not disabled: return "可选择"
+	var reason := _slash_unavailable_reason(card_id)
+	return reason if reason != "" else "待时机"
+
+func _hand_card_tooltip(card_id: int, disabled: bool) -> String:
+	var value := _card_text(card_id) + "\n" + _card_help(faces.get(card_id, {}))
+	if not disabled: return value
+	var reason := _slash_unavailable_reason(card_id)
+	if reason == "无攻击目标":
+		return value + "\n当前没有合法的杀目标，请检查攻击范围、对方防御马及距离技能（如气墙）。"
+	if reason == "次数已用尽":
+		var context: Dictionary = obs.get("pending_request", {}).get("context", {})
+		return value + "\n本回合已使用%d次杀，上限为%d次。" % [int(context.slash_used_this_turn), int(context.slash_limit)]
+	return value
 
 func _update_hand_card(button: Button, card_id: int) -> void:
 	var disabled := not _card_allowed(card_id)
 	var selected: bool = selected_card == card_id or draft.get("card_ids", []).has(card_id)
-	var state := [disabled, selected]
+	var note := _hand_card_state(card_id, disabled, selected)
+	var tooltip := _hand_card_tooltip(card_id, disabled)
+	var state := [disabled, selected, note, tooltip]
 	if button.get_meta("visual_state", []) == state: return
 	button.set_meta("visual_state", state)
 	button.disabled = disabled
 	_hand_card_styles(button, disabled, selected)
-	button.get_node("CardState").text = "✓ 已选择" if selected else "可选择" if not disabled else "待时机"
+	button.get_node("CardState").text = note
+	button.tooltip_text = tooltip
 	button.get_node("CardState").add_theme_color_override("font_color", Color("155f50") if selected else Color("586b5d"))
 
 func _hand_card_styles(button: Button, disabled: bool, selected: bool) -> void:
@@ -2703,7 +2778,7 @@ func _settings_content() -> void:
 		modal_content.add_child(row)
 		_label(row, UI.text("difficulty"), 16, INK)
 		level_picker = OptionButton.new()
-		for value in ["简单", "普通", "困难"]: level_picker.add_item(value)
+		for value in ["普通", "困难"]: level_picker.add_item(value)
 		level_picker.select(setup_level)
 		level_picker.item_selected.connect(func(index: int): setup_level = index)
 		row.add_child(level_picker)

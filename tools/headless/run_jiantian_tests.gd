@@ -252,11 +252,15 @@ func _fire_reload(session: RefCounted) -> RefCounted:
 	return restored.session
 
 func _immunity() -> void:
-	ctx.begin_test("penetrate Tengjia, Bagua, Renwang, Longjia and fairy protection")
-	for defense in ["tengjia", "baguazhen", "renwangdun", "longgong", "fangfei_xianzi"]:
-		var extra: Array = [{"seat_id": 5, "hero_id": defense}] if defense in ["longgong", "fangfei_xianzi"] else []
+	ctx.begin_test("penetrate Tengjia, Bagua, Renwang, Longjia and fairy protection with explicit log")
+	for defense in ["tengjia", "baguazhen", "renwangdun", "longgong", "fangfei_xianzi", "fangfei_zunya"]:
+		var hero: String = "fangfei_xianzi" if str(defense).begins_with("fangfei") else String(defense)
+		var extra: Array = [{"seat_id": 5, "hero_id": hero}] if defense in ["longgong", "fangfei_xianzi", "fangfei_zunya"] else []
 		var session := _make("jiantian_tazhu", 2, extra)
 		if defense == "fangfei_xianzi": session.state.story_runtime.round = 1
+		if defense == "fangfei_zunya":
+			session.store.player(5).hero_runtime.zunya_round = 2
+			session.store.player(5).hero_runtime.zunya_used = true
 		if extra.is_empty():
 			var armor := _give(session, 5, StringName(defense))
 			ctx.check(session.zones.move_cards(session.kernel.make_move_request(Zones.hand(5), Zones.equipment(5), [armor], &"fixture_armor")).ok, "equip armor")
@@ -268,6 +272,14 @@ func _immunity() -> void:
 		if _until(session, "jiantian_mingbai"): _answer(session, {"option": "发动命败"})
 		_drain(session)
 		ctx.eq(session.store.player(5).health, before - 1, "penetrate " + defense)
+		if defense.begins_with("fangfei"):
+			var expected: String = "qinggui_guanghuan" if String(defense) == "fangfei_xianzi" else "zunya"
+			var pierced := {}
+			for event in session.journal.events:
+				if event.get("action", "") == "mingbai_pierced_fairy": pierced = event
+			ctx.eq(str(pierced.get("protection_skill", "")), expected, "explicit " + expected + " pierce log")
+			ctx.eq(int(pierced.get("seat_id", -1)), 5, "pierce log names protected target")
+			ctx.eq(int(pierced.get("source_seat_id", -1)), 1, "pierce log names card source")
 		session.close()
 	ctx.end_test()
 

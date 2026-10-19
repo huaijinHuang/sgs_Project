@@ -9,6 +9,7 @@ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const Writer = preload("res://src/rules/records/record_writer.gd")
 const RandomWriter = preload("res://src/rules/records/random_record_writer.gd")
 const Files = preload("res://src/rules/records/snapshot_codec.gd")
+const NULLIFY_DELAY_MS: int = 120
 var session: RefCounted
 var registry: RefCounted = Registry.new()
 var writer: RefCounted = Writer.new()
@@ -31,7 +32,20 @@ func _profile_start() -> int:
 func set_presentation_delay(delay_ms: int) -> void:
 	for controller in registry.controllers.values():
 		if controller.has_method("public_event_cursor"): controller.think_delay_ms = maxi(0, delay_ms)
-	if _wait_request_id != "": _wait_deadline_ms = Time.get_ticks_msec() + maxi(0, delay_ms)
+	if _wait_request_id != "" and session != null:
+		var request: RefCounted = session.pending_request()
+		if request != null and String(request.request_id) == _wait_request_id:
+			_wait_deadline_ms = Time.get_ticks_msec() + _presentation_delay_ms(request, registry.controllers.get(request.seat_id))
+
+func _presentation_delay_ms(request: RefCounted, controller: RefCounted) -> int:
+	if controller == null or not controller.has_method("public_event_cursor"): return 0
+	var delay_ms := maxi(0, int(controller.think_delay_ms))
+	# Only AI nullify prompts use a shorter presentation wait. The controller
+	# still chooses and submits normally, preserving input order and strategy.
+	if request.kind_token() == "CHOOSE_CARDS" and request.context.get("reason", "") == "nullify_window":
+		if request.can_pass and request.card_candidates.is_empty(): return 0
+		return mini(delay_ms, NULLIFY_DELAY_MS)
+	return delay_ms
 
 func _profile_end(stage: String, started: int) -> void:
 	if profiling_enabled: profile_us[stage] = int(profile_us.get(stage, 0)) + Time.get_ticks_usec() - started
@@ -81,9 +95,10 @@ func tick(budget: int = -1) -> Dictionary:
 	var request: RefCounted = session.pending_request()
 	var controller: RefCounted = registry.controllers.get(request.seat_id)
 	if controller == null: return {"ok": true, "status": "NEED_INPUT", "seat_id": request.seat_id}
-	if controller.has_method("public_event_cursor") and not continuing_wait and controller.think_delay_ms > 0:
+	var presentation_delay_ms := _presentation_delay_ms(request, controller)
+	if not continuing_wait and presentation_delay_ms > 0:
 		_wait_request_id = String(request.request_id)
-		_wait_deadline_ms = Time.get_ticks_msec() + int(controller.think_delay_ms)
+		_wait_deadline_ms = Time.get_ticks_msec() + presentation_delay_ms
 		return {"ok": true, "status": "NEED_INPUT", "waiting": true}
 	_wait_request_id = ""
 	var observation_start := _profile_start()

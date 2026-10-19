@@ -1,0 +1,33 @@
+{
+  "schema": "f6-bot-experiment-plan-1",
+  "name": "Codex two non-empty serial shards: 60 real games",
+  "date_declared": "2026-10-19 America/New_York",
+  "policy_version": "6",
+  "baseline_policy_id": "baseline-difficulty-visible:2",
+  "new_policy_id": "new-difficulty-visible:6",
+  "uniform_policy_id": "uniform-visible:1",
+  "max_ticks_per_game": 12000,
+  "analysis": {
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261020,
+    "confidence_level": 0.95
+  },
+  "comparisons": [
+    "new_hard_vs_baseline_hard",
+    "new_hard_vs_uniform",
+    "tier_differentiation"
+  ],
+  "pilot": {
+    "5": [
+      936001,
+      936002
+    ],
+    "8": []
+  },
+  "validation": {
+    "5": [
+      936001
+    ],
+    "8": []
+  }
+}

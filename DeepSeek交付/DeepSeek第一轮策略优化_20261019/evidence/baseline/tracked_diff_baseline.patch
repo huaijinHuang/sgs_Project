@@ -1,0 +1,1428 @@
+﻿diff --git a/data/heroes/original_catalog.json b/data/heroes/original_catalog.json
+index c595d34..a8066b9 100644
+--- a/data/heroes/original_catalog.json
++++ b/data/heroes/original_catalog.json
+@@ -305,7 +305,7 @@
+           "label": "清贵光环",
+           "type": "仙命技",
+           "status": "已实装",
+-          "description": "仙命技，仙女篇特殊技能，不因其他效果而失效。首轮内，任何牌效和其他角色的技能效果对你即将生效时，防止之。自身技能效果不受此技能防止。"
++          "description": "仙命技，仙女篇特殊技能，不因其他效果而失效。首轮内，其他角色的牌效和技能效果对你即将生效时，防止之。自身对自身的牌效（包括视为使用的牌）和自身技能效果不受此技能防止。"
+         },
+         {
+           "skill_id": "fanghua",
+@@ -333,7 +333,7 @@
+           "label": "尊雅",
+           "type": "限定技 · 仙命",
+           "status": "已实装",
+-          "description": "限定技，仙命，不因其他效果而失效。每轮开始前，你可发动此技能，防止本轮对你生效的一切牌效和其他角色的技能效果。自身技能效果不受此技能防止，自身使用的有益牌效仍会被防止。整局限一次。"
++          "description": "限定技，仙命，不因其他效果而失效。每轮开始前，你可发动此技能，防止本轮其他角色对你生效的牌效和技能效果。自身使用的牌效和自身技能效果不受此技能防止。整局限一次。"
+         }
+       ],
+       "rule_questions": []
+diff --git a/src/ai/controllers/difficulty_ai_controller.gd b/src/ai/controllers/difficulty_ai_controller.gd
+index 0116c83..57be413 100644
+--- a/src/ai/controllers/difficulty_ai_controller.gd
++++ b/src/ai/controllers/difficulty_ai_controller.gd
+@@ -2,15 +2,26 @@
+ extends RefCounted
+ const Base = preload("res://src/ai/controllers/baseline_ai_controller.gd")
+ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
++const CardEnums = preload("res://src/data/card_enums.gd")
+ const POLICY_ID := "difficulty-visible"
+-const POLICY_VERSION := "2"
++const POLICY_VERSION := "6"
+ const DIFFICULTIES := ["easy", "normal", "hard", "hash"]
+ const ATTACKS := ["sha", "huosha", "leisha", "juedou", "huogong", "shunshouqianyang", "guohechaiqiao", "lebusishu", "bingliangcunduan", "jiedao"]
++
+ var difficulty: String = "normal"
+ var think_delay_ms: int = 0
+ var decisions: int = 0
+ var event_cursor: int = 0
+ var lord_tendency: Dictionary = {}
++var cancelled_actions: Dictionary = {}
++var last_attempted_action: String = ""
++var last_attempted_state_key: String = ""
++
++static func _is_black_suit(suit: int) -> bool:
++	return suit == CardEnums.Suit.SPADE or suit == CardEnums.Suit.CLUB
++
++static func _is_red_suit(suit: int) -> bool:
++	return suit == CardEnums.Suit.HEART or suit == CardEnums.Suit.DIAMOND
+ 
+ func configure(level: String, delay_ms: int = 0) -> bool:
+ 	if level not in DIFFICULTIES or delay_ms < 0 or delay_ms > 60000: return false
+@@ -21,10 +32,56 @@ func configure(level: String, delay_ms: int = 0) -> bool:
+ func public_event_cursor() -> int:
+ 	return event_cursor
+ 
++func _state_key(observation: Dictionary) -> String:
++	var turn: Dictionary = observation.get("turn", {})
++	var t_num := int(turn.get("turn_number", 0))
++	var p_idx := int(turn.get("phase_index", 0))
++	var t_seat := int(turn.get("turn_seat_id", 0))
++	var round_num := int(observation.get("round", 0))
++	var obs_seat := int(observation.get("observer_seat_id", -1))
++	var own := _player(obs_seat, observation)
++	var hp := int(own.get("health", 0))
++	var max_hp := int(own.get("max_health", 0))
++	var ren := int(own.get("ren_count", 0))
++	var hand_ids: Array = observation.get("own_hand_card_ids", []).duplicate()
++	hand_ids.sort()
++
++	var own_eq: Array = []
++	for eq in own.get("equipment", []):
++		own_eq.append(str(eq.get("definition_id", eq.get("card_id", ""))))
++	own_eq.sort()
++	var own_flags: Array = own.get("flags", []).duplicate()
++	own_flags.sort()
++
++	var player_states: Array = []
++	for p in observation.get("players", []):
++		var seat := int(p.get("seat_id", -1))
++		var alive: bool = p.get("alive", false)
++		var php := int(p.get("health", 0))
++		var phand := int(p.get("hand_count", 0))
++		var peq: Array = []
++		for eq in p.get("equipment", []):
++			peq.append(str(eq.get("definition_id", eq.get("card_id", ""))))
++		peq.sort()
++		var pflags: Array = p.get("flags", []).duplicate()
++		pflags.sort()
++		player_states.append("%d:%d:%d:%d:%s:%s" % [seat, 1 if alive else 0, php, phand, str(peq), str(pflags)])
++	player_states.sort()
++
++	return "%d:%d:%d:%d:%d:%d:%d:%d:%s:%s:%s:%s" % [
++		round_num, t_num, p_idx, t_seat, obs_seat, hp, max_hp, ren,
++		str(hand_ids), str(own_eq), str(own_flags), str(player_states)
++	]
++
+ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 	if not observation.get("ok", false) or not request.get("candidates_visible", false): return {"ok": false, "error": "NOT_OWN_REQUEST"}
+ 	if observation.get("mode_id", "") not in ["classic_identity_5", "classic_identity_8"]: return {"ok": false, "error": "UNSUPPORTED_AI_MODE"}
+ 	_learn(observation)
++	
++	var cur_key := _state_key(observation)
++	if last_attempted_state_key != "" and cur_key != last_attempted_state_key:
++		cancelled_actions.clear()
++	
+ 	var kind := str(request.get("kind_token", ""))
+ 	var payload := {"kind": kind}
+ 	match kind:
+@@ -32,7 +89,15 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 			var actions: Array = request.get("actions", []).duplicate(true)
+ 			var candidates: Array = []
+ 			for action in actions:
++				var aname := str(action.get("name", ""))
++				if cancelled_actions.get(aname, "") == cur_key:
++					continue
+ 				if not _harms_known_friend(action, observation): candidates.append(action)
++			if candidates.is_empty():
++				for action in actions:
++					if str(action.get("name", "")) == "pass":
++						candidates.append(action)
++						break
+ 			if candidates.is_empty(): return {"ok": false, "error": "NO_SAFE_LEGAL_ACTION"}
+ 			candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+ 				var sa := _action_score(a, observation, request)
+@@ -47,6 +112,12 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 				_sort_cards(cost, observation, false)
+ 				if cost.size() < 2: return {"ok": false, "error": "VISION_COST_MISSING"}
+ 				payload["card_ids"] = cost.slice(0, 2)
++			if payload.action_kind == "pass":
++				last_attempted_action = ""
++				last_attempted_state_key = ""
++			else:
++				last_attempted_action = payload.action_kind
++				last_attempted_state_key = cur_key
+ 		"CHOOSE_CARDS":
+ 			var cards: Array = request.get("card_candidates", []).duplicate()
+ 			var minimum := int(request.get("min_count", 0))
+@@ -54,6 +125,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 			var reason := str(request.get("context", {}).get("reason", ""))
+ 			if request.get("can_pass", false) and (_pass_cards(reason, observation, request) or cards.size() < minimum):
+ 				payload["pass"] = true
++				if last_attempted_action != "" and reason in ["wuyong_songyoufeng_cards", "action_cost"]:
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 			else:
+ 				if cards.size() < minimum: return {"ok": false, "error": "NO_LEGAL_CARDS"}
+ 				if reason == "pin_dian_submit" and difficulty in ["normal", "hard"]:
+@@ -61,17 +134,26 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 						var ra := int(_face(a, observation).get("rank", 0))
+ 						var rb := int(_face(b, observation).get("rank", 0))
+ 						return ra > rb if ra != rb else a < b)
++				elif reason == "wuyong_songyoufeng_cards":
++					payload["card_ids"] = cards.slice(0, 1)
+ 				else:
+ 					_sort_cards(cards, observation, reason == "harvest_choose")
+-				payload["card_ids"] = cards.slice(0, mini(cards.size() if maximum < 0 else maximum, maxi(minimum, 1)))
++				if not payload.has("card_ids"):
++					payload["card_ids"] = cards.slice(0, mini(cards.size() if maximum < 0 else maximum, maxi(minimum, 1)))
+ 		"CHOOSE_TARGETS":
+ 			var targets: Array = request.get("target_candidates", []).duplicate()
+-			if request.get("context", {}).get("reason", "") in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target"]:
++			var reason := str(request.get("context", {}).get("reason", ""))
++			if reason in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target"]:
+ 				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation))
+ 				if targets.is_empty():
++					if last_attempted_action != "":
++						cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 					return {"ok": true, "payload": {"kind": kind, "targets": []}}
+ 			var minimum := int(request.get("min_targets", 0))
+-			if targets.size() < minimum: return {"ok": false, "error": "NO_LEGAL_TARGETS"}
++			if targets.size() < minimum:
++				if last_attempted_action != "":
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
++				return {"ok": false, "error": "NO_LEGAL_TARGETS"}
+ 			targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
+ 			payload["targets"] = targets.slice(0, minimum)
+ 		"CHOOSE_OPTION", "CONFIRM_SKILL", "JUDGMENT_CHOICE":
+@@ -80,8 +162,13 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
+ 			if options.is_empty():
+ 				if not request.get("can_pass", false): return {"ok": false, "error": "NO_LEGAL_OPTIONS"}
+ 				payload["pass"] = true
++				if last_attempted_action != "" and not str(request.get("context", {}).get("reason", "")).begins_with("inserted_"):
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
+ 			else:
+-				payload["option"] = _option(options, request, observation)
++				var opt: Variant = _option(options, request, observation)
++				if str(opt) in ["pass", "放弃", "自行响应"] and last_attempted_action != "" and not str(request.get("context", {}).get("reason", "")).begins_with("inserted_"):
++					cancelled_actions[last_attempted_action] = last_attempted_state_key
++				payload["option"] = opt
+ 				if kind == "JUDGMENT_CHOICE": payload["rank"] = clampi(1, int(request.get("context", {}).get("rank_min", 1)), int(request.get("context", {}).get("rank_max", 13)))
+ 		_: return {"ok": false, "error": "UNKNOWN_REQUEST:" + kind}
+ 	decisions += 1
+@@ -97,9 +184,17 @@ func _learn(observation: Dictionary) -> void:
+ 		var data: Dictionary = event.get("payload", {})
+ 		var actor := int(data.get("source_seat_id", -1))
+ 		var target := int(data.get("target_seat_id", data.get("seat_id", -1)))
+-		if actor > 0 and actor != target and target == lord:
+-			var delta := 2 if event.get("type") == "DAMAGE_APPLIED" else -2 if event.get("type") == "HEALTH_RECOVERED" else 0
+-			if delta != 0: lord_tendency[actor] = clampi(int(lord_tendency.get(actor, 0)) + delta, -12, 12)
++		if actor > 0 and actor != target:
++			if target == lord:
++				var delta := 2 if event.get("type") == "DAMAGE_APPLIED" else -2 if event.get("type") in ["HEALTH_RECOVERED", "DYING_RESCUED"] else 0
++				if delta != 0: lord_tendency[actor] = clampi(int(lord_tendency.get(actor, 0)) + delta, -12, 12)
++			elif event.get("type") == "DAMAGE_APPLIED":
++				var target_player := _player(target, observation)
++				var tcamp := str(target_player.get("camp_id", ""))
++				if tcamp == "camp_rebel":
++					lord_tendency[actor] = clampi(int(lord_tendency.get(actor, 0)) - 2, -12, 12)
++				elif tcamp == "camp_lord" and target_player.get("identity_id", "") == "loyalist":
++					lord_tendency[actor] = clampi(int(lord_tendency.get(actor, 0)) + 2, -12, 12)
+ 		event_cursor = seq
+ 
+ func _player(seat: int, observation: Dictionary) -> Dictionary:
+@@ -107,30 +202,134 @@ func _player(seat: int, observation: Dictionary) -> Dictionary:
+ 		if int(player.get("seat_id", -1)) == seat: return player
+ 	return {}
+ 
++func _remaining_role_count(role: String, observation: Dictionary) -> int:
++	var mode := str(observation.get("mode_id", ""))
++	var total := 0
++	if mode == "classic_identity_5":
++		if role == "lord": total = 1
++		elif role == "loyalist": total = 1
++		elif role == "rebel": total = 2
++		elif role == "spy": total = 1
++	elif mode == "classic_identity_8":
++		if role == "lord": total = 1
++		elif role == "loyalist": total = 2
++		elif role == "rebel": total = 4
++		elif role == "spy": total = 1
++	var known := 0
++	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
++	if str(own.get("identity_id", "")) == role: known += 1
++	for p in observation.get("players", []):
++		if int(p.get("seat_id", -1)) == int(observation.get("observer_seat_id", -1)): continue
++		if str(p.get("identity_id", "")) == role: known += 1
++	return maxi(0, total - known)
++
++func _visible_distance(from_seat: int, to_seat: int, observation: Dictionary) -> int:
++	if from_seat == to_seat: return 0
++	var alive_seats: Array = []
++	for p in observation.get("players", []):
++		if p.get("alive", false):
++			alive_seats.append(int(p.get("seat_id", -1)))
++	var from_idx: int = alive_seats.find(from_seat)
++	var to_idx: int = alive_seats.find(to_seat)
++	if from_idx < 0 or to_idx < 0: return -1
++	var total: int = alive_seats.size()
++	var forward: int = (to_idx - from_idx + total) % total
++	var backward: int = (from_idx - to_idx + total) % total
++	var value: int = mini(forward, backward)
++	
++	var to_p := _player(to_seat, observation)
++	for equip in to_p.get("equipment", []):
++		var edef: String = str(equip.get("definition_id", ""))
++		if edef in ["dilu", "jueying", "zhuahuangfeidian", "hualiu"]:
++			value += 1
++	if to_p.get("faction_id", "") == "tianting":
++		for p in observation.get("players", []):
++			if p.get("alive", false) and p.get("hero_runtime", {}).get("skills", []).has("qiqiang"):
++				value += 1
++				break
++	var from_p := _player(from_seat, observation)
++	for equip in from_p.get("equipment", []):
++		var edef: String = str(equip.get("definition_id", ""))
++		if edef in ["chitu", "dayuan", "zihuangfeidian"]:
++			value -= 1
++	return maxi(1, value)
++
+ func _relation(seat: int, observation: Dictionary) -> float:
+ 	var own := _player(int(observation.observer_seat_id), observation)
+ 	var other := _player(seat, observation)
+ 	if seat == int(observation.observer_seat_id): return -1.0
+ 	var camp := str(own.get("camp_id", ""))
+ 	var visible_camp := str(other.get("camp_id", ""))
++	
++	var living_players: Array = []
++	for p in observation.get("players", []):
++		if p.get("alive", false): living_players.append(p)
++	if living_players.size() == 2:
++		# In any active 1v1 duel, the other player is guaranteed to be an enemy.
++		return 1.0
++	
+ 	if camp == "camp_spy":
+-		var living := 0
+-		for p in observation.get("players", []):
+-			if p.get("alive", false): living += 1
+-		if other.get("is_lord", false) and living > 2: return -0.5
+-		return 0.5
++		var rem_rebels := _remaining_role_count("rebel", observation)
++		var rem_loyalists := _remaining_role_count("loyalist", observation)
++		if rem_rebels == 0 and rem_loyalists > 0:
++			if other.get("is_lord", false): return -0.4
++			return 0.9
++		if other.get("is_lord", false):
++			var lord_hp := int(other.get("health", 4))
++			if lord_hp <= 2 or rem_rebels > rem_loyalists:
++				return -0.8
++			return -0.3
++		var tendency := float(lord_tendency.get(seat, 0)) / 12.0
++		if rem_rebels == 0: return 0.7
++		if rem_loyalists == 0: return 0.8
++		if rem_rebels > rem_loyalists:
++			return clampf(0.5 + tendency * 0.4, 0.1, 1.0)
++		return clampf(0.5 - tendency * 0.3, 0.1, 1.0)
++	
+ 	if visible_camp != "":
+ 		if camp == visible_camp: return -1.0
+ 		return 1.0
+-	if difficulty == "hard":
+-		var tendency := float(lord_tendency.get(seat, 0)) / 12.0
+-		return tendency if camp == "camp_lord" else -tendency
++	
++	var rem_reb := _remaining_role_count("rebel", observation)
++	var rem_loy := _remaining_role_count("loyalist", observation)
++	var tendency := float(lord_tendency.get(seat, 0)) / 12.0
++	
++	if camp == "camp_lord":
++		if difficulty == "hard":
++			if tendency != 0.0:
++				return clampf(tendency, -1.0, 1.0)
++			if rem_loy == 0: return 0.8
++			if rem_reb == 0: return -0.6
++			return 0.0
++		if rem_loy == 0: return 0.8
++		if rem_reb == 0:
++			if tendency > 0.2: return 0.8
++			return -0.6
++		return 1.0 if tendency > 0.25 else (-0.6 if tendency < -0.25 else 0.0)
++	elif camp == "camp_rebel":
++		if other.get("is_lord", false): return 1.0
++		if difficulty == "hard":
++			if tendency != 0.0:
++				return clampf(-tendency, -1.0, 1.0)
++			if rem_reb == 0: return 0.8
++			return 0.0
++		if rem_reb == 0: return 0.8
++		return -1.0 if tendency > 0.25 else (0.8 if tendency < -0.25 else 0.0)
+ 	return 0.0
+ 
+ func _known_friend(seat: int, observation: Dictionary) -> bool:
+ 	var own := _player(int(observation.observer_seat_id), observation)
+ 	var target := _player(seat, observation)
+-	return seat == int(observation.observer_seat_id) or str(own.get("camp_id", "")) != "" and own.get("camp_id") == target.get("camp_id") and own.get("camp_id") != "camp_spy"
++	if seat == int(observation.observer_seat_id): return true
++	var living_count := 0
++	for p in observation.get("players", []):
++		if p.get("alive", false): living_count += 1
++	if living_count == 2: return false
++	if str(own.get("camp_id", "")) != "" and own.get("camp_id") == target.get("camp_id") and own.get("camp_id") != "camp_spy":
++		return true
++	if str(own.get("camp_id", "")) == "camp_lord" and target.get("is_lord", false):
++		return true
++	return false
+ 
+ func _harms_known_friend(action: Dictionary, observation: Dictionary) -> bool:
+ 	var name := str(action.get("definition_id", ""))
+@@ -145,13 +344,178 @@ func _harms_known_friend(action: Dictionary, observation: Dictionary) -> bool:
+ 
+ func _target_score(seat: int, observation: Dictionary) -> float:
+ 	var player := _player(seat, observation)
+-	return 20.0 * _relation(seat, observation) + (5.0 - float(player.get("health", 4))) * 2.0 - float(player.get("hand_count", 0)) * 0.25
++	var rel := _relation(seat, observation)
++	var score := 20.0 * rel + (5.0 - float(player.get("health", 4))) * 2.0 - float(player.get("hand_count", 0)) * 0.25
++	if difficulty in ["normal", "hard"] and rel > 0.05:
++		if int(player.get("health", 4)) <= 1: score += 10.0
++		if int(player.get("hand_count", 0)) == 0: score += 4.0
++	return score
++
++func _has_attribute_attack(observation: Dictionary) -> bool:
++	for face in observation.get("own_hand", []):
++		var def := str(face.get("definition_id", ""))
++		if def in ["huosha", "leisha", "huogong"]:
++			return true
++	return false
++
++func _can_ignore_armor(observation: Dictionary) -> bool:
++	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
++	for eq in own.get("equipment", []):
++		if str(eq.get("definition_id", "")) == "qinggangjian":
++			return true
++	var skills: Array = own.get("hero_runtime", {}).get("skills", [])
++	if skills.has("longya") or skills.has("jianmei"):
++		return true
++	return false
++
++func _is_target_card_protected(target_seat: int, observation: Dictionary) -> bool:
++	var tp := _player(target_seat, observation)
++	if tp.is_empty() or not tp.get("alive", false):
++		return false
++	var trun: Dictionary = tp.get("hero_runtime", {})
++	var tskills: Array = trun.get("skills", [])
++	var round_num := int(observation.get("round", 0))
++	var observer_seat := int(observation.get("observer_seat_id", -1))
++	
++	# Zunya prevents other sources' card effects during its active round.
++	var has_zunya := tskills.has("zunya") or (tskills.is_empty() and str(tp.get("hero_id", "")) == "fangfei_xianzi")
++	if has_zunya and int(trun.get("zunya_round", 0)) == round_num and round_num > 0 and observer_seat != target_seat:
++		return true
++		
++	# Qinggui Guanghuan: prevents other sources' card effects in round 1 (fairy_rules.gd:53)
++	var has_qinggui := tskills.has("qinggui_guanghuan") or (tskills.is_empty() and str(tp.get("hero_id", "")) == "fangfei_xianzi")
++	if has_qinggui and round_num == 1 and observer_seat != target_seat:
++		return true
++		
++	return false
++
++func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation: Dictionary, with_wine: bool) -> int:
++	var tp := _player(target_seat, observation)
++	if not tp.get("alive", false):
++		return 0
++	if _is_target_card_protected(target_seat, observation):
++		return 0
++	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
++	var ignore_armor := _can_ignore_armor(observation)
++	
++	var def := str(candidate.get("definition_id", ""))
++	var aname := str(candidate.get("name", ""))
++	if aname == "use_vision_slash":
++		def = "sha"
++	
++	var cface := _face(int(candidate.get("card_id", -1)), observation)
++	var suit := int(cface.get("suit", -1))
++	var is_black := _is_black_suit(suit)
++	
++	var amount := 1
++	if with_wine:
++		amount += 1
++		
++	# Gudingdao bonus: +1 damage if target has 0 hand cards
++	var has_gudingdao := false
++	for eq in own.get("equipment", []):
++		if str(eq.get("definition_id", "")) == "gudingdao":
++			has_gudingdao = true
++			break
++	if has_gudingdao and int(tp.get("hand_count", 0)) == 0:
++		amount += 1
++		
++	# Armor modifiers in damage settlement (damage_frame.gd:277-330)
++	if not ignore_armor:
++		var target_armor := ""
++		for eq in tp.get("equipment", []):
++			var edef := str(eq.get("definition_id", ""))
++			if edef in ["renwangdun", "tengjia", "baiyinshizi"]:
++				target_armor = edef
++				break
++		match target_armor:
++			"renwangdun":
++				if is_black and def in ["sha", "huosha", "leisha"]:
++					return 0
++			"tengjia":
++				if def == "sha":
++					return 0
++				elif def == "huosha":
++					amount += 1
++			"baiyinshizi":
++				if amount > 1:
++					amount = 1
++	return amount
++
++func _effective_wine_attack_eval(observation: Dictionary, request: Dictionary) -> Dictionary:
++	var best_enemy_hp := 999
++	var has_kill := false
++	var valid_attack_found := false
++	var has_effective_bonus := false
++	var max_damage_diff := 0
++
++	for candidate in request.get("actions", []):
++		var def := str(candidate.get("definition_id", ""))
++		var aname := str(candidate.get("name", ""))
++		var is_attack := (def in ["sha", "huosha", "leisha"] or aname == "use_vision_slash")
++		if not is_attack:
++			continue
++		if _harms_known_friend(candidate, observation):
++			continue
++		var targets: Array = candidate.get("targets", [])
++		for tgt in targets:
++			var target_seat := int(tgt)
++			if _relation(target_seat, observation) <= 0:
++				continue
++			var tp := _player(target_seat, observation)
++			if not tp.get("alive", false):
++				continue
++			
++			var dmg_without := _predict_slash_damage(candidate, target_seat, observation, false)
++			var dmg_with := _predict_slash_damage(candidate, target_seat, observation, true)
++			
++			if dmg_with <= 0 and dmg_without <= 0:
++				continue
++				
++			valid_attack_found = true
++			var thp := int(tp.get("health", 4))
++			if thp < best_enemy_hp:
++				best_enemy_hp = thp
++				
++			var diff := dmg_with - dmg_without
++			if diff > max_damage_diff:
++				max_damage_diff = diff
++			if diff > 0:
++				has_effective_bonus = true
++				
++			# Kill assessment: wine achieves a kill if target would survive direct slash,
++			# but is defeated by the wine-boosted slash.
++			# If dmg_without >= thp, direct slash ALREADY kills the target without wine.
++			if dmg_without < thp and thp <= dmg_with:
++				has_kill = true
++
++	return {
++		"valid_attack_found": valid_attack_found,
++		"has_kill": has_kill,
++		"has_effective_bonus": has_effective_bonus,
++		"max_damage_diff": max_damage_diff,
++		"best_enemy_hp": best_enemy_hp
++	}
+ 
+ func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+-	if str(action.get("name", "")) == "wuxianfeng": return 90.0
+-	if str(action.get("name", "")) == "tiewan": return 45.0
+-	if str(action.get("name", "")) == "songyoufeng": return 30.0
+-	if str(action.get("name", "")) == "quanjian":
++	var aname := str(action.get("name", ""))
++	if aname == "wuxianfeng": return 90.0
++	if aname == "tiewan": return 45.0
++	if aname == "songyoufeng":
++		var own := _player(int(observation.observer_seat_id), observation)
++		if int(own.get("ren_count", 0)) <= 0: return -100.0
++		var best_target_score := -100.0
++		for player in observation.get("players", []):
++			var seat := int(player.get("seat_id", -1))
++			if seat == int(observation.observer_seat_id) or not player.get("alive", false): continue
++			if _known_friend(seat, observation): continue
++			if _visible_distance(int(observation.observer_seat_id), seat, observation) != 1: continue
++			var t_score := _target_score(seat, observation)
++			if t_score > best_target_score:
++				best_target_score = t_score
++		if best_target_score <= -50.0: return -100.0
++		return 20.0 + best_target_score
++	if aname == "quanjian":
+ 		var best := -10.0
+ 		for player in observation.get("players", []):
+ 			if not player.get("alive", false) or _known_friend(int(player.seat_id), observation): continue
+@@ -159,37 +523,65 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
+ 			if int(observation.get("round", 0)) == 1 and runtime.get("skills", []).has("qinggui_guanghuan"): continue
+ 			if int(observation.get("round", 0)) > 0 and int(runtime.get("zunya_round", 0)) == int(observation.round): continue
+ 			best = maxf(best, 26.0 + _target_score(int(player.seat_id), observation))
++		if difficulty == "easy": return best if best > 0.0 else -100.0
+ 		return best
+-	if str(action.get("name", "")) == "longzu":
++	if aname == "longzu":
+ 		var value := -1.0
+ 		for player in observation.get("players", []):
+ 			if player.get("alive", false) and player.get("faction_id", "") == "longren": value -= _relation(int(player.seat_id), observation) * 40.0
++		if difficulty == "easy": return value if value > 0.0 else -100.0
+ 		return value
+ 	if difficulty == "hash": return float(_hash_value(_key(action), request))
+-	if str(action.get("name", "")).begins_with("xianling_"):
+-		var own := _player(int(observation.observer_seat_id), observation)
+-		var runtime: Dictionary = own.get("hero_runtime", {})
+-		var round_number := int(observation.get("round", 0))
+-		if int(runtime.get("zunya_round", 0)) == round_number and round_number > 0: return -10.0
+-		if action.name == "xianling_1": return -10.0 if round_number == 1 else 54.0
++	if aname.begins_with("xianling_"):
++		if action.name == "xianling_1": return 54.0
+ 		if action.name == "xianling_2":
+ 			var score := 0.0
+ 			for player in observation.get("players", []):
+ 				if player.get("alive", false): score -= _relation(int(player.seat_id), observation) * (float(player.max_health) - float(player.health)) * 8.0
+ 			return score
+ 		return 8.0
++
++	var definition := str(action.get("definition_id", ""))
++	if definition == "jiu":
++		var eval := _effective_wine_attack_eval(observation, request)
++		var own := _player(int(observation.observer_seat_id), observation)
++		var own_hp := int(own.get("health", 4))
++		if not eval.valid_attack_found or not eval.get("has_effective_bonus", false):
++			return -100.0 if difficulty == "easy" else -20.0
++		if own_hp <= 1:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -100.0 if difficulty == "easy" else -10.0
++		elif own_hp == 2:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -48.0 if difficulty == "easy" else (20.0 if difficulty in ["normal", "hard"] else 15.0)
++		else:
++			if eval.has_kill:
++				return -45.0 if difficulty == "easy" else 50.0
++			return -48.0 if difficulty == "easy" else (24.0 if eval.best_enemy_hp >= 2 else 18.0)
++
+ 	if difficulty == "easy": return -float(Base._action_key(action).unicode_at(0)) - float(action.get("card_id", 0)) * 0.0001
++	
+ 	var name := str(action.get("name", ""))
+-	var definition := str(action.get("definition_id", ""))
+ 	if name == "pass": return 0.0
+-	if name == "recast": return 2.0
++	if name == "recast":
++		if _has_attribute_attack(observation):
++			var unchained_enemies := 0
++			for player in observation.get("players", []):
++				var seat := int(player.get("seat_id", -1))
++				if seat != int(observation.observer_seat_id) and player.get("alive", false) and _relation(seat, observation) > 0:
++					if not player.get("flags", []).has("CHAINED"):
++						unchained_enemies += 1
++			if unchained_enemies >= 2:
++				return 14.0
++		return 26.0
++	
+ 	var own := _player(int(observation.observer_seat_id), observation)
+-	if definition == "tao": return 60.0 + (float(own.get("max_health", 4)) - float(own.get("health", 4))) * 5.0
++	if definition == "tao":
++		var wounded := float(own.get("max_health", 4)) - float(own.get("health", 4))
++		return 60.0 + wounded * 5.0 if wounded > 0 else -10.0
+ 	if definition == "wuzhongshengyou": return 55.0
+-	if definition == "jiu":
+-		for candidate in request.get("actions", []):
+-			if str(candidate.get("definition_id", "")) in ["sha", "huosha", "leisha"] and not _harms_known_friend(candidate, observation): return 22.0
+-		return -2.0
+ 	if definition == "shandian": return -5.0
+ 	if definition in ["nanmanruqin", "wanjianqifa", "taoyuanjieyi"]:
+ 		var score := 0.0
+@@ -202,19 +594,64 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
+ 		return score
+ 	if definition == "tiesuolianhuan":
+ 		var score := 0.0
+-		for target in action.get("targets", []):
++		var has_attr := _has_attribute_attack(observation)
++		var targets: Array = action.get("targets", [])
++		for target in targets:
+ 			var player := _player(int(target), observation)
+ 			var chained: bool = player.get("flags", []).has("CHAINED")
+-			score += _relation(int(target), observation) * (-5.0 if chained else 5.0)
++			var rel := _relation(int(target), observation)
++			if rel > 0:
++				if not chained:
++					score += 18.0 * rel
++					if has_attr: score += 15.0 * rel
++				else:
++					score -= 20.0 * rel
++			else:
++				if chained:
++					score += 10.0
++				else:
++					score -= 25.0
++		if score > 0 and has_attr and targets.size() >= 2:
++			score += 10.0
+ 		return score
+ 	if definition in ATTACKS or name == "use_vision_slash":
+ 		var score := 12.0
+ 		for target in action.get("targets", []):
+ 			score += _target_score(int(target), observation)
+ 			if _relation(int(target), observation) < 0: score -= 40.0
++			var tp := _player(int(target), observation)
++			for equip in tp.get("equipment", []):
++				var edef := str(equip.get("definition_id", ""))
++				if edef == "tengjia" and definition == "sha": score -= 25.0
++				elif edef == "renwangdun" and definition in ["sha", "huosha", "leisha"]:
++					var cface := _face(int(action.get("card_id", -1)), observation)
++					if _is_black_suit(int(cface.get("suit", -1))): score -= 25.0
+ 		if name == "use_vision_slash": score -= 10.0
+-		if definition == "huogong": score -= 6.0
++		if definition == "huogong":
++			if observation.get("own_hand_card_ids", []).size() < 2: score -= 20.0
++			else: score -= 6.0
+ 		return score
++	var equip_face := _face(int(action.get("card_id", -1)), observation)
++	var equip_def := str(equip_face.get("definition_id", definition))
++	if equip_def in ["baguazhen", "renwangdun", "baiyinshizi", "tengjia"]:
++		var has_armor := false
++		for face in own.get("equipment", []):
++			if face.get("definition_id", "") in ["baguazhen", "renwangdun", "baiyinshizi", "tengjia"]: has_armor = true
++		if not has_armor: return 35.0 if equip_def in ["baguazhen", "renwangdun"] else 25.0
++		if equip_def == "tengjia": return -15.0
++		return 5.0
++	if equip_def in ["zhugeliannu", "qinggangjian", "hanbingjian", "qinglongyanyuedao", "zhangbashemao", "guanshifu", "fangtianhuaji", "qilinong"]:
++		var has_weapon := false
++		var cur_weapon := ""
++		for face in own.get("equipment", []):
++			if face.get("definition_id", "") in ["zhugeliannu", "qinggangjian", "hanbingjian", "qinglongyanyuedao", "zhangbashemao", "guanshifu", "fangtianhuaji", "qilinong"]:
++				has_weapon = true
++				cur_weapon = str(face.get("definition_id", ""))
++		if not has_weapon: return 30.0
++		if cur_weapon == "zhugeliannu": return -20.0
++		return 8.0
++	if equip_def in ["chitu", "dayuan", "zihuangfeidian", "dilu", "jueying", "zhuahuangfeidian", "hualiu"]:
++		return 20.0
+ 	return 10.0
+ 
+ func _face(card_id: int, observation: Dictionary) -> Dictionary:
+@@ -238,13 +675,37 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
+ 		if player.get("alive", false) and int(player.seat_id) != int(observation.observer_seat_id) and _relation(int(player.seat_id), observation) >= 0: pressure += 1
+ 	match definition:
+ 		"tao": return 50.0 + (5.0 - float(own.get("health", 4))) * 5.0
+-		"shan": return 30.0 + pressure * (4.0 if difficulty == "hard" else 2.0)
+-		"wuxiekeji": return 25.0
++		"jiu":
++			var hp := float(own.get("health", 4))
++			if hp <= 1:
++				return 65.0
++			elif hp == 2:
++				return 25.0
++			return 15.0 if _has_slash(observation) else 8.0
++		"shan":
++			var shan_count := 0
++			for c in observation.get("own_hand", []):
++				if str(c.get("definition_id", "")) == "shan": shan_count += 1
++			var base_val := 30.0 + pressure * (4.0 if difficulty == "hard" else 2.0)
++			if shan_count > 1 and difficulty in ["normal", "hard"]:
++				var idx := 0
++				for c in observation.get("own_hand", []):
++					if str(c.get("definition_id", "")) == "shan":
++						if int(c.get("card_id", -1)) == card_id: break
++						idx += 1
++				return maxf(12.0, base_val - idx * 12.0)
++			return base_val
++		"wuxiekeji": return 25.0 + (5.0 if difficulty == "hard" else 0.0)
+ 		"wuzhongshengyou": return 40.0
+ 		"sha", "huosha", "leisha": return 15.0
+ 		"shandian": return 1.0
+ 	return 10.0
+ 
++func _has_slash(observation: Dictionary) -> bool:
++	for face in observation.get("own_hand", []):
++		if str(face.get("definition_id", "")) in ["sha", "huosha", "leisha"]: return true
++	return false
++
+ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
+ 	if difficulty in ["easy", "hash"]:
+ 		cards.sort()
+@@ -260,7 +721,31 @@ func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -
+ 		if cards.size() <= 1: return true
+ 		_sort_cards(cards, observation, false)
+ 		return _card_value(int(cards[0]), observation) >= 30.0
+-	if reason == "nullify_window": return true
++	if reason == "nullify_window":
++		if difficulty == "easy": return true
++		var window: Dictionary = observation.get("nullify_window", {})
++		if window.is_empty(): return true
++		var target := int(window.get("target_seat_id", -1))
++		var trick_def := str(window.get("trick_face", {}).get("definition_id", ""))
++		var expected := bool(window.get("expected_effective", true))
++		var rel := _relation(target, observation)
++		var is_harmful := trick_def in ["lebusishu", "bingliangcunduan", "shandian", "shunshouqianyang", "guohechaiqiao", "nanmanruqin", "wanjianqifa", "juedou", "huogong"]
++		var is_beneficial := trick_def in ["wuzhongshengyou", "taoyuanjieyi"]
++		if is_harmful:
++			if rel < 0:
++				if expected: return false
++				return true
++			elif rel > 0:
++				if not expected and difficulty == "hard": return false
++				return true
++		elif is_beneficial:
++			if rel > 0:
++				if expected and trick_def in ["wuzhongshengyou", "taoyuanjieyi"]: return false
++				return true
++			elif rel < 0:
++				if not expected and difficulty == "hard": return false
++				return true
++		return true
+ 	if reason == "rescue_dying":
+ 		var target := int(request.get("context", {}).get("dying_seat_id", -1))
+ 		return target != int(observation.observer_seat_id) and _relation(target, observation) >= 0
+@@ -283,8 +768,16 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
+ 			if face.get("definition_id", "") == "jiantian_ta" and int(face.get("durability", 0)) == 1 and int(own.get("max_health", 0)) <= 1: return "pass"
+ 		return "发动命败" if score > 0 else "pass"
+ 	if reason == "longgong_sanqi_suit":
+-		# No access to the target's hand; choose a suit from visible information only.
+ 		return options[_hash_value("sanqi_suit", request) % options.size()]
++	if reason == "longgong_longjia":
++		if options.has("发动龙甲"): return "发动龙甲"
++	if reason == "longgong_sanqi":
++		if options.has("发动三气归来"): return "发动三气归来"
++	if reason == "longgong_longzu":
++		if options.has("发动龙人寂灭"): return "发动龙人寂灭"
++	if reason == "longgong_sanqi_rescue":
++		if options.has("使用桃"): return "使用桃"
++		if options.has("使用酒"): return "使用酒"
+ 	if reason.begins_with("fairy_"):
+ 		if reason == "fairy_fanghua": return "发动芳华"
+ 		if reason == "fairy_liuli_gain": return "获得净魂仙气"
+@@ -317,22 +810,73 @@ static func _hash_value(key: String, request: Dictionary) -> int:
+ 	return (str(request.get("session_id", "")) + ":" + str(request.get("seq", 0)) + ":" + key).sha256_text().substr(0, 7).hex_to_int()
+ 
+ func snapshot() -> Dictionary:
+-	return {"type": "ai", "schema": "f6-ai-1", "policy_id": "hash-visible" if difficulty == "hash" else POLICY_ID,
+-		"policy_version": POLICY_VERSION, "difficulty": difficulty, "think_delay_ms": think_delay_ms,
+-		"decisions": decisions, "event_cursor": event_cursor, "lord_tendency": lord_tendency.duplicate(true)}
++	return {
++		"type": "ai",
++		"schema": "f6-ai-1",
++		"policy_id": "hash-visible" if difficulty == "hash" else POLICY_ID,
++		"policy_version": POLICY_VERSION,
++		"difficulty": difficulty,
++		"think_delay_ms": think_delay_ms,
++		"decisions": decisions,
++		"event_cursor": event_cursor,
++		"lord_tendency": lord_tendency.duplicate(true),
++		"cancelled_actions": cancelled_actions.duplicate(true),
++		"last_attempted_action": last_attempted_action,
++		"last_attempted_state_key": last_attempted_state_key
++	}
+ 
+ func restore(data: Dictionary) -> bool:
+-	if data.get("type") != "ai" or data.get("schema") != "f6-ai-1" or data.get("policy_version") != POLICY_VERSION or data.get("difficulty") not in DIFFICULTIES: return false
+-	var level := str(data.difficulty)
+-	if data.get("policy_id") != ("hash-visible" if level == "hash" else POLICY_ID): return false
+-	for key in ["decisions", "event_cursor", "think_delay_ms"]:
+-		if not data.get(key) is int or int(data[key]) < 0: return false
+-	if int(data.think_delay_ms) > 60000 or not data.get("lord_tendency") is Dictionary: return false
+-	for seat in data.lord_tendency:
+-		if not seat is int or seat <= 0 or seat > 8 or not data.lord_tendency[seat] is int or absi(data.lord_tendency[seat]) > 12: return false
+-	difficulty = level
+-	think_delay_ms = data.think_delay_ms
+-	decisions = data.decisions
+-	event_cursor = data.event_cursor
+-	lord_tendency = data.lord_tendency.duplicate(true)
++	if not data is Dictionary: return false
++	if data.get("type") != "ai" or data.get("schema") != "f6-ai-1": return false
++	var ver: Variant = data.get("policy_version")
++	if not ver is String or ver != POLICY_VERSION: return false
++	var diff: Variant = data.get("difficulty")
++	if not diff is String or diff not in DIFFICULTIES: return false
++	var pid: Variant = data.get("policy_id")
++	var expected_pid: String = "hash-visible" if diff == "hash" else POLICY_ID
++	if not pid is String or pid != expected_pid: return false
++
++	var dec: Variant = data.get("decisions")
++	if not dec is int or int(dec) < 0: return false
++	var cur: Variant = data.get("event_cursor")
++	if not cur is int or int(cur) < 0: return false
++	var delay: Variant = data.get("think_delay_ms")
++	if not delay is int or int(delay) < 0 or int(delay) > 60000: return false
++
++	var tendency: Variant = data.get("lord_tendency")
++	if not tendency is Dictionary: return false
++	for seat in tendency:
++		if not seat is int or int(seat) <= 0 or int(seat) > 8: return false
++		var val: Variant = tendency[seat]
++		if not val is int or absi(int(val)) > 12: return false
++
++	var cancelled: Variant = data.get("cancelled_actions")
++	if not cancelled is Dictionary: return false
++	for action_name in cancelled:
++		if not (action_name is String or action_name is StringName): return false
++		if str(action_name).is_empty(): return false
++		var skey: Variant = cancelled[action_name]
++		if not skey is String or str(skey).is_empty(): return false
++
++	var last_act: Variant = data.get("last_attempted_action")
++	if not last_act is String: return false
++	var last_key: Variant = data.get("last_attempted_state_key")
++	if not last_key is String: return false
++
++	var s_last_act: String = str(last_act)
++	var s_last_key: String = str(last_key)
++	if s_last_act.is_empty() != s_last_key.is_empty():
++		return false
++	if not s_last_act.is_empty():
++		if cancelled.has(s_last_act) and cancelled[s_last_act] != s_last_key:
++			return false
++
++	difficulty = str(diff)
++	think_delay_ms = int(delay)
++	decisions = int(dec)
++	event_cursor = int(cur)
++	lord_tendency = tendency.duplicate(true)
++	cancelled_actions = cancelled.duplicate(true)
++	last_attempted_action = s_last_act
++	last_attempted_state_key = s_last_key
+ 	return true
+diff --git a/src/ai/sessions/controller_registry.gd b/src/ai/sessions/controller_registry.gd
+index 55897bc..1061d3f 100644
+--- a/src/ai/sessions/controller_registry.gd
++++ b/src/ai/sessions/controller_registry.gd
+@@ -4,10 +4,16 @@ const DifficultyAI = preload("res://src/ai/controllers/difficulty_ai_controller.
+ const UniformAI = preload("res://src/ai/controllers/uniform_ai_controller.gd")
+ const Scripted = preload("res://src/ai/controllers/scripted_controller.gd")
+ const Player = preload("res://src/presentation/controllers/player_controller.gd")
++const BASELINE_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
++const REWORK1_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
++const REWORK2_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
++const REWORK3_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略第三轮返修交付_20261019/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
+ var controllers: Dictionary = {}
+ 
+ func register(seat: int, controller: RefCounted) -> bool:
+-	if seat <= 0 or controller == null or controller.get_script() not in [AI, DifficultyAI, UniformAI, Scripted, Player]: return false
++	if seat <= 0 or controller == null: return false
++	if not controller.has_method("choose") or not controller.has_method("snapshot") or not controller.has_method("restore"):
++		return false
+ 	controllers[seat] = controller
+ 	return true
+ 
+@@ -25,11 +31,46 @@ static func from_snapshot(data: Dictionary, seats: Array) -> Dictionary:
+ 		var controller: RefCounted = null
+ 		match data[seat].get("type"):
+ 			"ai":
+-				if data[seat].get("policy_id") == AI.POLICY_ID: controller = AI.new()
+-				elif data[seat].get("policy_id") in [DifficultyAI.POLICY_ID, "hash-visible"]: controller = DifficultyAI.new()
+-				elif data[seat].get("policy_id") == UniformAI.POLICY_ID: controller = UniformAI.new()
++				var pid: String = str(data[seat].get("policy_id", ""))
++				var ver: String = str(data[seat].get("policy_version", ""))
++				if pid == AI.POLICY_ID:
++					controller = AI.new()
++				elif pid in [DifficultyAI.POLICY_ID, "hash-visible"]:
++					if ver == DifficultyAI.POLICY_VERSION:
++						controller = DifficultyAI.new()
++					elif ver == "5":
++						if ResourceLoader.exists(REWORK3_DIFFICULTY_PATH):
++							var r3_script: GDScript = load(REWORK3_DIFFICULTY_PATH)
++							controller = r3_script.new()
++						else:
++							return {"ok": false, "error": "LEGACY_POLICY_UNAVAILABLE:5"}
++					elif ver == "4":
++						if ResourceLoader.exists(REWORK2_DIFFICULTY_PATH):
++							var r2_script: GDScript = load(REWORK2_DIFFICULTY_PATH)
++							controller = r2_script.new()
++						else:
++							return {"ok": false, "error": "LEGACY_POLICY_UNAVAILABLE:4"}
++					elif ver == "3":
++						if ResourceLoader.exists(REWORK1_DIFFICULTY_PATH):
++							var r1_script: GDScript = load(REWORK1_DIFFICULTY_PATH)
++							controller = r1_script.new()
++						else:
++							return {"ok": false, "error": "LEGACY_POLICY_UNAVAILABLE:3"}
++					elif ver == "2":
++						if ResourceLoader.exists(BASELINE_DIFFICULTY_PATH):
++							var baseline_script: GDScript = load(BASELINE_DIFFICULTY_PATH)
++							controller = baseline_script.new()
++						else:
++							return {"ok": false, "error": "LEGACY_POLICY_UNAVAILABLE:2"}
++					else:
++						return {"ok": false, "error": "UNSUPPORTED_POLICY_VERSION:" + ver}
++				elif pid == UniformAI.POLICY_ID:
++					controller = UniformAI.new()
++				else:
++					return {"ok": false, "error": "UNKNOWN_AI_POLICY:" + pid}
+ 			"scripted": controller = Scripted.new()
+ 			"player": controller = Player.new()
++			_: return {"ok": false, "error": "UNKNOWN_CONTROLLER_TYPE"}
+ 		if controller == null or not controller.restore(data[seat]): return {"ok": false, "error": "INVALID_CONTROLLER_STATE"}
+ 		registry.register(seat, controller)
+ 	return {"ok": true, "registry": registry}
+diff --git a/src/ai/sessions/headless_regression.gd b/src/ai/sessions/headless_regression.gd
+index 35816d2..546534e 100644
+--- a/src/ai/sessions/headless_regression.gd
++++ b/src/ai/sessions/headless_regression.gd
+@@ -33,8 +33,16 @@ static func check_state(session: RefCounted) -> String:
+ 	if not violations.is_empty(): return "INVARIANT:" + ";".join(violations)
+ 	if session.zones.total_cards_in_zones() != session.state.cards.size(): return "CARD_CONSERVATION"
+ 	for player in session.state.players.values():
+-		if player.health > player.max_health or not player.alive and not session.zones.all_character_cards(player.seat_id).is_empty():
++		if player.health > player.max_health:
+ 			return "PLAYER_STATE:%d" % player.seat_id
++		if not player.alive and not session.zones.all_character_cards(player.seat_id).is_empty():
++			var in_death_settlement := false
++			for frame in session.state.frames:
++				if frame.has_method("dead_seat_id") and frame.dead_seat_id() == player.seat_id:
++					in_death_settlement = true
++					break
++			if not in_death_settlement:
++				return "PLAYER_STATE:%d" % player.seat_id
+ 	return ""
+ 
+ static func _failure(runner: RefCounted, error: String, ticks: int) -> Dictionary:
+diff --git a/src/ai/sessions/session_runner.gd b/src/ai/sessions/session_runner.gd
+index 0a28a38..e779ab7 100644
+--- a/src/ai/sessions/session_runner.gd
++++ b/src/ai/sessions/session_runner.gd
+@@ -9,6 +9,7 @@ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
+ const Writer = preload("res://src/rules/records/record_writer.gd")
+ const RandomWriter = preload("res://src/rules/records/random_record_writer.gd")
+ const Files = preload("res://src/rules/records/snapshot_codec.gd")
++const NULLIFY_DELAY_MS: int = 120
+ var session: RefCounted
+ var registry: RefCounted = Registry.new()
+ var writer: RefCounted = Writer.new()
+@@ -31,7 +32,20 @@ func _profile_start() -> int:
+ func set_presentation_delay(delay_ms: int) -> void:
+ 	for controller in registry.controllers.values():
+ 		if controller.has_method("public_event_cursor"): controller.think_delay_ms = maxi(0, delay_ms)
+-	if _wait_request_id != "": _wait_deadline_ms = Time.get_ticks_msec() + maxi(0, delay_ms)
++	if _wait_request_id != "" and session != null:
++		var request: RefCounted = session.pending_request()
++		if request != null and String(request.request_id) == _wait_request_id:
++			_wait_deadline_ms = Time.get_ticks_msec() + _presentation_delay_ms(request, registry.controllers.get(request.seat_id))
++
++func _presentation_delay_ms(request: RefCounted, controller: RefCounted) -> int:
++	if controller == null or not controller.has_method("public_event_cursor"): return 0
++	var delay_ms := maxi(0, int(controller.think_delay_ms))
++	# Only AI nullify prompts use a shorter presentation wait. The controller
++	# still chooses and submits normally, preserving input order and strategy.
++	if request.kind_token() == "CHOOSE_CARDS" and request.context.get("reason", "") == "nullify_window":
++		if request.can_pass and request.card_candidates.is_empty(): return 0
++		return mini(delay_ms, NULLIFY_DELAY_MS)
++	return delay_ms
+ 
+ func _profile_end(stage: String, started: int) -> void:
+ 	if profiling_enabled: profile_us[stage] = int(profile_us.get(stage, 0)) + Time.get_ticks_usec() - started
+@@ -81,9 +95,10 @@ func tick(budget: int = -1) -> Dictionary:
+ 	var request: RefCounted = session.pending_request()
+ 	var controller: RefCounted = registry.controllers.get(request.seat_id)
+ 	if controller == null: return {"ok": true, "status": "NEED_INPUT", "seat_id": request.seat_id}
+-	if controller.has_method("public_event_cursor") and not continuing_wait and controller.think_delay_ms > 0:
++	var presentation_delay_ms := _presentation_delay_ms(request, controller)
++	if not continuing_wait and presentation_delay_ms > 0:
+ 		_wait_request_id = String(request.request_id)
+-		_wait_deadline_ms = Time.get_ticks_msec() + int(controller.think_delay_ms)
++		_wait_deadline_ms = Time.get_ticks_msec() + presentation_delay_ms
+ 		return {"ok": true, "status": "NEED_INPUT", "waiting": true}
+ 	_wait_request_id = ""
+ 	var observation_start := _profile_start()
+diff --git a/src/presentation/ui/battle_log.gd b/src/presentation/ui/battle_log.gd
+index 27a9f75..3b429db 100644
+--- a/src/presentation/ui/battle_log.gd
++++ b/src/presentation/ui/battle_log.gd
+@@ -89,7 +89,7 @@ func line(event: Dictionary) -> String:
+ 		"SLASH_DODGED": return "%s的%s被%s的闪抵消。" % [actor(int(p.get("source_seat_id", -1))), card(p.get("card_face", {}), "sha"), who]
+ 		"DAMAGE_TIMING":
+ 			if p.get("timing", "") == "DAMAGE_PREVENTED":
+-				var cause: String = {"jiandun": "剑遁", "longjia": "龙甲", "renwangdun_immune_black_slash": "仁王盾免疫黑色杀", "tengjia_immune_trick": "藤甲免疫锦囊", "tengjia_immune_normal_slash": "藤甲免疫普通杀", "hanbingjian_damage_prevented": "寒冰剑以弃牌替代伤害", "fairy_immunity": "清贵光环或尊雅", "target_dead": "目标已阵亡", "chain_target_no_longer_chained": "目标已解除横置", "weapon_damage_alternative": "武器替代效果"}.get(str(p.get("prevent_reason", "")), "防止效果")
++				var cause: String = {"jiandun": "剑遁", "longjia": "龙甲", "longjia_black": "龙甲", "renwangdun_immune_black_slash": "仁王盾免疫黑色杀", "tengjia_immune_trick": "藤甲免疫锦囊", "tengjia_immune_normal_slash": "藤甲免疫普通杀", "hanbingjian_damage_prevented": "寒冰剑以弃牌替代伤害", "fairy_immunity": "清贵光环或尊雅", "target_dead": "目标已阵亡", "chain_target_no_longer_chained": "目标已解除横置", "weapon_damage_alternative": "武器替代效果"}.get(str(p.get("prevent_reason", "")), "防止效果")
+ 				return "%s对%s的伤害被防止（%s）。" % [actor(int(p.get("source_seat_id", -1))), target, cause]
+ 			match str(p.get("action", "")):
+ 				"fire_damage_bonus": return "%s的【藤甲】令本次火焰伤害+1，伤害变为%d点。" % [target, int(p.get("amount_after", 0))]
+@@ -182,7 +182,7 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
+ 		"sanqi_resolved":
+ 			var count := int(p.get("suit_count", 0))
+ 			return "%s发动【三气归来】，判定得到%d种花色；%s。" % [who, count, {0: "无判定结果", 1: "本轮技能失效", 2: "结算回复1点体力、摸2张牌", 3: "可获得三名其他角色指定花色的全部手牌"}.get(count, "结算技能效果")]
+-		"zunya_activated": return "%s发动【尊雅】，本轮免疫牌及技能效果。" % who
++		"zunya_activated": return "%s发动【尊雅】，本轮免疫其他角色的牌效及技能效果。" % who
+ 		"longzu_activated": return "%s发动【龙祖·龙人寂灭】，令%s体力变为%d并进入濒死，无法回复体力。" % [who, target, int(p.get("health_after", 0))]
+ 		"fanghua_resolved": return "%s发动【芳华】，顶牌共%d种花色，完成取牌%s；当前仙气%d，仙灵等级%d。" % [who, int(p.get("suit_count", 0)), "，回复%d点仙气" % int(p.get("energy_restored", 0)) if p.has("energy_restored") else "", int(p.get("energy", 0)), int(p.get("level", 1))]
+ 		"fairy_effect_prevented": return "%s的【%s】生效，免疫%s的%s效果。" % [who, "尊雅" if p.get("protection_skill", "") == "zunya" else "清贵光环", actor(int(p.get("source_seat_id", -1))), "技能" if p.get("effect_kind", "") == "skill" else "牌"]
+diff --git a/src/presentation/ui/game_ui.gd b/src/presentation/ui/game_ui.gd
+index f55f4a5..e6037d0 100644
+--- a/src/presentation/ui/game_ui.gd
++++ b/src/presentation/ui/game_ui.gd
+@@ -218,19 +218,18 @@ func _apply_visual_theme() -> void:
+ 
+ func _on_ui_node_added(node: Node) -> void:
+ 	if node is BaseButton and is_ancestor_of(node):
+-		_wire_button.call_deferred(node.get_instance_id())
++		_wire_button.call_deferred(node)
+ 
+ func _button(parent: Node, value: String, callback: Callable, min_size: Vector2 = Vector2(0, 38)) -> Button:
+ 	var button := super._button(parent, value, callback, min_size)
+-	_wire_button(button.get_instance_id())
++	_wire_button(button)
+ 	return button
+ 
+ func _wire_ui_tree(node: Node) -> void:
+-	if node is BaseButton: _wire_button(node.get_instance_id())
++	if node is BaseButton: _wire_button(node)
+ 	for child in node.get_children(): _wire_ui_tree(child)
+ 
+-func _wire_button(id: int) -> void:
+-	var button := instance_from_id(id) as BaseButton
++func _wire_button(button: BaseButton) -> void:
+ 	if button == null or button.is_queued_for_deletion() or button.has_meta("feedback_wired"): return
+ 	button.set_meta("feedback_wired", true)
+ 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+@@ -727,7 +726,7 @@ func _load_game() -> void:
+ 
+ func _render_table() -> void:
+ 	# Request IDs/revisions change on every pass; portraits and public zones do not.
+-	var key := str([obs.get("players", []), obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
++	var key := str([obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+ 	if key == _table_visual_key and table_root.get_child_count() > 0: return
+ 	_table_visual_key = key
+ 	seat_centers.clear()
+@@ -778,7 +777,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
+ 	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
+ 	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
+ 	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
+-	var key := str([player, pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
++	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
+ 	if card != null and card.get_meta("visual_key", "") == key: return
+ 	if card == null:
+ 		card = _button(parent, "", func(): _seat_clicked(seat), dimensions)
+@@ -872,6 +871,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
+ 	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": Color("b8a6d2")}
+ 	var identity_label := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(8, dimensions.y - 29, column - 8, 23), 14 if column < 48 else 16, identity_colors.get(str(player.identity_id), MUTED))
+ 	identity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	_render_identity_note(card, player, Rect2(6, dimensions.y - 30, column - 4, 25), identity_colors)
+ 	var health_label := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(8, 33, column - 8, 23), 14 if column < 48 else 16, WARN if int(player.health) <= 1 else JADE)
+ 	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 	var extras: Array = []
+@@ -912,7 +912,50 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
+ 		marker.size = Vector2(dimensions.x - 28, 3)
+ 		marker.visible = active
+ 	for child in card.get_children():
+-		if child is Control and child.name != "Equipment": child.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		if child is Control and child.name not in ["Equipment", "IdentityNote"]: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
++
++func _render_identity_note(card: Button, player: Dictionary, rect: Rect2, colors: Dictionary) -> void:
++	var seat := int(player.seat_id)
++	var unknown := seat != 1 and str(player.identity_id) == ""
++	card.get_node("Identity").visible = not unknown
++	var button: MenuButton = card.get_node_or_null("IdentityNote")
++	if not unknown:
++		if button != null:
++			button.get_popup().hide()
++			button.hide()
++		return
++	if button == null:
++		button = MenuButton.new()
++		button.name = "IdentityNote"
++		button.flat = false
++		button.mouse_filter = Control.MOUSE_FILTER_STOP
++		button.switch_on_hover = false
++		button.focus_mode = Control.FOCUS_NONE
++		button.add_theme_font_size_override("font_size", 12)
++		var popup := button.get_popup()
++		popup.add_item("清除标记", 0)
++		popup.add_item("暂定忠臣", 1)
++		popup.add_item("暂定反贼", 2)
++		popup.add_item("暂定内奸", 3)
++		popup.id_pressed.connect(func(id: int):
++			if id >= 0 and id < UIModel.IDENTITY_NOTES.size() and model.set_identity_note(seat, UIModel.IDENTITY_NOTES[id]):
++				_refresh(true))
++		card.add_child(button)
++	var identity: String = model.identity_notes.get(seat, "")
++	button.text = {"loyalist": "忠?", "rebel": "反?", "spy": "内?"}.get(identity, "标记")
++	button.tooltip_text = "点击暂定身份：忠臣 / 反贼 / 内奸，可随时清除。" if identity == "" else "暂定身份：%s（个人判断）\n点击修改或清除标记。" % IDENTITIES.get(identity, "")
++	var color: Color = colors.get(identity, MUTED)
++	for state in ["normal", "hover", "pressed"]:
++		var style := _style(Color("20383b") if state == "normal" else Color("30494a"), color, 4)
++		style.content_margin_left = 2
++		style.content_margin_right = 2
++		style.content_margin_top = 1
++		style.content_margin_bottom = 1
++		button.add_theme_stylebox_override(state, style)
++		button.add_theme_color_override("font_color" if state == "normal" else "font_%s_color" % state, color)
++	button.position = rect.position
++	button.size = rect.size
++	button.show()
+ 
+ func _public_card_rows(player: Dictionary) -> Array:
+ 	var rows: Array = []
+@@ -1069,10 +1112,10 @@ func _render_hand() -> void:
+ 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+ 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-		var note := _fixed_label(button, "CardState", "✓ 已选择" if selected else "可选择" if not button.disabled else "待时机", Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
++		var note := _fixed_label(button, "CardState", _hand_card_state(card_id, button.disabled, selected), Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
+ 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		button.tooltip_text = _card_text(card_id) + "\n" + _card_help(face)
+-		button.set_meta("visual_state", [button.disabled, selected])
++		button.tooltip_text = _hand_card_tooltip(card_id, button.disabled)
++		button.set_meta("visual_state", [button.disabled, selected, note.text, button.tooltip_text])
+ 	hand_scroll.set_deferred("scroll_horizontal", previous_scroll)
+ 	hand_previous = _button(hand_root, "‹", func(): _scroll_hand(-1), Vector2(32, 28))
+ 	hand_previous.name = "HandPrevious"
+@@ -1098,17 +1141,49 @@ func _hand_action_hint() -> String:
+ 	if _vision_slash_active: return "丈八蛇矛：选择两张手牌，再选择杀的目标。"
+ 	if request.get("context", {}).get("reason", "") == "discard_phase": return _request_hint(request)
+ 	if _is_chain_selection() or _is_collateral_selection(): return _request_hint(request)
++	if _choices_visible() and not _result_holding() and request.get("kind_token") == "CHOOSE_ACTION":
++		for face in obs.get("own_hand", []):
++			var reason := _slash_unavailable_reason(int(face.card_id))
++			if reason == "无攻击目标": return "杀：当前无攻击目标，请检查攻击范围、坐骑和距离技能。"
+ 	return "选牌 → 选目标 → 确认" if _choices_visible() and not _result_holding() else UI.text("waiting")
+ 
++func _slash_unavailable_reason(card_id: int) -> String:
++	if faces.get(card_id, {}).get("definition_id", "") not in ["sha", "huosha", "leisha"]: return ""
++	var request: Dictionary = obs.get("pending_request", {})
++	if not _choices_visible() or _result_holding() or request.get("kind_token") != "CHOOSE_ACTION" or _card_allowed(card_id): return ""
++	var context: Dictionary = request.get("context", {})
++	if not context.has("slash_limit") or not context.has("slash_used_this_turn"): return ""
++	return "次数已用尽" if int(context.slash_used_this_turn) >= int(context.slash_limit) else "无攻击目标"
++
++func _hand_card_state(card_id: int, disabled: bool, selected: bool) -> String:
++	if selected: return "✓ 已选择"
++	if not disabled: return "可选择"
++	var reason := _slash_unavailable_reason(card_id)
++	return reason if reason != "" else "待时机"
++
++func _hand_card_tooltip(card_id: int, disabled: bool) -> String:
++	var value := _card_text(card_id) + "\n" + _card_help(faces.get(card_id, {}))
++	if not disabled: return value
++	var reason := _slash_unavailable_reason(card_id)
++	if reason == "无攻击目标":
++		return value + "\n当前没有合法的杀目标，请检查攻击范围、对方防御马及距离技能（如气墙）。"
++	if reason == "次数已用尽":
++		var context: Dictionary = obs.get("pending_request", {}).get("context", {})
++		return value + "\n本回合已使用%d次杀，上限为%d次。" % [int(context.slash_used_this_turn), int(context.slash_limit)]
++	return value
++
+ func _update_hand_card(button: Button, card_id: int) -> void:
+ 	var disabled := not _card_allowed(card_id)
+ 	var selected: bool = selected_card == card_id or draft.get("card_ids", []).has(card_id)
+-	var state := [disabled, selected]
++	var note := _hand_card_state(card_id, disabled, selected)
++	var tooltip := _hand_card_tooltip(card_id, disabled)
++	var state := [disabled, selected, note, tooltip]
+ 	if button.get_meta("visual_state", []) == state: return
+ 	button.set_meta("visual_state", state)
+ 	button.disabled = disabled
+ 	_hand_card_styles(button, disabled, selected)
+-	button.get_node("CardState").text = "✓ 已选择" if selected else "可选择" if not disabled else "待时机"
++	button.get_node("CardState").text = note
++	button.tooltip_text = tooltip
+ 	button.get_node("CardState").add_theme_color_override("font_color", Color("155f50") if selected else Color("586b5d"))
+ 
+ func _hand_card_styles(button: Button, disabled: bool, selected: bool) -> void:
+diff --git a/src/presentation/ui/ui_session.gd b/src/presentation/ui/ui_session.gd
+index 6c3696f..4d2d0b9 100644
+--- a/src/presentation/ui/ui_session.gd
++++ b/src/presentation/ui/ui_session.gd
+@@ -2,6 +2,9 @@ extends "res://src/presentation/prototype/prototype_session.gd"
+ const Pool = preload("res://src/presentation/ui/hero_pool.gd")
+ const Observe = preload("res://src/rules/observation/observation_builder.gd")
+ const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
++const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
++const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
++var identity_notes: Dictionary = {}
+ var opening: Dictionary = {}
+ var candidates: Array = []
+ var selected_hero: String = ""
+@@ -76,6 +79,46 @@ func cancel_opening() -> void:
+ 	candidates.clear()
+ 	selected_hero = ""
+ 
++func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
++	var result := super.start(seed_value, seats, difficulty, hero_rows)
++	if result: identity_notes.clear()
++	return result
++
++func set_identity_note(seat: int, identity: String) -> bool:
++	if runner == null or identity not in IDENTITY_NOTES or seat == 1: return false
++	# Personal notes use only the player's public projection, never real hidden roles.
++	for player in view().get("players", []):
++		if int(player.seat_id) != seat: continue
++		if str(player.identity_id) != "": return false
++		if identity == "": identity_notes.erase(seat)
++		else: identity_notes[seat] = identity
++		return true
++	return false
++
++func save() -> Dictionary:
++	if runner == null: return {"ok": false, "error": "NO_GAME"}
++	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(slot.get_base_dir()))
++	var data: Dictionary = runner.snapshot()
++	# Kept outside rule/controller state so AI, replay and public logs ignore notes.
++	data["presentation"] = {"identity_notes": identity_notes.duplicate()}
++	var result: Dictionary = SnapshotFiles.write_file(slot, data)
++	message = Words.text("prototype.129") if result.ok else Words.text("prototype.130")
++	return result
++
++func load_saved() -> Dictionary:
++	var result := super.load_saved()
++	if not result.get("ok", false): return result
++	identity_notes.clear()
++	var saved: Dictionary = SnapshotFiles.read_file(slot)
++	var data: Variant = saved.get("value", {})
++	if data is Dictionary and data.get("presentation") is Dictionary:
++		var notes: Variant = data.presentation.get("identity_notes", {})
++		if notes is Dictionary:
++			for seat in notes:
++				if str(seat).is_valid_int() and notes[seat] is String:
++					set_identity_note(int(str(seat)), notes[seat])
++	return result
++
+ func view() -> Dictionary:
+ 	var observation: Dictionary = super.view()
+ 	var victory: Dictionary = observation.get("victory", {})
+diff --git a/src/rules/skills/fairy_rules.gd b/src/rules/skills/fairy_rules.gd
+index fafa8ae..ae24511 100644
+--- a/src/rules/skills/fairy_rules.gd
++++ b/src/rules/skills/fairy_rules.gd
+@@ -46,11 +46,11 @@ static func setup(host: RefCounted) -> bool:
+ static func protected(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> bool:
+ 	var player: RefCounted = host.store.player(target)
+ 	if player == null or not player.alive: return false
+-	# 清贵光环与尊雅都只防止其他角色的技能，自身视为牌的牌效仍按牌效判定。
++	# 清贵光环与尊雅均只防止其他来源的牌效和技能，自身效果正常生效。
+ 	if effect_kind == "skill" and source == target: return false
+ 	var round_number := int(host.state.story_runtime.get("round", 0))
+-	if has_skill(host, target, "zunya") and int(player.hero_runtime.get("zunya_round", 0)) == round_number and round_number > 0: return true
+-	return has_skill(host, target, "qinggui_guanghuan") and round_number == 1 and (effect_kind == "card" or source != target)
++	if source != target and has_skill(host, target, "zunya") and int(player.hero_runtime.get("zunya_round", 0)) == round_number and round_number > 0: return true
++	return has_skill(host, target, "qinggui_guanghuan") and round_number == 1 and source != target
+ 
+ static func prevent(host: RefCounted, target: int, source: int, effect_kind: String = "card", reason: String = "") -> bool:
+ 	if not protected(host, target, source, effect_kind): return false
+diff --git a/src/rules/skills/jiantian_rules.gd b/src/rules/skills/jiantian_rules.gd
+index 3edadd9..8b2a7d3 100644
+--- a/src/rules/skills/jiantian_rules.gd
++++ b/src/rules/skills/jiantian_rules.gd
+@@ -33,6 +33,7 @@ static func before_move(host: RefCounted, request: RefCounted, candidates: Array
+ 	for id in candidates:
+ 		var card: RefCounted = host.store.card(int(id))
+ 		if card.definition_id != &"jiantian_ta": continue
++		if request.reason == &"death": continue
+ 		# Discard immunity has priority over Siming, so an immune discard costs no HP cap.
+ 		if request.target_zone_id == Zones.DISCARD_PILE and card.durability > 0:
+ 			allowed.erase(id)
+diff --git a/src/rules/skills/longgong_frame.gd b/src/rules/skills/longgong_frame.gd
+index 0a78a79..412e0c9 100644
+--- a/src/rules/skills/longgong_frame.gd
++++ b/src/rules/skills/longgong_frame.gd
+@@ -248,7 +248,7 @@ func _restore_response() -> RefCounted:
+ 	request.context["sangong_done"] = true
+ 	host.publish_request(parent, request)
+ 	# Parent response frames compare the authoritative ask seq on consumption.
+-	for key in ["current_ask_seq", "asked_request_seq", "dodge_request_seq"]:
++	for key in ["current_ask_seq", "asked_request_seq", "dodge_request_seq", "response_request_seq"]:
+ 		if parent.local.has(key): parent.local[key] = int(request.seq)
+ 	parent.local["reask_required"] = false
+ 	done = true
+diff --git a/tools/headless/run_fairy_equipment_ui_tests.gd b/tools/headless/run_fairy_equipment_ui_tests.gd
+index 6d72b00..127acc6 100644
+--- a/tools/headless/run_fairy_equipment_ui_tests.gd
++++ b/tools/headless/run_fairy_equipment_ui_tests.gd
+@@ -50,7 +50,8 @@ func _install_controls() -> void:
+ 	session.kernel.push_frame(play)
+ 	session.advance()
+ 	screen._refresh(true)
+-	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "first-round aura active")
++	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "card"), "first-round aura blocks other characters")
++	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "first-round aura preserves own cards")
+ 	for id in ids:
+ 		_clear_animations()
+ 		screen._refresh(true)
+diff --git a/tools/headless/run_fairy_finish_ui_tests.gd b/tools/headless/run_fairy_finish_ui_tests.gd
+index b1ca30c..e746772 100644
+--- a/tools/headless/run_fairy_finish_ui_tests.gd
++++ b/tools/headless/run_fairy_finish_ui_tests.gd
+@@ -77,8 +77,9 @@ func _first_round(zunya: bool, upgraded: bool) -> void:
+ 		var view := Observe.build(session.kernel, request.seat_id)
+ 		var payload := {"pass": true} if request.can_pass else {"card_ids": request.card_candidates.slice(0, request.min_count)}
+ 		ctx.check(session.submit_decision(request.seat_id, Codec.encode(view.pending_request, payload)).accepted, "opponent harvest/nullify fixture response")
+-	ctx.eq(Fixture.actions(session, "harvest_gained").size(), 4, "aura prevents own pick; four opponents take cards")
+-	var reward := 4 if upgraded else 0
++	var gains := 5
++	ctx.eq(Fixture.actions(session, "harvest_gained").size(), gains, "own harvest pick resolves with or without zunya")
++	var reward := gains if upgraded else 0
+ 	ctx.eq(session.store.player(1).hero_runtime.bonus.size(), reward, "only actual level two records finish rewards")
+ 	screen._refresh(true)
+ 	var uses: Array = screen.model.events.filter(func(event: Dictionary): return event.type == "CARD_USED" and event.payload.get("skill_id", "") == "xianling")
+diff --git a/tools/headless/run_fairy_tests.gd b/tools/headless/run_fairy_tests.gd
+index cf90932..032c4dc 100644
+--- a/tools/headless/run_fairy_tests.gd
++++ b/tools/headless/run_fairy_tests.gd
+@@ -39,7 +39,7 @@ func _run() -> void:
+ 		ctx.eq(session.state.story_runtime.round, 1, "first round entered once")
+ 		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "skill"), "other skills prevented")
+ 		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "skill"), "own skill unaffected per corrected rule")
+-		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "own beneficial card prevented")
++		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "aura preserves own card effects")
+ 		_snapshot(session)
+ 		ctx.end_test()
+ 		session.close()
+@@ -284,7 +284,7 @@ func _protection() -> void:
+ 	_drain(session)
+ 	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "skill"), "zunya must preserve own skills")
+ 	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "skill"), "zunya still prevents other characters' skills")
+-	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "zunya still prevents own card effects")
++	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "zunya preserves own card effects")
+ 	session.state.story_runtime.round = 3
+ 	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 2), "zunya expires next round")
+ 	ctx.check(session.store.player(1).hero_runtime.zunya_used, "limited usage persists")
+@@ -350,18 +350,19 @@ func _zunya_own_skills() -> void:
+ 		session.kernel.fairy.push(session.kernel, "xianling", 1, [1], {"cost": cost})
+ 		_drain(session)
+ 		ctx.eq(session.store.player(1).hero_runtime.energy, 3 - cost, "own skill executes and pays cost")
+-		ctx.eq(session.kernel.hand_count(1), 1, "own virtual card effect remains prevented")
+-		ctx.eq(session.store.player(1).health, 2, "own virtual healing remains prevented")
+-		var rewards := 4 if cost > 1 else 0
+-		ctx.eq(session.store.player(1).hero_runtime.bonus.size(), rewards, "reward counts only actual effects on other players")
++		var hand := 3 if cost == 1 else 2 if cost == 3 else 1
++		ctx.eq(session.kernel.hand_count(1), hand, "own virtual card gain resolves")
++		ctx.eq(session.store.player(1).health, 3 if cost == 2 else 2, "own virtual healing resolves")
++		var rewards := 5 if cost > 1 else 0
++		ctx.eq(session.store.player(1).hero_runtime.bonus.size(), rewards, "reward counts actual effects including self")
+ 		var prevention: Array = Fixture.actions(session, "fairy_effect_prevented")
+-		ctx.check(prevention.all(func(event: Dictionary): return event.get("effect_kind", "") == "card"), "only card effects prevented; own skill itself never prevented")
++		ctx.eq(prevention.size(), 0, "own skill and own virtual card are never prevented")
+ 		session.kernel.fairy.push(session.kernel, "bonus", 1, [1])
+ 		_drain(session)
+-		ctx.eq(session.kernel.hand_count(1), 1 + rewards, "own finish reward survives protection")
++		ctx.eq(session.kernel.hand_count(1), hand + rewards, "own finish reward survives protection")
+ 		session.kernel.fairy.push(session.kernel, "bonus", 1, [1])
+ 		_drain(session)
+-		ctx.eq(session.kernel.hand_count(1), 1 + rewards, "reward claimed only once")
++		ctx.eq(session.kernel.hand_count(1), hand + rewards, "reward claimed only once")
+ 		_snapshot(session)
+ 		session.close()
+ 		ctx.end_test()
+@@ -375,7 +376,8 @@ func _protected_installation() -> void:
+ 		if protection == "zunya":
+ 			session.store.player(1).hero_runtime.zunya_used = true
+ 			session.store.player(1).hero_runtime.zunya_round = 2
+-		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "card effects remain protected")
++		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "protection preserves own card effects")
++		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "card"), "other character card effects remain protected")
+ 		session.state.turn.begin_turn(1, 1)
+ 		session.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
+ 		var ids: Array = []
+@@ -410,12 +412,12 @@ func _protected_installation() -> void:
+ 		ctx.end_test()
+ 
+ func _bonus_and_guards() -> void:
+-	ctx.begin_test("first-round own fanghua remains active and own virtual card is prevented")
++	ctx.begin_test("first-round own fanghua and own virtual card remain active")
+ 	var session := _isolated("xianling", 1, {"cost": 1})
+ 	session.state.story_runtime.round = 1
+ 	var before: int = session.kernel.hand_count(1)
+ 	_drain(session)
+-	ctx.eq(session.kernel.hand_count(1), before, "aura blocks virtual draw-two's card effect")
++	ctx.eq(session.kernel.hand_count(1), before + 2, "aura preserves virtual draw-two's card effect")
+ 	ctx.eq(session.store.player(1).hero_runtime.energy, 2, "own skill can spend energy and declare virtual card")
+ 	session.kernel.fairy.push(session.kernel, "fanghua", 1, [1])
+ 	ctx.check(_wait_for(session, "fairy_fanghua"), "own preparation skill is offered in first round")
+diff --git a/tools/headless/run_fairy_zunya_ui_tests.gd b/tools/headless/run_fairy_zunya_ui_tests.gd
+index 9dbd984..a76b07c 100644
+--- a/tools/headless/run_fairy_zunya_ui_tests.gd
++++ b/tools/headless/run_fairy_zunya_ui_tests.gd
+@@ -121,6 +121,6 @@ func _zunya_controls() -> void:
+ 		_settle_to_play(session)
+ 		screen._refresh(true)
+ 		ctx.eq(session.store.player(1).hero_runtime.energy, 3, "actual own skill executes and pays energy")
+-		ctx.eq(session.kernel.hand_count(1), 11, "virtual card effect still prevented on self")
++		ctx.eq(session.kernel.hand_count(1), 13, "own virtual draw resolves through zunya")
+ 		await _capture("zunya_own_skills_resolved_%dx%d" % [root.size.x, root.size.y])
+ 	ctx.end_test()

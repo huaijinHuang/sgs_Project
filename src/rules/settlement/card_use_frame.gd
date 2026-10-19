@@ -164,6 +164,7 @@ func _step_declare() -> RefCounted:
 				"reason": "zhuqueyushan_convert",
 				"source_seat_id": source_seat_id,
 				"card_id": card_id,
+				"targets": Array(target_seat_ids),
 			}
 		)
 		local["convert_frame_id"] = int(choice_frame.frame_id)

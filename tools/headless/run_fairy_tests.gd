@@ -39,7 +39,7 @@ func _run() -> void:
 		ctx.eq(session.state.story_runtime.round, 1, "first round entered once")
 		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "skill"), "other skills prevented")
 		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "skill"), "own skill unaffected per corrected rule")
-		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "own beneficial card prevented")
+		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "aura preserves own card effects")
 		_snapshot(session)
 		ctx.end_test()
 		session.close()
@@ -284,7 +284,7 @@ func _protection() -> void:
 	_drain(session)
 	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "skill"), "zunya must preserve own skills")
 	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "skill"), "zunya still prevents other characters' skills")
-	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "zunya still prevents own card effects")
+	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "zunya preserves own card effects")
 	session.state.story_runtime.round = 3
 	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 2), "zunya expires next round")
 	ctx.check(session.store.player(1).hero_runtime.zunya_used, "limited usage persists")
@@ -350,18 +350,19 @@ func _zunya_own_skills() -> void:
 		session.kernel.fairy.push(session.kernel, "xianling", 1, [1], {"cost": cost})
 		_drain(session)
 		ctx.eq(session.store.player(1).hero_runtime.energy, 3 - cost, "own skill executes and pays cost")
-		ctx.eq(session.kernel.hand_count(1), 1, "own virtual card effect remains prevented")
-		ctx.eq(session.store.player(1).health, 2, "own virtual healing remains prevented")
-		var rewards := 4 if cost > 1 else 0
-		ctx.eq(session.store.player(1).hero_runtime.bonus.size(), rewards, "reward counts only actual effects on other players")
+		var hand := 3 if cost == 1 else 2 if cost == 3 else 1
+		ctx.eq(session.kernel.hand_count(1), hand, "own virtual card gain resolves")
+		ctx.eq(session.store.player(1).health, 3 if cost == 2 else 2, "own virtual healing resolves")
+		var rewards := 5 if cost > 1 else 0
+		ctx.eq(session.store.player(1).hero_runtime.bonus.size(), rewards, "reward counts actual effects including self")
 		var prevention: Array = Fixture.actions(session, "fairy_effect_prevented")
-		ctx.check(prevention.all(func(event: Dictionary): return event.get("effect_kind", "") == "card"), "only card effects prevented; own skill itself never prevented")
+		ctx.eq(prevention.size(), 0, "own skill and own virtual card are never prevented")
 		session.kernel.fairy.push(session.kernel, "bonus", 1, [1])
 		_drain(session)
-		ctx.eq(session.kernel.hand_count(1), 1 + rewards, "own finish reward survives protection")
+		ctx.eq(session.kernel.hand_count(1), hand + rewards, "own finish reward survives protection")
 		session.kernel.fairy.push(session.kernel, "bonus", 1, [1])
 		_drain(session)
-		ctx.eq(session.kernel.hand_count(1), 1 + rewards, "reward claimed only once")
+		ctx.eq(session.kernel.hand_count(1), hand + rewards, "reward claimed only once")
 		_snapshot(session)
 		session.close()
 		ctx.end_test()
@@ -375,7 +376,8 @@ func _protected_installation() -> void:
 		if protection == "zunya":
 			session.store.player(1).hero_runtime.zunya_used = true
 			session.store.player(1).hero_runtime.zunya_round = 2
-		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "card effects remain protected")
+		ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "protection preserves own card effects")
+		ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "card"), "other character card effects remain protected")
 		session.state.turn.begin_turn(1, 1)
 		session.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
 		var ids: Array = []
@@ -410,12 +412,12 @@ func _protected_installation() -> void:
 		ctx.end_test()
 
 func _bonus_and_guards() -> void:
-	ctx.begin_test("first-round own fanghua remains active and own virtual card is prevented")
+	ctx.begin_test("first-round own fanghua and own virtual card remain active")
 	var session := _isolated("xianling", 1, {"cost": 1})
 	session.state.story_runtime.round = 1
 	var before: int = session.kernel.hand_count(1)
 	_drain(session)
-	ctx.eq(session.kernel.hand_count(1), before, "aura blocks virtual draw-two's card effect")
+	ctx.eq(session.kernel.hand_count(1), before + 2, "aura preserves virtual draw-two's card effect")
 	ctx.eq(session.store.player(1).hero_runtime.energy, 2, "own skill can spend energy and declare virtual card")
 	session.kernel.fairy.push(session.kernel, "fanghua", 1, [1])
 	ctx.check(_wait_for(session, "fairy_fanghua"), "own preparation skill is offered in first round")

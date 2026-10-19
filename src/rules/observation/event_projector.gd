@@ -6,6 +6,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const LOG_ACTION_FIELDS := {
 	"zunya_activated": ["round"], "fanghua_resolved": ["suit_count", "energy", "energy_restored", "level"],
 	"fairy_effect_prevented": ["effect_kind", "reason", "round", "protection_skill"],
+	"mingbai_pierced_fairy": ["effect_kind", "protection_skill", "card_id"],
 	"liuli_loss_prevented": [], "jiantian_viewed": ["view_kind", "count"],
 	"longzu_activated": ["targets"], "jinghun_states_cleared": [],
 	"chain_toggle": ["chained_before", "chained_after", "card_id"],

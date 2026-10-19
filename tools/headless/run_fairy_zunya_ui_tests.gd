@@ -121,6 +121,6 @@ func _zunya_controls() -> void:
 		_settle_to_play(session)
 		screen._refresh(true)
 		ctx.eq(session.store.player(1).hero_runtime.energy, 3, "actual own skill executes and pays energy")
-		ctx.eq(session.kernel.hand_count(1), 11, "virtual card effect still prevented on self")
+		ctx.eq(session.kernel.hand_count(1), 13, "own virtual draw resolves through zunya")
 		await _capture("zunya_own_skills_resolved_%dx%d" % [root.size.x, root.size.y])
 	ctx.end_test()

@@ -1,0 +1,1244 @@
+{
+  "source": ".local/CodexF6Acceptance_20261019/validation/results.json",
+  "total_games": 1560,
+  "pairs_comp_a": 260,
+  "paired_diff_histogram": {
+    "-1": 8,
+    "0": 240,
+    "1": 12
+  },
+  "identity_mismatch_pairs": [],
+  "role_summary": {
+    "5": {
+      "lord": {
+        "pairs": 20,
+        "new_wins": 8,
+        "base_wins": 9,
+        "new_rate": 0.4,
+        "base_rate": 0.45,
+        "delta": -0.05
+      },
+      "loyalist": {
+        "pairs": 20,
+        "new_wins": 8,
+        "base_wins": 7,
+        "new_rate": 0.4,
+        "base_rate": 0.35,
+        "delta": 0.05
+      },
+      "rebel": {
+        "pairs": 40,
+        "new_wins": 21,
+        "base_wins": 19,
+        "new_rate": 0.525,
+        "base_rate": 0.475,
+        "delta": 0.05
+      },
+      "spy": {
+        "pairs": 20,
+        "new_wins": 3,
+        "base_wins": 4,
+        "new_rate": 0.15,
+        "base_rate": 0.2,
+        "delta": -0.05
+      }
+    },
+    "8": {
+      "lord": {
+        "pairs": 20,
+        "new_wins": 8,
+        "base_wins": 6,
+        "new_rate": 0.4,
+        "base_rate": 0.3,
+        "delta": 0.1
+      },
+      "loyalist": {
+        "pairs": 40,
+        "new_wins": 13,
+        "base_wins": 13,
+        "new_rate": 0.325,
+        "base_rate": 0.325,
+        "delta": 0.0
+      },
+      "rebel": {
+        "pairs": 80,
+        "new_wins": 56,
+        "base_wins": 54,
+        "new_rate": 0.7,
+        "base_rate": 0.675,
+        "delta": 0.025
+      },
+      "spy": {
+        "pairs": 20,
+        "new_wins": 0,
+        "base_wins": 1,
+        "new_rate": 0.0,
+        "base_rate": 0.05,
+        "delta": -0.05
+      }
+    }
+  },
+  "macro": {
+    "5": {
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_wins": 8,
+          "base_wins": 9,
+          "new_rate": 0.4,
+          "base_rate": 0.45,
+          "delta": -0.05
+        },
+        "loyalist": {
+          "pairs": 20,
+          "new_wins": 8,
+          "base_wins": 7,
+          "new_rate": 0.4,
+          "base_rate": 0.35,
+          "delta": 0.05
+        },
+        "rebel": {
+          "pairs": 40,
+          "new_wins": 21,
+          "base_wins": 19,
+          "new_rate": 0.525,
+          "base_rate": 0.475,
+          "delta": 0.05
+        },
+        "spy": {
+          "pairs": 20,
+          "new_wins": 3,
+          "base_wins": 4,
+          "new_rate": 0.15,
+          "base_rate": 0.2,
+          "delta": -0.05
+        }
+      },
+      "macro_delta": 0.0,
+      "macro_new": 0.36875,
+      "macro_base": 0.36875
+    },
+    "8": {
+      "roles": {
+        "lord": {
+          "pairs": 20,
+          "new_wins": 8,
+          "base_wins": 6,
+          "new_rate": 0.4,
+          "base_rate": 0.3,
+          "delta": 0.1
+        },
+        "loyalist": {
+          "pairs": 40,
+          "new_wins": 13,
+          "base_wins": 13,
+          "new_rate": 0.325,
+          "base_rate": 0.325,
+          "delta": 0.0
+        },
+        "rebel": {
+          "pairs": 80,
+          "new_wins": 56,
+          "base_wins": 54,
+          "new_rate": 0.7,
+          "base_rate": 0.675,
+          "delta": 0.025
+        },
+        "spy": {
+          "pairs": 20,
+          "new_wins": 0,
+          "base_wins": 1,
+          "new_rate": 0.0,
+          "base_rate": 0.05,
+          "delta": -0.05
+        }
+      },
+      "macro_delta": 0.018750000000000003,
+      "macro_new": 0.35625,
+      "macro_base": 0.3375
+    }
+  },
+  "discordant": {
+    "new_loss_base_win_count": 8,
+    "new_win_base_loss_count": 12,
+    "new_loss_base_win": [
+      {
+        "seats": 5,
+        "seed": 985002,
+        "focal_seat": 3,
+        "identity": "loyalist",
+        "camp": "camp_lord",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 690,
+        "base_ticks": 345,
+        "new_turns": 100,
+        "base_turns": 29,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985005,
+        "focal_seat": 3,
+        "identity": "spy",
+        "camp": "camp_spy",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 336,
+        "base_ticks": 448,
+        "new_turns": 31,
+        "base_turns": 45,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985009,
+        "focal_seat": 1,
+        "identity": "spy",
+        "camp": "camp_spy",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 462,
+        "base_ticks": 472,
+        "new_turns": 71,
+        "base_turns": 76,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985020,
+        "focal_seat": 4,
+        "identity": "lord",
+        "camp": "camp_lord",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 344,
+        "base_ticks": 391,
+        "new_turns": 44,
+        "base_turns": 58,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995003,
+        "focal_seat": 5,
+        "identity": "loyalist",
+        "camp": "camp_lord",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 603,
+        "base_ticks": 669,
+        "new_turns": 56,
+        "base_turns": 69,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995012,
+        "focal_seat": 8,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 1254,
+        "base_ticks": 1112,
+        "new_turns": 47,
+        "base_turns": 40,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995014,
+        "focal_seat": 6,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 600,
+        "base_ticks": 365,
+        "new_turns": 54,
+        "base_turns": 19,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995017,
+        "focal_seat": 3,
+        "identity": "spy",
+        "camp": "camp_spy",
+        "new_win": 0,
+        "base_win": 1,
+        "new_ticks": 864,
+        "base_ticks": 915,
+        "new_turns": 71,
+        "base_turns": 93,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      }
+    ],
+    "new_win_base_loss": [
+      {
+        "seats": 5,
+        "seed": 985001,
+        "focal_seat": 1,
+        "identity": "loyalist",
+        "camp": "camp_lord",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 192,
+        "base_ticks": 307,
+        "new_turns": 14,
+        "base_turns": 43,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985006,
+        "focal_seat": 3,
+        "identity": "loyalist",
+        "camp": "camp_lord",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 343,
+        "base_ticks": 493,
+        "new_turns": 34,
+        "base_turns": 50,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985006,
+        "focal_seat": 4,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 343,
+        "base_ticks": 518,
+        "new_turns": 25,
+        "base_turns": 48,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985012,
+        "focal_seat": 2,
+        "identity": "spy",
+        "camp": "camp_spy",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 169,
+        "base_ticks": 214,
+        "new_turns": 14,
+        "base_turns": 17,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985012,
+        "focal_seat": 3,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 242,
+        "base_ticks": 214,
+        "new_turns": 21,
+        "base_turns": 17,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995002,
+        "focal_seat": 8,
+        "identity": "loyalist",
+        "camp": "camp_lord",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 455,
+        "base_ticks": 362,
+        "new_turns": 33,
+        "base_turns": 24,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995003,
+        "focal_seat": 7,
+        "identity": "lord",
+        "camp": "camp_lord",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 645,
+        "base_ticks": 497,
+        "new_turns": 57,
+        "base_turns": 35,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995012,
+        "focal_seat": 1,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 1061,
+        "base_ticks": 1412,
+        "new_turns": 45,
+        "base_turns": 67,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995015,
+        "focal_seat": 1,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 403,
+        "base_ticks": 493,
+        "new_turns": 14,
+        "base_turns": 28,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995017,
+        "focal_seat": 2,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 659,
+        "base_ticks": 1006,
+        "new_turns": 58,
+        "base_turns": 117,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 8,
+        "seed": 995017,
+        "focal_seat": 6,
+        "identity": "rebel",
+        "camp": "camp_rebel",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 270,
+        "base_ticks": 915,
+        "new_turns": 18,
+        "base_turns": 93,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 8,
+        "seed": 995017,
+        "focal_seat": 7,
+        "identity": "lord",
+        "camp": "camp_lord",
+        "new_win": 1,
+        "base_win": 0,
+        "new_ticks": 1593,
+        "base_ticks": 680,
+        "new_turns": 214,
+        "base_turns": 56,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_rebel"
+      }
+    ],
+    "new_loss_base_win_by_role": {
+      "5_lord": [
+        {
+          "seats": 5,
+          "seed": 985020,
+          "focal_seat": 4,
+          "identity": "lord",
+          "camp": "camp_lord",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 344,
+          "base_ticks": 391,
+          "new_turns": 44,
+          "base_turns": 58,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        }
+      ],
+      "5_loyalist": [
+        {
+          "seats": 5,
+          "seed": 985002,
+          "focal_seat": 3,
+          "identity": "loyalist",
+          "camp": "camp_lord",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 690,
+          "base_ticks": 345,
+          "new_turns": 100,
+          "base_turns": 29,
+          "win_camp_new": "camp_spy",
+          "win_camp_base": "camp_lord"
+        }
+      ],
+      "5_spy": [
+        {
+          "seats": 5,
+          "seed": 985005,
+          "focal_seat": 3,
+          "identity": "spy",
+          "camp": "camp_spy",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 336,
+          "base_ticks": 448,
+          "new_turns": 31,
+          "base_turns": 45,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_spy"
+        },
+        {
+          "seats": 5,
+          "seed": 985009,
+          "focal_seat": 1,
+          "identity": "spy",
+          "camp": "camp_spy",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 462,
+          "base_ticks": 472,
+          "new_turns": 71,
+          "base_turns": 76,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_spy"
+        }
+      ],
+      "8_loyalist": [
+        {
+          "seats": 8,
+          "seed": 995003,
+          "focal_seat": 5,
+          "identity": "loyalist",
+          "camp": "camp_lord",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 603,
+          "base_ticks": 669,
+          "new_turns": 56,
+          "base_turns": 69,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        }
+      ],
+      "8_rebel": [
+        {
+          "seats": 8,
+          "seed": 995012,
+          "focal_seat": 8,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 1254,
+          "base_ticks": 1112,
+          "new_turns": 47,
+          "base_turns": 40,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        },
+        {
+          "seats": 8,
+          "seed": 995014,
+          "focal_seat": 6,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 600,
+          "base_ticks": 365,
+          "new_turns": 54,
+          "base_turns": 19,
+          "win_camp_new": "camp_spy",
+          "win_camp_base": "camp_rebel"
+        }
+      ],
+      "8_spy": [
+        {
+          "seats": 8,
+          "seed": 995017,
+          "focal_seat": 3,
+          "identity": "spy",
+          "camp": "camp_spy",
+          "new_win": 0,
+          "base_win": 1,
+          "new_ticks": 864,
+          "base_ticks": 915,
+          "new_turns": 71,
+          "base_turns": 93,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_spy"
+        }
+      ]
+    },
+    "new_win_base_loss_by_role": {
+      "5_loyalist": [
+        {
+          "seats": 5,
+          "seed": 985001,
+          "focal_seat": 1,
+          "identity": "loyalist",
+          "camp": "camp_lord",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 192,
+          "base_ticks": 307,
+          "new_turns": 14,
+          "base_turns": 43,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        },
+        {
+          "seats": 5,
+          "seed": 985006,
+          "focal_seat": 3,
+          "identity": "loyalist",
+          "camp": "camp_lord",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 343,
+          "base_ticks": 493,
+          "new_turns": 34,
+          "base_turns": 50,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        }
+      ],
+      "5_rebel": [
+        {
+          "seats": 5,
+          "seed": 985006,
+          "focal_seat": 4,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 343,
+          "base_ticks": 518,
+          "new_turns": 25,
+          "base_turns": 48,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        },
+        {
+          "seats": 5,
+          "seed": 985012,
+          "focal_seat": 3,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 242,
+          "base_ticks": 214,
+          "new_turns": 21,
+          "base_turns": 17,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        }
+      ],
+      "5_spy": [
+        {
+          "seats": 5,
+          "seed": 985012,
+          "focal_seat": 2,
+          "identity": "spy",
+          "camp": "camp_spy",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 169,
+          "base_ticks": 214,
+          "new_turns": 14,
+          "base_turns": 17,
+          "win_camp_new": "camp_spy",
+          "win_camp_base": "camp_lord"
+        }
+      ],
+      "8_lord": [
+        {
+          "seats": 8,
+          "seed": 995003,
+          "focal_seat": 7,
+          "identity": "lord",
+          "camp": "camp_lord",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 645,
+          "base_ticks": 497,
+          "new_turns": 57,
+          "base_turns": 35,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        },
+        {
+          "seats": 8,
+          "seed": 995017,
+          "focal_seat": 7,
+          "identity": "lord",
+          "camp": "camp_lord",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 1593,
+          "base_ticks": 680,
+          "new_turns": 214,
+          "base_turns": 56,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        }
+      ],
+      "8_loyalist": [
+        {
+          "seats": 8,
+          "seed": 995002,
+          "focal_seat": 8,
+          "identity": "loyalist",
+          "camp": "camp_lord",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 455,
+          "base_ticks": 362,
+          "new_turns": 33,
+          "base_turns": 24,
+          "win_camp_new": "camp_lord",
+          "win_camp_base": "camp_rebel"
+        }
+      ],
+      "8_rebel": [
+        {
+          "seats": 8,
+          "seed": 995012,
+          "focal_seat": 1,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 1061,
+          "base_ticks": 1412,
+          "new_turns": 45,
+          "base_turns": 67,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        },
+        {
+          "seats": 8,
+          "seed": 995015,
+          "focal_seat": 1,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 403,
+          "base_ticks": 493,
+          "new_turns": 14,
+          "base_turns": 28,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_lord"
+        },
+        {
+          "seats": 8,
+          "seed": 995017,
+          "focal_seat": 2,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 659,
+          "base_ticks": 1006,
+          "new_turns": 58,
+          "base_turns": 117,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_spy"
+        },
+        {
+          "seats": 8,
+          "seed": 995017,
+          "focal_seat": 6,
+          "identity": "rebel",
+          "camp": "camp_rebel",
+          "new_win": 1,
+          "base_win": 0,
+          "new_ticks": 270,
+          "base_ticks": 915,
+          "new_turns": 18,
+          "base_turns": 93,
+          "win_camp_new": "camp_rebel",
+          "win_camp_base": "camp_spy"
+        }
+      ]
+    }
+  },
+  "spy": {
+    "count": 40,
+    "new_wins": 3,
+    "base_wins": 5,
+    "games": [
+      {
+        "seats": 5,
+        "seed": 985001,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 43,
+        "base_turns": 43,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985002,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 30,
+        "base_turns": 41,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985003,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 11,
+        "base_turns": 11,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985004,
+        "focal_seat": 3,
+        "new_win": 1,
+        "base_win": 1,
+        "new_turns": 92,
+        "base_turns": 88,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985005,
+        "focal_seat": 3,
+        "new_win": 0,
+        "base_win": 1,
+        "new_turns": 31,
+        "base_turns": 45,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985006,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 21,
+        "base_turns": 48,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985007,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 20,
+        "base_turns": 11,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985008,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 2,
+        "base_turns": 2,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985009,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 1,
+        "new_turns": 71,
+        "base_turns": 76,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985010,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 16,
+        "base_turns": 21,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985011,
+        "focal_seat": 3,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 4,
+        "base_turns": 4,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985012,
+        "focal_seat": 2,
+        "new_win": 1,
+        "base_win": 0,
+        "new_turns": 14,
+        "base_turns": 17,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985013,
+        "focal_seat": 3,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 2,
+        "base_turns": 2,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985014,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 6,
+        "base_turns": 6,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985015,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 7,
+        "base_turns": 7,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 5,
+        "seed": 985016,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 69,
+        "base_turns": 58,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985017,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 69,
+        "base_turns": 54,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985018,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 22,
+        "base_turns": 22,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 5,
+        "seed": 985019,
+        "focal_seat": 5,
+        "new_win": 1,
+        "base_win": 1,
+        "new_turns": 20,
+        "base_turns": 24,
+        "win_camp_new": "camp_spy",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 5,
+        "seed": 985020,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 22,
+        "base_turns": 78,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995001,
+        "focal_seat": 6,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 7,
+        "base_turns": 7,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995002,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 24,
+        "base_turns": 24,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995003,
+        "focal_seat": 6,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 69,
+        "base_turns": 69,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995004,
+        "focal_seat": 6,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 16,
+        "base_turns": 20,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995005,
+        "focal_seat": 4,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 46,
+        "base_turns": 21,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995006,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 29,
+        "base_turns": 25,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995007,
+        "focal_seat": 7,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 2,
+        "base_turns": 2,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995008,
+        "focal_seat": 4,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 8,
+        "base_turns": 8,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995009,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 16,
+        "base_turns": 16,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995010,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 34,
+        "base_turns": 47,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995011,
+        "focal_seat": 7,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 2,
+        "base_turns": 2,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995012,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 29,
+        "base_turns": 29,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995013,
+        "focal_seat": 5,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 10,
+        "base_turns": 10,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995014,
+        "focal_seat": 1,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 19,
+        "base_turns": 19,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995015,
+        "focal_seat": 7,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 26,
+        "base_turns": 28,
+        "win_camp_new": "camp_lord",
+        "win_camp_base": "camp_lord"
+      },
+      {
+        "seats": 8,
+        "seed": 995016,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 2,
+        "base_turns": 2,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995017,
+        "focal_seat": 3,
+        "new_win": 0,
+        "base_win": 1,
+        "new_turns": 71,
+        "base_turns": 93,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_spy"
+      },
+      {
+        "seats": 8,
+        "seed": 995018,
+        "focal_seat": 8,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 11,
+        "base_turns": 18,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995019,
+        "focal_seat": 3,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 34,
+        "base_turns": 35,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      },
+      {
+        "seats": 8,
+        "seed": 995020,
+        "focal_seat": 2,
+        "new_win": 0,
+        "base_win": 0,
+        "new_turns": 5,
+        "base_turns": 5,
+        "win_camp_new": "camp_rebel",
+        "win_camp_base": "camp_rebel"
+      }
+    ]
+  }
+}

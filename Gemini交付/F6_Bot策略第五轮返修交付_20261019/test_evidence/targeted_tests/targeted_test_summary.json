@@ -1,0 +1,200 @@
+[
+  {
+    "case_id": 1,
+    "name": "cli_merge_only_missing_game",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 2,
+    "name": "cli_merge_only_missing_shard",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 3,
+    "name": "cli_merge_only_wrong_sha",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 4,
+    "name": "direct_merge_shards_missing_game",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "5a",
+    "name": "normal_execution_worker_failure",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "5b",
+    "name": "normal_execution_merge_failure",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 6,
+    "name": "successful_single_shard_merge",
+    "rc": 0,
+    "expected_rc": 0,
+    "stale_results_remain": false,
+    "remaining_games": 30,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 7,
+    "name": "successful_two_nonempty_shards_merge",
+    "rc": 0,
+    "expected_rc": 0,
+    "stale_results_remain": false,
+    "remaining_games": 60,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": 8,
+    "name": "successful_cli_merge_only",
+    "rc": 0,
+    "expected_rc": 0,
+    "stale_results_remain": false,
+    "remaining_games": 1560,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9a_duplicate_task",
+    "name": "9a_duplicate_task",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9b_extra_task",
+    "name": "9b_extra_task",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9c_shrunken_embedded_plan_full_sha",
+    "name": "9c_shrunken_embedded_plan_full_sha",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9d_wrong_stage",
+    "name": "9d_wrong_stage",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9e_wrong_shard_number",
+    "name": "9e_wrong_shard_number",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9f_wrong_shard_count",
+    "name": "9f_wrong_shard_count",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9g_wrong_declared_sha",
+    "name": "9g_wrong_declared_sha",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9h",
+    "name": "mismatched_embedded_plans_2shards",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  },
+  {
+    "case_id": "9i",
+    "name": "missing_trusted_plan",
+    "rc": 1,
+    "expected_rc": 1,
+    "stale_results_remain": false,
+    "remaining_games": null,
+    "raw_shard_preserved": true,
+    "log_preserved": true,
+    "passed": true
+  }
+]

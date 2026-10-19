@@ -1,0 +1,36 @@
+{
+  "pid": 76872,
+  "engine_pid": 76872,
+  "is_real_engine": true,
+  "started_utc": "2026-10-19T07:18:42.142787+00:00",
+  "finished_utc": "2026-10-19T07:18:56.764459+00:00",
+  "elapsed_seconds": 14.625,
+  "exit_code": 0,
+  "timed_out": false,
+  "command": [
+    "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+    "--headless",
+    "--path",
+    "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+    "--log-file",
+    "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\inventory_v7final\\engine.log",
+    "--script",
+    "res://tools/headless/ds_r7_inventory.gd",
+    "--",
+    "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\inventory_v7final\\inventory.jsonl",
+    "5:741001,5:741002,5:741003,8:742001,8:742002",
+    "hard"
+  ],
+  "requested_core": 5,
+  "requested_priority": "below_normal",
+  "readback_during_run": {
+    "priority_class": 16384,
+    "affinity_mask": 32,
+    "system_mask": 4294967295
+  },
+  "readback_after_run": {
+    "priority_class": 16384,
+    "affinity_mask": 32,
+    "system_mask": 4294967295
+  }
+}

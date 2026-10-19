@@ -1,0 +1,16 @@
+﻿ data/heroes/original_catalog.json              |   4 +-
+ src/ai/controllers/difficulty_ai_controller.gd | 662 ++++++++++++++++++++++---
+ src/ai/sessions/controller_registry.gd         |  49 +-
+ src/ai/sessions/headless_regression.gd         |  10 +-
+ src/ai/sessions/session_runner.gd              |  21 +-
+ src/presentation/ui/battle_log.gd              |   4 +-
+ src/presentation/ui/game_ui.gd                 | 101 +++-
+ src/presentation/ui/ui_session.gd              |  43 ++
+ src/rules/skills/fairy_rules.gd                |   6 +-
+ src/rules/skills/jiantian_rules.gd             |   1 +
+ src/rules/skills/longgong_frame.gd             |   2 +-
+ tools/headless/run_fairy_equipment_ui_tests.gd |   3 +-
+ tools/headless/run_fairy_finish_ui_tests.gd    |   5 +-
+ tools/headless/run_fairy_tests.gd              |  26 +-
+ tools/headless/run_fairy_zunya_ui_tests.gd     |   2 +-
+ 15 files changed, 835 insertions(+), 104 deletions(-)

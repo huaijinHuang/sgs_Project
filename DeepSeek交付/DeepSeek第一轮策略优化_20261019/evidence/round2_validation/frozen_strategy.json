@@ -1,0 +1,13 @@
+{
+  "schema": "ds-r8-frozen-1",
+  "written_utc": "2026-10-19T08:19:12.963506+00:00",
+  "files": {
+    "src/ai/controllers/difficulty_ai_controller.gd": "f2bdb8b0e254a84b9872324db49f1b812f66c90a594a822a892c0dd0ef1ff23a",
+    "src/ai/sessions/controller_registry.gd": "641fc1a0104ad0030ffa64b96f30e52e3664faf7f12e75b7c781d276c97ecabf",
+    "tests/unit/test_f6_ai_enhanced.gd": "6fc84348de17601d3b8ee0728a820315807b0480fa6f2ddf361a09bcfd01d919",
+    "tests/data/ds_r8_experiment_plan.json": "a21507d4f507da214aa58d7f9a98f2179f2ddd071fd1a75c098edffe40c90c86",
+    "DeepSeek\u4ea4\u4ed8/DeepSeek\u7b2c\u4e00\u8f6e\u7b56\u7565\u4f18\u5316_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd": "3af1f571a9ee234f01ab296d9d31560b0d6498872e8a0789e54abf6df8fbb81c",
+    "DeepSeek\u4ea4\u4ed8/DeepSeek\u7b2c\u4e00\u8f6e\u7b56\u7565\u4f18\u5316_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd": "2b19cb9566fc1d18c2b38c71daecbe5110341a1cdcb83c1ec58062a3d133a4f0",
+    "DeepSeek\u4ea4\u4ed8/DeepSeek\u7b2c\u4e00\u8f6e\u7b56\u7565\u4f18\u5316_20261019/baseline_materials/v2_baseline_difficulty_ai_controller.gd": "1796531257b531ce3b25a3d32a80be9203563bc95608f987a12863db46c259f8"
+  }
+}

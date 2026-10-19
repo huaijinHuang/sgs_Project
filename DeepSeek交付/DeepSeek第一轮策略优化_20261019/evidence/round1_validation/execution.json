@@ -1,0 +1,377 @@
+{
+  "schema": "ds-r7-experiment-execution-1",
+  "stage": "validation",
+  "shards": 4,
+  "output_dir": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run",
+  "project_root": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+  "engine": "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64.exe",
+  "plan_path": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\tests\\data\\ds_r7_experiment_plan.json",
+  "plan_sha256": "d533134cdf5aab1c04bb19bd63456e2ff625699cebaabc3f517a2886b2a9bf2e",
+  "expected_task_count": 3510,
+  "started_utc": "2026-10-19T07:23:02.584636+00:00",
+  "started_epoch": 1792394582.5846367,
+  "finished_utc": "2026-10-19T08:16:42.469662+00:00",
+  "elapsed_seconds": 3219.8910000000033,
+  "shard_timeout_seconds": 3600.0,
+  "resource_limits": {
+    "max_parallel_engines": 4,
+    "priority_class": "BELOW_NORMAL(0x4000)",
+    "affinity_policy": "1 << (affinity_base + shard_id)",
+    "affinity_base": 0,
+    "launch_settle_seconds": 1.5,
+    "per_game_timeout_seconds": 180
+  },
+  "preflight_engine_sample": {
+    "schema": "ds-r7-process-samples-1",
+    "sampled_utc": "2026-10-19T07:23:02.584636+00:00",
+    "engine_basename": "Godot_v4.7.2-stable_win64.exe",
+    "process_count_total": 45,
+    "engine_process_count": 0,
+    "engine_processes": []
+  },
+  "process_sample_file": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\process_samples.json",
+  "process_sample_verification": {
+    "expected_engine_pids": {
+      "65768": 0,
+      "57920": 1,
+      "45968": 2,
+      "21844": 3
+    },
+    "owned_engine_processes_found": [
+      65768,
+      57920,
+      45968,
+      21844
+    ],
+    "owned_engine_process_count": 4,
+    "owned_all_present": true,
+    "owned_priority_all_below_normal": true,
+    "owned_affinity_all_authorized": true,
+    "owned_engine_process_count_at_or_below_cap": true,
+    "foreign_engine_process_count": 0,
+    "foreign_engine_processes": [],
+    "machine_engine_process_count": 4
+  },
+  "shards_detail": [
+    {
+      "shard_id": 0,
+      "pid": 65768,
+      "command": [
+        "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64.exe",
+        "--headless",
+        "--path",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+        "--log-file",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_0.log",
+        "--script",
+        "res://tools/headless/run_r7_bot_experiment.gd",
+        "--",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/DeepSeekR7_20261019/validation_run",
+        "validation",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/ds_r7_experiment_plan.json",
+        "0",
+        "4"
+      ],
+      "launch_utc": "2026-10-19T07:23:02.594466+00:00",
+      "launch_epoch": 1792394582.594467,
+      "engine_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_0.log",
+      "stdout_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\stdout_0.log",
+      "priority_configure": {
+        "pid": 65768,
+        "requested_priority": "BELOW_NORMAL",
+        "requested_priority_class": 16384,
+        "requested_affinity_mask": 1,
+        "priority_set_ok": true,
+        "affinity_set_ok": true,
+        "actual_priority_class": 16384,
+        "actual_priority_class_name": "BELOW_NORMAL",
+        "actual_affinity_mask": 1,
+        "system_affinity_mask": 4294967295,
+        "configured_utc": "2026-10-19T07:23:02.594466+00:00",
+        "error": null,
+        "handle_source": "popen"
+      },
+      "priority_readback": {
+        "requested": "BELOW_NORMAL",
+        "requested_class": 16384,
+        "actual_class": 16384,
+        "actual_name": "BELOW_NORMAL",
+        "ok": true,
+        "readback_utc": "2026-10-19T07:23:04.118511+00:00"
+      },
+      "affinity_readback": {
+        "requested_mask": 1,
+        "actual_mask": 1,
+        "ok": true,
+        "system_mask": 4294967295
+      },
+      "exit_code": 1,
+      "timed_out": false,
+      "kill": null,
+      "finished_utc": "2026-10-19T08:13:21.725729+00:00",
+      "elapsed_seconds": 3019.1410000000033
+    },
+    {
+      "shard_id": 1,
+      "pid": 57920,
+      "command": [
+        "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64.exe",
+        "--headless",
+        "--path",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+        "--log-file",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_1.log",
+        "--script",
+        "res://tools/headless/run_r7_bot_experiment.gd",
+        "--",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/DeepSeekR7_20261019/validation_run",
+        "validation",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/ds_r7_experiment_plan.json",
+        "1",
+        "4"
+      ],
+      "launch_utc": "2026-10-19T07:23:02.602416+00:00",
+      "launch_epoch": 1792394582.6024168,
+      "engine_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_1.log",
+      "stdout_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\stdout_1.log",
+      "priority_configure": {
+        "pid": 57920,
+        "requested_priority": "BELOW_NORMAL",
+        "requested_priority_class": 16384,
+        "requested_affinity_mask": 2,
+        "priority_set_ok": true,
+        "affinity_set_ok": true,
+        "actual_priority_class": 16384,
+        "actual_priority_class_name": "BELOW_NORMAL",
+        "actual_affinity_mask": 2,
+        "system_affinity_mask": 4294967295,
+        "configured_utc": "2026-10-19T07:23:02.602416+00:00",
+        "error": null,
+        "handle_source": "popen"
+      },
+      "priority_readback": {
+        "requested": "BELOW_NORMAL",
+        "requested_class": 16384,
+        "actual_class": 16384,
+        "actual_name": "BELOW_NORMAL",
+        "ok": true,
+        "readback_utc": "2026-10-19T07:23:04.118511+00:00"
+      },
+      "affinity_readback": {
+        "requested_mask": 2,
+        "actual_mask": 2,
+        "ok": true,
+        "system_mask": 4294967295
+      },
+      "exit_code": 1,
+      "timed_out": false,
+      "kill": null,
+      "finished_utc": "2026-10-19T08:16:42.469662+00:00",
+      "elapsed_seconds": 3219.875
+    },
+    {
+      "shard_id": 2,
+      "pid": 45968,
+      "command": [
+        "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64.exe",
+        "--headless",
+        "--path",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+        "--log-file",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_2.log",
+        "--script",
+        "res://tools/headless/run_r7_bot_experiment.gd",
+        "--",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/DeepSeekR7_20261019/validation_run",
+        "validation",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/ds_r7_experiment_plan.json",
+        "2",
+        "4"
+      ],
+      "launch_utc": "2026-10-19T07:23:02.610861+00:00",
+      "launch_epoch": 1792394582.6108618,
+      "engine_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_2.log",
+      "stdout_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\stdout_2.log",
+      "priority_configure": {
+        "pid": 45968,
+        "requested_priority": "BELOW_NORMAL",
+        "requested_priority_class": 16384,
+        "requested_affinity_mask": 4,
+        "priority_set_ok": true,
+        "affinity_set_ok": true,
+        "actual_priority_class": 16384,
+        "actual_priority_class_name": "BELOW_NORMAL",
+        "actual_affinity_mask": 4,
+        "system_affinity_mask": 4294967295,
+        "configured_utc": "2026-10-19T07:23:02.610861+00:00",
+        "error": null,
+        "handle_source": "popen"
+      },
+      "priority_readback": {
+        "requested": "BELOW_NORMAL",
+        "requested_class": 16384,
+        "actual_class": 16384,
+        "actual_name": "BELOW_NORMAL",
+        "ok": true,
+        "readback_utc": "2026-10-19T07:23:04.118511+00:00"
+      },
+      "affinity_readback": {
+        "requested_mask": 4,
+        "actual_mask": 4,
+        "ok": true,
+        "system_mask": 4294967295
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "kill": null,
+      "finished_utc": "2026-10-19T08:01:29.541594+00:00",
+      "elapsed_seconds": 2306.9530000000377
+    },
+    {
+      "shard_id": 3,
+      "pid": 21844,
+      "command": [
+        "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64.exe",
+        "--headless",
+        "--path",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+        "--log-file",
+        "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_3.log",
+        "--script",
+        "res://tools/headless/run_r7_bot_experiment.gd",
+        "--",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/DeepSeekR7_20261019/validation_run",
+        "validation",
+        "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/ds_r7_experiment_plan.json",
+        "3",
+        "4"
+      ],
+      "launch_utc": "2026-10-19T07:23:02.617948+00:00",
+      "launch_epoch": 1792394582.617948,
+      "engine_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\engine_3.log",
+      "stdout_log": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run\\stdout_3.log",
+      "priority_configure": {
+        "pid": 21844,
+        "requested_priority": "BELOW_NORMAL",
+        "requested_priority_class": 16384,
+        "requested_affinity_mask": 8,
+        "priority_set_ok": true,
+        "affinity_set_ok": true,
+        "actual_priority_class": 16384,
+        "actual_priority_class_name": "BELOW_NORMAL",
+        "actual_affinity_mask": 8,
+        "system_affinity_mask": 4294967295,
+        "configured_utc": "2026-10-19T07:23:02.617948+00:00",
+        "error": null,
+        "handle_source": "popen"
+      },
+      "priority_readback": {
+        "requested": "BELOW_NORMAL",
+        "requested_class": 16384,
+        "actual_class": 16384,
+        "actual_name": "BELOW_NORMAL",
+        "ok": true,
+        "readback_utc": "2026-10-19T07:23:04.118511+00:00"
+      },
+      "affinity_readback": {
+        "requested_mask": 8,
+        "actual_mask": 8,
+        "ok": true,
+        "system_mask": 4294967295
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "kill": null,
+      "finished_utc": "2026-10-19T08:04:42.282269+00:00",
+      "elapsed_seconds": 2499.6720000000205
+    }
+  ],
+  "return_codes": [
+    1,
+    1,
+    0,
+    0
+  ],
+  "timed_out_shards": [],
+  "failed_shards_count": 0,
+  "log_scan": {
+    "files_scanned": [
+      "engine_0.log",
+      "engine_1.log",
+      "engine_2.log",
+      "engine_3.log",
+      "stdout_0.log",
+      "stdout_1.log",
+      "stdout_2.log",
+      "stdout_3.log"
+    ],
+    "known_noise": {
+      "signatures": [
+        "Failed to read the root certificate store"
+      ],
+      "count": 8,
+      "locations": [
+        {
+          "file": "engine_0.log",
+          "line": 3
+        },
+        {
+          "file": "engine_1.log",
+          "line": 3
+        },
+        {
+          "file": "engine_2.log",
+          "line": 3
+        },
+        {
+          "file": "engine_3.log",
+          "line": 3
+        },
+        {
+          "file": "stdout_0.log",
+          "line": 3
+        },
+        {
+          "file": "stdout_1.log",
+          "line": 3
+        },
+        {
+          "file": "stdout_2.log",
+          "line": 3
+        },
+        {
+          "file": "stdout_3.log",
+          "line": 3
+        }
+      ]
+    },
+    "fatal": {
+      "script_error": 0,
+      "parse_error": 0,
+      "compile_error": 0,
+      "invalid_call": 0
+    },
+    "report_only": {
+      "warning": 0,
+      "leak": 0,
+      "other_error": 0
+    },
+    "samples": {
+      "script_error": [],
+      "parse_error": [],
+      "compile_error": [],
+      "invalid_call": [],
+      "warning": [],
+      "leak": [],
+      "other_error": []
+    },
+    "fatal_total": 0,
+    "report_only_total": 0,
+    "clean": true
+  },
+  "merge": {
+    "attempted": true,
+    "return_code": 1,
+    "results_file": null
+  }
+}

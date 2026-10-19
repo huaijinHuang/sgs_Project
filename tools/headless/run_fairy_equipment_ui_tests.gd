@@ -50,7 +50,8 @@ func _install_controls() -> void:
 	session.kernel.push_frame(play)
 	session.advance()
 	screen._refresh(true)
-	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "first-round aura active")
+	ctx.check(session.kernel.fairy.protected(session.kernel, 1, 2, "card"), "first-round aura blocks other characters")
+	ctx.check(not session.kernel.fairy.protected(session.kernel, 1, 1, "card"), "first-round aura preserves own cards")
 	for id in ids:
 		_clear_animations()
 		screen._refresh(true)

@@ -1,0 +1,99 @@
+{
+  "schema": "ds-r7-process-samples-1",
+  "sampled_utc": "2026-10-19T07:23:04.122737+00:00",
+  "engine_basename": "Godot_v4.7.2-stable_win64.exe",
+  "process_count_total": 51,
+  "engine_process_count": 4,
+  "engine_processes": [
+    {
+      "pid": 65768,
+      "parent_pid": 41136,
+      "thread_count": 41,
+      "exe_name": "Godot_v4.7.2-stable_win64.exe",
+      "image_path": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+      "priority_class": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "affinity_mask": 1,
+      "readable": true,
+      "error": null,
+      "handle_source": "popen",
+      "owned_by_this_run": true,
+      "expected_shard_id": 0,
+      "expected_affinity_mask": 1,
+      "affinity_authorized": true
+    },
+    {
+      "pid": 57920,
+      "parent_pid": 41136,
+      "thread_count": 41,
+      "exe_name": "Godot_v4.7.2-stable_win64.exe",
+      "image_path": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+      "priority_class": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "affinity_mask": 2,
+      "readable": true,
+      "error": null,
+      "handle_source": "popen",
+      "owned_by_this_run": true,
+      "expected_shard_id": 1,
+      "expected_affinity_mask": 2,
+      "affinity_authorized": true
+    },
+    {
+      "pid": 45968,
+      "parent_pid": 41136,
+      "thread_count": 41,
+      "exe_name": "Godot_v4.7.2-stable_win64.exe",
+      "image_path": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+      "priority_class": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "affinity_mask": 4,
+      "readable": true,
+      "error": null,
+      "handle_source": "popen",
+      "owned_by_this_run": true,
+      "expected_shard_id": 2,
+      "expected_affinity_mask": 4,
+      "affinity_authorized": true
+    },
+    {
+      "pid": 21844,
+      "parent_pid": 41136,
+      "thread_count": 41,
+      "exe_name": "Godot_v4.7.2-stable_win64.exe",
+      "image_path": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64.exe",
+      "priority_class": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "affinity_mask": 8,
+      "readable": true,
+      "error": null,
+      "handle_source": "popen",
+      "owned_by_this_run": true,
+      "expected_shard_id": 3,
+      "expected_affinity_mask": 8,
+      "affinity_authorized": true
+    }
+  ],
+  "verification": {
+    "expected_engine_pids": {
+      "65768": 0,
+      "57920": 1,
+      "45968": 2,
+      "21844": 3
+    },
+    "owned_engine_processes_found": [
+      65768,
+      57920,
+      45968,
+      21844
+    ],
+    "owned_engine_process_count": 4,
+    "owned_all_present": true,
+    "owned_priority_all_below_normal": true,
+    "owned_affinity_all_authorized": true,
+    "owned_engine_process_count_at_or_below_cap": true,
+    "foreign_engine_process_count": 0,
+    "foreign_engine_processes": [],
+    "machine_engine_process_count": 4
+  }
+}

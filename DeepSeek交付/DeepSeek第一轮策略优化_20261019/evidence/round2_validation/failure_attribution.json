@@ -1,0 +1,1237 @@
+{
+  "schema": "ds-r8-failure-attribution-1",
+  "run_dir": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\DeepSeekR7_20261019\\validation_run_v8",
+  "failed_games": 18,
+  "stalled_policy_version_counts": {
+    "2": 18
+  },
+  "rows": [
+    {
+      "record": "failed_5_786130_2_c_v7easy_v7_easy.json",
+      "record_bytes": 15095165,
+      "total_inputs": 12000,
+      "stalled_seat": 3,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11592,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 140
+        },
+        "2": {
+          "policy_version": "8",
+          "difficulty": "easy",
+          "decisions": 103
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5847
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 104
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 61
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            3,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787103_5_c_v6hard_v6_hard.json",
+      "record_bytes": 15093480,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11293,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5712
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 122
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 130
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 83
+        },
+        "5": {
+          "policy_version": "6",
+          "difficulty": "hard",
+          "decisions": 135
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 77
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 120
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 40
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787103_8_c_v6hard_v6_hard.json",
+      "record_bytes": 15089669,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11207,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5677
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 137
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 108
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 100
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 143
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 124
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 111
+        },
+        "8": {
+          "policy_version": "6",
+          "difficulty": "hard",
+          "decisions": 70
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787103_8_c_v6normal_v6_normal.json",
+      "record_bytes": 15089671,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11207,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5677
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 137
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 108
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 100
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 143
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 124
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 111
+        },
+        "8": {
+          "policy_version": "6",
+          "difficulty": "normal",
+          "decisions": 70
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787103_8_c_v7normal_v7_normal.json",
+      "record_bytes": 15089671,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11207,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5677
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 137
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 108
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 100
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 143
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 124
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 111
+        },
+        "8": {
+          "policy_version": "8",
+          "difficulty": "normal",
+          "decisions": 70
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_1_c_v7hard_v7_hard.json",
+      "record_bytes": 15101090,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11466,
+      "all_seats": {
+        "1": {
+          "policy_version": "8",
+          "difficulty": "hard",
+          "decisions": 94
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5791
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 118
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 28
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 63
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 91
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 61
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 79
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_1_c_v7normal_v7_normal.json",
+      "record_bytes": 15100748,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11453,
+      "all_seats": {
+        "1": {
+          "policy_version": "8",
+          "difficulty": "normal",
+          "decisions": 98
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5778
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 106
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 29
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 63
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 104
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 61
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 86
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_2_c_v2hard_v2_hard.json",
+      "record_bytes": 15097164,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "hard",
+      "stalled_decisions": 11351,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 141
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "hard",
+          "decisions": 5755
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 150
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 29
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 83
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 104
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 54
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 88
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_6_c_v6easy_v6_easy.json",
+      "record_bytes": 15090401,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11461,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 90
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5779
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 105
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 24
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 57
+        },
+        "6": {
+          "policy_version": "6",
+          "difficulty": "easy",
+          "decisions": 84
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 95
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 84
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_6_c_v7easy_v7_easy.json",
+      "record_bytes": 15090297,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11461,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 90
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5779
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 105
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 24
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 57
+        },
+        "6": {
+          "policy_version": "8",
+          "difficulty": "easy",
+          "decisions": 84
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 95
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 84
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_7_c_v6easy_v6_easy.json",
+      "record_bytes": 15093548,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11511,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 76
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5796
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 89
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 16
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 70
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 77
+        },
+        "7": {
+          "policy_version": "6",
+          "difficulty": "easy",
+          "decisions": 86
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 75
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787117_7_c_v7easy_v7_easy.json",
+      "record_bytes": 15093548,
+      "total_inputs": 12000,
+      "stalled_seat": 2,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11511,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 76
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5796
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 89
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 16
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 70
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 77
+        },
+        "7": {
+          "policy_version": "8",
+          "difficulty": "easy",
+          "decisions": 86
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 75
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            2,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            2,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787118_1_c_v2hard_v2_hard.json",
+      "record_bytes": 15098306,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "hard",
+      "stalled_decisions": 11432,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "hard",
+          "decisions": 5779
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 94
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 77
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 42
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 115
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 127
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 49
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 64
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787118_2_c_v2hard_v2_hard.json",
+      "record_bytes": 15098191,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11415,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5764
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "hard",
+          "decisions": 104
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 106
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 42
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 98
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 120
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 49
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 66
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787118_6_c_v2hard_v2_hard.json",
+      "record_bytes": 15096448,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11408,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5760
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 107
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 88
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 43
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 107
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "hard",
+          "decisions": 112
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 71
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 64
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787118_7_c_v7easy_v7_easy.json",
+      "record_bytes": 15098115,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11363,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5742
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 121
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 81
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 42
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 115
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 138
+        },
+        "7": {
+          "policy_version": "8",
+          "difficulty": "easy",
+          "decisions": 86
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 54
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787118_8_c_v7easy_v7_easy.json",
+      "record_bytes": 15097601,
+      "total_inputs": 12000,
+      "stalled_seat": 1,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11403,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5758
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 112
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 81
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 39
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 111
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 129
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 67
+        },
+        "8": {
+          "policy_version": "8",
+          "difficulty": "easy",
+          "decisions": 58
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            1,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ]
+      ]
+    },
+    {
+      "record": "failed_8_787122_4_c_v2hard_v2_hard.json",
+      "record_bytes": 15087354,
+      "total_inputs": 12000,
+      "stalled_seat": 6,
+      "stalled_policy_version": "2",
+      "stalled_difficulty": "normal",
+      "stalled_decisions": 11127,
+      "all_seats": {
+        "1": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 180
+        },
+        "2": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 169
+        },
+        "3": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 108
+        },
+        "4": {
+          "policy_version": "2",
+          "difficulty": "hard",
+          "decisions": 64
+        },
+        "5": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 184
+        },
+        "6": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 5660
+        },
+        "7": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 54
+        },
+        "8": {
+          "policy_version": "2",
+          "difficulty": "normal",
+          "decisions": 114
+        }
+      },
+      "tail_requests": [
+        [
+          [
+            6,
+            "CHOOSE_ACTION",
+            "songyoufeng"
+          ],
+          3
+        ],
+        [
+          [
+            6,
+            "CHOOSE_TARGETS",
+            ""
+          ],
+          3
+        ]
+      ]
+    }
+  ]
+}

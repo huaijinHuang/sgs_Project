@@ -1,0 +1,45 @@
+{
+  "schema": "f6-bot-experiment-execution-1",
+  "stage": "pilot",
+  "shards": 1,
+  "started_utc": "2026-10-19T04:48:33.364783+00:00",
+  "finished_utc": "2026-10-19T04:49:16.620727+00:00",
+  "elapsed_seconds": 43.26500000001397,
+  "engine": "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+  "plan_path": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\tests\\data\\f6_bot_round4_single_shard_test_plan.json",
+  "plan_sha256": "0f6ecf9637f15b765a5da0514c334e83b4813e90bd29a408c59ee0b4edd9c781",
+  "commands": [
+    [
+      "D:/sgs_Project/.tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+      "--log-file",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round5_20261019\\engine_single_shard\\engine_0.log",
+      "--script",
+      "res://tools/headless/run_f6_bot_experiment.gd",
+      "--",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/GeminiF6Round5_20261019/engine_single_shard",
+      "pilot",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/f6_bot_round4_single_shard_test_plan.json",
+      "0",
+      "1"
+    ]
+  ],
+  "return_codes": [
+    0
+  ],
+  "failed_shards_count": 0,
+  "process_records": [
+    {
+      "pid": 52148,
+      "requested_priority": "below_normal",
+      "actual_priority": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "requested_max_cpus": 2,
+      "requested_affinity_mask": 3,
+      "actual_affinity_mask": 3,
+      "affinity_success": true
+    }
+  ]
+}

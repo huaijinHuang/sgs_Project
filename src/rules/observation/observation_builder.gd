@@ -96,6 +96,11 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 	for key in ["reason", "phase", "target_seat_id", "actor_seat_id", "dying_seat_id", "effect_scope_id", "scope_id", "forced_slash_target_seat_id", "attribute", "pool_id", "slash_limit", "slash_used_this_turn", "need_rank", "rank_min", "rank_max", "judged_seat_id", "suit_count"]:
 		if request.context.has(key): context[key] = request.context[key]
 	result["context"] = context
+	# The owner already declared this card and these targets publicly. Keep the
+	# fan decision self-contained (also after save/load), without exposing any hand.
+	if request.context.get("reason", "") == "zhuqueyushan_convert":
+		for key in ["card_id", "targets"]:
+			if request.context.has(key): result.context[key] = request.context[key]
 	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
 		if request.context.has(key): result.context[key] = request.context[key]
 	# This branch is reached only by the request owner; spectators receive counts.

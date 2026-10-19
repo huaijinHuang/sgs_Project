@@ -231,7 +231,21 @@ func _step_before_cause() -> RefCounted:
 	if host.longgong.has_skill(host, source_seat_id, "qizong"):
 		local["final_amount"] = final_amount() + host.longgong.shang_count(host, source_seat_id)
 	var effect_kind: String = str(local.get("effect_kind", "card"))
-	if not host.jiantian.forced(host, int(local.get("card_id", -1))) and host.fairy.prevent(host, target_seat_id(), source_seat_id, effect_kind, "damage"):
+	var mingbai_forced: bool = host.jiantian.forced(host, int(local.get("card_id", -1)))
+	if mingbai_forced:
+		# 【命败】穿透仙命技（清贵光环／尊雅）时，在伤害结算处留下明确战况，
+		# 让玩家看到本次伤害为何没有被仙命技防止，而不是误以为技能失效。
+		var pierced: String = host.fairy.protection_skill(host, target_seat_id(), source_seat_id, effect_kind)
+		if pierced != "":
+			host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+				"seat_id": target_seat_id(),
+				"source_seat_id": source_seat_id,
+				"action": "mingbai_pierced_fairy",
+				"protection_skill": pierced,
+				"effect_kind": effect_kind,
+				"card_id": int(local.get("card_id", -1)),
+			})
+	elif host.fairy.prevent(host, target_seat_id(), source_seat_id, effect_kind, "damage"):
 		local["prevented"] = true
 		local["prevent_reason"] = "fairy_immunity"
 	_apply_armor_modifiers(target)

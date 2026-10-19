@@ -1,0 +1,111 @@
+{
+  "schema": "f6-bot-rework3-manifest-1",
+  "timestamp_utc": "2026-10-19T02:07:19.082326+00:00",
+  "delivery_status": "Gemini 第三轮返修自检完成，待 Codex 独立审查复跑。",
+  "policy_versions": {
+    "current_policy_version": "5",
+    "rework2_policy_version": "4",
+    "rework1_policy_version": "3",
+    "baseline_policy_version": "2",
+    "uniform_policy_version": "1"
+  },
+  "environment": {
+    "worktree_root": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+    "branch": "codex/project-development4",
+    "git_head": "46af8197ee967371a81ce74f1ae4c0a40dfe453c",
+    "godot_executable": "D:\\sgs_Project\\.tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "godot_version": "4.7.2.stable",
+    "python_version": "3.12.13 | packaged by Anaconda, Inc. | (main, Mar 19 2026, 20:16:45) [MSC v.1942 64 bit (AMD64)]"
+  },
+  "total_files": 22,
+  "files": {
+    "baseline_materials/baseline_difficulty_ai_controller_v2.gd": {
+      "sha256": "1796531257b531ce3b25a3d32a80be9203563bc95608f987a12863db46c259f8",
+      "size_bytes": 18326
+    },
+    "baseline_materials/difficulty_ai_controller_v3.gd": {
+      "sha256": "f23507af64839843dceffaa527e4f51584d24a56e6430d619ddbd7fc2d2e996d",
+      "size_bytes": 31244
+    },
+    "baseline_materials/difficulty_ai_controller_v4.gd": {
+      "sha256": "2320eb4d529fc89da1a2c01a55e525a40cb9114d0480628d1b2f54956f171540",
+      "size_bytes": 35677
+    },
+    "code_and_tests/src/ai/controllers/difficulty_ai_controller.gd": {
+      "sha256": "dd5c140d79a6dff276fc3631a2c75e29c2bc9d33271dff37aa43953b67301e33",
+      "size_bytes": 37968
+    },
+    "code_and_tests/src/ai/sessions/controller_registry.gd": {
+      "sha256": "c1a916e34946f9f11040bae03ddd0534dcd95d299c0fd4c54b9cf12d1c47bee2",
+      "size_bytes": 3446
+    },
+    "code_and_tests/tests/data/f6_bot_round3_experiment_plan.json": {
+      "sha256": "90ddc9edd8ed37c56b79d7f9e1a9f7c468e284432582ee3cd5405d1619a4d701",
+      "size_bytes": 1179
+    },
+    "code_and_tests/tests/unit/test_f6_ai_enhanced.gd": {
+      "sha256": "ea6f95c02be33a46e542dc280978b7c3e2005e68b6bf5129a9283c77a35a7bf2",
+      "size_bytes": 31822
+    },
+    "code_and_tests/tools/headless/run_wine_armor_tests.gd": {
+      "sha256": "3be7dd48382dda3abfaab08adb3696622952f98edbfc57726d14072d23486dad",
+      "size_bytes": 19095
+    },
+    "code_and_tests/tools/quiet_run.py": {
+      "sha256": "29bf5e9bcb47d8b4be9d6f0d4d72bc6cfb1a49dadb17eb8c5fb34dfb51d566cc",
+      "size_bytes": 1759
+    },
+    "code_and_tests/tools/run_parallel_experiment.py": {
+      "sha256": "8f7fc796026d9ddc2829b11194c9a23ec70454f89a5562c8e28847a00a41bdd5",
+      "size_bytes": 18976
+    },
+    "code_and_tests/tools/test_merge_validation.py": {
+      "sha256": "f461498245a99ed2b4170b509080d019ba9e1b056b4fbe9a70defb329c9ea27c",
+      "size_bytes": 8475
+    },
+    "experiment_materials/analysis/analysis.json": {
+      "sha256": "cb77d7b2385572bcff18881debaa15784d92d10646e7ffe5170d2c6c3e800c97",
+      "size_bytes": 6456
+    },
+    "experiment_materials/analysis/report.md": {
+      "sha256": "968b85affbd4c4dbcc2f5d2222c80b1b66c6e0331472b8c6c99371969157521c",
+      "size_bytes": 3687
+    },
+    "experiment_materials/f6_bot_round3_experiment_plan.json": {
+      "sha256": "90ddc9edd8ed37c56b79d7f9e1a9f7c468e284432582ee3cd5405d1619a4d701",
+      "size_bytes": 1179
+    },
+    "experiment_materials/pilot_results.json": {
+      "sha256": "f9097ee1956887f62292d1f8c2d067916828471186a77f477a1f59ddf3385ec6",
+      "size_bytes": 591283
+    },
+    "experiment_materials/pilot_shard_0.log": {
+      "sha256": "ffbc256e0ffcc3ca97f0d1bb5dc339256aee1a2d288a3ce598a8d8037075d785",
+      "size_bytes": 702
+    },
+    "experiment_materials/pilot_shard_1.log": {
+      "sha256": "10aac3efbdb68b6e1c41677081d631d3fb507892c4b43cdf88ba106bf699265e",
+      "size_bytes": 954
+    },
+    "F6_Bot策略第三轮返修交付说明_20261019.md": {
+      "sha256": "6649aa7e5cf4139db49aee52ee13dd647aa7cf802e5f2f000de5437702117435",
+      "size_bytes": 10768
+    },
+    "test_evidence/merge_validation_summary.json": {
+      "sha256": "4488a780ea43e976141f5a4fb9562379f99bc91d1fe6b5a7b64eef33d9aeca0a",
+      "size_bytes": 599
+    },
+    "test_evidence/run_f6_ai_enhanced_tests.log": {
+      "sha256": "68ef09c1a1bc151a2cdbdcf4a9bfe2297c16d6196509163c52a5317c639fa76b",
+      "size_bytes": 203
+    },
+    "test_evidence/run_official_heroes_ai_tests.log": {
+      "sha256": "1c1738d23c0a102f457e4f90f09c03bd78605a1402955d65caee154d453fabb6",
+      "size_bytes": 201
+    },
+    "test_evidence/run_wine_armor_tests.log": {
+      "sha256": "47aa7fbee0fe5b2d93fd544c9285755016ccd323e23f4c8c7ef7a97d9bbe3890",
+      "size_bytes": 202
+    }
+  }
+}

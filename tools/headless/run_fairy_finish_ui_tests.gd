@@ -77,8 +77,9 @@ func _first_round(zunya: bool, upgraded: bool) -> void:
 		var view := Observe.build(session.kernel, request.seat_id)
 		var payload := {"pass": true} if request.can_pass else {"card_ids": request.card_candidates.slice(0, request.min_count)}
 		ctx.check(session.submit_decision(request.seat_id, Codec.encode(view.pending_request, payload)).accepted, "opponent harvest/nullify fixture response")
-	ctx.eq(Fixture.actions(session, "harvest_gained").size(), 4, "aura prevents own pick; four opponents take cards")
-	var reward := 4 if upgraded else 0
+	var gains := 5
+	ctx.eq(Fixture.actions(session, "harvest_gained").size(), gains, "own harvest pick resolves with or without zunya")
+	var reward := gains if upgraded else 0
 	ctx.eq(session.store.player(1).hero_runtime.bonus.size(), reward, "only actual level two records finish rewards")
 	screen._refresh(true)
 	var uses: Array = screen.model.events.filter(func(event: Dictionary): return event.type == "CARD_USED" and event.payload.get("skill_id", "") == "xianling")

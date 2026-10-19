@@ -1,0 +1,164 @@
+{
+  "schema": "ds-r7-experiment-plan-1",
+  "name": "DeepSeek R7 strategy optimization paired experiment plan",
+  "declared_utc": "2026-10-19T06:14:58Z",
+  "max_ticks_per_game": 12000,
+  "analysis": {
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261019,
+    "confidence_level": 0.95
+  },
+  "arms": [
+    {
+      "arm_id": "c_v2hard",
+      "focal_policy": "v2_hard",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_v6hard",
+      "focal_policy": "v6_hard",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_v7hard",
+      "focal_policy": "v7_hard",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_uniform",
+      "focal_policy": "uniform",
+      "opponent_policy": "uniform"
+    },
+    {
+      "arm_id": "c_v7vsuni",
+      "focal_policy": "v7_hard",
+      "opponent_policy": "uniform"
+    },
+    {
+      "arm_id": "c_v7normal",
+      "focal_policy": "v7_normal",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_v7easy",
+      "focal_policy": "v7_easy",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_v6normal",
+      "focal_policy": "v6_normal",
+      "opponent_policy": "v2_normal"
+    },
+    {
+      "arm_id": "c_v6easy",
+      "focal_policy": "v6_easy",
+      "opponent_policy": "v2_normal"
+    }
+  ],
+  "stages": {
+    "dev": {
+      "5": [
+        741001,
+        741002,
+        741003,
+        741004,
+        741005,
+        741006,
+        741007,
+        741008,
+        741009,
+        741010
+      ],
+      "8": [
+        742001,
+        742002,
+        742003,
+        742004,
+        742005,
+        742006,
+        742007,
+        742008,
+        742009,
+        742010
+      ]
+    },
+    "pilot": {
+      "5": [
+        751001,
+        751002,
+        751003
+      ],
+      "8": [
+        752001,
+        752002,
+        752003
+      ]
+    },
+    "validation": {
+      "5": [
+        783101,
+        783102,
+        783103,
+        783104,
+        783105,
+        783106,
+        783107,
+        783108,
+        783109,
+        783110,
+        783111,
+        783112,
+        783113,
+        783114,
+        783115,
+        783116,
+        783117,
+        783118,
+        783119,
+        783120,
+        783121,
+        783122,
+        783123,
+        783124,
+        783125,
+        783126,
+        783127,
+        783128,
+        783129,
+        783130
+      ],
+      "8": [
+        784101,
+        784102,
+        784103,
+        784104,
+        784105,
+        784106,
+        784107,
+        784108,
+        784109,
+        784110,
+        784111,
+        784112,
+        784113,
+        784114,
+        784115,
+        784116,
+        784117,
+        784118,
+        784119,
+        784120,
+        784121,
+        784122,
+        784123,
+        784124,
+        784125,
+        784126,
+        784127,
+        784128,
+        784129,
+        784130
+      ]
+    }
+  }
+}

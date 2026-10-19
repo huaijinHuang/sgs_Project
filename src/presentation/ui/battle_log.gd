@@ -89,7 +89,7 @@ func line(event: Dictionary) -> String:
 		"SLASH_DODGED": return "%s的%s被%s的闪抵消。" % [actor(int(p.get("source_seat_id", -1))), card(p.get("card_face", {}), "sha"), who]
 		"DAMAGE_TIMING":
 			if p.get("timing", "") == "DAMAGE_PREVENTED":
-				var cause: String = {"jiandun": "剑遁", "longjia": "龙甲", "renwangdun_immune_black_slash": "仁王盾免疫黑色杀", "tengjia_immune_trick": "藤甲免疫锦囊", "tengjia_immune_normal_slash": "藤甲免疫普通杀", "hanbingjian_damage_prevented": "寒冰剑以弃牌替代伤害", "fairy_immunity": "清贵光环或尊雅", "target_dead": "目标已阵亡", "chain_target_no_longer_chained": "目标已解除横置", "weapon_damage_alternative": "武器替代效果"}.get(str(p.get("prevent_reason", "")), "防止效果")
+				var cause: String = {"jiandun": "剑遁", "longjia": "龙甲", "longjia_black": "龙甲", "renwangdun_immune_black_slash": "仁王盾免疫黑色杀", "tengjia_immune_trick": "藤甲免疫锦囊", "tengjia_immune_normal_slash": "藤甲免疫普通杀", "hanbingjian_damage_prevented": "寒冰剑以弃牌替代伤害", "fairy_immunity": "清贵光环或尊雅", "target_dead": "目标已阵亡", "chain_target_no_longer_chained": "目标已解除横置", "weapon_damage_alternative": "武器替代效果"}.get(str(p.get("prevent_reason", "")), "防止效果")
 				return "%s对%s的伤害被防止（%s）。" % [actor(int(p.get("source_seat_id", -1))), target, cause]
 			match str(p.get("action", "")):
 				"fire_damage_bonus": return "%s的【藤甲】令本次火焰伤害+1，伤害变为%d点。" % [target, int(p.get("amount_after", 0))]
@@ -182,10 +182,11 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"sanqi_resolved":
 			var count := int(p.get("suit_count", 0))
 			return "%s发动【三气归来】，判定得到%d种花色；%s。" % [who, count, {0: "无判定结果", 1: "本轮技能失效", 2: "结算回复1点体力、摸2张牌", 3: "可获得三名其他角色指定花色的全部手牌"}.get(count, "结算技能效果")]
-		"zunya_activated": return "%s发动【尊雅】，本轮免疫牌及技能效果。" % who
+		"zunya_activated": return "%s发动【尊雅】，本轮免疫其他角色的牌效及技能效果。" % who
 		"longzu_activated": return "%s发动【龙祖·龙人寂灭】，令%s体力变为%d并进入濒死，无法回复体力。" % [who, target, int(p.get("health_after", 0))]
 		"fanghua_resolved": return "%s发动【芳华】，顶牌共%d种花色，完成取牌%s；当前仙气%d，仙灵等级%d。" % [who, int(p.get("suit_count", 0)), "，回复%d点仙气" % int(p.get("energy_restored", 0)) if p.has("energy_restored") else "", int(p.get("energy", 0)), int(p.get("level", 1))]
 		"fairy_effect_prevented": return "%s的【%s】生效，免疫%s的%s效果。" % [who, "尊雅" if p.get("protection_skill", "") == "zunya" else "清贵光环", actor(int(p.get("source_seat_id", -1))), "技能" if p.get("effect_kind", "") == "skill" else "牌"]
+		"mingbai_pierced_fairy": return "%s的【%s】被【命败】强制穿透，未能防止本次伤害。" % [who, "尊雅" if p.get("protection_skill", "") == "zunya" else "清贵光环"]
 		"liuli_loss_prevented": return "%s的【琉璃白玉屐】防止该宝物失去，并移除一张牌堆或弃牌堆中的净魂仙气。" % who
 		"jinghun_states_cleared": return "%s受净魂仙气影响，解除横置并恢复正面。" % who
 		"chain_toggle": return "%s的铁索连环令%s%s。" % [actor(int(p.get("source_seat_id", -1))), who, "横置" if p.get("chained_after", false) else "解除横置"]

@@ -33,8 +33,16 @@ static func check_state(session: RefCounted) -> String:
 	if not violations.is_empty(): return "INVARIANT:" + ";".join(violations)
 	if session.zones.total_cards_in_zones() != session.state.cards.size(): return "CARD_CONSERVATION"
 	for player in session.state.players.values():
-		if player.health > player.max_health or not player.alive and not session.zones.all_character_cards(player.seat_id).is_empty():
+		if player.health > player.max_health:
 			return "PLAYER_STATE:%d" % player.seat_id
+		if not player.alive and not session.zones.all_character_cards(player.seat_id).is_empty():
+			var in_death_settlement := false
+			for frame in session.state.frames:
+				if frame.has_method("dead_seat_id") and frame.dead_seat_id() == player.seat_id:
+					in_death_settlement = true
+					break
+			if not in_death_settlement:
+				return "PLAYER_STATE:%d" % player.seat_id
 	return ""
 
 static func _failure(runner: RefCounted, error: String, ticks: int) -> Dictionary:

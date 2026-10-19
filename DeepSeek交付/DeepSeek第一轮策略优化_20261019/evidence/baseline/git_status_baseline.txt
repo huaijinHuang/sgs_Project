@@ -1,0 +1,60 @@
+﻿ M data/heroes/original_catalog.json
+ M src/ai/controllers/difficulty_ai_controller.gd
+ M src/ai/sessions/controller_registry.gd
+ M src/ai/sessions/headless_regression.gd
+ M src/ai/sessions/session_runner.gd
+ M src/presentation/ui/battle_log.gd
+ M src/presentation/ui/game_ui.gd
+ M src/presentation/ui/ui_session.gd
+ M src/rules/skills/fairy_rules.gd
+ M src/rules/skills/jiantian_rules.gd
+ M src/rules/skills/longgong_frame.gd
+ M tools/headless/run_fairy_equipment_ui_tests.gd
+ M tools/headless/run_fairy_finish_ui_tests.gd
+ M tools/headless/run_fairy_tests.gd
+ M tools/headless/run_fairy_zunya_ui_tests.gd
+?? DeepSeek交付/DeepSeek第一轮策略优化_20261019/
+?? GPT交付/F6_Bot整体验收独立复核_20261019.md
+?? GPT交付/F6_Bot最终验收计划_20261019.md
+?? GPT交付/F6_Bot独立审查_20261018.md
+?? GPT交付/F6_Bot第三轮返修独立复核_20261018.md
+?? GPT交付/F6_Bot第二轮返修独立复核_20261018.md
+?? GPT交付/F6_Bot第五轮工具返修独立复核_20261019.md
+?? GPT交付/F6_Bot第四轮返修独立复核_20261019.md
+?? GPT交付/F6_Bot返修独立复核_20261018.md
+?? GPT交付/尊雅自身牌效修复_独立复核_20261019.md
+?? Gemini交付/F6_Bot策略优化交付_20261018/
+?? Gemini交付/F6_Bot策略第三轮返修交付_20261019/
+?? Gemini交付/F6_Bot策略第二轮返修交付_20261018/
+?? Gemini交付/F6_Bot策略第五轮返修交付_20261019/
+?? Gemini交付/F6_Bot策略第四轮返修交付_20261019/
+?? Gemini交付/F6_Bot策略返修交付_20261018/
+?? tests/data/
+?? tests/fixtures/f6_experiment_fixture.gd
+?? tests/unit/test_f6_ai_enhanced.gd
+?? tests/unit/test_official_heroes_ai.gd
+?? tools/analyze_f6_bot_experiment.py
+?? tools/check_710009.gd
+?? tools/convert_logs.py
+?? tools/generate_manifest.py
+?? tools/generate_rework_manifest.py
+?? tools/headless/run_chain_prevention_tests.gd
+?? tools/headless/run_f6_ai_enhanced_tests.gd
+?? tools/headless/run_f6_bot_experiment.gd
+?? tools/headless/run_f6_round4_probes.gd
+?? tools/headless/run_identity_notes_ui_tests.gd
+?? tools/headless/run_nullify_pacing_ui_tests.gd
+?? tools/headless/run_official_heroes_ai_tests.gd
+?? tools/headless/run_qinggui_self_effect_tests.gd
+?? tools/headless/run_slash_availability_ui_tests.gd
+?? tools/headless/run_wine_armor_tests.gd
+?? tools/headless/run_zunya_self_effect_tests.gd
+?? tools/package_round3_delivery.py
+?? tools/package_round4_delivery.py
+?? tools/package_round5_delivery.py
+?? tools/quiet_run.py
+?? tools/run_parallel_experiment.py
+?? tools/scratch_debug_game.gd
+?? tools/test_merge_validation.py
+?? tools/test_round5_merge_stale_handling.py
+?? tools/update_val_time.py

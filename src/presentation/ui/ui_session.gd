@@ -2,6 +2,9 @@ extends "res://src/presentation/prototype/prototype_session.gd"
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Observe = preload("res://src/rules/observation/observation_builder.gd")
 const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
+const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
+const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
+var identity_notes: Dictionary = {}
 var opening: Dictionary = {}
 var candidates: Array = []
 var selected_hero: String = ""
@@ -25,7 +28,7 @@ func _init() -> void:
 			sound_style = AudioPalette.resolve(str(value.get("sound_style", AudioPalette.DEFAULT)))
 
 func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
-	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
+	if seats not in [5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	var rows := Pool.shuffled(seed_value)
 	if rows.size() < maxi(5, seats): return false
 	var probe := Session.new()
@@ -75,6 +78,46 @@ func cancel_opening() -> void:
 	opening.clear()
 	candidates.clear()
 	selected_hero = ""
+
+func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
+	var result := super.start(seed_value, seats, difficulty, hero_rows)
+	if result: identity_notes.clear()
+	return result
+
+func set_identity_note(seat: int, identity: String) -> bool:
+	if runner == null or identity not in IDENTITY_NOTES or seat == 1: return false
+	# Personal notes use only the player's public projection, never real hidden roles.
+	for player in view().get("players", []):
+		if int(player.seat_id) != seat: continue
+		if str(player.identity_id) != "": return false
+		if identity == "": identity_notes.erase(seat)
+		else: identity_notes[seat] = identity
+		return true
+	return false
+
+func save() -> Dictionary:
+	if runner == null: return {"ok": false, "error": "NO_GAME"}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(slot.get_base_dir()))
+	var data: Dictionary = runner.snapshot()
+	# Kept outside rule/controller state so AI, replay and public logs ignore notes.
+	data["presentation"] = {"identity_notes": identity_notes.duplicate()}
+	var result: Dictionary = SnapshotFiles.write_file(slot, data)
+	message = Words.text("prototype.129") if result.ok else Words.text("prototype.130")
+	return result
+
+func load_saved() -> Dictionary:
+	var result := super.load_saved()
+	if not result.get("ok", false): return result
+	identity_notes.clear()
+	var saved: Dictionary = SnapshotFiles.read_file(slot)
+	var data: Variant = saved.get("value", {})
+	if data is Dictionary and data.get("presentation") is Dictionary:
+		var notes: Variant = data.presentation.get("identity_notes", {})
+		if notes is Dictionary:
+			for seat in notes:
+				if str(seat).is_valid_int() and notes[seat] is String:
+					set_identity_note(int(str(seat)), notes[seat])
+	return result
 
 func view() -> Dictionary:
 	var observation: Dictionary = super.view()

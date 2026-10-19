@@ -1,0 +1,28 @@
+{
+  "schema": "f6-bot-experiment-plan-1",
+  "name": "F6 Three Kingdoms Kill Bot Strategy Enhancement Formal Experiment Plan",
+  "date_declared": "2026-10-18 America/New_York",
+  "policy_version": "2",
+  "baseline_policy_id": "baseline-difficulty-visible:2",
+  "new_policy_id": "new-difficulty-visible:2",
+  "uniform_policy_id": "uniform-visible:2",
+  "max_ticks_per_game": 12000,
+  "analysis": {
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261018,
+    "confidence_level": 0.95
+  },
+  "comparisons": [
+    "new_hard_vs_baseline_hard",
+    "new_hard_vs_uniform",
+    "tier_differentiation"
+  ],
+  "pilot": {
+    "5": [710001, 710002, 710003, 710004, 710005, 710006, 710007, 710008, 710009, 710010],
+    "8": [720001, 720002, 720003, 720004, 720005, 720006, 720007, 720008, 720009, 720010]
+  },
+  "validation": {
+    "5": [850001, 850002, 850003, 850004, 850005, 850006, 850007, 850008, 850009, 850010, 850011, 850012, 850013, 850014, 850015, 850016, 850017, 850018, 850019, 850020],
+    "8": [860001, 860002, 860003, 860004, 860005, 860006, 860007, 860008, 860009, 860010, 860011, 860012, 860013, 860014, 860015, 860016, 860017, 860018, 860019, 860020]
+  }
+}

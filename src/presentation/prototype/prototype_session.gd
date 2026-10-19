@@ -7,6 +7,8 @@ const Player = preload("res://src/presentation/controllers/player_controller.gd"
 const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const Selection = preload("res://src/presentation/controllers/selection_model.gd")
 const Compact = preload("res://src/rules/records/compact_record_writer.gd")
+## New matches expose two levels; archived controllers still restore their original level.
+const NEW_GAME_DIFFICULTIES := ["normal", "hard"]
 var runner: RefCounted
 var selection: RefCounted = Selection.new()
 var autoplay: bool = false
@@ -18,7 +20,7 @@ var _cursor: int = 0
 var message: String = Words.text("prototype.117")
 
 func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
-	if seats not in [5, 8] or difficulty not in ["easy", "normal", "hard"]: return false
+	if seats not in [5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	var value := Session.new()
 	var heroes: Array = hero_rows.duplicate(true)
 	if heroes.is_empty():

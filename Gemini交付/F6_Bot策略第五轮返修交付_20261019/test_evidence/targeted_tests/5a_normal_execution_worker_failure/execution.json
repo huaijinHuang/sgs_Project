@@ -1,0 +1,45 @@
+{
+  "schema": "f6-bot-experiment-execution-1",
+  "stage": "validation",
+  "shards": 1,
+  "started_utc": "2026-10-19T04:47:18.180732+00:00",
+  "finished_utc": "2026-10-19T04:47:18.219689+00:00",
+  "elapsed_seconds": 0.046999999962281436,
+  "engine": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round5_20261019\\targeted_tests\\5a_normal_execution_worker_failure\\fail_worker.cmd",
+  "plan_path": "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\tests\\data\\f6_bot_round2_experiment_plan.json",
+  "plan_sha256": "225d54b9601c4224f4a71537460d193e18f9f71b8fd87b641ade444102bcb927",
+  "commands": [
+    [
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round5_20261019\\targeted_tests\\5a_normal_execution_worker_failure\\fail_worker.cmd",
+      "--headless",
+      "--path",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project",
+      "--log-file",
+      "C:\\Users\\junxu\\.codex\\worktrees\\2b68\\sgs_Project\\.local\\GeminiF6Round5_20261019\\targeted_tests\\5a_normal_execution_worker_failure\\engine_0.log",
+      "--script",
+      "res://tools/headless/run_f6_bot_experiment.gd",
+      "--",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/.local/GeminiF6Round5_20261019/targeted_tests/5a_normal_execution_worker_failure",
+      "validation",
+      "C:/Users/junxu/.codex/worktrees/2b68/sgs_Project/tests/data/f6_bot_round2_experiment_plan.json",
+      "0",
+      "1"
+    ]
+  ],
+  "return_codes": [
+    42
+  ],
+  "failed_shards_count": 1,
+  "process_records": [
+    {
+      "pid": 50636,
+      "requested_priority": "below_normal",
+      "actual_priority": 16384,
+      "priority_class_name": "BELOW_NORMAL",
+      "requested_max_cpus": 2,
+      "requested_affinity_mask": 3,
+      "actual_affinity_mask": 3,
+      "affinity_success": true
+    }
+  ]
+}
