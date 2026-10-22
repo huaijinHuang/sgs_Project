@@ -416,16 +416,6 @@ func _place_to_destination(definition: RefCounted) -> RefCounted:
 	var card_id := used_card_id()
 	var destination: StringName = host.card_destination_zone(definition.definition_id, source_seat_id)
 	var allow_replacement: bool = definition.card_class == CardEnums.CardClass.EQUIPMENT
-	# 顶替前记录旧装备的归属席位：离场后 current_zone_id 已变为弃牌堆，
-	# 「离开装备区」时机需要该席位才能在正确角色身上结算（A 3.5.2 白银狮子）。
-	var displaced_owners := {}
-	for existing_id in host.zones.cards_in(destination):
-		var existing: RefCounted = host.store.card(int(existing_id))
-		if existing == null:
-			continue
-		var zone: RefCounted = host.store.zone(existing.current_zone_id)
-		if zone != null:
-			displaced_owners[int(existing_id)] = int(zone.owner_seat_id)
 	var move: RefCounted = host.zones.move_cards(host.make_move_request(
 		host.zone_processing(), destination, [card_id], &"card_equip",
 		{"seat_id": source_seat_id, "frame_id": frame_id}, allow_replacement
@@ -441,13 +431,7 @@ func _place_to_destination(definition: RefCounted) -> RefCounted:
 		"displaced_card_ids": Array(move.displaced_card_ids),
 		"card_class": CardEnums.card_class_label(definition.card_class),
 	})
-	# 「离开装备区」时机（B 第 7 章 AFTER_LEAVING_EQUIPMENT；A 3.5.2 白银狮子：
-	# 当你失去装备区里的此牌后，回复 1 点体力）。
-	# 类型与区域双重隔离：只有装备区的装备牌离场才触发，宝物区不触发（TR-03）。
-	for displaced_id in move.displaced_card_ids:
-		var owner_seat_id := int(displaced_owners.get(int(displaced_id), -1))
-		if owner_seat_id >= 0:
-			host.on_equipment_left(int(displaced_id), owner_seat_id)
+	# 装备离场时机由 ZoneService 在移动提交后统一触发，顶替不重复结算。
 	step_cursor = STEP_FINISH
 	return StepResultScript.make_ok()
 

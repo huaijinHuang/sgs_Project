@@ -1,4 +1,5 @@
 extends RefCounted
+const Visuals = preload("res://src/presentation/ui/visual_theme.gd")
 
 # Keep an owned copy so moving or deleting the selected source does not affect the table.
 const DEFAULT_PATH := "user://appearance/table_background.png"
@@ -7,6 +8,7 @@ const MAX_TEXTURE_EDGE := 4096
 var storage_path: String
 var texture: ImageTexture
 var message: String = ""
+var dimming: float = Visuals.DEFAULT_DIMMING
 
 func _init(path: String = DEFAULT_PATH) -> void:
 	storage_path = path
@@ -14,6 +16,12 @@ func _init(path: String = DEFAULT_PATH) -> void:
 func load_saved() -> void:
 	texture = null
 	message = ""
+	dimming = Visuals.DEFAULT_DIMMING
+	var preferences := ConfigFile.new()
+	if preferences.load(storage_path + ".cfg") == OK:
+		var value: Variant = preferences.get_value("background", "dimming", dimming)
+		if (value is float or value is int) and is_finite(float(value)):
+			dimming = clampf(float(value), 0.0, 0.65)
 	if not FileAccess.file_exists(storage_path): return
 	var image := Image.new()
 	if image.load(storage_path) != OK or image.is_empty():
@@ -21,6 +29,24 @@ func load_saved() -> void:
 		return
 	_prepare_image(image)
 	texture = ImageTexture.create_from_image(image)
+
+func set_dimming(value: float) -> bool:
+	if not is_finite(value): return false
+	var next := clampf(value, 0.0, 0.65)
+	var destination := ProjectSettings.globalize_path(storage_path + ".cfg")
+	if DirAccess.make_dir_recursive_absolute(destination.get_base_dir()) != OK:
+		message = "无法保存背景明暗，请检查游戏数据目录的写入权限。"
+		return false
+	var preferences := ConfigFile.new()
+	preferences.set_value("background", "dimming", next)
+	var temporary := destination + ".tmp"
+	if preferences.save(temporary) != OK or DirAccess.rename_absolute(temporary, destination) != OK:
+		_remove_temporary(temporary)
+		message = "背景明暗保存失败，已保留原设置。"
+		return false
+	dimming = next
+	message = "背景明暗已保存。"
+	return true
 
 func import_image(path: String) -> bool:
 	message = ""

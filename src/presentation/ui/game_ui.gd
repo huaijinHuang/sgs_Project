@@ -213,12 +213,17 @@ func _apply_visual_theme() -> void:
 	_hero_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Arial"])
 	_hero_font.font_weight = 700
 	VisualTheme.apply(theme)
-	hand_root.add_theme_stylebox_override("panel", _hero_surface(Color("11262e"), Color("49615e")))
-	side_root.add_theme_stylebox_override("panel", _hero_surface(Color("142b32"), Color("657b70")))
+	hand_root.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.RECESSED, VisualTheme.BORDER))
+	side_root.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.SURFACE, VisualTheme.BORDER))
 
 func _on_ui_node_added(node: Node) -> void:
 	if node is BaseButton and is_ancestor_of(node):
-		_wire_button.call_deferred(node)
+		_wire_button_id.call_deferred(node.get_instance_id())
+
+func _wire_button_id(button_id: int) -> void:
+	# A page can be rebuilt before this callback; never pass a freed typed object.
+	var button := instance_from_id(button_id)
+	if button is BaseButton and is_ancestor_of(button): _wire_button(button)
 
 func _button(parent: Node, value: String, callback: Callable, min_size: Vector2 = Vector2(0, 38)) -> Button:
 	var button := super._button(parent, value, callback, min_size)
@@ -244,7 +249,7 @@ func _hover_feedback(button: BaseButton, highlighted: bool) -> void:
 	if button.has_meta("hover_tween"):
 		var previous: Tween = button.get_meta("hover_tween")
 		if previous != null and previous.is_valid(): previous.kill()
-	var target := Color(1.10, 1.10, 1.07) if highlighted and model.effects_enabled else Color.WHITE
+	var target := Color(1.025, 1.025, 1.02) if highlighted and model.effects_enabled else Color.WHITE
 	var tween := button.create_tween()
 	button.set_meta("hover_tween", tween)
 	tween.tween_property(button, "self_modulate", target, 0.12)
@@ -260,7 +265,7 @@ func _animate_entry(control: Control) -> void:
 func _hero_surface(color: Color, edge: Color, emphasized: bool = false) -> StyleBoxFlat:
 	var surface := _style(color, edge, 9)
 	surface.set_border_width_all(2 if emphasized else 1)
-	surface.shadow_color = Color(0, 0, 0, 0.25)
+	surface.shadow_color = Color(0.22, 0.24, 0.20, 0.12)
 	surface.shadow_size = 5
 	surface.shadow_offset = Vector2(0, 3)
 	return surface
@@ -487,9 +492,9 @@ func _build_lobby() -> void:
 		var button := _button(entry, title, func(): _begin_mode(value), dimensions)
 		button.name = "Mode%d" % seats
 		button.tooltip_text = "%s · 抽取身份，选择武将后入席" % title
-		for state in ["font_color", "font_hover_color", "font_pressed_color"]: button.add_theme_color_override(state, Color.TRANSPARENT)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: button.add_theme_color_override(state, Color.TRANSPARENT)
 		var accent := GOLD if seats == 5 else JADE
-		button.add_theme_stylebox_override("normal", _hero_surface(Color("193139") if seats == 5 else Color("142d35"), Color(accent, 0.65)))
+		button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.SURFACE, Color(accent, 0.65)))
 		var number := _fixed_label(button, "ModeNumber", "0%d" % seats, Rect2(dimensions.x - 114, 20, 88, 84), 68, Color(accent, 0.20))
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_fixed_label(button, "ModeTag", "快意交锋" if seats == 5 else "群雄逐鹿", Rect2(26, 22, 200, 26), 14, accent)
@@ -524,7 +529,7 @@ func _build_selection() -> void:
 	var identity_panel := Panel.new()
 	identity_panel.position = Vector2(left, 112)
 	identity_panel.size = Vector2(width, 218)
-	identity_panel.add_theme_stylebox_override("panel", _style(Color("203a3b"), GOLD, 14))
+	identity_panel.add_theme_stylebox_override("panel", _style(VisualTheme.SURFACE, GOLD, 14))
 	page_root.add_child(identity_panel)
 	_label(identity_panel, UI.text("your_identity"), 16, MUTED).position = Vector2(28, 22)
 	_label(identity_panel, str(IDENTITIES.get(model.opening.identity, "")), 46, GOLD).position = Vector2(28, 58)
@@ -545,7 +550,7 @@ func _build_selection() -> void:
 		var button := _hero_tile(row, hero, Vector2(card_width, 232 if compact else 252), func(): _select_hero(id))
 		hero_buttons[id] = button
 		if model.selected_hero == id:
-			button.add_theme_stylebox_override("normal", _hero_surface(Color("2c413a"), GOLD, true))
+			button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD, true))
 			button.get_node("TestBadge").text = "已选择  ✓"
 	selected_label = _label(page_root, UI.text("select_hint") if model.selected_hero == "" else UI.text("selected") + "：" + str(Pool.find(model.selected_hero).label), 16, JADE)
 	selected_label.position = Vector2(left, 638 if compact else 680)
@@ -560,13 +565,13 @@ func _build_selection() -> void:
 
 func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: Callable) -> Button:
 	var button := _button(parent, "", callback, dimensions)
-	button.add_theme_stylebox_override("normal", _hero_surface(Color("1e3035"), BORDER))
-	button.add_theme_stylebox_override("hover", _hero_surface(Color("2b4141"), JADE, true))
-	button.add_theme_stylebox_override("pressed", _hero_surface(Color("30433c"), GOLD, true))
+	button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.RECESSED, BORDER))
+	button.add_theme_stylebox_override("hover", _hero_surface(VisualTheme.HOVER, JADE, true))
+	button.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.PRESSED, GOLD, true))
 	_hero_art(button, dimensions, Color(str(hero.color)), dimensions.y - 105)
 	var formal := hero.has("world_id")
 	_hero_label(button, "TestBadge", ("原创 · 可试玩" if hero.get("playable", false) else "原创 · 构建中") if formal else "开发测试", Rect2(12, 10, dimensions.x - 24, 24), 14, MUTED)
-	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), 64, Color(str(hero.color)).lightened(0.4))
+	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), 64, Color(str(hero.color)).darkened(0.28))
 	emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var title := _hero_label(button, "HeroName", str(hero.label), Rect2(12, dimensions.y - 88, dimensions.x - 24, 34), 22, INK)
@@ -580,7 +585,7 @@ func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: C
 func _select_hero(id: String) -> void:
 	if not model.choose_hero(id): return
 	for key in hero_buttons:
-		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(Color("2c413a") if id == key else Color("1e3035"), GOLD if id == key else BORDER, id == key))
+		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE if id == key else VisualTheme.RECESSED, GOLD if id == key else BORDER, id == key))
 		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "原创武将" if Pool.find(str(key)).has("world_id") else "开发测试"
 	selected_label.text = UI.text("selected") + "：" + str(Pool.find(id).label)
 	confirm_hero_button.disabled = false
@@ -766,7 +771,14 @@ func _render_table() -> void:
 		heading = str(camps.get(obs.victory.get("winning_camp", ""), "本局结束"))
 	phase_title.text = heading
 	phase_note.text = "第 %d 轮 · 摸牌堆 %d · 弃牌堆 %d" % [int(obs.get("round", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
-	var public_label := _fixed_label(table_root, "PublicAreaLabel", UI.text("public_area") + " · " + UI.text("recent"), Rect2(_public_anchor() - table_root.position - Vector2(0, 26), Vector2(226, 20)), 12, MUTED)
+	var public_label := _fixed_label(table_root, "PublicAreaLabel", UI.text("public_area") + " · " + UI.text("recent"), Rect2(_public_anchor() - table_root.position - Vector2(0, 28), Vector2(238, 24)), 12, MUTED)
+	if not public_label.has_theme_stylebox_override("normal"):
+		var caption_surface := VisualTheme.surface(VisualTheme.RECESSED, VisualTheme.BORDER_SOFT, 4)
+		caption_surface.content_margin_left = 4
+		caption_surface.content_margin_right = 4
+		caption_surface.content_margin_top = 2
+		caption_surface.content_margin_bottom = 2
+		public_label.add_theme_stylebox_override("normal", caption_surface)
 	public_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	public_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	public_label.tooltip_text = public_label.text
@@ -788,9 +800,9 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	card.custom_minimum_size = dimensions
 	card.size = dimensions
 	card.set_deferred("size", dimensions)
-	card.add_theme_stylebox_override("normal", _hero_surface(Color("1d3035") if player.alive else Color("20282b"), edge, selected))
-	card.add_theme_stylebox_override("hover", _hero_surface(Color("2b4141"), GOLD if selected else JADE, true))
-	card.add_theme_stylebox_override("pressed", _hero_surface(Color("30433c"), GOLD, true))
+	card.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED, edge, selected))
+	card.add_theme_stylebox_override("hover", _hero_surface(VisualTheme.HOVER, GOLD if selected else JADE, true))
+	card.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.PRESSED, GOLD, true))
 	var hero := Pool.find(str(player.hero_id))
 	var emblem := str(hero.get("emblem", "将"))
 	var tint := Color(str(hero.get("color", "497b73")))
@@ -824,7 +836,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	if player.get("flags", []).has("CHAINED"):
 		glyph_rect.size.y = maxf(0, glyph_rect.size.y - 11)
 	if runtime.has("shang_count"): glyph_size = 42 if glyph_rect.size.y >= 64 else 28 if glyph_rect.size.y >= 40 else 16
-	var glyph := _fixed_label(card, "HeroEmblem", emblem, glyph_rect, glyph_size, tint.lightened(0.4) if player.alive else MUTED)
+	var glyph := _fixed_label(card, "HeroEmblem", emblem, glyph_rect, glyph_size, tint.darkened(0.28) if player.alive else MUTED)
 	glyph.visible = portrait_height >= 24
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -868,7 +880,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.tooltip_text = str(player.label)
-	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": Color("b8a6d2")}
+	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": VisualTheme.SPECIAL}
 	var identity_label := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(8, dimensions.y - 29, column - 8, 23), 14 if column < 48 else 16, identity_colors.get(str(player.identity_id), MUTED))
 	identity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_render_identity_note(card, player, Rect2(6, dimensions.y - 30, column - 4, 25), identity_colors)
@@ -946,7 +958,7 @@ func _render_identity_note(card: Button, player: Dictionary, rect: Rect2, colors
 	button.tooltip_text = "点击暂定身份：忠臣 / 反贼 / 内奸，可随时清除。" if identity == "" else "暂定身份：%s（个人判断）\n点击修改或清除标记。" % IDENTITIES.get(identity, "")
 	var color: Color = colors.get(identity, MUTED)
 	for state in ["normal", "hover", "pressed"]:
-		var style := _style(Color("20383b") if state == "normal" else Color("30494a"), color, 4)
+		var style := _style(VisualTheme.RAISED if state == "normal" else VisualTheme.HOVER, color, 4)
 		style.content_margin_left = 2
 		style.content_margin_right = 2
 		style.content_margin_top = 1
@@ -967,7 +979,7 @@ func _public_card_rows(player: Dictionary) -> Array:
 				rows.append({"name": _card_name(face), "category": categories[slot], "color": GOLD if slot == CardEnums.EquipSlot.WEAPON else JADE, "face": face})
 	for zone in ["treasure", "judgment"]:
 		for face in player.get(zone, []):
-			rows.append({"name": _card_name(face), "category": "宝物" if zone == "treasure" else "判定", "color": Color("b8a6d2") if zone == "treasure" else WARN, "face": face})
+			rows.append({"name": _card_name(face), "category": "宝物" if zone == "treasure" else "判定", "color": VisualTheme.SPECIAL if zone == "treasure" else WARN, "face": face})
 	return rows
 
 func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
@@ -998,7 +1010,7 @@ func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
 				var panel := PanelContainer.new()
 				panel.name = "PublicCard%d" % index
 				panel.mouse_filter = Control.MOUSE_FILTER_PASS
-				var surface := _style(Color("172d31"), Color(row.color, 0.35), 3)
+				var surface := _style(VisualTheme.RECESSED, Color(row.color, 0.35), 3)
 				surface.content_margin_left = 4
 				surface.content_margin_right = 4
 				surface.content_margin_top = 1
@@ -1102,7 +1114,7 @@ func _render_hand() -> void:
 			button.add_theme_color_override(state, Color(0, 0, 0, 0))
 		button.disabled = not _card_allowed(card_id)
 		_hand_card_styles(button, button.disabled, selected)
-		var ink := Color("a74237") if int(face.suit) in [1, 3] else Color("243a36")
+		var ink := VisualTheme.CARD_RED if int(face.suit) in [1, 3] else VisualTheme.CARD_INK
 		_add_card_ornament(button, Vector2(width, 148), face)
 		var suits := ["♠", "♥", "♣", "♦"]
 		var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -1112,7 +1124,7 @@ func _render_hand() -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var note := _fixed_label(button, "CardState", _hand_card_state(card_id, button.disabled, selected), Rect2(12, 120, width - 24, 20), 13, Color("155f50") if selected else Color("586b5d"))
+		var note := _fixed_label(button, "CardState", _hand_card_state(card_id, button.disabled, selected), Rect2(12, 120, width - 24, 20), 13, VisualTheme.CARD_GREEN if selected else VisualTheme.CARD_MUTED)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.tooltip_text = _hand_card_tooltip(card_id, button.disabled)
 		button.set_meta("visual_state", [button.disabled, selected, note.text, button.tooltip_text])
@@ -1184,19 +1196,19 @@ func _update_hand_card(button: Button, card_id: int) -> void:
 	_hand_card_styles(button, disabled, selected)
 	button.get_node("CardState").text = note
 	button.tooltip_text = tooltip
-	button.get_node("CardState").add_theme_color_override("font_color", Color("155f50") if selected else Color("586b5d"))
+	button.get_node("CardState").add_theme_color_override("font_color", VisualTheme.CARD_GREEN if selected else VisualTheme.CARD_MUTED)
 
 func _hand_card_styles(button: Button, disabled: bool, selected: bool) -> void:
-	var paper := Color("b8c1b9") if disabled else Color("e0f2df") if selected else Color("f5eddb")
+	var paper := VisualTheme.CARD_DISABLED if disabled else VisualTheme.CARD_SELECTED if selected else VisualTheme.CARD
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		var edge := Color("087562") if selected else Color("8b9a90") if disabled else JADE if state == "hover" else Color("bcb79f")
+		var edge := VisualTheme.CARD_GREEN if selected else VisualTheme.CARD_DISABLED_BORDER if disabled else JADE if state == "hover" else VisualTheme.CARD_BORDER
 		var surface := _hero_surface(paper, edge, selected)
 		surface.set_border_width_all(4 if selected else 1)
 		if selected:
-			surface.shadow_color = Color("87c5a3", 0.24)
+			surface.shadow_color = Color(VisualTheme.JADE, 0.18)
 			surface.shadow_size = 7
 		button.add_theme_stylebox_override(state, surface)
-	var focus := _style(Color(0, 0, 0, 0), Color("087562") if selected else GOLD, 9)
+	var focus := _style(Color(0, 0, 0, 0), VisualTheme.CARD_GREEN if selected else GOLD, 9)
 	focus.set_border_width_all(3 if selected else 1)
 	button.add_theme_stylebox_override("focus", focus)
 
@@ -1265,8 +1277,8 @@ func _render_side() -> void:
 	if confirm == null:
 		confirm = _button(action_root, confirm_title, func(): _submit_ui(_payload()), Vector2(170, 44))
 		confirm.name = "Confirm"
-		confirm.add_theme_stylebox_override("normal", _hero_surface(Color("405746"), GOLD))
-		confirm.add_theme_color_override("font_color", Color("f4e4bc"))
+		confirm.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD))
+		confirm.add_theme_color_override("font_color", VisualTheme.GOLD_EDGE)
 	confirm.text = confirm_title
 	confirm.disabled = not waiting or not _draft_ready() or nullifying and not _nullify_selecting(request)
 	var pass_title := UI.text("end_phase") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("pass")
@@ -1566,7 +1578,7 @@ func _render_fairy_choice() -> void:
 	var reveal: bool = tower_view or request.get("context", {}).get("reason", "") == "fairy_fanghua_reveal"
 	fairy_choice_panel.size = Vector2(minf(760, size.x - 100), 330 if reveal else 278)
 	fairy_choice_panel.position = Vector2((size.x - fairy_choice_panel.size.x) * 0.5, maxf(140, size.y * 0.38 - 100))
-	fairy_choice_panel.add_theme_stylebox_override("panel", _style(PANEL, Color("a48bb4"), 12))
+	fairy_choice_panel.add_theme_stylebox_override("panel", _style(PANEL, VisualTheme.SPECIAL, 12))
 	var title := "芳华 · 顶五张 · 仅你可见"
 	var ren_pick: bool = request.get("context", {}).get("reason", "") == "wuyong_songyoufeng_cards"
 	if ren_pick: title = "送友风 · 选择忍 · 仅你可见"
@@ -1601,7 +1613,7 @@ func _render_fairy_choice() -> void:
 		button.name = "PrivateCard%d" % id
 		button.disabled = reveal or not request.card_candidates.has(id)
 		for state in ["normal", "hover", "pressed", "disabled"]:
-			var surface := _hero_surface(Color("304f47") if chosen else Color("1e3035"), Color("29e2c1") if chosen else BORDER, chosen)
+			var surface := _hero_surface(VisualTheme.SELECTED if chosen else VisualTheme.RECESSED, VisualTheme.JADE if chosen else BORDER, chosen)
 			surface.set_border_width_all(4 if chosen else 1)
 			button.add_theme_stylebox_override(state, surface)
 		button.add_theme_color_override("font_disabled_color", INK if reveal else MUTED)
@@ -1813,7 +1825,7 @@ func _layout_window_drag(panel: Panel, kind: String, folded_control: bool = fals
 		handle.gui_input.connect(func(event: InputEvent): _window_drag_input(event, str(panel.get_meta("drag_kind", ""))))
 		panel.add_child(handle)
 		panel.move_child(handle, 0)
-		handle.add_theme_stylebox_override("panel", _style(Color("193237"), Color("49615e"), 7))
+		handle.add_theme_stylebox_override("panel", _style(VisualTheme.RECESSED, VisualTheme.BORDER, 7))
 	handle.position = Vector2(12, 8)
 	handle.size = Vector2(panel.size.x - (134 if folded_control else 24), 34)
 	_fixed_label(panel, "DragGrip", "⠿", Rect2(20, 12, 24, 28), 20, MUTED)
@@ -1843,7 +1855,7 @@ func _layout_nullify_fold(window: Dictionary) -> void:
 		toggle.add_theme_font_size_override("font_size", 14)
 		toggle.add_theme_color_override("font_color", GOLD)
 		for state_name in ["normal", "hover", "pressed", "focus"]:
-			var surface: StyleBoxFlat = _style(Color("193237"), Color("49615e"), 7) if state_name == "normal" else toggle.get_theme_stylebox(state_name).duplicate()
+			var surface: StyleBoxFlat = _style(VisualTheme.RECESSED, VisualTheme.BORDER, 7) if state_name == "normal" else toggle.get_theme_stylebox(state_name).duplicate()
 			surface.content_margin_top = 3
 			surface.content_margin_bottom = 3
 			toggle.add_theme_stylebox_override(state_name, surface)
@@ -1875,14 +1887,14 @@ func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: Strin
 		card = Panel.new()
 		card.name = card_name
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_theme_stylebox_override("panel", _hero_surface(Color("f2ead8"), GOLD))
+		card.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.CARD, GOLD))
 		parent.add_child(card)
 	card.position = pos
 	card.size = Vector2(112, 156)
 	card.show()
 	var suit := int(face.get("suit", -1))
 	var rank := int(face.get("rank", -1))
-	var ink := Color("a74237") if suit in [1, 3] else Color("243a36")
+	var ink := VisualTheme.CARD_RED if suit in [1, 3] else VisualTheme.CARD_INK
 	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 	var mark: String = (["♠", "♥", "♣", "♦"][suit] if suit in range(4) else "无花色") + " " + (ranks[rank] if rank in range(1, 14) else "无点数")
 	_fixed_label(card, "SuitRank", mark, Rect2(10, 8, 92, 26), 18, ink)
@@ -1895,7 +1907,7 @@ func _judgment_card(parent: Node, face: Dictionary, pos: Vector2, caption: Strin
 		owner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		owner_label.show()
 	elif card.has_node("Owner"): card.get_node("Owner").hide()
-	_fixed_label(card, "Caption", caption, Rect2(8, 126, 96, 20), 13, Color("586b5d")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fixed_label(card, "Caption", caption, Rect2(8, 126, 96, 20), 13, VisualTheme.CARD_MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _judgment_note(state: Dictionary) -> String:
 	if state.get("confirming", false):
@@ -2036,7 +2048,7 @@ func _render_judgment(_force: bool = false) -> void:
 		judgment_panel = Panel.new()
 		judgment_panel.name = "JudgmentPanel"
 		judgment_root.add_child(judgment_panel)
-		judgment_panel.add_theme_stylebox_override("panel", _hero_surface(Color("142b30"), GOLD, true))
+		judgment_panel.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.SURFACE, GOLD, true))
 	_judgment_mode = mode
 	_nullify_history_key = history_key
 	judgment_panel.size = Vector2(minf(640 if not window.is_empty() else 560, size.x - 48), 330 if not window.is_empty() else 318)
@@ -2186,13 +2198,13 @@ func _render_target_pick(force: bool = false) -> void:
 	var shade := ColorRect.new()
 	shade.name = "Shade"
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.02, 0.04, 0.05, 0.78)
+	shade.color = Color(0.22, 0.24, 0.22, 0.38)
 	target_pick_root.add_child(shade)
 	target_pick_panel = Panel.new()
 	target_pick_panel.name = "TargetPickPanel"
 	target_pick_panel.size = Vector2(width, height)
 	target_pick_panel.position = (size - target_pick_panel.size) * 0.5
-	target_pick_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
+	target_pick_panel.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.SURFACE, GOLD, true))
 	target_pick_root.add_child(target_pick_panel)
 	var trick := "过河拆桥" if request.context.reason == "effect_dismantle_pick" else "顺手牵羊"
 	var verb := "弃置" if request.context.reason == "effect_dismantle_pick" else "获得"
@@ -2208,31 +2220,9 @@ func _render_target_pick(force: bool = false) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 12)
 	scroll.add_child(content)
-	_label(content, "手牌 · %d 张（暗牌）" % hand_count, 16, GOLD)
-	if hand_count == 0: _label(content, "该角色没有手牌，请选择下方的公开牌。", 14, MUTED)
-	var backs := GridContainer.new()
-	backs.name = "HandBacks"
-	backs.columns = columns
-	backs.add_theme_constant_override("h_separation", 12)
-	backs.add_theme_constant_override("v_separation", 10)
-	content.add_child(backs)
-	for index in range(hand_count):
-		var button := _button(backs, "暗手牌", func(): _target_pick_clicked("random_hand", request_id), Vector2(104, 148))
-		button.name = "HandBack%d" % (index + 1)
-		button.tooltip_text = "暗手牌 · 点击%s一张" % verb
-		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			button.add_theme_color_override(state, Color(0, 0, 0, 0))
-		button.add_theme_stylebox_override("normal", _hero_surface(Color("203b3f"), Color("9b875a")))
-		button.add_theme_stylebox_override("hover", _hero_surface(Color("2b4d4e"), GOLD, true))
-		button.add_theme_stylebox_override("pressed", _hero_surface(Color("36534e"), GOLD, true))
-		var art := CardBack.new()
-		art.name = "CardBack"
-		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		button.add_child(art)
-		var title := _fixed_label(button, "BackTitle", "三\n国\n杀", Rect2(34, 32, 36, 78), 20, GOLD)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		target_pick_buttons.append(button)
-	for zone in ["equipment", "judgment", "treasure"]:
+	# Show public choices before the unbounded list of anonymous hand backs.
+	# Otherwise a large hand pushes treasures completely below the viewport.
+	for zone in ["treasure", "equipment", "judgment"]:
 		# Public faces remain visible even when the rules exclude them from
 		# legal options (for example a tower with positive durability).
 		var public_cards: Array = player.get(zone, [])
@@ -2257,6 +2247,30 @@ func _render_target_pick(force: bool = false) -> void:
 			button.add_theme_font_size_override("font_size", 14)
 			button.tooltip_text = _card_text(id) + ("\n点击%s此牌" % verb if selectable else "\n" + unavailable)
 			target_pick_buttons.append(button)
+	_label(content, "手牌 · %d 张（暗牌）" % hand_count, 16, GOLD)
+	if hand_count == 0: _label(content, "该角色没有手牌，请选择上方的公开牌。", 14, MUTED)
+	var backs := GridContainer.new()
+	backs.name = "HandBacks"
+	backs.columns = columns
+	backs.add_theme_constant_override("h_separation", 12)
+	backs.add_theme_constant_override("v_separation", 10)
+	content.add_child(backs)
+	for index in range(hand_count):
+		var button := _button(backs, "暗手牌", func(): _target_pick_clicked("random_hand", request_id), Vector2(104, 148))
+		button.name = "HandBack%d" % (index + 1)
+		button.tooltip_text = "暗手牌 · 点击%s一张" % verb
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			button.add_theme_color_override(state, Color(0, 0, 0, 0))
+		button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.RAISED, VisualTheme.BORDER))
+		button.add_theme_stylebox_override("hover", _hero_surface(VisualTheme.HOVER, GOLD, true))
+		button.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.PRESSED, GOLD, true))
+		var art := CardBack.new()
+		art.name = "CardBack"
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		button.add_child(art)
+		var title := _fixed_label(button, "BackTitle", "三\n国\n杀", Rect2(34, 32, 36, 78), 20, GOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		target_pick_buttons.append(button)
 
 func _target_pick_clicked(option: String, request_id: String) -> void:
 	# Refresh the projection before validating, so detached buttons cannot act
@@ -2299,7 +2313,7 @@ func _render_harvest(force: bool = false) -> void:
 	if not is_instance_valid(harvest_panel) or harvest_panel.get_parent() != harvest_root:
 		harvest_panel = Panel.new()
 		harvest_panel.name = "HarvestPanel"
-		harvest_panel.add_theme_stylebox_override("panel", _hero_surface(Color("152a2e"), GOLD, true))
+		harvest_panel.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.SURFACE, GOLD, true))
 		harvest_root.add_child(harvest_panel)
 	harvest_panel.size = dimensions
 	harvest_panel.position = Vector2((size.x - dimensions.x - reserved) * 0.5, minf((size.y - dimensions.y) * 0.5 - 22, action_root.position.y - dimensions.y - 16))
@@ -2328,12 +2342,12 @@ func _render_harvest(force: bool = false) -> void:
 		button.disabled = picked or not can_choose or not request.get("card_candidates", []).has(id)
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
 			button.add_theme_color_override(state, Color(0, 0, 0, 0))
-		var paper := Color("f1ead8")
-		button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else Color("bcb79f"), selected))
-		button.add_theme_stylebox_override("disabled", _hero_surface(paper, Color("bcb79f")))
-		button.add_theme_stylebox_override("hover", _hero_surface(Color("fff5dc"), JADE, true))
-		button.add_theme_stylebox_override("pressed", _hero_surface(Color("e7d8b7"), GOLD, true))
-		var ink := Color("a74237") if int(face.suit) in [1, 3] else Color("243a36")
+		var paper := VisualTheme.CARD
+		button.add_theme_stylebox_override("normal", _hero_surface(paper, GOLD if selected else VisualTheme.CARD_BORDER, selected))
+		button.add_theme_stylebox_override("disabled", _hero_surface(paper, VisualTheme.CARD_BORDER))
+		button.add_theme_stylebox_override("hover", _hero_surface(VisualTheme.CARD_HOVER, JADE, true))
+		button.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.CARD_PRESSED, GOLD, true))
+		var ink := VisualTheme.CARD_RED if int(face.suit) in [1, 3] else VisualTheme.CARD_INK
 		var suits := ["♠", "♥", "♣", "♦"]
 		var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 		_fixed_label(button, "SuitRank", "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]], Rect2(10, 9, width - 20, 26), 20, ink)
@@ -2345,14 +2359,14 @@ func _render_harvest(force: bool = false) -> void:
 		if picked and shade == null:
 			shade = ColorRect.new()
 			shade.name = "PickedShade"
-			shade.color = Color(0.02, 0.04, 0.04, 0.60)
+			shade.color = Color(0, 0, 0, 0.60)
 			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(shade)
 		if shade != null:
 			shade.size = button.size
 			shade.visible = picked
 		var name_text := _harvest_player_name(int(pool.picked_by[id])) if picked else "已选择 · 待确认" if selected else "点击选择" if can_choose else "待领取"
-		var picker := _fixed_label(button, "PickerName", name_text, Rect2(6, 116, width - 12, 36), 14, Color("fff0c9") if picked else Color("586b5d"))
+		var picker := _fixed_label(button, "PickerName", name_text, Rect2(6, 116, width - 12, 36), 14, VisualTheme.ON_PRIMARY if picked else VisualTheme.CARD_MUTED)
 		picker.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		picker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		picker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -2510,7 +2524,7 @@ func _show_play(play: Dictionary) -> void:
 	var panel := Panel.new()
 	panel.size = Vector2(106, 158)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _style(Color("f2ead8"), GOLD, 8))
+	panel.add_theme_stylebox_override("panel", _style(VisualTheme.CARD, GOLD, 8))
 	recent_root.add_child(panel)
 	var face: Dictionary = play.face
 	# Match the source bank's quiet AI/reveal policy and skip historical uses.
@@ -2519,7 +2533,7 @@ func _show_play(play: Dictionary) -> void:
 	_add_card_ornament(panel, panel.size, face)
 	var suits := ["♠", "♥", "♣", "♦"]
 	var ranks := ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-	var ink := Color("ae514c") if int(face.suit) in [1, 3] else Color("283333")
+	var ink := VisualTheme.CARD_RED if int(face.suit) in [1, 3] else VisualTheme.CARD_INK
 	var caption := "视为牌" if face.get("virtual", false) else "专属牌" if int(face.suit) < 0 else "%s %s" % [suits[int(face.suit)], ranks[int(face.rank)]]
 	_label(panel, caption, 18, ink).position = Vector2(12, 10)
 	var title := _label(panel, _card_name(face), 18, ink)
@@ -2530,10 +2544,10 @@ func _show_play(play: Dictionary) -> void:
 	divider.name = "UsageDivider"
 	divider.position = Vector2(8, 98)
 	divider.size = Vector2(90, 1)
-	divider.color = Color(0.39, 0.43, 0.38, 0.25)
+	divider.color = Color(VisualTheme.CARD_INK, 0.18)
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(divider)
-	var usage := _label(panel, "", 11, Color("43544e"))
+	var usage := _label(panel, "", 11, VisualTheme.CARD_MUTED)
 	usage.name = "UsageLabel"
 	usage.position = Vector2(8, 104)
 	usage.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
@@ -2599,7 +2613,8 @@ func position_recent_cards(animated: bool) -> void:
 		card.get_node("UsageLabel").size.x = exposed_width
 		card.get_node("UsageDivider").size.x = exposed_width
 		var target := anchor + Vector2(index * 60, (recent_cards.size() - index - 1) * 6)
-		card.modulate.a = 1.0 - (recent_cards.size() - index - 1) * 0.18
+		# Stacking already conveys recency. Keep paper opaque on custom images.
+		card.modulate.a = 1.0
 		if animated: motion.tween_property(card, "position", target, 0.24)
 		else: card.position = target
 
@@ -2644,7 +2659,7 @@ func _open_modal(kind: String) -> void:
 	_counter_name_labels.clear()
 	_counter_class_labels.clear()
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.65)
+	shade.color = Color(0.22, 0.24, 0.22, 0.32)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_root.add_child(shade)
 	shade.gui_input.connect(func(event: InputEvent):
@@ -2793,9 +2808,14 @@ func _settings_content() -> void:
 		_dialog_text("对局选项用于下一次从大厅开局。当前身份与候选武将在过渡页中保持固定。")
 
 func _background_content() -> void:
+	dialog_box.size.y = 620
+	dialog_box.position = (size - dialog_box.size) * 0.5
+	modal_content.size.y = dialog_box.size.y - 100
+	modal_content.add_theme_constant_override("separation", 10)
 	var preview := Backdrop.new()
 	preview.name = "BackgroundPreview"
-	preview.custom_minimum_size = Vector2(512, 140)
+	preview.custom_minimum_size = Vector2(512, 120)
+	preview.set_dimming(background_preferences.dimming)
 	preview.set_background(background_preferences.texture)
 	modal_content.add_child(preview)
 	var commands := HBoxContainer.new()
@@ -2803,10 +2823,30 @@ func _background_content() -> void:
 	modal_content.add_child(commands)
 	_button(commands, UI.text("upload_background"), _choose_background, Vector2(244, 38))
 	_button(commands, UI.text("reset_background"), _restore_background, Vector2(244, 38))
+	var dim_label := _label(modal_content, "背景压暗  %d%%" % roundi(background_preferences.dimming * 100), 16, INK)
+	dim_label.name = "BackgroundDimmingLabel"
+	var dim_slider := HSlider.new()
+	dim_slider.name = "BackgroundDimming"
+	dim_slider.min_value = 0
+	dim_slider.max_value = 65
+	dim_slider.step = 1
+	dim_slider.value = roundi(background_preferences.dimming * 100)
+	dim_slider.editable = background_preferences.texture != null
+	dim_slider.custom_minimum_size = Vector2(500, 30)
+	dim_slider.tooltip_text = "仅调整自定义背景：0% 保留原图亮度，数值越大越暗。"
+	modal_content.add_child(dim_slider)
 	_dialog_text(UI.text("background_note"))
 	var status := _dialog_text(background_preferences.message if background_preferences.message != "" else
 		("当前使用自定义背景。" if background_preferences.texture != null else "当前使用默认背景。"))
 	status.name = "BackgroundStatus"
+	dim_slider.value_changed.connect(func(value: float):
+		if not background_preferences.set_dimming(value / 100):
+			dim_slider.set_value_no_signal(roundi(background_preferences.dimming * 100))
+		else:
+			preview.set_dimming(background_preferences.dimming)
+			_apply_table_background()
+			dim_label.text = "背景压暗  %d%%" % roundi(background_preferences.dimming * 100)
+		status.text = background_preferences.message)
 
 func _choose_background() -> void:
 	if background_dialog == null: _create_background_dialog()
@@ -2838,6 +2878,7 @@ func _restore_background() -> void:
 func _apply_table_background() -> void:
 	if backdrop != null:
 		backdrop.table_mode = page == "table"
+		backdrop.set_dimming(background_preferences.dimming)
 		backdrop.set_background(background_preferences.texture if page == "table" else null)
 
 func _update_speed_label() -> void:
@@ -2863,7 +2904,7 @@ func _tracker_content() -> void:
 	for index in range(4):
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", _style(Color("14282c"), BORDER, 8))
+		tile.add_theme_stylebox_override("panel", _style(VisualTheme.RECESSED, BORDER, 8))
 		row.add_child(tile)
 		_counter_labels.append(_label(tile, "", 18, WARN if index in [1, 3] else INK))
 	_counter_labels.append(_label(modal_content, "", 15, JADE))
@@ -2899,7 +2940,7 @@ func _tracker_content() -> void:
 			var cell := PanelContainer.new()
 			cell.name = str(definition.definition_id)
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			cell.add_theme_stylebox_override("panel", _style(Color("172c30"), BORDER, 6))
+			cell.add_theme_stylebox_override("panel", _style(VisualTheme.RECESSED, BORDER, 6))
 			grid.add_child(cell)
 			var entry := HBoxContainer.new()
 			cell.add_child(entry)

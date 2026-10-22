@@ -1,4 +1,5 @@
 extends Control
+const Visuals = preload("res://src/presentation/ui/visual_theme.gd")
 ## Decorative, read-only hero seal; all gameplay information comes from the projection.
 var tint := Color("497b73")
 var health: int = -999
@@ -16,7 +17,7 @@ func _draw() -> void:
 	if sidebar_width > 0:
 		_draw_sidebar()
 		return
-	var color := tint if alive else Color("65716d")
+	var color := tint if alive else Visuals.TEXT_DISABLED
 	draw_rect(Rect2(5, 5, size.x - 10, portrait_height), Color(color, 0.15))
 	var wash := PackedVector2Array([Vector2(5, 5), Vector2(size.x - 5, 5), Vector2(size.x - 5, portrait_height * 0.28), Vector2(5, portrait_height * 0.8)])
 	draw_colored_polygon(wash, Color(color, 0.09))
@@ -31,15 +32,15 @@ func _draw() -> void:
 		draw_line(Vector2(x, 34), Vector2(x, portrait_height - 8), Color(color, 0.20), 1, true)
 	draw_line(Vector2(12, portrait_height + 5), Vector2(size.x - 12, portrait_height + 5), Color(color.lightened(0.3), 0.28), 1, true)
 	if health == -999: return
-	var pip_color := Color("df8b76") if health <= 1 else Color("91c9ad")
+	var pip_color := Visuals.DANGER if health <= 1 else Visuals.JADE
 	for index in range(mini(max_health, 8)):
 		var rect := Rect2(12 + index * 12, size.y - 77, 9, 11)
-		draw_rect(rect, pip_color if alive and index < health else Color("30443e"))
+		draw_rect(rect, pip_color if alive and index < health else Visuals.HEALTH_EMPTY)
 		draw_rect(rect, Color(pip_color, 0.35), false, 1)
 
 func _draw_sidebar() -> void:
-	var color := tint if alive else Color("65716d")
-	draw_rect(Rect2(6, 30, sidebar_width, size.y - 36), Color("13272b"))
+	var color := tint if alive else Visuals.TEXT_DISABLED
+	draw_rect(Rect2(6, 30, sidebar_width, size.y - 36), Visuals.RECESSED)
 	draw_line(Vector2(sidebar_width + 4, 32), Vector2(sidebar_width + 4, size.y - 7), Color(color.lightened(0.3), 0.35), 1, true)
 	if portrait_rect.size.y > 0:
 		draw_rect(portrait_rect, Color(color, 0.13))
@@ -52,7 +53,7 @@ func _draw_sidebar() -> void:
 		draw_circle(center, radius, Color(color, 0.12))
 		draw_arc(center, radius, 0.15, TAU - 0.15, 48, Color(color.lightened(0.3), 0.35), 1, true)
 		if radius >= 15:
-			draw_arc(center, radius + 4, PI * 0.15, PI * 1.1, 32, Color("d8ba7b", 0.20), 1, true)
+			draw_arc(center, radius + 4, PI * 0.15, PI * 1.1, 32, Color(Visuals.GOLD, 0.20), 1, true)
 			for index in range(8):
 				var radial := Vector2.from_angle(index * TAU / 8 + PI * 0.125)
 				draw_line(center + radial * (radius - 3), center + radial * (radius + 2), Color(color.lightened(0.45), 0.28), 1, true)
@@ -60,15 +61,15 @@ func _draw_sidebar() -> void:
 			for side in [-1, 1]:
 				var x: float = portrait_rect.position.x + 5 if side == -1 else portrait_rect.end.x - 5
 				var y := portrait_rect.position.y + 5
-				draw_polyline(PackedVector2Array([Vector2(x, y + 10), Vector2(x, y), Vector2(x - side * 10, y)]), Color("d8ba7b", 0.26), 1, true)
+				draw_polyline(PackedVector2Array([Vector2(x, y + 10), Vector2(x, y), Vector2(x - side * 10, y)]), Color(Visuals.GOLD, 0.26), 1, true)
 	if health == -999: return
 	var count := mini(max_health, 8)
 	var pitch: float = minf(8, (sidebar_width - 8) / maxi(1, count))
 	var start: float = 8 + (sidebar_width - 8 - pitch * count) * 0.5
-	var pip_color := Color("df8b76") if health <= 1 else Color("91c9ad")
+	var pip_color := Visuals.DANGER if health <= 1 else Visuals.JADE
 	for index in range(count):
 		var rect := Rect2(start + index * pitch, 61, pitch - 2, 7)
-		draw_rect(rect, pip_color if alive and index < health else Color("30443e"))
+		draw_rect(rect, pip_color if alive and index < health else Visuals.HEALTH_EMPTY)
 		draw_rect(rect, Color(pip_color, 0.35), false, 1)
 
 func _draw_landscape(rect: Rect2, color: Color) -> void:
@@ -80,4 +81,4 @@ func _draw_landscape(rect: Rect2, color: Color) -> void:
 			var height := 0.55 + layer * 0.13 + sin(u * 9 + color.r * 7 + layer * 2) * 0.15 + sin(u * 19 + layer) * 0.04
 			ridge.append(rect.position + Vector2(u * rect.size.x, height * rect.size.y))
 		ridge.append(rect.end)
-		draw_colored_polygon(ridge, Color(color.darkened(0.35 + layer * 0.15), 0.42))
+		draw_colored_polygon(ridge, Color(color.darkened(0.15 + layer * 0.10), 0.16))

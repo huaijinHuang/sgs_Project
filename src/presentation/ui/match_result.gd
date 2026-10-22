@@ -92,7 +92,7 @@ func _build() -> void:
 	panel.name = "Standings"
 	panel.position = Vector2(left, 282 if compact else 300)
 	panel.size = Vector2(width, minf(size.y - panel.position.y - 152, 74 + observation.players.size() * 50))
-	panel.add_theme_stylebox_override("panel", Visuals.surface(Color("11262e"), Color("586c67"), 14))
+	panel.add_theme_stylebox_override("panel", Visuals.surface(Visuals.RECESSED, Visuals.BORDER, 14))
 	add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
@@ -121,7 +121,7 @@ func _build() -> void:
 		var row := PanelContainer.new()
 		row.name = "Player%d" % int(player.seat_id)
 		row.custom_minimum_size.y = 43
-		row.add_theme_stylebox_override("panel", Visuals.surface(Color("233c3b") if own else Color("172d34"), accent if own else Color("2c454b"), 6))
+		row.add_theme_stylebox_override("panel", Visuals.surface(Visuals.GOLD_SURFACE if own else Visuals.SURFACE, accent if own else Visuals.BORDER_SOFT, 6))
 		rows.add_child(row)
 		var columns := HBoxContainer.new()
 		columns.add_theme_constant_override("separation", 12)

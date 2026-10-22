@@ -1,0 +1,35 @@
+{
+  "native_input": "synthetic Godot viewport mouse and keyboard, not manual OS input",
+  "branch": "codex/project-development4",
+  "existing_dirty_files": {
+    "src/rules/settlement/card_use_frame.gd": {
+      "sha256": "20E9C7AA1D5CC67B98AC3A211F9E32E2AFB3D8FE2FE4019EE54C6C4691610F5D",
+      "unchanged": true
+    },
+    "src/rules/zones/zone_service.gd": {
+      "sha256": "E589BAF52270E6DAB18BC412F6C2D8D0737CC192C1D1BD31D8704C1F45C79AD3",
+      "unchanged": true
+    },
+    "project.godot": {
+      "sha256": "E634B3B31F5C797DA094F1732934785F65A8044BE2D160B2B3CABA510156CC34",
+      "unchanged": true
+    }
+  },
+  "source_hashes": {
+    "data/text/ui_text_zh.json": "77D3A0429D08F42A2DEC8EF46DA5E60DB2854336179F01069C1A212B239CFF9D",
+    "src/presentation/ui/table_background.gd": "EF4708C78D5E6FCE864CDEF807DF536897CEA69C0706948A083E8B08F8FA15B8",
+    "src/presentation/ui/hero_art.gd": "3F7932357E2CC8E856CC21C8E71E1EE58EAABD85D51D481E77D2587F0550F777",
+    "src/presentation/ui/visual_theme.gd": "A9ED63A00F267E06C8F6B22BF9800B33CE327CAB8A645FADBF7EFE4F43A0EA02",
+    "src/presentation/ui/game_ui.gd": "8B4080CCEC91556C13619B5D10D77F7989EB26E236C9E359EA1243ED501CD2ED",
+    "tools/headless/run_neutral_theme_tests.gd": "C7350B65E1BECE8408CF86518893ADDE4D75D52838076582B8EDDA335A1DC880",
+    "src/presentation/prototype/prototype_table.gd": "35D1E4F9C33766093CEE046CB16872CD4264B8824E8C447262B941DF8C737E39",
+    "src/presentation/ui/card_back.gd": "69E3BB08B4C7B35428778097C5D15DB482DD138D515A296C3A41491C152DB31D",
+    "src/presentation/ui/match_result.gd": "094084C02AA56A62799237F16A6BBA480E4436E5AC2518A31F7DD01A250EFB34",
+    "src/presentation/ui/ui_backdrop.gd": "A5F1CD32347CCEF05D7FFA6B7BBACFCD1363F880A8D3BADFA6BA046ACA3A9DC2"
+  },
+  "tests": {
+    "cases": 59,
+    "assertions": 3344
+  },
+  "head": "08ef219274e6bba5b8afe6e3712d622cd19b46b5"
+}

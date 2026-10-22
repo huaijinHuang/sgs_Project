@@ -198,9 +198,24 @@ func move_cards(request: RefCounted) -> RefCounted:
 		payload["public_card_ids"] = Array(order)
 		payload["public_projection_note"] = ""
 	_journal.append(EventJournalScript.EVENT_ZONE_MOVE, payload)
+	# 统一在成功提交后的真实装备离场处触发；覆盖拆除、获得、技能弃置与顶替。
+	# 来源区域仍保留原归属，不能从已经移走的牌或移牌操作者推断回复对象。
+	_notify_equipment_left(effect_host, source, order)
+	_notify_equipment_left(effect_host, target, displaced)
 	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
 	if effect_host != null: effect_host.wuyong.after_move(effect_host)
 	return result
+
+
+func _notify_equipment_left(effect_host: RefCounted, zone: RefCounted, card_ids: Array) -> void:
+	if effect_host == null or effect_host.is_finished_session(): return
+	if zone.kind != CardEnums.ZoneKind.EQUIPMENT or zone.owner_seat_id < 1: return
+	for card_id in card_ids:
+		var instance: RefCounted = _store.card(int(card_id))
+		var definition: RefCounted = _catalog.definition(instance.definition_id) if instance != null else null
+		# 类型与区域双重隔离：手牌中的装备、宝物区离场均不触发装备时机。
+		if definition != null and definition.card_class == CardEnums.CardClass.EQUIPMENT:
+			effect_host.on_equipment_left(int(card_id), int(zone.owner_seat_id))
 
 
 ## 按「实体牌当前所在区域」分组（纯查询：不改变任何状态、不写日志、不移动任何牌）。

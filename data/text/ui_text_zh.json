@@ -30,7 +30,7 @@
   "counter_suits": "花色统计 · 未见牌",
   "upload_background": "上传本地图片",
   "reset_background": "恢复默认背景",
-  "background_note": "支持 PNG、JPG、JPEG、WebP、BMP。图片按比例铺满牌桌，边缘可能裁剪；上传后立即生效，并在下次启动时保留。",
+  "background_note": "支持 PNG、JPG、JPEG、WebP、BMP。图片按比例铺满，边缘可能裁剪。压暗仅作用于自定义背景，0% 保留原图亮度；图片和明暗设置会自动保存。",
   "counter_note": "整副来源牌扣除弃牌、己方手牌与当前明置牌。未见牌包含对手暗手牌，并非主牌堆精确构成；弃牌洗回后重新计入。",
   "waiting": "等待其他角色行动",
   "choose": "请选择手牌、目标或行动",

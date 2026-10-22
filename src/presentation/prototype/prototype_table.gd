@@ -29,15 +29,16 @@ var qa_pause: bool = false
 var setup_seats: int = 5
 var setup_level: int = 0
 var setup_seed: int = 20261003
-const BG = Color("101c23")
-const TABLE = Color("18312f")
-const PANEL = Color("1b2930")
-const BORDER = Color("34474b")
-const INK = Color("edf3f1")
-const MUTED = Color("9fb4b8")
-const JADE = Color("85b9a5")
-const GOLD = Color("d8ba7b")
-const WARN = Color("d57d70")
+const ThemeTokens = preload("res://src/presentation/ui/visual_theme.gd")
+const BG = ThemeTokens.BACKGROUND
+const TABLE = ThemeTokens.RECESSED
+const PANEL = ThemeTokens.SURFACE
+const BORDER = ThemeTokens.BORDER
+const INK = ThemeTokens.PAPER
+const MUTED = ThemeTokens.MUTED
+const JADE = ThemeTokens.JADE
+const GOLD = ThemeTokens.GOLD
+const WARN = ThemeTokens.DANGER
 var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004")}
 
 func _ready() -> void:
@@ -51,9 +52,9 @@ func _ready() -> void:
 	skin.set_color("font_disabled_color", "Button", MUTED)
 	skin.set_color("font_hover_color", "Button", GOLD)
 	skin.set_stylebox("normal", "Button", _style(PANEL, BORDER, 8))
-	skin.set_stylebox("hover", "Button", _style(Color("293d42"), JADE, 8))
-	skin.set_stylebox("pressed", "Button", _style(Color("2c4642"), GOLD, 8))
-	skin.set_stylebox("disabled", "Button", _style(Color("172329"), BORDER, 8))
+	skin.set_stylebox("hover", "Button", _style(ThemeTokens.HOVER, JADE, 8))
+	skin.set_stylebox("pressed", "Button", _style(ThemeTokens.PRESSED, GOLD, 8))
+	skin.set_stylebox("disabled", "Button", _style(ThemeTokens.DISABLED, BORDER, 8))
 	theme = skin
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/text/card_text_zh.json"))
 	text_names = data.texts
@@ -184,7 +185,7 @@ func _render_table() -> void:
 	var felt := Panel.new()
 	felt.position = Vector2(45, 70)
 	felt.size = table_root.size - Vector2(90, 140)
-	felt.add_theme_stylebox_override("panel", _style(TABLE, Color("3b5b50"), 100))
+	felt.add_theme_stylebox_override("panel", _style(TABLE, ThemeTokens.BORDER, 100))
 	felt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	table_root.add_child(felt)
 	if obs.is_empty():
@@ -299,15 +300,15 @@ func _render_hand() -> void:
 		var selected: bool = selected_card == card_id or draft.get("card_ids", []).has(card_id)
 		var button := _button(row, _card_text(card_id).replace(" ", "\n\n"), func(): _card_clicked(card_id), Vector2(112, 148))
 		button.disabled = not _card_allowed(card_id)
-		var paper := Color("f2ead8") if not button.disabled else Color("aaa99f")
-		button.add_theme_stylebox_override("normal", _style(paper, GOLD if selected else Color("c8bfac"), 9))
+		var paper := ThemeTokens.CARD if not button.disabled else ThemeTokens.CARD_DISABLED
+		button.add_theme_stylebox_override("normal", _style(paper, GOLD if selected else ThemeTokens.CARD_BORDER, 9))
 		button.add_theme_stylebox_override("disabled", _style(paper, BORDER, 9))
-		button.add_theme_stylebox_override("hover", _style(Color("fff8e9"), JADE, 9))
-		button.add_theme_stylebox_override("pressed", _style(Color("e7d8b7"), GOLD, 9))
+		button.add_theme_stylebox_override("hover", _style(ThemeTokens.CARD_HOVER, JADE, 9))
+		button.add_theme_stylebox_override("pressed", _style(ThemeTokens.CARD_PRESSED, GOLD, 9))
 		button.add_theme_font_size_override("font_size", 18)
-		button.add_theme_color_override("font_color", Color("ae514c") if int(face.suit) in [1, 3] else Color("283333"))
-		button.add_theme_color_override("font_disabled_color", Color("4c5150"))
-		button.add_theme_color_override("font_hover_color", Color("283333"))
+		button.add_theme_color_override("font_color", ThemeTokens.CARD_RED if int(face.suit) in [1, 3] else ThemeTokens.CARD_INK)
+		button.add_theme_color_override("font_disabled_color", ThemeTokens.CARD_MUTED)
+		button.add_theme_color_override("font_hover_color", ThemeTokens.CARD_INK)
 		button.tooltip_text = _card_text(card_id) + "\n" + _card_help(face)
 	scroll.set_deferred("scroll_horizontal", previous_scroll)
 
