@@ -262,13 +262,13 @@ func _step_pay_cost() -> RefCounted:
 				"card_id": used_card_id(),
 			})
 	var hunya_applies: bool = host.qinbaisheng.consume_use(host, source_seat_id)
-	# Delayed tricks spend the quota at use time but retain no response ban.
-	local["unrespondable"] = hunya_applies and not definition.is_delayed_trick()
-	step_cursor = STEP_EFFECT
-	if host.fairy.has_skill(host, source_seat_id, "duzun"):
-		local["mingbai"] = true
+	var duzun_applies: bool = host.fairy.has_skill(host, source_seat_id, "duzun")
+	if duzun_applies:
 		local["duzun"] = true
-	host.honglian.mark_card(host, used_card_id(), definition.is_delayed_trick(), bool(local.get("duzun", false)))
+	# Delayed tricks spend the quota at use time but retain no response ban.
+	# Duzun makes all immediate cards unrespondable without penetration effects.
+	local["unrespondable"] = (hunya_applies or duzun_applies) and not definition.is_delayed_trick()
+	step_cursor = STEP_EFFECT
 	host.jiantian.offer_mingbai(host, self)
 	if host.action_validator().is_slash_definition(definition.definition_id): host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()

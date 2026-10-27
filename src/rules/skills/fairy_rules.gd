@@ -51,7 +51,6 @@ static func setup(host: RefCounted) -> bool:
 static func protected(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> bool:
 	var player: RefCounted = host.store.player(target)
 	if player == null or not player.alive: return false
-	if effect_kind == "card" and has_skill(host, source, "duzun"): return false
 	# 清贵光环与尊雅均只防止其他来源的牌效和技能，自身效果正常生效。
 	if effect_kind == "skill" and source == target: return false
 	var round_number := int(host.state.story_runtime.get("round", 0))

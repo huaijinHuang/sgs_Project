@@ -328,22 +328,35 @@ func _h_zhouli() -> void:
 	ctx.end_test()
 
 func _h_duzun() -> void:
-	ctx.begin_test("Duzun all distances, normal Slash pierces armor/Qinggui/Zunya and no hand limit")
-	for armor in [&"tengjia", &"renwangdun", &"baiyinshizi"]:
-		var session := _h(2, [{"seat_id": 4, "hero_id": "fangfei_xianzi"}])
-		session.state.story_runtime.round = 1
-		var equipment := _give(session, 4, armor)
-		ctx.check(session.zones.move_cards(session.kernel.make_move_request(Zones.hand(4), Zones.equipment(4), [equipment], &"fixture")).ok, "equip armor")
-		var before: int = session.store.player(4).health
-		_use(session, 2, &"sha", [4])
-		_drain(session)
-		ctx.eq(session.store.player(4).health, before - 1, "pierce first-round protection and " + str(armor))
-		ctx.eq(session.journal.events.filter(func(e): return e.type == "SLASH_DODGED").size(), 0, "no dodge")
-		session.close()
-	var session := _h()
-	for _i in range(8): _give(session, 2, &"sha")
-	ctx.eq(session.kernel.longgong.hand_limit(session.kernel, 2), session.kernel.hand_count(2), "unlimited current hand")
+	ctx.begin_test("Duzun all distances, unrespondable, no armor/immunity penetration, Chunqiu fortune hand limit")
+	var session := _h(2, [{"seat_id": 4, "hero_id": "fangfei_xianzi"}])
+	session.state.story_runtime.round = 1
+	var before: int = session.store.player(4).health
+	_use(session, 2, &"sha", [4])
+	_drain(session)
+	ctx.eq(session.store.player(4).health, before, "Qinggui Guanghuan prevents Duzun normal slash in round 1")
+	ctx.eq(session.journal.events.filter(func(e): return e.type == "SLASH_DODGED").size(), 0, "no dodge response allowed")
+	session.close()
+	session = _h(2, [{"seat_id": 4, "hero_id": "fangfei_xianzi"}])
+	session.state.story_runtime.round = 2
+	var tengjia_card := _give(session, 4, &"tengjia")
+	ctx.check(session.zones.move_cards(session.kernel.make_move_request(Zones.hand(4), Zones.equipment(4), [tengjia_card], &"fixture")).ok, "equip tengjia")
+	before = session.store.player(4).health
+	_use(session, 2, &"sha", [4])
+	_drain(session)
+	ctx.eq(session.store.player(4).health, before, "Tengjia prevents normal slash without penetration")
+	session.close()
+	session = _h(2)
+	session.state.story_runtime.round = 2
 	_give(session, 4, &"shan")
+	before = session.store.player(4).health
+	_use(session, 2, &"sha", [4])
+	_drain(session)
+	ctx.eq(session.store.player(4).health, before - 1, "unrespondable normal slash deals damage to plain target")
+	ctx.eq(session.journal.events.filter(func(e): return e.type == "SLASH_DODGED").size(), 0, "target cannot dodge")
+	ctx.eq(session.kernel.longgong.hand_limit(session.kernel, 2), session.store.player(2).health + 9, "Chunqiu hand limit is health + fortune(9)")
+	session.store.player(2).hero_runtime.fortune = 7
+	ctx.eq(session.kernel.longgong.hand_limit(session.kernel, 2), session.store.player(2).health + 7, "Chunqiu hand limit scales with fortune(7)")
 	var id := _give(session, 2, &"shunshouqianyang")
 	ctx.check(session.kernel.action_validator().validate_use(2, id, [4]) == "", "distance2 Snatch legal")
 	_snapshot(session)
@@ -419,8 +432,11 @@ func _h_ai() -> void:
 	var enemy: Dictionary = protected_view.players.filter(func(p): return p.seat_id == 4)[0]
 	enemy.hero_runtime = {"skills": ["qinggui_guanghuan", "zunya"], "zunya_round": 1}
 	enemy.equipment = [{"definition_id": "tengjia"}]
-	ctx.check(not ai._is_target_card_protected(4, protected_view), "Duzun prediction pierces aura")
-	ctx.eq(ai._predict_slash_damage({"definition_id": "sha", "card_id": -1}, 4, protected_view, false), 1, "normal Slash pierces Tengjia in AI")
+	ctx.check(ai._is_target_card_protected(4, protected_view), "AI respects target aura without penetration")
+	ctx.eq(ai._predict_slash_damage({"definition_id": "sha", "card_id": -1}, 4, protected_view, false), 0, "normal Slash damage is 0 when protected")
+	protected_view.round = 2
+	enemy.hero_runtime = {"skills": []}
+	ctx.eq(ai._predict_slash_damage({"definition_id": "sha", "card_id": -1}, 4, protected_view, false), 0, "normal Slash blocked by Tengjia in AI")
 	ctx.eq(ai._predict_slash_damage({"definition_id": "huosha", "card_id": -1}, 4, protected_view, true), 3, "fire vulnerability and wine still apply")
 	session.close()
 	ctx.end_test()
@@ -464,7 +480,7 @@ func _h_matches() -> void:
 	ctx.end_test()
 
 func _h_duzun_tricks() -> void:
-	ctx.begin_test("Duzun pierces non-damage immunity, durable tower protection, delayed immunity and future Nullify")
+	ctx.begin_test("Duzun unrespondable tricks, no penetration of Siming or Huijian")
 	var session := _h(2, [{"seat_id": 4, "hero_id": "jiantian_tazhu"}])
 	var before: int = session.store.player(4).max_health
 	_use(session, 2, &"shunshouqianyang", [4])
@@ -472,34 +488,13 @@ func _h_duzun_tricks() -> void:
 		_snapshot(session)
 		_answer(session, {"option": "card:10007"})
 	_drain(session)
-	ctx.eq(session.store.card(10007).current_zone_id, Zones.hand(2), "Snatch pierces Siming")
-	ctx.eq(session.store.player(4).max_health, before, "prevented Siming does not charge max health")
-	session.close()
-	session = _h(2, [{"seat_id": 4, "hero_id": "jiantian_tazhu"}])
-	_use(session, 2, &"guohechaiqiao", [4])
-	if _until(session, "effect_dismantle_pick"):
-		ctx.check(session.state.pending_request.options.has("card:10007"), "durable tower eligible for forced dismantle")
-		_snapshot(session)
-		_answer(session, {"option": "card:10007"})
-	_drain(session)
-	ctx.eq(session.store.card(10007).current_zone_id, Zones.DISCARD_PILE, "Dismantle pierces discard immunity")
+	ctx.eq(session.store.card(10007).current_zone_id, Zones.treasure(4), "Snatch does not pierce Siming")
+	ctx.eq(session.store.player(4).max_health, before - 1, "Siming reduces max health by 1 to protect tower")
 	session.close()
 	session = _h(2, [{"seat_id": 4, "hero_id": "boqing"}])
 	var delayed := _use(session, 2, &"lebusishu", [4])
 	_drain(session)
-	ctx.eq(session.store.card(delayed).current_zone_id, Zones.judgment(4), "pierces Huijian delayed immunity")
-	ctx.check(session.kernel.jiantian.forced(session.kernel, delayed), "forced delayed context persists")
-	var restored := Full.restore(Full.export_session(session))
-	ctx.check(restored.ok, "restore before delayed resolution")
-	if restored.ok:
-		session.close()
-		session = restored.session
-	var frame := DelayedH.new()
-	frame.target_seat_ids = [4]
-	frame.local = {"card_id": delayed, "judged_seat_id": 4}
-	session.kernel.push_frame(frame)
-	_drain(session)
-	ctx.check(not session.journal.events.any(func(e): return e.type == "CHOICE_REQUESTED" and e.get("context", {}).get("reason", "") == "nullify_window"), "delayed has no Nullify after reload")
+	ctx.eq(session.store.card(delayed).current_zone_id, Zones.DISCARD_PILE, "does not pierce Huijian delayed immunity")
 	session.close()
 	ctx.end_test()
 

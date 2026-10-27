@@ -159,12 +159,12 @@ class ChainEffect extends EffectHandlerScript:
 		if target == null or not target.alive:
 			return {"ok": true, "error": ""}
 		var chained: bool = target.has_flag(F2Enums.StateFlag.CHAINED)
-		target.set_flag(F2Enums.StateFlag.CHAINED, not chained)
+		host.set_chained(target_seat_id, not chained)
 		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 			"seat_id": target_seat_id,
 			"action": "chain_toggle",
 			"chained_before": chained,
-			"chained_after": not chained,
+			"chained_after": target.has_flag(F2Enums.StateFlag.CHAINED),
 			"source_seat_id": int(p_context.get("source_seat_id", -1)),
 			"card_id": int(p_context.get("card_id", -1)),
 		})

@@ -454,7 +454,6 @@ func _is_target_card_protected(target_seat: int, observation: Dictionary) -> boo
 	var round_num := int(observation.get("round", 0))
 	var observer_seat := int(observation.get("observer_seat_id", -1))
 
-	if _player(observer_seat, observation).get("hero_runtime", {}).get("skills", []).has("duzun"): return false
 	# Zunya prevents other sources' card effects during its active round.
 	var has_zunya := tskills.has("zunya") or (tskills.is_empty() and str(tp.get("hero_id", "")) == "fangfei_xianzi")
 	if has_zunya and int(trun.get("zunya_round", 0)) == round_num and round_num > 0 and observer_seat != target_seat:
@@ -474,7 +473,7 @@ func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation:
 	if _is_target_card_protected(target_seat, observation):
 		return 0
 	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
-	var force_hit: bool = own.get("hero_runtime", {}).get("skills", []).has("duzun")
+	var force_hit: bool = false
 	var ignore_armor := _can_ignore_armor(observation)
 
 	var def := str(candidate.get("definition_id", ""))
@@ -617,7 +616,7 @@ func _chain_collateral_score(action: Dictionary, origin: int, observation: Dicti
 			received += int(own.get("hero_runtime", {}).get("shang_count", 0))
 		for equip in player.get("equipment", []):
 			if equip.get("definition_id", "") == "tengjia" and definition != "leisha": received += 1
-			if equip.get("definition_id", "") == "baiyinshizi" and not own.get("hero_runtime", {}).get("skills", []).has("duzun"): received = mini(received, 1)
+			if equip.get("definition_id", "") == "baiyinshizi": received = mini(received, 1)
 		var rel := _relation(seat, observation)
 		var value := 16.0 * received
 		if received >= int(player.get("health", 4)):
@@ -900,7 +899,6 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 			if _relation(int(target), observation) < 0: score -= 40.0
 			var tp := _player(int(target), observation)
 			for equip in ([] if _can_ignore_armor(observation) else tp.get("equipment", [])):
-				if _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"): continue
 				var edef := str(equip.get("definition_id", ""))
 				if edef == "tengjia" and definition == "sha": score -= 25.0
 				elif edef == "renwangdun" and definition in ["sha", "huosha", "leisha"]:

@@ -102,10 +102,7 @@ static func mark_card(host: RefCounted, card: int, delayed: bool, forced: bool) 
 	if forced and delayed: ids.append(card)
 	if not ids.is_empty() or host.state.story_runtime.has("honglian_forced_delayed"): host.state.story_runtime["honglian_forced_delayed"] = ids
 
-static func forced_move(host: RefCounted, request: RefCounted) -> bool:
-	if request.reason not in [&"trick_snatch", &"trick_dismantle"]: return false
-	for frame in host.state.frames:
-		if frame.kind_token() == "CARD_USE" and frame.source_seat_id == int(request.context.get("seat_id", -1)) and frame.local.get("duzun", false): return true
+static func forced_move(_host: RefCounted, _request: RefCounted) -> bool:
 	return false
 
 static func after_move(host: RefCounted, request: RefCounted, ids: Array) -> void:
