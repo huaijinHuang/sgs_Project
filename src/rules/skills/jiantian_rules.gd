@@ -27,6 +27,7 @@ static func state_problem(host: RefCounted) -> String:
 	return ""
 
 static func before_move(host: RefCounted, request: RefCounted, candidates: Array) -> Array:
+	if host.honglian.forced_move(host, request): return candidates.duplicate()
 	var allowed := candidates.duplicate()
 	var source: RefCounted = host.store.zone(request.source_zone_id)
 	var destination: RefCounted = host.store.zone(request.target_zone_id)
@@ -66,6 +67,7 @@ static func damage_card(host: RefCounted, id: int) -> bool:
 	return host.instance_definition_id(id) in [&"sha", &"huosha", &"leisha", &"juedou", &"huogong", &"nanmanruqin", &"wanjianqifa"]
 
 static func offer_mingbai(host: RefCounted, use: RefCounted) -> void:
+	if use.local.get("mingbai", false): return
 	if host.state.turn.phase != Enums.Phase.PLAY or host.state.turn.turn_seat_id != use.source_seat_id or not damage_card(host, use.used_card_id()): return
 	var owners: Array = []
 	for seat in host.alive_ring_counter_clockwise(use.source_seat_id):
@@ -74,6 +76,7 @@ static func offer_mingbai(host: RefCounted, use: RefCounted) -> void:
 	if not owners.is_empty(): push(host, "mingbai", use.source_seat_id, {"owners": owners, "use_frame_id": use.frame_id, "card_id": use.used_card_id()})
 
 static func forced(host: RefCounted, id: int) -> bool:
+	if host.state.story_runtime.get("honglian_forced_delayed", []).has(id): return true
 	for frame in host.state.frames:
 		if frame.kind_token() == "CARD_USE" and int(frame.local.get("card_id", -1)) == id and frame.local.get("mingbai", false): return true
 	return false

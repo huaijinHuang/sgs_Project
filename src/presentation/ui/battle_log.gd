@@ -1,8 +1,9 @@
 extends RefCounted
 ## Formats detached, visibility-filtered events only; never reads the rule store.
 const Cards = preload("res://src/data/card_enums.gd")
-const SKILLS := {"xianling": "仙灵", "quanjian": "拳剑", "fanghua": "芳华", "sanqi": "三气归来", "sanqi_rescue": "三气归来", "tongfeng": "同风", "longgong_longzu": "龙祖", "longjia": "龙甲", "baguazhen": "八卦阵", "longgong_longjia": "龙甲", "longgong_sanqi": "三气归来", "zhangbashemao": "丈八蛇矛"}
+const SKILLS := {"wuliang": "无量", "qihai": "气海", "huang": "乎昂", "jueji": "绝计", "xianling": "仙灵", "quanjian": "拳剑", "fanghua": "芳华", "sanqi": "三气归来", "sanqi_rescue": "三气归来", "tongfeng": "同风", "longgong_longzu": "龙祖", "longjia": "龙甲", "baguazhen": "八卦阵", "longgong_longjia": "龙甲", "longgong_sanqi": "三气归来", "zhangbashemao": "丈八蛇矛"}
 const REASONS := {
+	"qihai_cost": "气海", "qihai_clear": "气海清空", "qihai_hu": "乎昂扣置", "huang_cost": "乎昂", "huang_boost": "乎昂增伤", "jueji_cost": "绝计", "jueji": "绝计",
 	"boqing_quanjian_draw": "拳剑", "boqing_quanjian_end": "拳剑回合结束", "jiandun": "剑遁",
 	"yinren": "隐忍", "songyoufeng": "送友风", "songyoufeng_decay": "送友风", "wuxianfeng_draw": "无限风", "wuxianfeng_discard": "无限风", "wuxianfeng_cost": "无限风", "tiewan_borrow": "铁腕", "tiewan_return": "铁腕",
 	"initial_hand": "开局发牌", "opening_hand": "开局发牌", "draw_phase": "摸牌阶段",
@@ -165,6 +166,21 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"hunya_consumed": return "%s的【魂压】生效，剩余%d张牌不可响应。" % [who, int(p.get("remaining", 0))]
 		"quanjian_activated": return "%s对%s发动【拳剑】，连续打出五张杀。" % [who, target]
 		"quanjian_hit": return "%s的【拳剑】已命中%d次，下一张杀基础伤害%d。" % [who, int(p.get("hits", 0)), int(p.get("next_damage", 1))]
+		"honglian_mingjie": return "%s触发【命劫】，承受%d点雷电伤害。" % [who, int(p.get("amount", 0))]
+		"honglian_mingjie_weights": return "%s的【命劫】下一轮概率更新为%s（1/2/3点）。" % [who, str(p.get("weights", []))]
+		"honglian_mingjia": return "%s触发【命枷】，与所选同阵营角色永久连环。" % who
+		"honglian_chunqiu": return "%s发动【春秋】，恢复至%d体力；气运剩%d。" % [who, int(p.get("health", 0)), int(p.get("fortune", 0))]
+		"honglian_huiwu_awakened": return "%s因同阵营角色死于命劫而觉醒【悔悟】。" % who
+		"honglian_shilian_awakened": return "%s觉醒【石莲】，失去石莲并获得宙离、光阴。" % who
+		"honglian_huiwu_record": return "%s发动【悔悟】，记录%d手牌、%d体力。" % [who, int(p.get("hand_count", 0)), int(p.get("health", 0))]
+		"honglian_huiwu_restored": return "%s发动【悔悟】，恢复至%d手牌、%d体力。" % [who, int(p.get("hand_count", 0)), int(p.get("health", 0))]
+		"honglian_shilian_judged": return "%s【石莲】获得判定牌，本次已判出%d张红色牌。" % [who, int(p.get("hearts", 0))]
+		"honglian_zhouli": return "%s发动【宙离】，对%s所在阵营声明%s。" % [who, target, card(p)]
+		"honglian_zhouli_next": return "%s因【宙离】自动弃置本次获得的%d张同名牌。" % [who, int(p.get("count", 0))]
+		"honglian_guangyin": return "%s发动【光阴】，令%s执行额外回合%s。" % [who, target, "，结束后再次阵亡" if p.get("temporary", false) else ""]
+		"qihai_hu_added": return "%s获得%d张【乎】，现有%d张。" % [who, int(p.get("count", 0)), int(p.get("remaining", 0))]
+		"qihai_cleared": return "%s发动【气海】，弃置%s的全部手牌和装备。" % [who, target]
+		"jueji_activated": return "%s发动【绝计】，弃置全部%d张乎，对所有其他角色造成按距离计算的伤害，随后强制阵亡。" % [who, int(p.get("count", 0))]
 		"tongfeng_resolved": return "%s发动【同风】，令%s体力变为%d，%s。" % [actor(int(p.get("source_seat_id", -1))), who, int(p.get("health_after", 1)), "翻至背面" if p.get("flipped", false) else "翻回正面"]
 		"siming_loss": return "%s发动【司命】，体力上限减至%d；%s。" % [who, int(p.get("max_health", 0)), "防止监天塔失去" if p.get("prevented", false) else "监天塔耐久归零，自动入堆"]
 		"mingbai_consumed": return "%s发动【命败】，消耗1点耐久，使本次伤害牌强制命中原目标；监天塔剩余耐久%d/5。" % [who, int(p.get("durability", 0))]

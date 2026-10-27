@@ -1,0 +1,50 @@
+{
+  "difficulty": "normal",
+  "finished": true,
+  "fortune": 9,
+  "inputs": 118,
+  "reloaded": true,
+  "round": 2,
+  "seats": 5,
+  "seed": 202610255,
+  "turns": 6,
+  "victory": {
+    "finished": true,
+    "reason_code": 1,
+    "reason_text": "主公阵营胜",
+    "revealed_identities": [
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 1
+      },
+      {
+        "camp_id": "camp_lord",
+        "identity_id": "lord",
+        "seat_id": 2
+      },
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 3
+      },
+      {
+        "camp_id": "camp_lord",
+        "identity_id": "loyalist",
+        "seat_id": 4
+      },
+      {
+        "camp_id": "camp_spy",
+        "identity_id": "spy",
+        "seat_id": 5
+      }
+    ],
+    "strategy_id": "classic_identity",
+    "surviving_members": [
+      2,
+      4
+    ],
+    "trigger_seat_id": 3,
+    "winning_camp": "camp_lord"
+  }
+}

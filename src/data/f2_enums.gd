@@ -91,6 +91,8 @@ const FRAME_KINDS_BY_TOKEN := {
 	"QINBAISHENG": 12,
 	"WUYONG": 12,
 	"BOQING": 12,
+	"QIHAI": 12,
+	"HONGLIAN": 12,
 }
 
 ## 帧持久化 schema 版本（B v1.3.2 16.8：持久化同时保存 frame_type 稳定字符串与
@@ -125,6 +127,8 @@ const FRAME_SCHEMAS := {
 	"QINBAISHENG": "QINBAISHENG.v1",
 	"WUYONG": "WUYONG.v1",
 	"BOQING": "BOQING.v1",
+	"QIHAI": "QIHAI.v1",
+	"HONGLIAN": "HONGLIAN.v1",
 }
 
 

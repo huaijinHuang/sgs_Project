@@ -114,9 +114,10 @@ func _quanjian() -> RefCounted:
 	if target == null or not target.alive or target_cursor >= 5: return _finish()
 	target_cursor += 1
 	# These are played virtual Slashes, with one public declaration per Slash.
-	# They do not consume the use limit, wine or Hunya's next-used-card quota.
+	# Each Slash consumes one Hunya charge, while preserving the use limit and wine.
+	var unrespondable: bool = host.qinbaisheng.consume_use(host, source_seat_id)
 	host.log_event(&"CARD_RESPONDED", {"seat_id": source_seat_id, "source_seat_id": source_seat_id, "card_id": -1, "definition_id": "sha", "virtual": true, "skill_id": "quanjian", "targets": target_seat_ids.duplicate(), "slash_index": target_cursor, "context": "quanjian"})
-	host.new_slash_frame(source_seat_id, target_seat_ids, -1, {"definition_id": "sha", "cause": "quanjian", "quanjian_frame_id": frame_id, "quanjian_bonus": int(local.hits), "played_slash": true})
+	host.new_slash_frame(source_seat_id, target_seat_ids, -1, {"definition_id": "sha", "cause": "quanjian", "quanjian_frame_id": frame_id, "quanjian_bonus": int(local.hits), "played_slash": true, "unrespondable": unrespondable})
 	return Result.make_ok()
 
 func _tongfeng() -> RefCounted:

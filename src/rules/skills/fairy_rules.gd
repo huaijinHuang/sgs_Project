@@ -30,6 +30,11 @@ static func setup(host: RefCounted) -> bool:
 			player.hero_runtime = {"skills": skills, "bonus": []}
 		if skills.has("boqing_quanjian"):
 			player.hero_runtime = {"skills": skills, "bonus": [], "boqing_slash_turn": -1, "boqing_slash_count": 0}
+		if skills.has("mingjie"):
+			player.hero_runtime = host.honglian.initial_runtime(skills)
+		if skills.has("wuliang"):
+			player.hero_runtime = {"skills": skills, "bonus": [], "jueji_used": false}
+			if not host.qihai.add_hu(host, seat, host.qihai.population(host)): return false
 		if skills.has("qibing"):
 			player.hero_runtime = {"skills": skills, "bonus": [], "faction_ids": hero.faction_ids.duplicate(), "qibing_awakened": false, "wuxianfeng_used": false, "wuxianfeng_remaining": 0, "tiewan_turn": -1, "tiewan_borrowers": [], "yinren_slash_turn": -1}
 			player.hero_runtime.skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
@@ -46,6 +51,7 @@ static func setup(host: RefCounted) -> bool:
 static func protected(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> bool:
 	var player: RefCounted = host.store.player(target)
 	if player == null or not player.alive: return false
+	if effect_kind == "card" and has_skill(host, source, "duzun"): return false
 	# 清贵光环与尊雅均只防止其他来源的牌效和技能，自身效果正常生效。
 	if effect_kind == "skill" and source == target: return false
 	var round_number := int(host.state.story_runtime.get("round", 0))
@@ -90,17 +96,17 @@ static func round_state(host: RefCounted) -> Dictionary:
 		runtime.remaining.erase(seat)
 	return runtime
 
-static func before_turn(host: RefCounted, turn_seat: int) -> void:
+static func before_turn(host: RefCounted, turn_seat: int, ordinary: bool = true) -> void:
 	var runtime: Dictionary = round_state(host)
 	host.state.story_runtime = runtime
 	var remaining: Array = runtime.get("remaining", [])
 	remaining = remaining.filter(func(seat: int): return host.store.player(seat) != null and host.store.player(seat).alive)
-	var new_round := remaining.is_empty()
+	var new_round := ordinary and remaining.is_empty()
 	if new_round:
 		runtime["round"] = int(runtime.get("round", 0)) + 1
 		remaining = host.state.alive_seat_id_list()
 		host.log_event(&"PHASE_ACTION", {"action": "story_round_started", "round": runtime.round, "seat_id": turn_seat})
-	remaining.erase(turn_seat)
+	if ordinary: remaining.erase(turn_seat)
 	runtime["remaining"] = remaining
 	if not active(host): return
 	var operations: Array = []
@@ -115,6 +121,7 @@ static func before_turn(host: RefCounted, turn_seat: int) -> void:
 		# Check possession when this operation executes, after any round-start gain.
 		operations.append({"operation": "qi_offer", "source": seat, "target": turn_seat})
 	if not operations.is_empty(): push(host, "boundary", turn_seat, [turn_seat], {"operations": operations})
+	if new_round: host.honglian.round_start(host, int(runtime.round))
 
 static func active(host: RefCounted) -> bool:
 	for player in host.state.players.values():
@@ -137,16 +144,28 @@ static func state_problem(host: RefCounted) -> String:
 	if tower_problem != "": return tower_problem
 	var seen_heroes := {}
 	for player in host.state.players.values():
+		var honglian_problem: String = host.honglian.public_state_problem(host, player)
+		if honglian_problem != "": return honglian_problem
 		var runtime: Dictionary = player.hero_runtime
 		var hero := catalog.find(String(player.hero_id))
+		if String(player.hero_id) != "qihai_laozu" and host.qihai.hu_count(host, int(player.seat_id)) > 0: return "非气海老祖持有乎"
 		if not hero.is_empty():
 			if seen_heroes.has(player.hero_id): return "同一原创武将重复入席"
 			seen_heroes[player.hero_id] = true
 			var skills: Array = []
 			for skill in hero.skills: skills.append(skill.skill_id)
 			if skills.has("qibing") and not runtime.get("qibing_awakened", false): skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
+			if skills.has("mingjie"):
+				if not runtime.get("huiwu_awakened", false): skills.erase("huiwu")
+				if runtime.get("shilian_awakened", false): skills.erase("shilian")
+				else:
+					skills.erase("zhouli")
+					skills.erase("guangyin")
 			if runtime.get("skills") != skills: return "原创武将技能状态无效"
-			if skills.has("qizong"):
+			if skills.has("mingjie"):
+				var problem: String = host.honglian.state_problem(host, player)
+				if problem != "": return problem
+			elif skills.has("qizong"):
 				var problem: String = host.longgong.state_problem(host, player)
 				if problem != "": return problem
 			elif skills.has("quanjian"):
@@ -157,6 +176,9 @@ static func state_problem(host: RefCounted) -> String:
 				if problem != "": return problem
 			elif skills.has("boqing_quanjian"):
 				var problem: String = host.boqing.state_problem(player)
+				if problem != "": return problem
+			elif skills.has("wuliang"):
+				var problem: String = host.qihai.state_problem(player)
 				if problem != "": return problem
 			elif not skills.has("siming"):
 				if not runtime.get("energy") is int or not runtime.get("energy_max") is int or not runtime.get("xianling_level") is int: return "原创武将资源状态无效"
@@ -213,6 +235,7 @@ static func move_to_hand(host: RefCounted, seat: int, ids: Array, reason: String
 	return true
 
 static func before_move(host: RefCounted, request: RefCounted) -> Array:
+	if host.honglian.forced_move(host, request): return request.card_ids.duplicate()
 	var remaining: Array = request.card_ids.duplicate()
 	var source: RefCounted = host.store.zone(request.source_zone_id)
 	if source == null or source.owner_seat_id < 1 or request.target_zone_id == source.zone_id: return remaining

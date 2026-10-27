@@ -1,4 +1,5 @@
 extends "res://tools/headless/run_longgong_ui_tests.gd"
+const CleanupQin = preload("res://tools/headless/ui_audio_test_cleanup.gd")
 const Play = preload("res://src/rules/turns/play_frame.gd")
 const Use = preload("res://src/rules/settlement/card_use_frame.gd")
 const Delayed = preload("res://src/rules/settlement/delayed_trick_frame.gd")
@@ -23,11 +24,13 @@ func _run() -> void:
 		await _qin_selection(5)
 		await _qin_controls()
 		await _qin_delayed_response()
+	ctx.begin_test("screen audio and model resources released")
+	ctx.check(await CleanupQin.dispose_screen(self, screen), "cleanup")
+	ctx.end_test()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
 	file.store_string(ctx.to_markdown("秦百胜控件交互验证", "合成鼠标事件点击真实控件；1440x900、1100x800；逐张展示虚拟杀", "run_qinbaisheng_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
 	quit(0 if ctx.all_passed() else 1)
 
 func _tap(control: Control) -> void:
@@ -39,6 +42,9 @@ func _qin_library() -> void:
 	screen._show_page("pool")
 	await process_frame
 	var library: Control = screen.page_root.get_node("HeroLibrary")
+	library.testing.set_pressed_no_signal(false)
+	library.state.test_only = false
+	library._refresh()
 	library.search.text = "秦百胜"
 	library.search.text_changed.emit("秦百胜")
 	for chapter in ["gusha_rank_seven", "gusha_shadow_sect"]:
@@ -60,6 +66,7 @@ func _qin_library() -> void:
 
 func _qin_selection(seats: int) -> void:
 	ctx.begin_test("actual selection and save/load " + str(seats))
+	screen.model.dev_heroes_enabled = true
 	ctx.check(_prepare_sampled_hero("qinbaisheng", seats, 20261013 + seats), "prepare")
 	screen._show_page("select")
 	await process_frame
@@ -109,6 +116,9 @@ func _qin_controls() -> void:
 	if target < 0: ctx.end_test(); return
 	session.store.player(target).health = 40
 	session.store.player(target).max_health = 40
+	for _i in range(5):
+		var dodge := _give_qin(session, &"shan")
+		ctx.check(session.kernel.fairy.move_to_hand(session.kernel, target, [dodge], &"qin_ui_fixture"), "opponent holds real Dodge")
 	var first := _give_qin(session, &"shan")
 	var second := _give_qin(session, &"shan")
 	var play := Play.new()
@@ -150,11 +160,18 @@ func _qin_controls() -> void:
 	ctx.check(session.store.player(1).hero_runtime.quanjian_used, "limited flag committed")
 	ctx.eq(session.store.player(1).health, 1, "actual cost to1")
 	ctx.check(screen.model.save().get("ok", false), "save inside combo")
-	ctx.check(screen.model.load_saved().get("ok", false), "load inside combo")
+	var loaded: Dictionary = screen.model.load_saved()
+	ctx.check(loaded.get("ok", false), "load inside combo: " + str(loaded))
 	session = screen.model.runner.session
+	var response_indices: Array = []
 	for _i in range(200):
 		if session.state.pending_request != null:
 			if session.state.pending_request.kind_token() == "CHOOSE_ACTION": break
+			var declared: int = session.kernel.journal.events.filter(func(e: Dictionary): return e.type == "CARD_RESPONDED" and e.get("skill_id", "") == "quanjian").size()
+			response_indices.append(declared)
+			ctx.check(declared > 2, "first two Slashes forbid response despite real Dodge in hand")
+			ctx.eq(session.state.pending_request.context.get("reason", ""), "slash_target_response", "remaining Slashes resume Dodge response")
+			ctx.check(not session.state.pending_request.card_candidates.is_empty(), "opponent can Dodge after Hunya expires")
 			var seat: int = session.state.pending_request.seat_id
 			var view := Observe.build(session.kernel, seat)
 			var response: RefCounted = session.submit_decision(seat, Codec.encode(view.pending_request, {"pass": true}))
@@ -163,7 +180,8 @@ func _qin_controls() -> void:
 		var result: RefCounted = session.advance()
 		ctx.check(result.status != &"ERROR", "combo advance")
 	screen._refresh(true)
-	ctx.eq(session.store.player(1).hero_runtime.hunya_remaining, 2, "Hunya unaffected by played Slashes")
+	ctx.eq(response_indices, [3, 4, 5], "only Slashes three through five open Dodge windows after save/load")
+	ctx.eq(session.store.player(1).hero_runtime.hunya_remaining, 0, "first two virtual Slashes consume Hunya")
 	ctx.eq(session.store.player(target).health, 25, "combo damage1+2+3+4+5")
 	screen._sync_plays()
 	var virtuals: Array = screen.play_queue.filter(func(item: Dictionary): return item.get("face", {}).get("virtual", false) and item.get("face", {}).get("definition_id", "") == "sha")

@@ -49,6 +49,9 @@ func _run() -> void:
 	ctx.eq(tracker.counter(public).total, 159, "recycled card returns to count without history leakage")
 	public.discard_pile.clear()
 	ctx.eq(tracker.counter(public).total, 160, "empty discard after shuffle resets counter")
+	public["harvest_pools"] = [{"remaining_card_ids": [1, 10001]}]
+	ctx.eq(tracker.counter(public).total, 159, "outside card in harvest is not part of the original 160-card deck")
+	public.erase("harvest_pools")
 	ctx.end_test()
 	for seats in [5, 8]:
 		ctx.begin_test("%d seats lobby, selection, actual controls, full game" % seats)
@@ -193,7 +196,8 @@ func _run() -> void:
 					for face in player.get(zone, []):
 						if table.tracker.cards.has(int(face.card_id)): visible_ids[int(face.card_id)] = true
 			for pool in table.obs.get("harvest_pools", []):
-				for id in pool.remaining_card_ids: visible_ids[int(id)] = true
+				for id in pool.remaining_card_ids:
+					if table.tracker.cards.has(int(id)): visible_ids[int(id)] = true
 			ctx.eq(counter.total, 160 - visible_ids.size(), "current visible cards excluded throughout game")
 			ctx.eq(counter.total, counter.suits.reduce(func(a: int, b: int): return a + b, 0), "suit counts sum to total")
 			if table.obs.victory.get("finished", false):

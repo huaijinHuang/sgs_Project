@@ -16,6 +16,8 @@ func _run() -> void:
 	_hunya_vision_recast()
 	_hunya_nullify()
 	_hunya_expiry()
+	for quota in [1, 2, 5, 6]: _hunya_combo(quota)
+	_hunya_combo_armor()
 	_combo([])
 	_combo([1, 3])
 	_combo([1, 2, 3, 4, 5])
@@ -290,7 +292,6 @@ func _combo(dodges: Array) -> void:
 	session.store.player(3).max_health = 40
 	session.store.player(3).health = 40
 	for _i in range(5): _give(session, 3, &"shan")
-	session.store.player(2).hero_runtime.hunya_remaining = 2
 	session.store.player(2).set_flag(Enums.StateFlag.JIU_BOOST_READY, true)
 	_start_combo(session)
 	var asks := 0
@@ -315,7 +316,7 @@ func _combo(dodges: Array) -> void:
 	ctx.eq(applied, expected, "progressive damage")
 	ctx.eq(session.store.player(2).health, 1, "HP loss to1")
 	ctx.eq(session.kernel.slash_used_this_turn(), 0, "played not used quota")
-	ctx.eq(session.store.player(2).hero_runtime.hunya_remaining, 2, "played not Hunya quota")
+	ctx.eq(session.store.player(2).hero_runtime.hunya_remaining, 0, "no Hunya without activation")
 	ctx.check(session.store.player(2).has_flag(Enums.StateFlag.JIU_BOOST_READY), "played does not consume wine")
 	var projected := Projector.project(session.kernel, session.kernel.journal.events, 1)
 	var virtuals: Array = projected.events.filter(func(e: Dictionary): return e.type == "CARD_RESPONDED" and e.payload.get("skill_id", "") == "quanjian")
@@ -324,6 +325,72 @@ func _combo(dodges: Array) -> void:
 	ctx.check(session.kernel.qinbaisheng.play_actions(session.kernel, 2).is_empty(), "limited consumed")
 	_snapshot(session)
 	session.close()
+	ctx.end_test()
+
+func _hunya_combo(quota: int) -> void:
+	ctx.begin_test("Hunya blocks each Quanjian Slash until quota expires, including restore: " + str(quota))
+	var session := _qin()
+	_prepare_hunya(session, quota)
+	session.store.player(3).max_health = 40
+	session.store.player(3).health = 40
+	for _i in range(5): _give(session, 3, &"shan")
+	session.store.player(2).set_flag(Enums.StateFlag.JIU_BOOST_READY, true)
+	_start_combo(session)
+	var restored_slashes := 0
+	var response_indices: Array = []
+	for _i in range(350):
+		if session.state.frames.is_empty(): break
+		var result: RefCounted = session.kernel.step_once()
+		ctx.check(result.status != &"ERROR", "Hunya combo advance: " + result.message)
+		if result.status == &"ERROR": break
+		var top: RefCounted = session.kernel.stack.top()
+		var declared: int = session.kernel.journal.events.filter(func(e: Dictionary): return e.type == "CARD_RESPONDED" and e.get("skill_id", "") == "quanjian").size()
+		if declared > restored_slashes and top != null and top.kind_token() == "SLASH" and top.step_cursor == 0:
+			ctx.eq(top.local.get("unrespondable", false), declared <= quota, "virtual Slash carries response ban only within quota")
+			ctx.eq(session.store.player(2).hero_runtime.hunya_remaining, maxi(0, quota - declared), "each Slash consumes once on declaration")
+			var restored := Full.restore(Full.export_session(session))
+			ctx.check(restored.ok, "restore virtual Slash " + str(declared))
+			if restored.ok:
+				ctx.eq(Full.summaries(restored.session), Full.summaries(session), "same combo and response ban after restore")
+				session.close()
+				session = restored.session
+			restored_slashes = declared
+		var request: RefCounted = session.state.pending_request
+		if request == null: continue
+		ctx.eq(request.context.get("reason", ""), "slash_target_response", "only normal Slash responses")
+		response_indices.append(declared)
+		ctx.check(declared > quota, "blocked Slashes never request Dodge")
+		_answer(session, {"card_ids": [request.card_candidates[0]]})
+	var blocked := mini(quota, 5)
+	ctx.eq(restored_slashes, 5, "save/load exercised before each of the five Slashes resolves")
+	ctx.check(session.state.frames.is_empty(), "five Slashes completed")
+	ctx.eq(response_indices, range(blocked + 1, 6), "only later Slashes allow Dodge")
+	ctx.eq(session.store.player(3).health, 40 - blocked * (blocked + 1) / 2, "blocked hits build progressive damage")
+	ctx.eq(session.kernel.hand_count(3), blocked, "Dodge retained for each blocked Slash")
+	ctx.eq(session.store.player(2).hero_runtime.hunya_remaining, maxi(0, quota - 5), "each virtual Slash consumes one Hunya charge")
+	ctx.eq(session.kernel.journal.events.filter(func(e: Dictionary): return e.get("action", "") == "hunya_consumed").size(), blocked, "no extra consumption on restore")
+	ctx.eq(session.kernel.slash_used_this_turn(), 0, "Quanjian keeps ordinary Slash limit")
+	ctx.check(session.store.player(2).has_flag(Enums.StateFlag.JIU_BOOST_READY), "Quanjian keeps wine")
+	_snapshot(session)
+	session.close()
+	ctx.end_test()
+
+func _hunya_combo_armor() -> void:
+	ctx.begin_test("Hunya Quanjian blocks Bagua responses and retains Tengjia immunity")
+	for armor in [&"baguazhen", &"tengjia"]:
+		var session := _qin()
+		_prepare_hunya(session, 5)
+		_equip(session, 3, armor)
+		session.store.player(3).health = 40
+		session.store.player(3).max_health = 40
+		_give(session, 3, &"shan")
+		_start_combo(session)
+		_drain(session)
+		ctx.eq(session.store.player(3).health, 40 if armor == &"tengjia" else 25, "response ban preserves passive immunity")
+		ctx.check(not session.kernel.journal.events.any(func(e: Dictionary): return e.type == "CHOICE_REQUESTED" and e.get("context", {}).get("reason", "") in ["slash_target_response", "baguazhen_confirm"]), "no Dodge or Bagua window")
+		ctx.eq(session.kernel.hand_count(3), 1, "Dodge remains in hand")
+		ctx.eq(session.store.player(2).hero_runtime.hunya_remaining, 0, "immune Slashes still consume charges")
+		session.close()
 	ctx.end_test()
 
 func _combo_prevented() -> void:

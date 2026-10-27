@@ -1,0 +1,71 @@
+--------- beginning of main
+10-23 16:32:14.899  1949  1949 I roject.playtest: Late-enabling -Xcheck:jni
+10-23 16:32:14.909  1949  1949 I roject.playtest: Using CollectorTypeCMC GC.
+10-23 16:32:14.910  1949  1949 W roject.playtest: Unexpected CPU variant for x86: x86_64.
+10-23 16:32:14.910  1949  1949 W roject.playtest: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+10-23 16:32:14.980  1949  1949 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+10-23 16:32:15.010  1949  1949 W ziparchive: Unable to open '/data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/base.dm': No such file or directory
+10-23 16:32:15.010  1949  1949 W ziparchive: Unable to open '/data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/base.dm': No such file or directory
+10-23 16:32:15.061  1949  1949 D nativeloader: Configuring clns-7 for other apk /data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/lib/x86_64:/data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/org.sgsproject.playtest
+10-23 16:32:15.073  1949  1949 V GraphicsEnvironment: Currently set values for:
+10-23 16:32:15.073  1949  1949 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-23 16:32:15.073  1949  1949 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-23 16:32:15.073  1949  1949 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+10-23 16:32:15.073  1949  1949 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-23 16:32:15.163  1949  1949 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+10-23 16:32:15.164  1949  1949 D GodotActivity: Launch intent Intent { flg=0x10000000 cmp=org.sgsproject.playtest/com.godot.game.GodotAppLauncher } with parameters []
+10-23 16:32:15.198  1949  1949 V GodotActivity: Creating new Godot fragment instance.
+10-23 16:32:15.242  1949  1949 V Godot   : Initializing Godot plugin registry
+10-23 16:32:15.287  1949  1949 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+10-23 16:32:15.287  1949  1949 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+10-23 16:32:15.474  1949  1949 D nativeloader: Load /data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/lib/x86_64/libgodot_android.so using ns clns-7 from class loader (caller=/data/app/~~OztbkReNKDL9Vuja2uhpNw==/org.sgsproject.playtest-yhao8NP52pz2a8phx_BPXg==/base.apk!classes7.dex): ok
+10-23 16:32:15.478  1949  1949 V Godot   : Godot native layer initialization completed: true
+10-23 16:32:15.478  1949  1949 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+10-23 16:32:15.591  1949  1949 V Godot   : Godot native layer setup completed
+10-23 16:32:15.591  1949  1949 V Godot   : OnInitRenderView: GodotFragment{2005076} (3e072de2-37ba-46fc-ab26-49379ad7b31b id=0x7f07002c)
+10-23 16:32:15.601  1949  1949 D Godot   : Render view should be transparent: false
+10-23 16:32:15.604  1949  1949 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+10-23 16:32:15.604  1949  1949 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+10-23 16:32:15.627  1949  1949 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+10-23 16:32:15.627  1949  1949 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+10-23 16:32:15.643  1949  1949 V Godot   : OnStart: GodotFragment{2005076} (3e072de2-37ba-46fc-ab26-49379ad7b31b id=0x7f07002c)
+10-23 16:32:15.646  1949  1949 V Godot   : OnResume: GodotFragment{2005076} (3e072de2-37ba-46fc-ab26-49379ad7b31b id=0x7f07002c)
+10-23 16:32:15.651  1949  1949 W HWUI    : Unknown dataspace 0
+10-23 16:32:15.678  1949  1965 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+10-23 16:32:15.678  1949  1965 I EGL_emulation: Opening libGLESv2_emulation.so
+10-23 16:32:15.706  1949  1975 W RegularContextFactory: creating OpenGL ES 3.0 context :
+10-23 16:32:15.706  1949  1965 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+10-23 16:32:15.707  1949  1965 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+10-23 16:32:15.722  1949  1975 I Gralloc4: mapper 4.x is not supported
+10-23 16:32:15.781  1949  1975 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+10-23 16:32:15.887  1949  1954 I roject.playtest: Compiler allocated 4219KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+10-23 16:32:16.192  1949  1954 I roject.playtest: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+10-23 16:32:16.199  1949  1949 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.sgsproject.playtest
+10-23 16:32:16.695  1949  1978 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+10-23 16:32:16.695  1949  1978 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+10-23 16:32:16.696  1949  1978 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[org.sgsproject.playtest/com.godot.game.GodotAppLauncher]#0) as ready
+10-23 16:32:16.854  1949  1975 I godot   : OpenGL API OpenGL ES 3.1 (4.5.0 NVIDIA 582.05) - Compatibility - Using Device: Google (NVIDIA Corporation) - Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2)
+10-23 16:32:16.855  1949  1975 D roject.playtest: PlayerBase::PlayerBase()
+10-23 16:32:16.856  1949  1975 D roject.playtest: TrackPlayerBase::TrackPlayerBase()
+10-23 16:32:16.856  1949  1975 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+10-23 16:32:16.869  1949  1975 I godot   : 
+10-23 16:32:17.013  1949  1965 D EGL_emulation: app_time_stats: avg=39.64ms min=0.66ms max=796.31ms count=24
+10-23 16:32:18.056  1949  1975 V Godot   : OnGodotSetupCompleted
+10-23 16:32:18.965  1949  1975 V Godot   : OnGodotMainLoopStarted
+10-23 16:32:19.250  1949  1975 D EGL_emulation: app_time_stats: avg=1118.91ms min=21.49ms max=2216.33ms count=2
+10-23 16:32:20.267  1949  1975 D EGL_emulation: app_time_stats: avg=1.83ms min=1.40ms max=3.86ms count=62
+10-23 16:32:21.268  1949  1975 D EGL_emulation: app_time_stats: avg=1.70ms min=1.35ms max=3.82ms count=60
+10-23 16:32:22.283  1949  1975 D EGL_emulation: app_time_stats: avg=1.68ms min=1.32ms max=2.81ms count=61
+10-23 16:32:23.300  1949  1975 D EGL_emulation: app_time_stats: avg=1.73ms min=1.35ms max=4.03ms count=61
+10-23 16:32:24.317  1949  1975 D EGL_emulation: app_time_stats: avg=1.73ms min=1.34ms max=3.86ms count=61
+10-23 16:32:25.334  1949  1975 D EGL_emulation: app_time_stats: avg=1.63ms min=1.35ms max=4.66ms count=61
+10-23 16:32:26.334  1949  1975 D EGL_emulation: app_time_stats: avg=1.73ms min=1.34ms max=3.27ms count=60
+10-23 16:32:27.351  1949  1975 D EGL_emulation: app_time_stats: avg=1.69ms min=1.36ms max=3.13ms count=61
+10-23 16:32:28.367  1949  1975 D EGL_emulation: app_time_stats: avg=1.70ms min=1.32ms max=3.06ms count=61
+10-23 16:32:29.368  1949  1975 D EGL_emulation: app_time_stats: avg=1.77ms min=1.33ms max=3.05ms count=60
+10-23 16:32:30.384  1949  1975 D EGL_emulation: app_time_stats: avg=1.71ms min=1.38ms max=2.93ms count=61
+10-23 16:32:31.401  1949  1975 D EGL_emulation: app_time_stats: avg=1.77ms min=1.36ms max=4.47ms count=61
+10-23 16:32:32.419  1949  1975 D EGL_emulation: app_time_stats: avg=1.68ms min=1.33ms max=2.47ms count=61
+10-23 16:32:33.434  1949  1975 D EGL_emulation: app_time_stats: avg=1.59ms min=1.31ms max=2.38ms count=61
+10-23 16:32:34.451  1949  1975 D EGL_emulation: app_time_stats: avg=1.65ms min=1.34ms max=3.62ms count=61
+10-23 16:32:35.451  1949  1975 D EGL_emulation: app_time_stats: avg=1.94ms min=1.32ms max=4.85ms count=60

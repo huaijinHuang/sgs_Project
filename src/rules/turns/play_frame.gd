@@ -92,6 +92,11 @@ func step() -> RefCounted:
 			# 由 _apply_decision 决定后续游标：使用牌回到「重新询问」，结束出牌阶段进入收尾。
 			return _apply_decision()
 		3:
+			if not local.get("honglian_islands_done", false):
+				local["honglian_islands_done"] = true
+				if host.fairy.has_skill(host, play_seat_id(), "shilian") and int(host.state.story_runtime.get("round", 0)) < 10:
+					host.honglian.push(host, "islands", play_seat_id())
+					return StepResultScript.make_ok()
 			var player: RefCounted = host.store.player(play_seat_id())
 			if player != null and player.hero_runtime.has("hunya_remaining"): player.hero_runtime.hunya_remaining = 0
 			host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
@@ -119,6 +124,8 @@ func _step_ask_action() -> RefCounted:
 	actions.append_array(host.longgong.play_actions(host, seat_id))
 	actions.append_array(host.qinbaisheng.play_actions(host, seat_id))
 	actions.append_array(host.wuyong.play_actions(host, seat_id))
+	actions.append_array(host.qihai.play_actions(host, seat_id))
+	actions.append_array(host.honglian.play_actions(host, seat_id))
 	var request: RefCounted = host.stack.top()
 	var choice: RefCounted = host.make_choice_for_frame(request)
 	choice.kind = F2Enums.ChoiceKind.CHOOSE_ACTION
@@ -164,6 +171,14 @@ func _apply_decision() -> RefCounted:
 		return StepResultScript.make_ok()
 	if action_name == "quanjian":
 		host.qinbaisheng.push(host, "quanjian", play_seat_id())
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name in ["huiwu", "zhouli", "guangyin"]:
+		host.honglian.push(host, action_name, play_seat_id())
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name in ["qihai", "huang", "jueji"]:
+		host.qihai.push(host, action_name, play_seat_id())
 		step_cursor = 1
 		return StepResultScript.make_ok()
 	if action_name in ["tiewan", "songyoufeng", "wuxianfeng"]:

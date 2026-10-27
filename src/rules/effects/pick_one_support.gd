@@ -64,9 +64,9 @@ func ask(
 		return false
 	var visible := visible_candidates(target_seat_id)
 	discarding = reason == "effect_dismantle_pick"
-	if discarding: visible = host.jiantian.discard_candidates(host, visible)
+	if discarding and not host.jiantian.forced(host, card_id): visible = host.jiantian.discard_candidates(host, visible)
 	var hand: Array = host.zones.cards_in(host.store.player(target_seat_id).hand_zone_id)
-	if discarding: hand = host.jiantian.discard_candidates(host, hand)
+	if discarding and not host.jiantian.forced(host, card_id): hand = host.jiantian.discard_candidates(host, hand)
 	var has_hand: bool = not hand.is_empty()
 	if visible.is_empty() and not has_hand:
 		return false
@@ -116,6 +116,7 @@ func consume(target_seat_id: int) -> Array:
 	if frame == null:
 		picked_card_ids = []
 		return picked_card_ids
+	var forced_discard: bool = discarding and host.jiantian.forced(host, int(frame.local.get("context", {}).get("card_id", -1)))
 	var decision: Dictionary = frame.decision()
 	frame = null
 	waiting = false
@@ -124,7 +125,7 @@ func consume(target_seat_id: int) -> Array:
 		var hand: Array = host.zones.cards_in(
 			host.store.player(target_seat_id).hand_zone_id
 		)
-		if discarding: hand = host.jiantian.discard_candidates(host, hand)
+		if discarding and not forced_discard: hand = host.jiantian.discard_candidates(host, hand)
 		if hand.is_empty():
 			picked_card_ids = []
 			return picked_card_ids

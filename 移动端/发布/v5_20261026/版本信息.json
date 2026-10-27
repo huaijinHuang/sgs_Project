@@ -1,0 +1,46 @@
+{
+  "release_id": "sgs-mobile-v5-20261026",
+  "release_date": "2026-10-26",
+  "parent_baseline_id": "gemini-argon-mobile-v4",
+  "parent_apk_sha256": "b3b830ddee05e9b5cbf0eba099acd92790d472374f5a4ed78d07f509e4f4423c",
+  "source_origin": "received reconstructed v4 UI source + current dirty PC checkout; no claim of original author source",
+  "source_archive": "source-mobile-v5.zip",
+  "source_sha256": "df3c8676811feba9af2a7b5e0f147275cf7b4ca6293a7271da839e1e8aa0e37f",
+  "desktop_input_manifest": "桌面输入指纹.json",
+  "rules_ai_data_identical_to_current_desktop": true,
+  "mobile_overlay_files": [
+    "src/presentation/prototype/prototype_table.gd",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/hero_library.gd",
+    "src/presentation/ui/match_result.gd",
+    "src/presentation/ui/mobile_layout.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/visual_theme.gd"
+  ],
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 5,
+  "version_name": "0.5.0-mobile",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "v4_direct_upgrade_supported": false,
+  "save_migration_from_v4": "not performed; new package installs alongside v4",
+  "apk": "sgs-android-mobile-v5.apk",
+  "apk_sha256": "e207fd8e454a127d62b1a29bc32d3aaa275594e18eab6454b0526c5304dfb165",
+  "apk_bytes": 58130595,
+  "validation": {
+    "suite_count": 11,
+    "cases": 149,
+    "assertions": 14009,
+    "android_emulator": "Android 15 API35 x86_64, 2340x1080, host GPU",
+    "default_deploy_verified": true,
+    "same_signature_update_preserves_save": true,
+    "physical_device_validation": false
+  }
+}

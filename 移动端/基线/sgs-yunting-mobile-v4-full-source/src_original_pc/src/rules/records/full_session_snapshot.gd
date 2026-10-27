@@ -1,0 +1,241 @@
+extends RefCounted
+const RuleSnapshot = preload ( 'res://src/rules/state/session_snapshot.gd' )
+const Graph = preload ( 'res://src/rules/records/runtime_graph_codec.gd' )
+const Frames = preload ( 'res://src/rules/settlement/frame_codec_registry.gd' )
+const Canonical = preload ( 'res://src/rules/records/canonical_codec.gd' )
+const Victory = preload ( 'res://src/rules/victory/victory_result.gd' )
+const SCHEMA := 'f4b-session-1'
+const LEGACY_CONTENT_FILES := [ 'res://data/cards/card_definitions.json' , 'res://data/cards/basic_deck_160.json' , 'res://data/text/card_text_zh.json' , 'res://tests/fixtures/treasure_test_cards.json' ]
+const CONTENT_FILES := LEGACY_CONTENT_FILES + [ 'res://data/cards/fairy_outside_cards.json' , 'res://data/heroes/original_catalog.json' ]
+const PHYSICAL_SHANG_CATALOG_SHA := 'f580499eddac9624e2e2f21246184ad8b19d3aef388c4d7e448fe3081084cae6'
+static func content_fingerprint ( ) -> Dictionary :
+	var result := { }
+	for path in CONTENT_FILES : result [ path ] = FileAccess . get_sha256 ( path )
+	return result
+static func export_session ( session : RefCounted ) -> Dictionary :
+	var codec := Graph . new ( )
+	return { 'schema' : SCHEMA , 'content_fingerprint' : content_fingerprint ( ) ,
+		'rule' : RuleSnapshot . export ( session ) , 'runtime' : codec . export_graph ( session . state . frames ) ,
+		'kernel' : { 'finished' : session . kernel . finished , 'pending_next_turn_from_seat' : session . kernel . pending_next_turn_from_seat ,
+			'active_scope_id' : session . kernel . active_scope_id ( ) , 'processed_inputs' : session . kernel . accepted_inputs ( ) } ,
+		'victory' : session . state . victory . to_dict ( ) if session . state . victory != null else { } }
+static func summaries ( session : RefCounted ) -> Dictionary :
+	var value := export_session ( session )
+	var events : Array = value . rule . journal_events
+	value . rule . erase ( 'journal_events' )
+	return { 'state' : Canonical . digest ( value ) , 'events' : Canonical . digest ( events ) , 'inputs' : Canonical . digest ( session . kernel . accepted_inputs ( ) ) }
+static func restore ( snapshot : Dictionary ) -> Dictionary :
+	if snapshot . get ( 'schema' ) != SCHEMA : return _fail ( 'Unsupported full snapshot schema' )
+	snapshot = _upgrade_shang_marks ( snapshot )
+	if not _fingerprint_matches ( snapshot ) : return _fail ( 'Content fingerprint mismatch' )
+	if not snapshot . get ( 'rule' ) is Dictionary or not snapshot . get ( 'runtime' ) is Dictionary or not snapshot . get ( 'kernel' ) is Dictionary or not snapshot . get ( 'victory' ) is Dictionary : return _fail ( 'Invalid snapshot sections' )
+	var shape_error := _preflight ( snapshot . rule )
+	if shape_error != '' : return _fail ( shape_error )
+	if not _typed_fields ( snapshot . kernel , { 'finished' : false , 'pending_next_turn_from_seat' : 0 , 'active_scope_id' : 0 , 'processed_inputs' : [ ] } ) : return _fail ( 'Invalid kernel runtime' )
+	if not snapshot . victory . is_empty ( ) and not _typed_fields ( snapshot . victory , Victory . new ( ) . to_dict ( ) ) : return _fail ( 'Invalid victory values' )
+	var original_rule : Dictionary = snapshot . rule
+	var rule : Dictionary = original_rule . duplicate ( true )
+	if not rule . get ( 'frames' ) is Array : return _fail ( 'Invalid frame records' )
+	for frame in rule . frames :
+		if not frame is Dictionary : return _fail ( 'Invalid frame record' )
+		frame [ 'dropped_live_local_keys' ] = [ ]
+	var outcome := RuleSnapshot . import_snapshot ( rule , not snapshot . victory . is_empty ( ) )
+	if not outcome . ok : return _fail ( 'Rule snapshot rejected: ' + str ( outcome . problems ) )
+	var session : RefCounted = outcome . session
+	var immutable : Dictionary = _immutable_cards ( session . state . is_test_session , session . state . cards . has ( 10001 ) )
+	for key in original_rule . cards :
+		var row : Dictionary = original_rule . cards [ key ]
+		if not immutable . has ( int ( key ) ) :
+			session . close ( )
+			return _fail ( 'Unknown content entity' )
+		for field in [ 'definition_id' , 'suit' , 'rank' , 'source_set' ] :
+			if row . get ( field ) != immutable [ int ( key ) ] . get ( field ) :
+				session . close ( )
+				return _fail ( 'Immutable card content changed' )
+	var graph := Graph . new ( )
+	var rebuilt := graph . restore_graph ( snapshot . runtime , session . kernel )
+	if not rebuilt . ok :
+		session . close ( )
+		return _fail ( rebuilt . error )
+	if Canonical . digest ( graph . export_graph ( rebuilt . frames ) ) != Canonical . digest ( snapshot . runtime ) :
+		session . close ( )
+		return _fail ( 'Runtime graph canonical mismatch' )
+	if rebuilt . frames . size ( ) != original_rule . frames . size ( ) :
+		session . close ( )
+		return _fail ( 'Runtime stack size mismatch' )
+	for index in range ( rebuilt . frames . size ( ) ) :
+		if Canonical . digest ( Frames . serialize ( rebuilt . frames [ index ] ) ) != Canonical . digest ( original_rule . frames [ index ] ) :
+			session . close ( )
+			return _fail ( 'Runtime and rule frame conflict' )
+	session . state . frames = rebuilt . frames
+	var runtime : Dictionary = snapshot . kernel
+	if not runtime . get ( 'finished' ) is bool or not runtime . get ( 'pending_next_turn_from_seat' ) is int or not runtime . get ( 'active_scope_id' ) is int or not runtime . get ( 'processed_inputs' ) is Array :
+		session . close ( )
+		return _fail ( 'Invalid kernel runtime' )
+	session . kernel . finished = runtime . finished
+	session . kernel . pending_next_turn_from_seat = int ( runtime . pending_next_turn_from_seat )
+	session . kernel . set_active_scope ( int ( runtime . active_scope_id ) )
+	session . kernel . restore_accepted_inputs ( runtime . processed_inputs )
+	if not snapshot . victory . is_empty ( ) :
+		var victory := Victory . new ( )
+		for key in victory . to_dict ( ) :
+			if not snapshot . victory . has ( key ) :
+				session . close ( )
+				return _fail ( 'Incomplete victory state' )
+			victory . set ( key , snapshot . victory [ key ] )
+		session . state . victory = victory
+	var problems := _validate ( session )
+	if not problems . is_empty ( ) :
+		session . close ( )
+		return _fail ( str ( problems ) )
+	return { 'ok' : true , 'session' : session }
+static func _validate ( session : RefCounted ) -> Array :
+	var problems : Array = [ ]
+	var state : RefCounted = session . state
+	var kernel : RefCounted = session . kernel
+	var story_problem : String = kernel . fairy . state_problem ( kernel )
+	if story_problem != '' : problems . append ( story_problem )
+	var index := { }
+	for frame in state . frames :
+		if index . has ( frame . frame_id ) or frame . frame_id > state . next_frame_id : problems . append ( 'Invalid frame ID counter' )
+		index [ frame . frame_id ] = frame
+	for frame in state . frames :
+		var parent := int ( frame . parent_frame_id )
+		if parent == int ( frame . frame_id ) : problems . append ( 'Self-parent frame' )
+		if state . termination_state == 0 and parent >= 0 and ( not index . has ( parent ) or state . frames . find ( index [ parent ] ) >= state . frames . find ( frame ) ) : problems . append ( 'Invalid parent order' )
+	for scope in state . effect_scopes . values ( ) :
+		if scope . scope_id > state . next_scope_id or state . termination_state == 0 and not index . has ( scope . owner_frame_id ) and scope . state == 0 : problems . append ( 'Invalid active scope ownership' )
+		if scope . parent_scope_id >= 0 and not state . effect_scopes . has ( scope . parent_scope_id ) : problems . append ( 'Missing parent scope' )
+		if scope . cursor < 0 or scope . cursor > scope . ask_order . size ( ) : problems . append ( 'Invalid scope cursor' )
+	if kernel . active_scope_id ( ) >= 0 and state . scope ( kernel . active_scope_id ( ) ) == null : problems . append ( 'Missing active scope' )
+	if kernel . pending_next_turn_from_seat >= 0 and state . player ( kernel . pending_next_turn_from_seat ) == null : problems . append ( 'Invalid next turn anchor' )
+	var accepted : Array = kernel . accepted_inputs ( )
+	if accepted . size ( ) != state . input_seq : problems . append ( 'Accepted input cursor mismatch' )
+	for cursor in range ( accepted . size ( ) ) :
+		if not accepted [ cursor ] is Dictionary or accepted [ cursor ] . get ( 'input_seq' ) != cursor + 1 : problems . append ( 'Invalid accepted input sequence' )
+	for cursor in range ( session . journal . events . size ( ) ) :
+		if session . journal . events [ cursor ] . get ( 'seq' ) != cursor + 1 : problems . append ( 'Invalid event sequence' )
+	var request : RefCounted = state . pending_request
+	if request != null :
+		var frame : RefCounted = kernel . stack . find ( request . frame_id )
+		if state . player ( request . seat_id ) == null or frame != kernel . stack . top ( ) or request . owner_frame_id != request . frame_id or request . seq != state . request_seq or request . session_id != state . session_id or request . protocol_version != state . protocol_version or request . revision > state . revision :
+			problems . append ( 'Invalid pending request ownership' )
+		elif kernel . request_token ( frame , request ) != request . token : problems . append ( 'Pending request dependency mismatch' )
+	if state . termination_state == 0 :
+		if state . victory != null or kernel . finished or state . game_finished_logged : problems . append ( 'Running/victory conflict' )
+	elif state . termination_state in [ 1 , 2 ] :
+		if state . victory == null or not state . victory . finished : problems . append ( 'Missing terminal victory' )
+		if state . termination_state == 2 and ( not kernel . finished or not state . game_finished_logged or not state . frames . is_empty ( ) or request != null ) : problems . append ( 'Incomplete FINISHED state' )
+	else : problems . append ( 'Invalid termination state' )
+	return problems
+static func _immutable_cards ( is_test : bool , include_story : bool = false ) -> Dictionary :
+	var errors : Array = [ ]
+	var content : Dictionary = load ( 'res://src/data/content_loader.gd' ) . load_f1_content ( is_test , errors )
+	var result := { }
+	var instances : Array = content . get ( 'deck_instances' , [ ] ) + content . get ( 'test_instances' , [ ] )
+	if include_story : instances . append_array ( content . get ( 'outside_instances' , [ ] ) )
+	for instance in instances :
+		result [ int ( instance . instance_id ) ] = { 'definition_id' : String ( instance . definition_id ) , 'suit' : instance . suit , 'rank' : instance . rank , 'source_set' : String ( instance . source_set ) }
+	return result
+static func _preflight ( rule : Dictionary ) -> String :
+	if rule . has ( 'story_runtime' ) and not rule . story_runtime is Dictionary : return 'Invalid story runtime'
+	for key in [ 'versions' , 'session' , 'counters' , 'rng' , 'turn' , 'zones' , 'cards' , 'players' , 'effect_scopes' , 'transient_pools' , 'effect_origins' , 'jiu_boost_used' , 'turn_skip_marks' , 'pending_request' ] :
+		if not rule . get ( key ) is Dictionary : return 'Invalid rule section: ' + key
+	for key in [ 'frames' , 'journal_events' , 'pool_consistency' ] :
+		if not rule . get ( key ) is Array : return 'Invalid rule array: ' + key
+	if not _typed_fields ( rule . session , { 'session_id' : '' , 'is_test_session' : false , 'mode_id' : '' , 'seat_count' : 0 , 'started' : false } ) : return 'Invalid session values'
+	if not _typed_fields ( rule . turn , { 'turn_seat_id' : 0 , 'turn_number' : 0 , 'phase' : 0 , 'phase_index' : 0 , 'slash_used_this_turn' : 0 } ) : return 'Invalid turn values'
+	if not rule . counters . get ( 'game_finished_logged' ) is bool : return 'Invalid terminal log flag'
+	for key in [ 'seed' , 'state' , 'calls' ] :
+		if not rule . rng . get ( key ) is int : return 'Invalid RNG integer'
+	if rule . rng . calls < 0 : return 'Invalid RNG call count'
+	for key in [ 'revision' , 'next_frame_id' , 'request_seq' , 'input_seq' , 'next_scope_id' , 'next_pool_id' , 'termination_state' ] :
+		if not rule . counters . get ( key ) is int or rule . counters [ key ] < 0 : return 'Invalid state counter'
+	for section in [ 'zones' , 'cards' , 'players' , 'effect_scopes' , 'transient_pools' ] :
+		for key in rule [ section ] :
+			if not key is String : return 'Invalid rule row key'
+			if not rule [ section ] [ key ] is Dictionary : return 'Invalid rule row'
+	for row in rule . zones . values ( ) :
+		if not row . get ( 'card_ids' ) is Array : return 'Invalid zone members'
+		for card_id in row . card_ids :
+			if not card_id is int : return 'Invalid card ID'
+	for row in rule . cards . values ( ) :
+		if row . has ( 'durability' ) and not row . durability is int : return 'Invalid card durability'
+		for key in [ 'suit' , 'rank' , 'transient_pool_id' ] :
+			if not row . get ( key ) is int : return 'Invalid card value'
+	for row in rule . players . values ( ) :
+		if row . has ( 'hero_runtime' ) and not row . hero_runtime is Dictionary : return 'Invalid hero runtime'
+		if not row . get ( 'flags' ) is Array : return 'Invalid player flags'
+		if not _typed_fields ( row , { 'gender' : 0 , 'identity_reveal' : 0 , 'health' : 0 , 'max_health' : 0 , 'alive' : false , 'dying' : false , 'is_lord' : false } ) : return 'Invalid player values'
+	for row in rule . effect_scopes . values ( ) :
+		if not row . get ( 'ask_order' ) is Array or not row . get ( 'info' ) is Dictionary : return 'Invalid scope row'
+		if not _typed_fields ( row , { 'scope_id' : 0 , 'owner_frame_id' : 0 , 'parent_scope_id' : 0 , 'source_card_id' : 0 , 'source_seat_id' : 0 , 'affected_seat_id' : 0 , 'anchor_seat_id' : 0 , 'cursor' : 0 , 'nullified' : false , 'kind' : '' , 'state' : '' } ) : return 'Invalid scope values'
+		if row . kind not in [ 'TRICK_TARGET' , 'NULLIFY' ] or row . state not in [ 'OPEN' , 'NULLIFIED' , 'RESOLVED' , 'RESOLVED_NO_EFFECT' , 'CANCELLED' ] : return 'Invalid scope enum'
+		for seat in row . ask_order :
+			if not seat is int : return 'Invalid scope seat'
+	for row in rule . transient_pools . values ( ) :
+		if not row . get ( 'initial_card_ids' ) is Array or not row . get ( 'remaining_card_ids' ) is Array : return 'Invalid pool row'
+		if not _typed_fields ( row , { 'pool_id' : 0 , 'owner_frame_id' : 0 , 'scope_id' : 0 , 'source_card_id' : 0 , 'source_seat_id' : 0 , 'closed' : false } ) : return 'Invalid pool values'
+		for card in row . initial_card_ids + row . remaining_card_ids :
+			if not card is int : return 'Invalid pool card'
+	if not rule . pending_request . is_empty ( ) :
+		if not _typed_fields ( rule . pending_request , { 'seq' : 0 , 'seat_id' : 0 , 'frame_id' : 0 , 'owner_frame_id' : 0 , 'kind' : 0 , 'min_count' : 0 , 'max_count' : 0 , 'min_targets' : 0 , 'max_targets' : 0 , 'revision' : 0 , 'forced_slash_target_seat_id' : 0 , 'actions' : [ ] , 'card_candidates' : [ ] , 'target_candidates' : [ ] , 'options' : [ ] , 'payload_whitelist' : [ ] , 'can_pass' : false , 'context' : { } , 'protocol' : { } , 'token' : '' , 'request_id' : '' , 'session_id' : '' , 'protocol_version' : '' , 'dependency_note' : '' } ) : return 'Invalid request values'
+	for event in rule . journal_events :
+		if not event is Dictionary or not event . get ( 'seq' ) is int : return 'Invalid journal event'
+	for row in rule . frames :
+		if not row is Dictionary or not row . get ( 'local' ) is Dictionary : return 'Invalid frame row'
+		for key in [ 'target_seat_ids' , 'processing_card_ids' , 'relinked_local_keys' , 'dropped_live_local_keys' ] :
+			if not row . get ( key ) is Array : return 'Invalid frame array'
+	return ''
+static func _upgrade_shang_marks ( snapshot : Dictionary ) -> Dictionary :
+	var actual : Variant = snapshot . get ( 'content_fingerprint' )
+	var current := content_fingerprint ( )
+	var catalog_path := 'res://data/heroes/original_catalog.json'
+	if not actual is Dictionary or actual . size ( ) != current . size ( ) or actual . get ( catalog_path ) != PHYSICAL_SHANG_CATALOG_SHA : return snapshot
+	for path in current :
+		if path != catalog_path and actual . get ( path ) != current [ path ] : return snapshot
+	if not snapshot . get ( 'rule' ) is Dictionary : return snapshot
+	var rule : Dictionary = snapshot . rule
+	if not rule . get ( 'players' ) is Dictionary or not rule . get ( 'zones' ) is Dictionary or not rule . get ( 'cards' ) is Dictionary : return snapshot
+	var discard_id := 'zone:discard_pile'
+	if not rule . zones . get ( discard_id ) is Dictionary or not rule . zones [ discard_id ] . get ( 'card_ids' ) is Array : return snapshot
+	for player in rule . players . values ( ) :
+		if not player is Dictionary or not player . get ( 'hero_runtime' , { } ) is Dictionary : return snapshot
+		if not player . hero_runtime . get ( 'skills' , [ ] ) is Array : return snapshot
+		if not player . hero_runtime . get ( 'skills' , [ ] ) . has ( 'qizong' ) : continue
+		var zone_id := 'zone:out_of_game:longgong_shang_%d' % int ( player . get ( 'seat_id' , -1 ) )
+		var zone : Variant = rule . zones . get ( zone_id )
+		if not zone is Dictionary or not zone . get ( 'card_ids' ) is Array or player . hero_runtime . get ( 'shang_count' ) != zone . card_ids . size ( ) : return snapshot
+		for id in zone . card_ids :
+			if not rule . cards . get ( str ( id ) ) is Dictionary or rule . cards [ str ( id ) ] . get ( 'current_zone_id' ) != zone_id : return snapshot
+	var upgraded : Dictionary = snapshot . duplicate ( true )
+	upgraded . content_fingerprint = current
+	for player in upgraded . rule . players . values ( ) :
+		if not player . hero_runtime . get ( 'skills' , [ ] ) . has ( 'qizong' ) : continue
+		var zone_id := 'zone:out_of_game:longgong_shang_%d' % int ( player . seat_id )
+		for id in upgraded . rule . zones [ zone_id ] . card_ids :
+			upgraded . rule . cards [ str ( id ) ] . current_zone_id = discard_id
+			upgraded . rule . zones [ discard_id ] . card_ids . append ( id )
+		upgraded . rule . zones [ zone_id ] . card_ids = [ ]
+	return upgraded
+static func _fingerprint_matches ( snapshot : Dictionary ) -> bool :
+	var actual : Variant = snapshot . get ( 'content_fingerprint' )
+	var current := content_fingerprint ( )
+	if Canonical . digest ( actual ) == Canonical . digest ( current ) : return true
+	if not actual is Dictionary or actual . size ( ) != LEGACY_CONTENT_FILES . size ( ) : return false
+	for path in LEGACY_CONTENT_FILES :
+		if actual . get ( path ) != current [ path ] : return false
+	if not snapshot . get ( 'rule' ) is Dictionary : return false
+	var rule : Dictionary = snapshot . rule
+	if not rule . get ( 'cards' ) is Dictionary or not rule . get ( 'players' ) is Dictionary or not rule . get ( 'story_runtime' , { } ) is Dictionary : return false
+	if rule . cards . has ( '10001' ) or not rule . get ( 'story_runtime' , { } ) . is_empty ( ) : return false
+	for player in rule . get ( 'players' , { } ) . values ( ) :
+		if not player is Dictionary or not player . get ( 'hero_runtime' , { } ) is Dictionary : return false
+		if not player . get ( 'hero_runtime' , { } ) . is_empty ( ) : return false
+	return true
+static func _typed_fields ( row : Dictionary , defaults : Dictionary ) -> bool :
+	for key in defaults :
+		if not row . has ( key ) or typeof ( row [ key ] ) != typeof ( defaults [ key ] ) : return false
+	return true
+static func _fail ( error : String ) -> Dictionary :
+	return { 'ok' : false , 'session' : null , 'error' : error }

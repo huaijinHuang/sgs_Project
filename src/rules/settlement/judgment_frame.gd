@@ -345,12 +345,15 @@ func _step_effective() -> RefCounted:
 # step 3：判定牌进入弃牌堆（A 2.10 第 5 步）
 # ============================================================
 
+func _judgment_destination() -> StringName:
+	return host.store.player(judged_seat_id()).hand_zone_id if local.get("honglian_gain", false) else host.zone_discard_pile()
+
 func _step_discard() -> RefCounted:
 	var final_card_id := int(local.get("final_card_id", -1))
 	var instance: RefCounted = host.store.card(final_card_id)
 	if instance != null and instance.current_zone_id == host.zone_processing():
 		var move: RefCounted = host.zones.move_cards(host.make_move_request(
-			host.zone_processing(), host.zone_discard_pile(), [final_card_id],
+			host.zone_processing(), _judgment_destination(), [final_card_id],
 			&"judgment_finished",
 			{"seat_id": judged_seat_id(), "reason": str(local.get("reason", ""))}
 		))

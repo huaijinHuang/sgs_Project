@@ -4,8 +4,8 @@ const RngService = preload("res://src/rules/randomness/rng_service.gd")
 const Catalog = preload("res://src/data/hero_catalog.gd")
 static var _rows: Array = []
 
-static func all() -> Array:
-	var rows := test_all()
+static func all(include_tests: bool = true) -> Array:
+	var rows: Array = test_all() if include_tests else []
 	var catalog := Catalog.new()
 	if catalog.load_default():
 		for hero in catalog.heroes():
@@ -28,8 +28,8 @@ static func find(id: String) -> Dictionary:
 		if hero.hero_id == id: return hero
 	return {}
 
-static func shuffled(seed_value: int, include_originals: bool = true) -> Array:
-	var rows := all() if include_originals else test_all()
+static func shuffled(seed_value: int, include_originals: bool = true, include_tests: bool = true) -> Array:
+	var rows := all(include_tests) if include_originals else test_all() if include_tests else []
 	var random := RngService.new()
 	# UI-only sampling stream; never touches the session RNG or global shuffle.
 	random.initialize(seed_value ^ 0x5A71C3)

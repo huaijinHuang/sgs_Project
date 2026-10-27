@@ -271,6 +271,7 @@ func target_problem(parsed: Dictionary, source_seat_id: int, target_seat_id: int
 		var problem := _require_problem(str(token), source_seat_id, target_seat_id)
 		if problem != "":
 			return problem
+	if _host.fairy.has_skill(_host, source_seat_id, "duzun"): return ""
 	var range_token := StringName(str(parsed.get("range", "")))
 	if range_token == &"attack_range":
 		if _host.longgong.has_skill(_host, source_seat_id, "longya"): return ""

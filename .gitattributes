@@ -17,6 +17,7 @@
 *.ogg binary
 *.wav binary
 *.mp3 binary
+*.apk binary
 *.pdf binary
 *.docx binary
 

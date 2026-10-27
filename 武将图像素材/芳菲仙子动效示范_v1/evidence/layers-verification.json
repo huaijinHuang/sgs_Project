@@ -1,0 +1,209 @@
+[
+  {
+    "name": "layers\\divine\\arm.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\bloom-halfopen.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\cuff.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\foot.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\hair.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\hand.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\leg.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\lotus.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\pen-trail.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\ribbon.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\skirt.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\divine\\toesCandidate.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\arm.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\bloom-halfopen.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\cuff.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\foot.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\hair.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\hand.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\leg.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\lotus.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\pen-trail.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\skirt.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  },
+  {
+    "name": "layers\\real\\toesCandidate.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "rgba": true,
+    "alpha_min": 0
+  }
+]

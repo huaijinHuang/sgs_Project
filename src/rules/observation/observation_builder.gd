@@ -45,6 +45,8 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		row["faction_ids"] = kernel.wuyong.factions(kernel, int(seat_id))
 		row["ren_count"] = kernel.zones.cards_in(kernel.wuyong.ren_zone(int(seat_id))).size()
 		row["wind_count"] = kernel.zones.cards_in(kernel.wuyong.wind_zone(int(seat_id))).size()
+		row["island_count"] = kernel.zones.cards_in(kernel.honglian.island_zone(int(seat_id))).size()
+		row["hu_count"] = kernel.qihai.hu_count(kernel, int(seat_id))
 		row["seat_number"] = seat_order.find(int(seat_id)) + 1
 		row["identity_id"] = String(player.identity_id) if visible else ""
 		row["camp_id"] = String(player.camp_id) if visible else ""
@@ -103,6 +105,7 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 			if request.context.has(key): result.context[key] = request.context[key]
 	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
 		if request.context.has(key): result.context[key] = request.context[key]
+	if request.context.has("hu_count"): result.context["hu_count"] = int(request.context.hu_count)
 	# This branch is reached only by the request owner; spectators receive counts.
 	if request.context.has("private_faces"): result.context["private_faces"] = request.context.private_faces.duplicate(true)
 	if request.context.has("private_view"): result.context["private_view"] = request.context.private_view
@@ -204,6 +207,7 @@ static func nullify_scope(kernel: RefCounted, scope: RefCounted, responding_seat
 			target_count = frame.target_seat_ids.size()
 			forced_target = int(frame.local.get("forced_slash_target_seat_id", forced_target))
 	return {"scope_id": int(scope.scope_id), "root_scope_id": int(origin.scope_id), "depth": depth,
+		"trick_frame_id": int(origin.owner_frame_id),
 		"face": scope_face(kernel, scope),
 		"trick_face": scope_face(kernel, origin),
 		"trick_source_seat_id": int(origin.source_seat_id), "history": history,

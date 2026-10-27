@@ -17,6 +17,8 @@ const F2Enums = preload("res://src/data/f2_enums.gd")
 
 ## 帧类型 → 帧脚本。未登记的帧类型不得写入快照，也不得从快照恢复。
 const FRAME_SCRIPTS := {
+	"HONGLIAN": preload("res://src/rules/skills/honglian_frame.gd"),
+	"QIHAI": preload("res://src/rules/skills/qihai_frame.gd"),
 	"BOQING": preload("res://src/rules/skills/boqing_frame.gd"),
 	"WUYONG": preload("res://src/rules/skills/wuyong_frame.gd"),
 	"FAIRY": preload("res://src/rules/skills/fairy_frame.gd"),

@@ -265,6 +265,10 @@ func _step_pay_cost() -> RefCounted:
 	# Delayed tricks spend the quota at use time but retain no response ban.
 	local["unrespondable"] = hunya_applies and not definition.is_delayed_trick()
 	step_cursor = STEP_EFFECT
+	if host.fairy.has_skill(host, source_seat_id, "duzun"):
+		local["mingbai"] = true
+		local["duzun"] = true
+	host.honglian.mark_card(host, used_card_id(), definition.is_delayed_trick(), bool(local.get("duzun", false)))
 	host.jiantian.offer_mingbai(host, self)
 	if host.action_validator().is_slash_definition(definition.definition_id): host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()
@@ -284,7 +288,7 @@ func _step_effect() -> RefCounted:
 
 	# 延时锦囊：置入目标判定区并登记原使用者锚点；无懈窗口在判定阶段 T4 建立（A 2.12 T4 / B 14.1）。
 	if definition.is_delayed_trick():
-		if not target_seat_ids.is_empty() and host.boqing.immune_indulgence(host, int(target_seat_ids[0]), definition.definition_id):
+		if not local.get("mingbai", false) and not target_seat_ids.is_empty() and host.boqing.immune_indulgence(host, int(target_seat_ids[0]), definition.definition_id):
 			step_cursor = STEP_FINISH
 			return StepResultScript.make_ok()
 		if not target_seat_ids.is_empty() and host.fairy.prevent(host, int(target_seat_ids[0]), source_seat_id, "card", "delayed_trick_place"):

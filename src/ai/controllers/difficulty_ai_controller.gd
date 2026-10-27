@@ -153,7 +153,7 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 		"CHOOSE_TARGETS":
 			var targets: Array = request.get("target_candidates", []).duplicate()
 			var reason := str(request.get("context", {}).get("reason", ""))
-			if reason in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target"]:
+			if reason in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target", "qihai_huang_target"]:
 				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation))
 				if targets.is_empty():
 					if last_attempted_action != "":
@@ -164,7 +164,11 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 				if last_attempted_action != "":
 					cancelled_actions[last_attempted_action] = last_attempted_state_key
 				return {"ok": false, "error": "NO_LEGAL_TARGETS"}
-			targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
+			if reason == "honglian_guangyin_target":
+				targets.sort_custom(func(a: int, b: int): return _relation(a, observation) < _relation(b, observation))
+			elif reason == "honglian_mingjia":
+				targets.sort_custom(func(a: int, b: int): return int(_player(a, observation).get("health", 0)) > int(_player(b, observation).get("health", 0)))
+			else: targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
 			payload["targets"] = targets.slice(0, minimum)
 		"CHOOSE_OPTION", "CONFIRM_SKILL", "JUDGMENT_CHOICE":
 			var options: Array = request.get("options", []).duplicate()
@@ -304,7 +308,7 @@ func _visible_distance(from_seat: int, to_seat: int, observation: Dictionary) ->
 	var from_p := _player(from_seat, observation)
 	for equip in from_p.get("equipment", []):
 		var edef: String = str(equip.get("definition_id", ""))
-		if edef in ["chitu", "dayuan", "zihuangfeidian"]:
+		if edef in ["chitu", "dawan", "zixing"]:
 			value -= 1
 	return maxi(1, value)
 
@@ -450,6 +454,7 @@ func _is_target_card_protected(target_seat: int, observation: Dictionary) -> boo
 	var round_num := int(observation.get("round", 0))
 	var observer_seat := int(observation.get("observer_seat_id", -1))
 
+	if _player(observer_seat, observation).get("hero_runtime", {}).get("skills", []).has("duzun"): return false
 	# Zunya prevents other sources' card effects during its active round.
 	var has_zunya := tskills.has("zunya") or (tskills.is_empty() and str(tp.get("hero_id", "")) == "fangfei_xianzi")
 	if has_zunya and int(trun.get("zunya_round", 0)) == round_num and round_num > 0 and observer_seat != target_seat:
@@ -469,6 +474,7 @@ func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation:
 	if _is_target_card_protected(target_seat, observation):
 		return 0
 	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
+	var force_hit: bool = own.get("hero_runtime", {}).get("skills", []).has("duzun")
 	var ignore_armor := _can_ignore_armor(observation)
 
 	var def := str(candidate.get("definition_id", ""))
@@ -505,15 +511,15 @@ func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation:
 				break
 		match target_armor:
 			"renwangdun":
-				if is_black and def in ["sha", "huosha", "leisha"]:
+				if not force_hit and is_black and def in ["sha", "huosha", "leisha"]:
 					return 0
 			"tengjia":
-				if def == "sha":
+				if not force_hit and def == "sha":
 					return 0
 				elif def == "huosha":
 					amount += 1
 			"baiyinshizi":
-				if amount > 1:
+				if not force_hit and amount > 1:
 					amount = 1
 	return amount
 
@@ -588,6 +594,7 @@ func _predicted_damage(candidate: Dictionary, target_seat: int, observation: Dic
 		var boosted: bool = difficulty == "hard" and own.get("flags", []).has("JIU_BOOST_READY")
 		return _predict_slash_damage(candidate, target_seat, observation, boosted)
 	if def in ["juedou", "huogong"]:
+		if def == "juedou" and _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"): return 1
 		if difficulty == "hard" and _is_target_card_protected(target_seat, observation): return 0
 		return -1
 	return 0
@@ -610,7 +617,7 @@ func _chain_collateral_score(action: Dictionary, origin: int, observation: Dicti
 			received += int(own.get("hero_runtime", {}).get("shang_count", 0))
 		for equip in player.get("equipment", []):
 			if equip.get("definition_id", "") == "tengjia" and definition != "leisha": received += 1
-			if equip.get("definition_id", "") == "baiyinshizi": received = mini(received, 1)
+			if equip.get("definition_id", "") == "baiyinshizi" and not own.get("hero_runtime", {}).get("skills", []).has("duzun"): received = mini(received, 1)
 		var rel := _relation(seat, observation)
 		var value := 16.0 * received
 		if received >= int(player.get("health", 4)):
@@ -692,14 +699,70 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 			if hp2 <= 1 and rel > 0.05:
 				score += 8.0 if difficulty == "hard" else 3.0
 	# A working armour makes a plain slash less reliable; qinggangjian ignores it.
-	if is_damaging and predicted != 0 and not _can_ignore_armor(observation):
+	if is_damaging and predicted != 0 and not _can_ignore_armor(observation) and not _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"):
 		for equip in _player(target_seat, observation).get("equipment", []):
 			if str(equip.get("definition_id", "")) == "baguazhen":
 				score -= 6.0 if difficulty == "hard" else 3.0
 	return score
 
+func _qihai_action_score(skill: String, observation: Dictionary) -> float:
+	var own := _player(int(observation.observer_seat_id), observation)
+	var hu := int(own.get("hu_count", 0))
+	var cards: Array = observation.get("own_hand_card_ids", []).duplicate()
+	_sort_cards(cards, observation, false)
+	var alive: Array = observation.get("players", []).filter(func(p: Dictionary): return p.get("alive", false))
+	var cost: int = alive.size() if skill == "qihai" else hu
+	var cost_value := 0.0
+	for id in cards.slice(0, cost): cost_value += _card_value(int(id), observation) * 0.25
+	var best := -100.0
+	var total := 0.0
+	var enemy_lord_killed := false
+	if skill == "jueji" and (own.get("is_lord", false) or own.get("identity_id", "") == "spy"): return -100.0
+	for player in alive:
+		var target := int(player.seat_id)
+		if target == int(observation.observer_seat_id) or _is_target_card_protected(target, observation): continue
+		var rel := _relation(target, observation)
+		var amount := 1
+		if skill == "huang" and cards.size() >= 2 * hu: amount += hu
+		if skill == "jueji":
+			amount = ceili(float(hu) / float(_visible_distance(target, int(observation.observer_seat_id), observation) + 1))
+			# Jueji is ordinary damage and retains armor reduction.
+			for equip in player.get("equipment", []):
+				if equip.get("definition_id", "") == "baiyinshizi": amount = mini(amount, 1)
+		var lethal: bool = amount >= int(player.get("health", 4)) and amount > 0
+		if skill == "jueji" and player.get("is_lord", false) and lethal:
+			if rel <= 0: return -100.0
+			enemy_lord_killed = true
+		var value := rel * (18.0 * amount + (40.0 if lethal else 0.0))
+		if skill == "qihai" and rel > 0: value += minf(16.0, float(player.get("hand_count", 0)) * 2.0)
+		total += value
+		if rel > 0 and not _known_friend(target, observation): best = maxf(best, value)
+	if skill == "jueji":
+		if enemy_lord_killed: return total + 100.0
+		return total - 90.0 if int(own.get("health", 5)) <= 2 else -100.0
+	if skill == "huang": return best - cost_value
+	return total - cost_value + 5.0
+
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
 	var aname := str(action.get("name", ""))
+	if aname in ["qihai", "huang", "jueji"]: return _qihai_action_score(aname, observation)
+	if aname in ["huiwu", "zhouli", "guangyin"]:
+		var own := _player(int(observation.observer_seat_id), observation)
+		var runtime: Dictionary = own.get("hero_runtime", {})
+		if aname == "zhouli": return 55.0
+		if aname == "guangyin":
+			for target in observation.players:
+				if int(target.seat_id) == int(observation.observer_seat_id): continue
+				var eligible: bool = (int(target.seat_number) < int(own.seat_number) and not target.alive) or (int(target.seat_number) > int(own.seat_number) and target.alive)
+				if eligible and _known_friend(int(target.seat_id), observation): return 65.0
+			return -100.0
+		var record: Dictionary = runtime.get("huiwu_record", {})
+		if record.is_empty(): return 80.0
+		var can_heal: bool = mini(int(record.health), int(own.max_health)) > int(own.health)
+		var can_draw: bool = int(record.hand) > int(own.hand_count) and int(observation.get("main_deck_count", 0)) + int(observation.get("discard_pile_count", 0)) > 0
+		if can_heal or can_draw: return 90.0
+		if int(own.health) >= int(record.health) and int(own.hand_count) > int(record.hand): return 35.0
+		return -100.0
 	if aname == "wuxianfeng": return 90.0
 	if aname == "tiewan": return 45.0
 	if aname == "songyoufeng":
@@ -837,6 +900,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 			if _relation(int(target), observation) < 0: score -= 40.0
 			var tp := _player(int(target), observation)
 			for equip in ([] if _can_ignore_armor(observation) else tp.get("equipment", [])):
+				if _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"): continue
 				var edef := str(equip.get("definition_id", ""))
 				if edef == "tengjia" and definition == "sha": score -= 25.0
 				elif edef == "renwangdun" and definition in ["sha", "huosha", "leisha"]:
@@ -950,6 +1014,9 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 		return (va > vb if highest else va < vb) if va != vb else a < b)
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
+	if reason == "qihai_huang_boost":
+		var target := int(request.get("context", {}).get("target_seat_id", -1))
+		return _relation(target, observation) <= 0 or _is_target_card_protected(target, observation)
 	if reason == "qinbaisheng_hunya":
 		var cards: Array = request.get("card_candidates", []).duplicate()
 		if cards.size() <= 1: return true
@@ -1010,6 +1077,25 @@ func _target_cheap_vs_aoe(target: int, trick_def: String, observation: Dictionar
 
 func _option(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
 	var reason := str(request.get("context", {}).get("reason", ""))
+	if reason == "honglian_shilian": return "开始石莲判定"
+	if reason == "honglian_chunqiu": return "气运-1，恢复并摸牌"
+	if reason == "honglian_huiwu":
+		var own := _player(int(observation.observer_seat_id), observation)
+		var record: Dictionary = own.get("hero_runtime", {}).get("huiwu_record", {})
+		var can_restore: bool = not record.is_empty() and (mini(int(record.health), int(own.max_health)) > int(own.health) or (int(record.hand) > int(own.hand_count) and int(observation.get("main_deck_count", 0)) + int(observation.get("discard_pile_count", 0)) > 0))
+		return "恢复上次记录" if can_restore else "记录当前状态"
+	if reason == "honglian_guangyin":
+		var own := _player(int(observation.observer_seat_id), observation)
+		for target in observation.players:
+			if not _known_friend(int(target.seat_id), observation): continue
+			var choice: String = "前有古人" if int(target.seat_number) < int(own.seat_number) and not target.alive else "后有来者" if int(target.seat_number) > int(own.seat_number) and target.alive else "pass"
+			if choice != "pass" and options.has(choice): return choice
+		return "pass"
+	if reason == "honglian_zhouli_name":
+		if options.has("shan"): return "shan"
+		return options[0]
+	if reason == "qihai_clear": return "弃置全部手牌和装备" if _relation(int(request.get("context", {}).get("target_seat_id", -1)), observation) > 0 else "pass"
+	if reason == "qihai_jueji": return "发动绝计并阵亡" if _qihai_action_score("jueji", observation) > 0 else "pass"
 	if reason in ["wuyong_tiewan_offer", "wuyong_tiewan_response"]: return "发动铁腕"
 	if reason == "wuyong_yinren": return "发动隐忍"
 	if reason == "boqing_draw_offer": return "摸一张牌"

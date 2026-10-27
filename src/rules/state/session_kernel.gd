@@ -47,6 +47,10 @@ const WuyongRulesScript = preload("res://src/rules/skills/wuyong_rules.gd")
 var wuyong: RefCounted = WuyongRulesScript.new()
 const BoqingRulesScript = preload("res://src/rules/skills/boqing_rules.gd")
 var boqing: RefCounted = BoqingRulesScript.new()
+const QihaiRulesScript = preload("res://src/rules/skills/qihai_rules.gd")
+var qihai: RefCounted = QihaiRulesScript.new()
+const HonglianRulesScript = preload("res://src/rules/skills/honglian_rules.gd")
+var honglian: RefCounted = HonglianRulesScript.new()
 
 ## 终局技术收尾状态（B v1.2 14.4：RUNNING / CLEANUP / FINISHED）。
 const TERMINATION_RUNNING := 0
@@ -633,6 +637,7 @@ func set_chained(seat_id: int, value: bool) -> void:
 	var player: RefCounted = store.player(seat_id)
 	if player == null:
 		return
+	if not value and player.alive and player.hero_runtime.get("mingjia_locked", false): return
 	player.set_flag(F2Enums.StateFlag.CHAINED, value)
 
 
@@ -2075,6 +2080,8 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 		return fairy.action_problem(self, request.seat_id, decision)
 	if chosen == "longzu": return longgong.action_problem(self, request.seat_id, decision)
 	if chosen == "quanjian": return qinbaisheng.action_problem(self, request.seat_id, decision)
+	if chosen in ["huiwu", "zhouli", "guangyin"]: return honglian.action_problem(self, request.seat_id, decision)
+	if chosen in ["qihai", "huang", "jueji"]: return qihai.action_problem(self, request.seat_id, decision)
 	if chosen in ["tiewan", "songyoufeng", "wuxianfeng"]: return wuyong.action_problem(self, request.seat_id, decision)
 	if chosen == "pass" and not request.can_pass:
 		return "本次询问不允许放弃"
@@ -2250,7 +2257,10 @@ func _validate_choose_cards(request: RefCounted, decision: Dictionary) -> String
 		return "选择的牌不足：%d（至少 %d）" % [cards.size(), request.min_count]
 	if request.max_count >= 0 and cards.size() > request.max_count:
 		return "选择的牌过多：%d（最多 %d）" % [cards.size(), request.max_count]
+	var seen := {}
 	for card_id in cards:
+		if seen.has(int(card_id)): return "不可重复选择同一张牌"
+		seen[int(card_id)] = true
 		if not request.card_candidates.has(int(card_id)):
 			return "牌 %d 不在合法候选内" % int(card_id)
 	return ""
@@ -2464,6 +2474,7 @@ func reduce_max_health(seat_id: int, amount: int, reason: StringName) -> void:
 	var player: RefCounted = store.player(seat_id)
 	if player == null or not player.alive or amount <= 0: return
 	var before: int = player.max_health
+	if player.health > 0 and player.hero_runtime.has("fortune"): player.hero_runtime.before_dying_hp = player.health
 	player.max_health = maxi(0, player.max_health - amount)
 	player.health = mini(player.health, player.max_health)
 	state.revision += 1
@@ -2475,6 +2486,7 @@ func apply_health_loss(seat_id: int, amount: int) -> bool:
 	var player: RefCounted = store.player(seat_id)
 	if player == null or not player.alive:
 		return false
+	if player.health > 0 and player.hero_runtime.has("fortune"): player.hero_runtime.before_dying_hp = player.health
 	player.health -= amount
 	return true
 
@@ -2614,7 +2626,7 @@ func discard_all_cards_of(seat_id: int, reason: StringName) -> Array:
 	if player == null:
 		return moved
 	var owned_zones: Array = player.character_zone_ids()
-	if reason == &"death": owned_zones.append_array([wuyong.ren_zone(seat_id), wuyong.wind_zone(seat_id)])
+	if reason == &"death": owned_zones.append_array([wuyong.ren_zone(seat_id), wuyong.wind_zone(seat_id), qihai.hu_zone(seat_id), honglian.island_zone(seat_id)])
 	for zone_id in owned_zones:
 		var batch: Array = []
 		for card_id in zones.cards_in(zone_id):
@@ -2646,6 +2658,7 @@ func discard_all_cards_of(seat_id: int, reason: StringName) -> Array:
 func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 	if state.victory != null:
 		return state.victory
+	if qihai.defer_victory(self) or honglian.defer_victory(self): return null
 	if victory_strategy == null:
 		return null
 	var identity_of_seat := {}

@@ -362,6 +362,8 @@ func _build(
 		store.create_out_of_game_zone(StringName("longgong_shang_%d" % seat))
 		store.create_out_of_game_zone(StringName("wuyong_ren_%d" % seat))
 		store.create_out_of_game_zone(StringName("wuyong_wind_%d" % seat))
+		store.create_out_of_game_zone(StringName("qihai_hu_%d" % seat))
+		store.create_out_of_game_zone(StringName("honglian_island_%d" % seat))
 	seat_count = p_seat_count
 	for index in range(p_seat_count):
 		var seat_id := index + 1

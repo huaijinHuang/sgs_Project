@@ -109,6 +109,7 @@ func _step_default_action() -> RefCounted:
 	match phase():
 		F2Enums.Phase.PREPARE:
 			step_cursor = 2
+			if host.fairy.has_skill(host, seat_id, "shilian") and int(host.state.story_runtime.get("round", 0)) < 10: host.honglian.push(host, "shilian", seat_id)
 			host.wuyong.prepare(host, seat_id)
 			if host.fairy.has_skill(host, seat_id, "fanghua"): host.fairy.push(host, "fanghua", seat_id, [seat_id])
 			if host.longgong.sanqi_available(host, seat_id): host.longgong.push(host, "sanqi", seat_id, [seat_id])
@@ -196,10 +197,11 @@ func _step_judgment_phase() -> RefCounted:
 
 ## 摸牌阶段的默认摸牌。
 func _draw_default_cards(seat_id: int) -> void:
-	var draw: RefCounted = host.zones.draw_cards(seat_id, DEFAULT_DRAW_COUNT, &"phase_draw")
+	var count: int = host.qihai.draw_count(host, seat_id, DEFAULT_DRAW_COUNT)
+	var draw: RefCounted = host.zones.draw_cards(seat_id, count, &"phase_draw")
 	host.log_event(EventJournalScript.EVENT_ON_DRAW, {
 		"seat_id": seat_id,
-		"requested": DEFAULT_DRAW_COUNT,
+		"requested": count,
 		"drawn": draw.drawn_card_ids.size(),
 		"card_ids": Array(draw.drawn_card_ids),
 		"reshuffle_count": draw.reshuffle_count,

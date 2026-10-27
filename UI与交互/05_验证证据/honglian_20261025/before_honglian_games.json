@@ -1,0 +1,177 @@
+[
+  {
+    "event_count": 2664,
+    "input_count": 290,
+    "ok": true,
+    "seats": 5,
+    "seed": 500100,
+    "summaries": {
+      "events": "bc738be9a52fcf69608d52daf15fdbce138addba43feec3c6176d8b2a6ae6a54",
+      "inputs": "0b461c9eebf299999858b4c15e47d54a26d660bf1e7466c4321402aeda236191",
+      "state": "0f346d10abf1d95bd07ca0d6291a9f112e765500c0be2ecacebf26cf773d014d"
+    },
+    "ticks": 291,
+    "turns": 26,
+    "victory": {
+      "finished": true,
+      "reason_code": 4,
+      "reason_text": "反贼阵营胜",
+      "revealed_identities": [
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "loyalist",
+          "seat_id": 1
+        },
+        {
+          "camp_id": "camp_spy",
+          "identity_id": "spy",
+          "seat_id": 2
+        },
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "lord",
+          "seat_id": 3
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 4
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 5
+        }
+      ],
+      "strategy_id": "classic_identity",
+      "surviving_members": [
+        4,
+        5
+      ],
+      "trigger_seat_id": 3,
+      "winning_camp": "camp_rebel"
+    }
+  },
+  {
+    "event_count": 5229,
+    "input_count": 501,
+    "ok": true,
+    "seats": 5,
+    "seed": 500104,
+    "summaries": {
+      "events": "7c38dcf91b827df66b402d9aeac7251c2911c606dbc219c2647dcac45399a8aa",
+      "inputs": "23e1d2ab452b4a96c991f8c770fddf2f7e21397f0375a1c9988638a58281424d",
+      "state": "9762aa2ff2b7a00ddefbeb5deb1219a2add2d1550a5c4445e96e3eb8669e489c"
+    },
+    "ticks": 502,
+    "turns": 62,
+    "victory": {
+      "finished": true,
+      "reason_code": 1,
+      "reason_text": "主公阵营胜",
+      "revealed_identities": [
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 1
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 2
+        },
+        {
+          "camp_id": "camp_spy",
+          "identity_id": "spy",
+          "seat_id": 3
+        },
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "lord",
+          "seat_id": 4
+        },
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "loyalist",
+          "seat_id": 5
+        }
+      ],
+      "strategy_id": "classic_identity",
+      "surviving_members": [
+        4,
+        5
+      ],
+      "trigger_seat_id": 3,
+      "winning_camp": "camp_lord"
+    }
+  },
+  {
+    "event_count": 2851,
+    "input_count": 440,
+    "ok": true,
+    "seats": 8,
+    "seed": 800100,
+    "summaries": {
+      "events": "247805a18c940050c55f3f4e7c764ed176460aac3f8b11f0538cc965a920466a",
+      "inputs": "9909729c137cf87004b2fd37f16bf8fc2d47380833d61a66c6da8f758ed022aa",
+      "state": "08d5a082241a69dadeff792f59a1722079b1d2c7663ed04b86ba89b6b0315455"
+    },
+    "ticks": 441,
+    "turns": 13,
+    "victory": {
+      "finished": true,
+      "reason_code": 4,
+      "reason_text": "反贼阵营胜",
+      "revealed_identities": [
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "loyalist",
+          "seat_id": 1
+        },
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "lord",
+          "seat_id": 2
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 3
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 4
+        },
+        {
+          "camp_id": "camp_lord",
+          "identity_id": "loyalist",
+          "seat_id": 5
+        },
+        {
+          "camp_id": "camp_spy",
+          "identity_id": "spy",
+          "seat_id": 6
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 7
+        },
+        {
+          "camp_id": "camp_rebel",
+          "identity_id": "rebel",
+          "seat_id": 8
+        }
+      ],
+      "strategy_id": "classic_identity",
+      "surviving_members": [
+        3,
+        7,
+        8
+      ],
+      "trigger_seat_id": 2,
+      "winning_camp": "camp_rebel"
+    }
+  }
+]

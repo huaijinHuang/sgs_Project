@@ -118,7 +118,7 @@ func _catalog_and_distances() -> void:
 	ctx.begin_test("separate chapters, lord hand limit, directed qi wall and slash targets")
 	var catalog := Catalog.new()
 	ctx.check(catalog.load_default(), "catalog")
-	ctx.eq(catalog.chapters("gusha").size(), 7, "seven independent chapters including rainbow squad")
+	ctx.eq(catalog.chapters("gusha").size(), 9, "nine independent chapters including Fangyuan and demon venerables")
 	for chapter in ["gusha_pseudo_venerables", "gusha_fate_war"]: ctx.check(catalog.heroes("gusha", chapter).any(func(hero: Dictionary): return hero.hero_id == "longgong"), "membership " + chapter)
 	var session := _session()
 	ctx.eq(session.store.player(1).max_health, 3, "base2 plus mode lord bonus1")

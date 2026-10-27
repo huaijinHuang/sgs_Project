@@ -1,6 +1,7 @@
 extends "res://tools/headless/run_judgment_ui_tests.gd"
 const TrickFrame = preload("res://src/rules/settlement/trick_frame.gd")
 const F2Enums = preload("res://src/data/f2_enums.gd")
+const ChainAudioCleanup = preload("res://tools/headless/ui_audio_test_cleanup.gd")
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -36,7 +37,7 @@ func _run() -> void:
 	else: file.store_string(ctx.to_markdown("多人无懈、插入结算与判定条件 UI 回归", "actual mouse, public scope history, exact outcomes and all lightning suit/rank combinations", "run_nullify_chain_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
+	await ChainAudioCleanup.dispose_screen(self, screen)
 	quit(0 if ctx.all_passed() else 1)
 
 func _expire_display() -> void:

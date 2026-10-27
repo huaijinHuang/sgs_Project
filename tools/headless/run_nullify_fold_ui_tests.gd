@@ -25,7 +25,7 @@ func _run() -> void:
 	else: file.store_string(ctx.to_markdown("无懈窗口收起与展开交互回归", "real mouse, response draft, handoff, counter, scroll, resize and lifecycle", "run_nullify_fold_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
+	await ChainAudioCleanup.dispose_screen(self, screen)
 	quit(0 if ctx.all_passed() else 1)
 
 func _fold_button() -> Button:

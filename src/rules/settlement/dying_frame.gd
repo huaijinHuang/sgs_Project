@@ -160,6 +160,7 @@ func _step_start() -> RefCounted:
 		"turn_seat_id": start_seat_id,
 	})
 	step_cursor = STEP_SELECT_RESCUER
+	if host.fairy.has_skill(host, dying_seat_id(), "chunqiu") and int(target.hero_runtime.fortune) > 0: host.honglian.push(host, "chunqiu", dying_seat_id())
 	return StepResultScript.make_ok()
 
 

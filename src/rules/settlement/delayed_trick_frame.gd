@@ -116,6 +116,7 @@ func _step_begin() -> RefCounted:
 	trick_frame.local["targets"] = [judged]
 	trick_frame.local["anchor_seat_id"] = origin
 	trick_frame.local["judgment_context"] = true
+	trick_frame.local["mingbai"] = host.jiantian.forced(host, card_id)
 	host.push_frame(trick_frame)
 	local["trick_frame_id"] = int(trick_frame.frame_id)
 	# 保存子帧对象引用：子帧 done 的同一轮就会被弹栈，父帧重新推进时 stack.find() 找不到它。

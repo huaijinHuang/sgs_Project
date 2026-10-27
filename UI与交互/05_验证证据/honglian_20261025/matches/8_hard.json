@@ -1,0 +1,67 @@
+{
+  "difficulty": "hard",
+  "finished": true,
+  "fortune": 6,
+  "inputs": 368,
+  "reloaded": true,
+  "round": 2,
+  "seats": 8,
+  "seed": 202610278,
+  "turns": 12,
+  "victory": {
+    "finished": true,
+    "reason_code": 4,
+    "reason_text": "反贼阵营胜",
+    "revealed_identities": [
+      {
+        "camp_id": "camp_lord",
+        "identity_id": "loyalist",
+        "seat_id": 1
+      },
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 2
+      },
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 3
+      },
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 4
+      },
+      {
+        "camp_id": "camp_lord",
+        "identity_id": "lord",
+        "seat_id": 5
+      },
+      {
+        "camp_id": "camp_lord",
+        "identity_id": "loyalist",
+        "seat_id": 6
+      },
+      {
+        "camp_id": "camp_spy",
+        "identity_id": "spy",
+        "seat_id": 7
+      },
+      {
+        "camp_id": "camp_rebel",
+        "identity_id": "rebel",
+        "seat_id": 8
+      }
+    ],
+    "strategy_id": "classic_identity",
+    "surviving_members": [
+      2,
+      3,
+      4,
+      8
+    ],
+    "trigger_seat_id": 5,
+    "winning_camp": "camp_rebel"
+  }
+}

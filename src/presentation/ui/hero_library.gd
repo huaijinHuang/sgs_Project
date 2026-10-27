@@ -56,6 +56,7 @@ func _ready() -> void:
 	testing = CheckButton.new()
 	testing.name = "TestOnly"
 	testing.text = "开发测试角色"
+	testing.tooltip_text = "开启后展示开发测试角色，并允许其加入新对局；关闭后新对局仅使用可试玩的原创武将。"
 	testing.button_pressed = state.test_only
 	filters.add_child(testing)
 	testing.toggled.connect(func(value: bool):
@@ -98,7 +99,7 @@ func _refresh() -> void:
 	var heroes: Array = Pool.test_all() if state.test_only else catalog.heroes(state.world_id, state.chapter_id, state.query)
 	if state.test_only and state.query.strip_edges() != "":
 		heroes = heroes.filter(func(hero: Dictionary): return str(hero.label).contains(state.query.strip_edges()))
-	summary.text = "开发测试角色 · %d 位 · 用于基础规则与交互验证" % heroes.size() if state.test_only else "原创武将 · %d 位 · 按世界观与故事篇章收录" % heroes.size()
+	summary.text = "开发测试角色 · %d 位 · 已允许加入新对局" % heroes.size() if state.test_only else "原创武将 · %d 位 · 新对局已排除开发测试角色" % heroes.size()
 	if not catalog.errors.is_empty(): summary.text = "目录加载失败：" + "；".join(catalog.errors)
 	if heroes.is_empty():
 		var empty := Label.new()

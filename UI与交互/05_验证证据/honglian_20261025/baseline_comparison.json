@@ -1,0 +1,62 @@
+[
+  {
+    "seats": 5,
+    "seed": 500100,
+    "events_equal": true,
+    "inputs_equal": true,
+    "victory_equal": true,
+    "before": {
+      "events": "bc738be9a52fcf69608d52daf15fdbce138addba43feec3c6176d8b2a6ae6a54",
+      "inputs": "0b461c9eebf299999858b4c15e47d54a26d660bf1e7466c4321402aeda236191",
+      "state": "0f346d10abf1d95bd07ca0d6291a9f112e765500c0be2ecacebf26cf773d014d"
+    },
+    "after": {
+      "events": "bc738be9a52fcf69608d52daf15fdbce138addba43feec3c6176d8b2a6ae6a54",
+      "inputs": "0b461c9eebf299999858b4c15e47d54a26d660bf1e7466c4321402aeda236191",
+      "state": "b6fe876cbd02c1458894e1424a375789d628ce047a16fe21bd19dae7bfeb0d6d"
+    },
+    "before_matches_frozen_events": false,
+    "before_matches_frozen_inputs": false,
+    "before_matches_frozen_victory": true
+  },
+  {
+    "seats": 5,
+    "seed": 500104,
+    "events_equal": true,
+    "inputs_equal": true,
+    "victory_equal": true,
+    "before": {
+      "events": "7c38dcf91b827df66b402d9aeac7251c2911c606dbc219c2647dcac45399a8aa",
+      "inputs": "23e1d2ab452b4a96c991f8c770fddf2f7e21397f0375a1c9988638a58281424d",
+      "state": "9762aa2ff2b7a00ddefbeb5deb1219a2add2d1550a5c4445e96e3eb8669e489c"
+    },
+    "after": {
+      "events": "7c38dcf91b827df66b402d9aeac7251c2911c606dbc219c2647dcac45399a8aa",
+      "inputs": "23e1d2ab452b4a96c991f8c770fddf2f7e21397f0375a1c9988638a58281424d",
+      "state": "63645227aa9d3d23088f0a79113fb6f5fa2e94324c4f4bca7e1843e2fa492e41"
+    },
+    "before_matches_frozen_events": false,
+    "before_matches_frozen_inputs": false,
+    "before_matches_frozen_victory": false
+  },
+  {
+    "seats": 8,
+    "seed": 800100,
+    "events_equal": true,
+    "inputs_equal": true,
+    "victory_equal": true,
+    "before": {
+      "events": "247805a18c940050c55f3f4e7c764ed176460aac3f8b11f0538cc965a920466a",
+      "inputs": "9909729c137cf87004b2fd37f16bf8fc2d47380833d61a66c6da8f758ed022aa",
+      "state": "08d5a082241a69dadeff792f59a1722079b1d2c7663ed04b86ba89b6b0315455"
+    },
+    "after": {
+      "events": "247805a18c940050c55f3f4e7c764ed176460aac3f8b11f0538cc965a920466a",
+      "inputs": "9909729c137cf87004b2fd37f16bf8fc2d47380833d61a66c6da8f758ed022aa",
+      "state": "93ab717b58fc753a492904cb43fea5bd58c84e88138e284ea518f0cb6108d6a5"
+    },
+    "before_matches_frozen_events": false,
+    "before_matches_frozen_inputs": false,
+    "before_matches_frozen_victory": false
+  }
+]

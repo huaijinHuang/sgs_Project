@@ -1,0 +1,10 @@
+PowerShell scripts parse successfully.
+Windows PowerShell 5 resolves the current baseline and verifies its hash.
+Default legacy build/preview are blocked; archived release output paths are protected.
+APK and original guide match the user supplied copies.
+Sparse resource index: 302 entries, zero length or MD5 mismatches.
+APK signature v2/v3 verifies; unknown attribute warning retained in raw log.
+AAPT metadata read through a hash-verified ASCII staging copy.
+Existing runtime/source files retain their receipt-time hashes.
+No APK repackaging, resigning or installation was performed.
+git diff --check passed.

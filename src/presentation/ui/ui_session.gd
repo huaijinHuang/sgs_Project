@@ -5,9 +5,12 @@ const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
 const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
 var identity_notes: Dictionary = {}
+# Personal auto-pass choices belong to one use, including its nested counters.
+var nullify_pass_tricks: Dictionary = {}
 var opening: Dictionary = {}
 var candidates: Array = []
 var selected_hero: String = ""
+var dev_heroes_enabled: bool = false
 var speed: int = 3
 var effects_enabled: bool = true
 var sound_enabled: bool = true
@@ -17,10 +20,12 @@ const DELAYS := [1800, 1400, 1000, 650, 350]
 const SETTINGS_PATH := "res://.local/UIInteraction/settings.json"
 
 func _init() -> void:
+	if OS.has_feature("android"): slot = "user://saves/slot1.json"
 	delay_ms = DELAYS[2]
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+	if FileAccess.file_exists(_settings_path()):
+		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(_settings_path()))
 		if value is Dictionary:
+			dev_heroes_enabled = bool(value.get("dev_heroes_enabled", false))
 			set_speed(int(value.get("ai_speed", 3)), false)
 			effects_enabled = bool(value.get("effects_enabled", true))
 			sound_enabled = bool(value.get("sound_enabled", true))
@@ -29,7 +34,7 @@ func _init() -> void:
 
 func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
 	if seats not in [5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
-	var rows := Pool.shuffled(seed_value)
+	var rows := Pool.shuffled(seed_value, true, dev_heroes_enabled)
 	if rows.size() < maxi(5, seats): return false
 	var probe := Session.new()
 	if not probe.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats)):
@@ -81,8 +86,43 @@ func cancel_opening() -> void:
 
 func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
 	var result := super.start(seed_value, seats, difficulty, hero_rows)
-	if result: identity_notes.clear()
+	if result:
+		identity_notes.clear()
+		nullify_pass_tricks.clear()
 	return result
+
+func pass_remaining_nullify(request_id: String) -> Dictionary:
+	var observation := view()
+	var request: Dictionary = observation.get("pending_request", {})
+	var frame_id := int(observation.get("nullify_window", {}).get("trick_frame_id", -1))
+	if autoplay or not request.get("candidates_visible", false) or request.get("request_id", "") != request_id or request.get("context", {}).get("reason", "") != "nullify_window" or frame_id < 0:
+		return {"ok": false, "error": "STALE_NULLIFY_REQUEST"}
+	var result := submit({"pass": true})
+	if result.get("ok", false): nullify_pass_tricks[frame_id] = true
+	return result
+
+func auto_pass_nullify(observation: Dictionary) -> bool:
+	if autoplay: return false
+	var request: Dictionary = observation.get("pending_request", {})
+	var window: Dictionary = observation.get("nullify_window", {})
+	return request.get("candidates_visible", false) and request.get("context", {}).get("reason", "") == "nullify_window" and int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1)))
+
+func step() -> Dictionary:
+	if runner != null and not nullify_pass_tricks.is_empty() and auto_pass_nullify(view()): return submit({"pass": true})
+	return super.step()
+
+func _prune_nullify_pass_tricks() -> void:
+	if nullify_pass_tricks.is_empty(): return
+	var active := {}
+	if runner != null and runner.session.state.victory == null:
+		for frame in runner.session.state.frames:
+			if not frame.done: active[int(frame.frame_id)] = true
+	for frame_id in nullify_pass_tricks.keys():
+		if not active.has(frame_id): nullify_pass_tricks.erase(frame_id)
+
+func close() -> void:
+	nullify_pass_tricks.clear()
+	super.close()
 
 func set_identity_note(seat: int, identity: String) -> bool:
 	if runner == null or identity not in IDENTITY_NOTES or seat == 1: return false
@@ -99,8 +139,9 @@ func save() -> Dictionary:
 	if runner == null: return {"ok": false, "error": "NO_GAME"}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(slot.get_base_dir()))
 	var data: Dictionary = runner.snapshot()
-	# Kept outside rule/controller state so AI, replay and public logs ignore notes.
-	data["presentation"] = {"identity_notes": identity_notes.duplicate()}
+	# Personal UI preferences stay outside rule/controller state and public logs.
+	_prune_nullify_pass_tricks()
+	data["presentation"] = {"identity_notes": identity_notes.duplicate(), "nullify_pass_tricks": nullify_pass_tricks.keys()}
 	var result: Dictionary = SnapshotFiles.write_file(slot, data)
 	message = Words.text("prototype.129") if result.ok else Words.text("prototype.130")
 	return result
@@ -109,9 +150,15 @@ func load_saved() -> Dictionary:
 	var result := super.load_saved()
 	if not result.get("ok", false): return result
 	identity_notes.clear()
+	nullify_pass_tricks.clear()
 	var saved: Dictionary = SnapshotFiles.read_file(slot)
 	var data: Variant = saved.get("value", {})
 	if data is Dictionary and data.get("presentation") is Dictionary:
+		var tricks: Variant = data.presentation.get("nullify_pass_tricks", [])
+		if tricks is Array:
+			for frame_id in tricks:
+				if (frame_id is int or frame_id is float) and int(frame_id) >= 0: nullify_pass_tricks[int(frame_id)] = true
+		_prune_nullify_pass_tricks()
 		var notes: Variant = data.presentation.get("identity_notes", {})
 		if notes is Dictionary:
 			for seat in notes:
@@ -120,6 +167,7 @@ func load_saved() -> Dictionary:
 	return result
 
 func view() -> Dictionary:
+	_prune_nullify_pass_tricks()
 	var observation: Dictionary = super.view()
 	var victory: Dictionary = observation.get("victory", {})
 	if victory.get("finished", false):
@@ -144,10 +192,17 @@ func set_effects_enabled(value: bool, persist: bool = true) -> void:
 	effects_enabled = value
 	if persist: _save_settings()
 
+func set_dev_heroes_enabled(value: bool, persist: bool = true) -> void:
+	dev_heroes_enabled = value
+	if persist: _save_settings()
+
+func _settings_path() -> String:
+	return "user://settings/ui.json" if OS.has_feature("android") else SETTINGS_PATH
+
 func _save_settings() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SETTINGS_PATH.get_base_dir()))
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume, "sound_style": sound_style}))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_settings_path().get_base_dir()))
+	var file := FileAccess.open(_settings_path(), FileAccess.WRITE)
+	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume, "sound_style": sound_style, "dev_heroes_enabled": dev_heroes_enabled}))
 
 func set_sound(on: bool, gain: float, persist: bool = true) -> void:
 	sound_enabled = on

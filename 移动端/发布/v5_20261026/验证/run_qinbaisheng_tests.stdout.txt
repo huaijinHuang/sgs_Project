@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+QIN_FULL_MATCH seats=5 turns=3 finished=true
+QIN_FULL_MATCH seats=8 turns=7 finished=true
+套件数：1，用例数：22，断言数：2856
+通过用例：22，失败用例：0，失败断言：0
+运行期错误：0

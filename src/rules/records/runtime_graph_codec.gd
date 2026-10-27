@@ -135,6 +135,8 @@ func restore_graph(graph: Dictionary, host: RefCounted) -> Dictionary:
 					if not ref is Dictionary or ref.size() != 1 or not ref.get("$runtime_ref") is int: return _fail("Invalid local runtime reference")
 					if records[int(ref["$runtime_ref"])].category != ("handler" if key == "handler" else "frame"): return _fail("Wrong local runtime reference type")
 			var cursor_limit: int = 6 if token == "TURN" else fields.target_seat_ids.size()
+			# Quanjian counts five sequential Slashes against a single target.
+			if token == "QINBAISHENG" and fields.local.get("operation", "") == "quanjian": cursor_limit = 5
 			if not fields.local is Dictionary or int(fields.step_cursor) < 0 or int(fields.target_cursor) < 0 or int(fields.target_cursor) > cursor_limit: return _fail("Invalid frame cursor: " + token)
 			var constants: Dictionary = object.get_script().get_script_constant_map()
 			var max_step := int(constants.get("STEP_DONE", 3))

@@ -168,6 +168,7 @@ func _step_death_trigger() -> RefCounted:
 		"note": "登记阵亡时机，并结算已注册的阵亡技能",
 	})
 	step_cursor = STEP_REWARDS
+	host.honglian.on_death(host, dead_seat_id(), str(local.get("cause", "")))
 	host.qinbaisheng.on_death(host, dead_seat_id(), killer_seat_id())
 	return StepResultScript.make_ok()
 

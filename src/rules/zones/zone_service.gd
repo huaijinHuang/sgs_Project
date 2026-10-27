@@ -204,6 +204,7 @@ func move_cards(request: RefCounted) -> RefCounted:
 	_notify_equipment_left(effect_host, target, displaced)
 	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
 	if effect_host != null: effect_host.wuyong.after_move(effect_host)
+	if effect_host != null: effect_host.honglian.after_move(effect_host, request, order)
 	return result
 
 

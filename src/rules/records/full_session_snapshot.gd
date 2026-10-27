@@ -8,6 +8,9 @@ const SCHEMA := "f4b-session-1"
 const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
 const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
 const PHYSICAL_SHANG_CATALOG_SHA := "f580499eddac9624e2e2f21246184ad8b19d3aef388c4d7e448fe3081084cae6"
+const PRE_HONGLIAN_CATALOG_SHAS := ["885cff3a7793fa550594bf493318e656fca6701728d73921d6bbd89180dd32fe", "54126d1d2050465002a717ee19ad7ce1c5d5736d01dae7edc3e1d0a8cde37811"]
+const PRE_QIHAI_CATALOG_SHAS := ["d4c563bbf8aca2beab966ebd5daded177dd693200d8927ff7699be1debdfc907", "e7060e3dccf18f7d2332a57360111ea5610542bb19d0321b810b62cdbf6d449e"]
+const OPTIONAL_HU_CATALOG_SHAS := ["ac39ab9df30611e399f1615b947e45ea947767b829d07453701cdc60b3df3833", "1ec1818c592138269cf358b9fa5d59ae720a21c38e89d0e240a70a13c01777a6"]
 
 static func content_fingerprint() -> Dictionary:
 	var result := {}
@@ -93,6 +96,11 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not problems.is_empty():
 		session.close()
 		return _fail(str(problems))
+	# A previous save may be paused at the now-removed optional Hu prompt.
+	var pending: RefCounted = session.state.pending_request
+	var top: RefCounted = session.kernel.stack.top()
+	if pending != null and pending.context.get("reason", "") == "qihai_gain_hu" and top != null and top.kind_token() == "QIHAI" and top.local.get("operation", "") == "qihai" and top.step_cursor == 3:
+		session.kernel.consume_pending_request()
 	return {"ok": true, "session": session}
 
 static func _validate(session: RefCounted) -> Array:
@@ -103,6 +111,9 @@ static func _validate(session: RefCounted) -> Array:
 	if story_problem != "": problems.append(story_problem)
 	var index := {}
 	for frame in state.frames:
+		if frame.kind_token() == "HONGLIAN":
+			var problem: String = frame.state_problem()
+			if problem != "": problems.append(problem)
 		if index.has(frame.frame_id) or frame.frame_id > state.next_frame_id: problems.append("Invalid frame ID counter")
 		index[frame.frame_id] = frame
 	for frame in state.frames:
@@ -234,6 +245,28 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	var actual: Variant = snapshot.get("content_fingerprint")
 	var current := content_fingerprint()
 	if Canonical.digest(actual) == Canonical.digest(current): return true
+	# Only the Hu-trigger wording changed in these exact previous catalogs.
+	if actual is Dictionary and actual.size() == current.size() and actual.get("res://data/heroes/original_catalog.json", "") in OPTIONAL_HU_CATALOG_SHAS:
+		for path in current:
+			if path != "res://data/heroes/original_catalog.json" and actual.get(path) != current[path]: return false
+		return true
+	if actual is Dictionary and actual.size() == current.size() and actual.get("res://data/heroes/original_catalog.json", "") in PRE_HONGLIAN_CATALOG_SHAS and snapshot.get("rule") is Dictionary and snapshot.rule.get("players") is Dictionary:
+		var compatible := true
+		for path in current:
+			if path != "res://data/heroes/original_catalog.json" and actual.get(path) != current[path]: compatible = false
+		for player in snapshot.rule.players.values():
+			if not player is Dictionary or player.get("hero_id", "") == "honglian_mozun": compatible = false
+		if compatible: return true
+	# Qihai only appends content; the six existing heroes and card data are unchanged.
+	# Accept the exact previous LF/CRLF catalog, never an arbitrary catalog mismatch.
+	var catalog_path := "res://data/heroes/original_catalog.json"
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in PRE_QIHAI_CATALOG_SHAS and snapshot.get("rule") is Dictionary and snapshot.rule.get("players") is Dictionary:
+		var compatible := true
+		for path in current:
+			if path != catalog_path and actual.get(path) != current[path]: compatible = false
+		for player in snapshot.get("rule", {}).get("players", {}).values():
+			if not player is Dictionary or player.get("hero_id", "") == "qihai_laozu": compatible = false
+		if compatible: return true
 	# Explicit compatibility for prior games with no original content or story state.
 	if not actual is Dictionary or actual.size() != LEGACY_CONTENT_FILES.size(): return false
 	for path in LEGACY_CONTENT_FILES:

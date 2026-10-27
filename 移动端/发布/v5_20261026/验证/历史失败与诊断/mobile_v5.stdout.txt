@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+套件数：1，用例数：28，断言数：496
+通过用例：22，失败用例：6，失败断言：27
+运行期错误：0
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1280, 720)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1280, 720)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1280, 720)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1280, 720)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 540)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 540)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 540)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 540)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Huiwu actual record/restore, stable four-button placement (1200, 900)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 900)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 900)] ordered without overlap
+[mobile_v5_controls / Zhouli physical island panel, draw, target, localized card name and save/load (1200, 900)] ordered without overlap

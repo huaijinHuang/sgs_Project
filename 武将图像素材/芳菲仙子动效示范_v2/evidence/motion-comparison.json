@@ -1,0 +1,30 @@
+{
+  "real": {
+    "v1": {
+      "maxPenTipDisplacementPixels": 1.81,
+      "penTipXRange": 0.95,
+      "penTipYRange": 1.63,
+      "maxKneeDegrees": 0.46
+    },
+    "v2": {
+      "maxPenTipDisplacementPixels": 41.69,
+      "penTipXRange": 41.69,
+      "penTipYRange": 6.28,
+      "maxKneeDegrees": 2.4
+    }
+  },
+  "divine": {
+    "v1": {
+      "maxPenTipDisplacementPixels": 3.6,
+      "penTipXRange": 3.55,
+      "penTipYRange": 2.21,
+      "maxKneeDegrees": 0.48
+    },
+    "v2": {
+      "maxPenTipDisplacementPixels": 101.59,
+      "penTipXRange": 40.97,
+      "penTipYRange": 95.15,
+      "maxKneeDegrees": 2.8
+    }
+  }
+}

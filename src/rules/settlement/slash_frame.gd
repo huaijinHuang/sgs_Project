@@ -187,7 +187,7 @@ func _step_target_confirmed() -> RefCounted:
 	if int(local.get("confirmed_target_cursor", -1)) == target_cursor and not host.top_frame_is(self):
 		return StepResultScript.make_ok()
 	local["confirmed_target_cursor"] = target_cursor
-	if host.longgong.has_skill(host, source_seat_id, "longya") or host.fairy.has_skill(host, source_seat_id, "jianmei"): local["ignore_armor"] = true
+	if local.get("qihai_ignore_armor", false) or host.longgong.has_skill(host, source_seat_id, "longya") or host.fairy.has_skill(host, source_seat_id, "jianmei"): local["ignore_armor"] = true
 	var source: RefCounted = host.store.player(source_seat_id)
 	if source != null and source.alive and not local.get("played_slash", false):
 		var weapon: StringName = host.rules_query().weapon_definition_id(source_seat_id)
@@ -834,7 +834,7 @@ func _apply_slash_damage(cause: String) -> RefCounted:
 	var target_seat_id := current_target_seat_id()
 	# 基础伤害为 1；酒增伤与古锭刀加伤由伤害帧在「造成伤害时」统一计算
 	# （A v1.8 3.2 酒 / A 3.5.1 古锭刀），此处只把上下文交给伤害帧。
-	var amount := 1 + int(local.get("quanjian_bonus", 0))
+	var amount := 1 + int(local.get("quanjian_bonus", 0)) + int(local.get("qihai_bonus", 0))
 	# 古锭刀：锁定技，你使用杀造成伤害时，若目标没有手牌，此伤害加 1（A 3.5.1）。
 	var source: RefCounted = host.store.player(source_seat_id)
 	if source != null and source.alive:
@@ -856,6 +856,7 @@ func _apply_slash_damage(cause: String) -> RefCounted:
 		# 把本次杀的上下文交给伤害帧（无视防具影响防具修正；酒增伤由伤害帧累加）。
 		host.stack.top().local["ignore_armor"] = ignore_armor_flag
 		if local.has("quanjian_frame_id"): host.stack.top().local["quanjian_frame_id"] = int(local.quanjian_frame_id)
+		if local.has("qihai_frame_id"): host.stack.top().local["qihai_frame_id"] = int(local.qihai_frame_id)
 		if int(local.get("wine_boost", 0)) > 0:
 			host.stack.top().local["wine_boost"] = int(local.get("wine_boost", 0))
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {

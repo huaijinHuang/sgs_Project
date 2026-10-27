@@ -1,5 +1,7 @@
 extends "res://src/presentation/prototype/prototype_table.gd"
 const UIModel = preload("res://src/presentation/ui/ui_session.gd")
+const MobileLayout = preload("res://src/presentation/ui/mobile_layout.gd")
+var mobile_layout: bool = MobileLayout.enabled()
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const HeroLibrary = preload("res://src/presentation/ui/hero_library.gd")
 const HeroCatalog = preload("res://src/data/hero_catalog.gd")
@@ -107,6 +109,9 @@ var _windowed_mode: Window.Mode = Window.MODE_WINDOWED
 var _fullscreen_button: Button
 
 func _ready() -> void:
+	if mobile_layout:
+		MobileLayout.configure(get_window())
+		get_tree().quit_on_go_back = false
 	model.close()
 	model = UIModel.new()
 	ui_audio = UIAudio.new()
@@ -168,6 +173,7 @@ func _ready() -> void:
 	_fit_initial_window()
 
 func _fit_initial_window() -> void:
+	if mobile_layout: return
 	var window := get_window()
 	if DisplayServer.get_name() == "headless" or window.is_embedded(): return
 	if window.mode != Window.MODE_WINDOWED or window.size != DEFAULT_WINDOW_SIZE: return
@@ -180,6 +186,17 @@ func _fit_initial_window() -> void:
 	window.min_size = window.min_size.min(fitted)
 	window.size = fitted
 	window.position = usable.position + (usable.size - window.size) / 2
+
+func _label(parent: Node, value: String, font_size: int = 16, color: Color = INK) -> Label:
+	return super._label(parent, value, MobileLayout.font_size(font_size) if mobile_layout else font_size, color)
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not mobile_layout: return
+	if not is_instance_valid(modal_root): return
+	if modal_root.visible: _close_modal()
+	elif page == "table": _open_modal("settings")
+	elif page != "lobby": _return_lobby()
+	else: get_tree().quit()
 
 func _is_fullscreen() -> bool:
 	return get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
@@ -218,14 +235,15 @@ func _apply_visual_theme() -> void:
 
 func _on_ui_node_added(node: Node) -> void:
 	if node is BaseButton and is_ancestor_of(node):
-		_wire_button_id.call_deferred(node.get_instance_id())
+		_wire_button_ref.call_deferred(weakref(node))
 
-func _wire_button_id(button_id: int) -> void:
+func _wire_button_ref(button_ref: WeakRef) -> void:
 	# A page can be rebuilt before this callback; never pass a freed typed object.
-	var button := instance_from_id(button_id)
+	var button: Object = button_ref.get_ref()
 	if button is BaseButton and is_ancestor_of(button): _wire_button(button)
 
 func _button(parent: Node, value: String, callback: Callable, min_size: Vector2 = Vector2(0, 38)) -> Button:
+	if mobile_layout and min_size.y >= 34: min_size.y = maxf(44, min_size.y)
 	var button := super._button(parent, value, callback, min_size)
 	_wire_button(button)
 	return button
@@ -287,6 +305,7 @@ func _hero_label(parent: Node, node_name: String, value: String, rect: Rect2, fo
 	return label
 
 func _fixed_label(parent: Node, node_name: String, value: String, rect: Rect2, font_size: int, color: Color) -> Label:
+	if mobile_layout: font_size = MobileLayout.font_size(font_size)
 	var label: Label = parent.get_node_or_null(NodePath(node_name))
 	if label == null:
 		label = _label(parent, value, font_size, color)
@@ -411,11 +430,14 @@ func _refresh(force: bool = false) -> void:
 	if holding != _last_result_holding: force = true
 	_last_result_holding = holding
 	super._refresh(force)
+	# Choice-only changes can reuse the table; Stone Lotus still needs fresh enablement.
+	_render_skill_strip()
 	_render_fairy_choice()
 	_render_longgong_judgments()
 	_render_harvest(force)
 	_render_target_pick(force)
 	_render_judgment(force)
+	_update_harvest_layer()
 	var counts: Dictionary = tracker.remaining_identities(obs)
 	var labels: Array = []
 	for id in ["lord", "loyalist", "rebel", "spy"]:
@@ -469,7 +491,7 @@ func _show_page(next: String) -> void:
 
 func _build_lobby() -> void:
 	var content := VBoxContainer.new()
-	var width := minf(1040, size.x - 120)
+	var width := minf(1400 if mobile_layout else 1040, size.x - 120)
 	content.position = Vector2((size.x - width) * 0.5, 128 if size.y < 860 else 160)
 	content.size = Vector2(width, 580)
 	content.add_theme_constant_override("separation", 18)
@@ -522,7 +544,7 @@ func _begin_mode(seats: int) -> void:
 		_show_page("lobby")
 
 func _build_selection() -> void:
-	var width: float = minf(1080, size.x - 80)
+	var width: float = minf(1500 if mobile_layout else 1080, size.x - 80)
 	var left: float = (size.x - width) * 0.5
 	var step := _fixed_label(page_root, "SelectionStep", "01  确认身份     /     02  挑选武将     /     03  入席交锋", Rect2(size.x - 620, 34, 580, 25), 15, MUTED)
 	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -626,9 +648,13 @@ func _build_pool() -> void:
 	library.position = Vector2(40, 190)
 	library.size = Vector2(size.x - 80, size.y - 260)
 	library.tile_requested.connect(_hero_tile)
+	library_filters.test_only = model.dev_heroes_enabled
 	library.state = library_filters.duplicate(true)
 	library.hero_selected.connect(_open_hero_detail)
-	library.filters_changed.connect(func(value: Dictionary): library_filters = value)
+	library.filters_changed.connect(func(value: Dictionary):
+		library_filters = value
+		if model.dev_heroes_enabled != bool(value.test_only):
+			model.set_dev_heroes_enabled(bool(value.test_only)))
 	page_root.add_child(library)
 
 func _open_hero_detail(hero: Dictionary) -> void:
@@ -895,8 +921,12 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	for flag in player.flags:
 		if states.has(str(flag)): flags.append(states[str(flag)])
 	var state_text := "阵亡" if not player.alive else " · ".join(flags) if not flags.is_empty() else "已选目标" if selected else "当前回合" if active else "无技能测试将"
+	if runtime.has("fortune") and player.alive:
+		state_text = "气运 %d · 岛 %d%s" % [int(runtime.fortune), int(player.get("island_count", 0)), " · 命枷" if runtime.get("mingjia_locked", false) else ""]
 	if runtime.has("boqing_slash_count") and player.alive:
 		state_text = "拳剑 · 本回合用杀%d／5" % (int(runtime.boqing_slash_count) if int(runtime.boqing_slash_turn) == int(obs.get("turn", {}).get("turn_number", -2)) else 0)
+	if runtime.has("jueji_used") and player.alive:
+		state_text = "乎 %d · 绝计%s" % [int(player.get("hu_count", 0)), "已用" if runtime.jueji_used else "未用"]
 	if runtime.has("quanjian_used") and player.alive:
 		state_text = "魂压%d · 拳剑%s" % [int(runtime.get("hunya_remaining", 0)), "已用" if runtime.quanjian_used else "可用"]
 	if runtime.has("shang_count") and player.alive:
@@ -1031,7 +1061,7 @@ func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
 
 func _render_skill_strip() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
-	var key := str([request.get("actions", []), request.get("candidates_visible", false), obs.get("players", []), obs.get("round", 0), model.autoplay, size])
+	var key := str([request.get("actions", []), request.get("candidates_visible", false), request.get("context", {}), draft, obs.get("players", []), obs.get("round", 0), model.autoplay, size])
 	var strip: VBoxContainer = own_root.get_node_or_null("SkillStrip")
 	if strip == null:
 		strip = VBoxContainer.new()
@@ -1040,6 +1070,10 @@ func _render_skill_strip() -> void:
 	elif strip.get_meta("visual_key", "") == key: return
 	strip.set_meta("visual_key", key)
 	_clear(strip)
+	for player in obs.get("players", []):
+		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("fortune"):
+			_render_honglian_strip(strip, player, request)
+			return
 	var xianling_level := 1
 	for player in obs.get("players", []):
 		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("energy"):
@@ -1051,6 +1085,8 @@ func _render_skill_strip() -> void:
 			_label(strip, "无限风 %s" % ("剩余%d回合" % int(player.hero_runtime.wuxianfeng_remaining) if int(player.hero_runtime.wuxianfeng_remaining) > 0 else "已用" if player.hero_runtime.wuxianfeng_used else "未用"), 13, JADE)
 		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("shang_count"):
 			_label(strip, "殇 %d/13 · 三气归来%s" % [player.hero_runtime.shang_count, "本轮失效" if int(player.hero_runtime.sanqi_disabled_round) == int(obs.get("round", 0)) else "可用"], 13, JADE)
+		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("jueji_used"):
+			_label(strip, "乎 %d · 绝计%s" % [int(player.get("hu_count", 0)), "已用" if player.hero_runtime.jueji_used else "未用"], 13, JADE)
 	strip.position = Vector2(-144, 44 if size.x < 1320 or size.y < 860 else 6)
 	strip.size.x = 136
 	# Only real legal candidates may create a usable button. No invented skill actions.
@@ -1067,6 +1103,9 @@ func _render_skill_strip() -> void:
 			if not action.has("skill_id"): continue
 			var value: Dictionary = action.duplicate(true)
 			var skill_button := _button(strip, str(action.get("skill_label", action.skill_id)), func(): _choose_action(value), Vector2(136, 38))
+			if action.skill_id in ["qihai", "huang", "jueji"]:
+				skill_button.name = "Skill_" + str(action.skill_id)
+				skill_button.tooltip_text = _qihai_skill_hint(str(action.skill_id))
 			skill_button.add_theme_font_size_override("font_size", 14)
 			if action.skill_id == "xianling":
 				skill_button.custom_minimum_size.y = 48
@@ -1077,10 +1116,64 @@ func _render_skill_strip() -> void:
 				else:
 					skill_button.tooltip_text = "二级仙灵：本次桃园实际回复的体力，或本次五谷实际获得的牌，都会计入你自己的结束阶段追加摸牌。"
 			found = true
+	# Keep all three active skills visible, with unavailable actions disabled.
+	for player in obs.get("players", []):
+		if int(player.seat_id) != 1 or not player.get("hero_runtime", {}).has("jueji_used"): continue
+		for id in ["qihai", "huang", "jueji"]:
+			if strip.get_node_or_null("Skill_" + id) != null: continue
+			var label: String = {"qihai": "气海", "huang": "乎昂", "jueji": "绝计 · 已用" if player.hero_runtime.jueji_used else "绝计 · 限定"}[id]
+			var button := _button(strip, label, func(): pass, Vector2(136, 38))
+			button.name = "Skill_" + id
+			button.disabled = true
+			button.tooltip_text = _qihai_skill_hint(id)
+			found = true
+		for id in ["qihai", "huang", "jueji"]:
+			strip.move_child(strip.get_node("Skill_" + id), strip.get_child_count() - 1)
 	if not found: _label(strip, UI.text("no_skill"), 12, MUTED)
 
+func _render_honglian_strip(strip: VBoxContainer, player: Dictionary, request: Dictionary) -> void:
+	strip.position = Vector2(-150, 8 if size.y >= 860 else 34)
+	strip.size.x = 142
+	hand_root.size.x = minf(size.x - 400, own_root.position.x + strip.position.x - hand_root.position.x - 12)
+	strip.add_theme_constant_override("separation", 5)
+	var runtime: Dictionary = player.hero_runtime
+	_label(strip, "气运 %d · 岛 %d" % [int(runtime.fortune), int(player.get("island_count", 0))], 13, JADE)
+	var record: Dictionary = runtime.get("huiwu_record", {})
+	_label(strip, "未记录" if record.is_empty() else "记录 %d牌 / %d体力" % [int(record.hand), int(record.health)], 12, MUTED)
+	var reason := str(request.get("context", {}).get("reason", ""))
+	for id in ["huiwu", "shilian", "zhouli", "guangyin"]:
+		var title: String = {"huiwu": "悔悟", "shilian": "石莲", "zhouli": "宙离", "guangyin": "光阴"}[id]
+		var legal: Dictionary = {}
+		if request.get("candidates_visible", false) and not model.autoplay:
+			for action in request.get("actions", []):
+				if action.get("name", "") == id: legal = action.duplicate(true)
+		var stone_choice: bool = id == "shilian" and reason in ["honglian_shilian", "honglian_islands"] and _choices_visible()
+		if id == "shilian": title += " · 已失效" if runtime.shilian_awakened else " · 扣岛" if reason == "honglian_islands" else " · 判定"
+		elif not runtime.get("skills", []).has(id): title += " · 未觉醒"
+		elif id == "zhouli": title += " · 弃岛"
+		elif id == "guangyin": title += " · 额外回合"
+		else: title += " · 记录/恢复"
+		var value := legal.duplicate(true)
+		var button := _button(strip, title, func():
+			if stone_choice:
+				if reason == "honglian_shilian": _submit_ui({"option": "开始石莲判定"})
+				else: _submit_ui({"card_ids": draft.get("card_ids", []).duplicate()})
+			else: _choose_action(value), Vector2(142, 34))
+		button.name = "Skill_" + id
+		button.add_theme_font_size_override("font_size", 13)
+		button.disabled = (legal.is_empty() and not stone_choice) or not player.alive
+		if stone_choice and reason == "honglian_islands": button.disabled = draft.get("card_ids", []).is_empty()
+		button.tooltip_text = {"huiwu": "觉醒后，仅自己的出牌阶段可记录或恢复手牌数量与体力。", "shilian": "前九轮准备阶段可连续判定，获得每张判定牌，第三张红色牌（红桃或方块）后立即停止。出牌阶段结束可扣红色手牌为岛。", "zhouli": "觉醒后弃置任意张岛，摸两倍牌，再可指定一个角色并声明牌名，影响其同阵营角色。", "guangyin": "前有古人与后有来者每段各限一次。按主公起算的固定座次判断前后。额外回合结束后返回你的出牌阶段。"}[id]
+
+func _qihai_skill_hint(id: String) -> String:
+	return {
+		"qihai": "弃置等于存活人数的手牌，对所有其他角色使用无距离限制、无视防具的杀；可分别清空未受伤角色的手牌和装备。",
+		"huang": "弃置与乎等量的手牌，选择一名其他角色使用无距离限制、无视防具且强制命中的杀；可再弃等量手牌增加等量伤害。乎不消耗。",
+		"jueji": "限定技。弃置全部乎，对所有其他角色造成向上取整的 y/(z+1) 点伤害，然后自己强制阵亡。"
+	}.get(id, "")
+
 func _render_hand() -> void:
-	var topology := str([obs.get("own_hand", []), size])
+	var topology := str([obs.get("own_hand", []), size, hand_root.size])
 	if topology == _hand_topology_key and is_instance_valid(hand_scroll):
 		for button in hand_scroll.get_child(0).get_children():
 			_update_hand_card(button, int(button.get_meta("card_id")))
@@ -1267,6 +1360,10 @@ func _render_side() -> void:
 	if request.get("context", {}).get("reason", "") == "qinbaisheng_hunya": confirm_title = "确认弃牌"
 	if request.get("context", {}).get("reason", "") == "qinbaisheng_quanjian": confirm_title = "发动拳剑"
 	var wu_reason: String = request.get("context", {}).get("reason", "")
+	if wu_reason in ["qihai_cost", "qihai_huang_cost"]: confirm_title = "确认弃牌"
+	if wu_reason == "qihai_huang_target": confirm_title = "选定乎昂目标"
+	if wu_reason == "qihai_huang_boost": confirm_title = "弃牌并增伤"
+	if wu_reason in ["qihai_clear", "qihai_jueji"]: confirm_title = "确认选择"
 	if wu_reason == "boqing_jiandun": confirm_title = "发动剑遁"
 	if wu_reason == "boqing_draw_offer": confirm_title = "确认选择"
 	if wu_reason == "wuyong_wuxianfeng_discard": confirm_title = "确认弃牌"
@@ -1282,6 +1379,9 @@ func _render_side() -> void:
 	confirm.text = confirm_title
 	confirm.disabled = not waiting or not _draft_ready() or nullifying and not _nullify_selecting(request)
 	var pass_title := UI.text("end_phase") if request.get("kind_token") == "CHOOSE_ACTION" else UI.text("pass")
+	if wu_reason in ["qihai_cost", "qihai_huang_target", "qihai_huang_cost", "qihai_jueji"]: pass_title = "取消发动"
+	if wu_reason == "qihai_huang_boost": pass_title = "不额外增伤"
+	if wu_reason == "qihai_clear": pass_title = "保留其手牌装备"
 	if request.get("context", {}).get("reason", "") == "qinbaisheng_hunya": pass_title = "不发动魂压"
 	if request.get("context", {}).get("reason", "") == "qinbaisheng_quanjian": pass_title = "放弃拳剑"
 	if wu_reason == "boqing_jiandun": pass_title = "放弃剑遁"
@@ -1538,6 +1638,26 @@ func _request_hint(request: Dictionary) -> String:
 		return {"longgong_longjia": "龙甲：是否判定？黑色可防止本次伤害。", "longgong_longzu": "龙祖：是否发动龙人寂灭？整局限一次。", "longgong_sanqi": "准备阶段：是否发动三气归来？", "longgong_sanqi_result": "三气归来：%d种花色，确定后继续结算。" % int(request.get("context", {}).get("suit_count", 0)), "longgong_sanqi_targets": "三气归来：选择三名不同的其他角色。", "longgong_sanqi_suit": "三气归来：指定%d号角色的一种花色，获得其该花色全部手牌。" % _seat_number(int(request.get("context", {}).get("target_seat_id", -1))), "longgong_sanqi_rescue": "三气归来：可弃置某种花色的全部手牌，将体力回复到1。", "longgong_sangong": "三公：自行响应，或令一名同势力角色替你响应。", "longgong_sangong_response": "三公：是否替主公响应？"}.get(fairy_reason, "请确认龙公技能选择")
 	if fairy_reason == "boqing_jiandun": return "剑遁：可弃置两张杀（含火杀、雷杀），防止本次%d点伤害；也可放弃。已选%d／2张。" % [int(request.context.get("damage_amount", 0)), draft.get("card_ids", []).size()]
 	if fairy_reason == "boqing_draw_offer": return "拳剑：本次使用杀，可摸一张牌，或放弃。"
+	if fairy_reason.begins_with("honglian_"):
+		return {
+			"honglian_mingjia": "命枷：选择一名同阵营角色，与你一起永久连环。第九轮已开始。",
+			"honglian_chunqiu": "春秋：可消耗1点气运，恢复进入濒死前的体力，再摸等于剩余气运的牌。",
+			"honglian_shilian": "石莲：可开始连续判定，获得每张判定牌，直到本次第三张红色牌（红桃或方块）后立即停止。",
+			"honglian_islands": "石莲：出牌阶段结束，可选择任意张红色手牌扣作岛，也可放弃。",
+			"honglian_huiwu": "悔悟：记录当前手牌数和体力，或恢复上次记录的数值。",
+			"honglian_huiwu_discard": "悔悟：选择多出的手牌弃置，使手牌数量恢复到记录。",
+			"honglian_zhouli_islands": "宙离：选择要弃置的岛，每弃一张摸两张牌。",
+			"honglian_zhouli_target": "宙离：已摸牌。可指定一名角色，影响其同阵营角色；也可放弃后半段。",
+			"honglian_zhouli_name": "宙离：声明一个牌名，弃置目标阵营的同名手牌，并令其下次获得该牌名时自动弃置。",
+			"honglian_guangyin": "光阴：前有古人与后有来者每段各限一次。取消不会消耗次数。",
+			"honglian_guangyin_target": "光阴：选择符合前后座次条件的角色执行额外回合。"
+		}.get(fairy_reason, "请选择红莲技能选项")
+	if fairy_reason == "qihai_cost": return "气海：弃置%d张手牌，对所有其他角色使用杀。可取消发动。" % int(request.get("min_count", 0))
+	if fairy_reason == "qihai_huang_target": return "乎昂：选择一名其他角色；接着弃置与乎等量的手牌。"
+	if fairy_reason == "qihai_huang_cost": return "乎昂：弃置%d张手牌，使用无距离限制、无视防具且强制命中的杀。乎不消耗。" % int(request.get("min_count", 0))
+	if fairy_reason == "qihai_huang_boost": return "乎昂：可再弃%d张手牌，使此杀伤害+%d；放弃仍正常结算此杀。" % [int(request.get("min_count", 0)), int(request.get("min_count", 0))]
+	if fairy_reason == "qihai_clear": return "气海：%d号位未因本次杀受到伤害。可弃置其全部手牌和装备。" % _seat_number(int(request.context.get("target_seat_id", -1)))
+	if fairy_reason == "qihai_jueji": return "绝计：弃置全部%d张乎，对所有其他角色造成⌈y/(z+1)⌉点伤害，随后自己强制阵亡，不能救援。" % int(request.context.get("hu_count", 0))
 	if fairy_reason in ["slash_target_response", "duel_response"] and int(request.context.get("required_responses", 1)) == 2: return "无双：需连续打出两张%s，当前第%d／2张；放弃则受到伤害。" % ["闪" if fairy_reason == "slash_target_response" else "杀", int(request.context.get("completed_responses", 0)) + 1]
 	if fairy_reason == "discard_phase":
 		return "弃牌：已选 %d／应弃 %d 张，选齐后确认。" % [draft.get("card_ids", []).size(), int(request.get("min_count", 0))]
@@ -1551,6 +1671,9 @@ func _request_hint(request: Dictionary) -> String:
 
 func _option_text(value: Variant) -> String:
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("boqing_") and str(value) != "pass": return str(value)
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")) == "honglian_zhouli_name": return _card_name({"definition_id": str(value)})
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("honglian_") and str(value) != "pass": return str(value)
+	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("qihai_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("wuyong_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("jiantian_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("longgong_") and str(value) != "pass": return str(value)
@@ -1581,6 +1704,8 @@ func _render_fairy_choice() -> void:
 	fairy_choice_panel.add_theme_stylebox_override("panel", _style(PANEL, VisualTheme.SPECIAL, 12))
 	var title := "芳华 · 顶五张 · 仅你可见"
 	var ren_pick: bool = request.get("context", {}).get("reason", "") == "wuyong_songyoufeng_cards"
+	var island_pick: bool = request.get("context", {}).get("reason", "") == "honglian_zhouli_islands"
+	if island_pick: title = "宙离 · 选择岛 · 仅你可见"
 	if ren_pick: title = "送友风 · 选择忍 · 仅你可见"
 	if tower_view: title = "监天 · %s · 仅你可见" % ("牌堆顶%d张" % faces_private.size() if request.context.private_view == "before_turn" else "%d号角色手牌（%d张）" % [_seat_number(int(request.context.target_seat_id)), faces_private.size()])
 	_fixed_label(fairy_choice_panel, "Title", title, Rect2(18, 12, fairy_choice_panel.size.x - 36, 30), 20, GOLD)
@@ -1594,7 +1719,7 @@ func _render_fairy_choice() -> void:
 	row.position = Vector2(18, 94)
 	row.add_theme_constant_override("separation", 10)
 	fairy_choice_panel.add_child(row)
-	if tower_view or ren_pick:
+	if tower_view or ren_pick or island_pick:
 		fairy_choice_panel.remove_child(row)
 		var scroll := ScrollContainer.new()
 		scroll.name = "PrivateScroll"
@@ -1609,7 +1734,7 @@ func _render_fairy_choice() -> void:
 		var chosen: bool = draft.get("card_ids", []).has(id)
 		var mark: String = suits[int(face.suit)] + str(face.rank) if int(face.suit) in range(4) else "无花色 · 无点数"
 		var caption: String = ("✓\n" if chosen else "") + _card_name(face) + "\n\n" + mark
-		var button := _button(row, caption, func(): _toggle_card(id), Vector2(128 if tower_view or ren_pick else (fairy_choice_panel.size.x - 76) / 5, 160))
+		var button := _button(row, caption, func(): _toggle_card(id), Vector2(128 if tower_view or ren_pick or island_pick else (fairy_choice_panel.size.x - 76) / 5, 160))
 		button.name = "PrivateCard%d" % id
 		button.disabled = reveal or not request.card_candidates.has(id)
 		for state in ["normal", "hover", "pressed", "disabled"]:
@@ -1744,6 +1869,13 @@ func _nullify_reply(request_id: String, use_card: bool) -> void:
 	var ids: Array = draft.get("card_ids", [])
 	if not _nullify_selecting(request) or ids.size() != 1 or not request.get("card_candidates", []).has(ids[0]): return
 	_submit_ui({"card_ids": ids.duplicate()})
+
+func _nullify_pass_remaining(request_id: String) -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	if page != "table" or _result_holding() or not _choices_visible() or not _is_nullify(request) or str(request.get("request_id", "")) != request_id: return
+	model.pass_remaining_nullify(request_id)
+	_refresh(true)
+	_sync_plays()
 
 func _toggle_nullify_fold() -> void:
 	if page != "table" or not judgment_root.visible or _judgment_mode != "nullify": return
@@ -1925,6 +2057,8 @@ func _judgment_note(state: Dictionary) -> String:
 	return "判定完成。"
 
 func _result_holding() -> bool:
+	# A completed nullify display must not delay the pool choice it unlocked.
+	if _harvest_choice_pending() and _judgment_result.get("nullify_result", false): return false
 	return _judgment_hold > 0 and obs.get("judgment_display", {}).is_empty()
 
 func _settlement_player(seat: int) -> String:
@@ -2141,7 +2275,7 @@ func _render_judgment(_force: bool = false) -> void:
 	if not _nullify_selecting(request):
 		var yes: Button = row.get_node_or_null("Yes")
 		if yes == null:
-			yes = _button(row, "是 · 选择无懈可击", func(): _nullify_yes(str(row.get_meta("request_id", ""))), Vector2(304, 32))
+			yes = _button(row, "是 · 选择无懈可击", func(): _nullify_yes(str(row.get_meta("request_id", ""))), Vector2(202, 32))
 			yes.name = "Yes"
 			row.move_child(yes, 0)
 		yes.disabled = request.get("card_candidates", []).is_empty()
@@ -2149,15 +2283,19 @@ func _render_judgment(_force: bool = false) -> void:
 	else:
 		var use: Button = row.get_node_or_null("Use")
 		if use == null:
-			use = _button(row, "使用选中的无懈可击", func(): _nullify_reply(str(row.get_meta("request_id", "")), true), Vector2(304, 32))
+			use = _button(row, "使用选中的无懈可击", func(): _nullify_reply(str(row.get_meta("request_id", "")), true), Vector2(202, 32))
 			use.name = "Use"
 			row.move_child(use, 0)
 		use.disabled = draft.get("card_ids", []).size() != 1
 		judgment_panel.get_node("UseEffect").text = intent + "请选择下方手牌。"
 	if not row.has_node("No"):
-		var no := _button(row, "否 · 放弃响应", func(): _nullify_reply(str(row.get_meta("request_id", "")), false), Vector2(272, 32))
+		var no := _button(row, "否 · 放弃响应", func(): _nullify_reply(str(row.get_meta("request_id", "")), false), Vector2(168, 32))
 		no.name = "No"
 		no.tooltip_text = "仅跳过你的响应，继续询问其他玩家；不代表原锦囊已经生效或失效。"
+	if not row.has_node("PassRemaining"):
+		var skip := _button(row, "此锦囊后续选否", func(): _nullify_pass_remaining(str(row.get_meta("request_id", ""))), Vector2(198, 32))
+		skip.name = "PassRemaining"
+		skip.tooltip_text = "本次选否；仅在这张锦囊的本次结算中，后续无懈及反无懈自动选否。牌效轮到自己时仍会询问；其他锦囊照常询问。"
 	_layout_nullify_fold(window)
 
 func _is_target_pick(request: Dictionary) -> bool:
@@ -2280,6 +2418,24 @@ func _target_pick_clicked(option: String, request_id: String) -> void:
 	if page != "table" or not _choices_visible() or not _is_target_pick(request): return
 	if str(request.get("request_id", "")) != request_id or not request.get("options", []).has(option): return
 	_submit_ui({"option": option})
+
+func _harvest_choice_pending() -> bool:
+	var context: Dictionary = obs.get("pending_request", {}).get("context", {})
+	if context.get("reason", "") != "harvest_choose": return false
+	for pool in obs.get("harvest_pools", []):
+		if int(pool.pool_id) == int(context.get("pool_id", 0)): return true
+	return false
+
+func _update_harvest_layer() -> void:
+	if harvest_root == null or judgment_root == null or target_pick_root == null: return
+	# Keep active responses and inserted choices above the persistent card pool.
+	# Once selection is available, an old nullify result belongs behind it.
+	var other_human_choice: bool = obs.get("pending_request", {}).get("candidates_visible", false) and not _harvest_choice_pending()
+	var foreground: bool = harvest_root.visible and obs.get("nullify_window", {}).is_empty() and obs.get("judgment_display", {}).is_empty() and not other_human_choice
+	if foreground:
+		if harvest_root.get_index() < judgment_root.get_index(): move_child(harvest_root, judgment_root.get_index())
+	elif harvest_root.get_index() > target_pick_root.get_index():
+		move_child(harvest_root, target_pick_root.get_index())
 
 func _render_harvest(force: bool = false) -> void:
 	if harvest_root == null: return
@@ -2556,6 +2712,13 @@ func _show_play(play: Dictionary) -> void:
 	usage.size = Vector2(90, 48)
 	var description := _played_caption(play)
 	usage.text = description.replace(" 对 ", "\n对 ").replace(" 使用", "\n使用")
+	if mobile_layout:
+		usage.add_theme_font_size_override("font_size", 14)
+		usage.text = usage.text.replace("对 ", "对")
+		usage.autowrap_mode = TextServer.AUTOWRAP_OFF
+		usage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		usage.max_lines_visible = 2
+		usage.clip_text = true
 	usage.mouse_filter = Control.MOUSE_FILTER_PASS
 	usage.tooltip_text = description
 	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
@@ -2592,7 +2755,7 @@ func _public_anchor() -> Vector2:
 	return Vector2(x, maxf(size.y - 476, top_bottom + 34))
 
 func _choices_visible() -> bool:
-	return obs.get("pending_request", {}).get("candidates_visible", false) and not model.autoplay and not obs.get("victory", {}).get("finished", false)
+	return obs.get("pending_request", {}).get("candidates_visible", false) and not model.autoplay and not obs.get("victory", {}).get("finished", false) and not model.auto_pass_nullify(obs)
 
 func _place_center_regions() -> void:
 	if obs.get("players", []).size() == 5:
@@ -2721,9 +2884,12 @@ func _settings_content() -> void:
 		modal_content.add_child(slider)
 		_dialog_text("慢                    中等                    快")
 		_dialog_text(UI.text("speed_note"))
-		_fullscreen_button = _button(modal_content, "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）", _toggle_fullscreen, Vector2(500, 38))
-		_fullscreen_button.name = "Fullscreen"
-		_dialog_text("窗口放大或全屏时，卡牌、文字与按钮会一起等比例放大。")
+		if mobile_layout:
+			_dialog_text("手牌较多时可左右滑动；点击卡牌和目标后，再点击确认出牌。")
+		else:
+			_fullscreen_button = _button(modal_content, "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）", _toggle_fullscreen, Vector2(500, 38))
+			_fullscreen_button.name = "Fullscreen"
+			_dialog_text("窗口放大或全屏时，卡牌、文字与按钮会一起等比例放大。")
 	elif modal_tab == "audio":
 		dialog_box.size.y = 570
 		dialog_box.position = (size - dialog_box.size) * 0.5

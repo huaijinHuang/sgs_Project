@@ -4,6 +4,14 @@ const Observation = preload("res://src/rules/observation/observation_builder.gd"
 const CardEnums = preload("res://src/data/card_enums.gd")
 ## Only completed public effects belong in the battle log. Private choices stay private.
 const LOG_ACTION_FIELDS := {
+	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
+	"honglian_mingjia": ["targets"], "honglian_chunqiu": ["fortune", "health"],
+	"honglian_huiwu_awakened": [], "honglian_shilian_awakened": [],
+	"honglian_huiwu_record": ["hand_count", "health"], "honglian_huiwu_restored": ["hand_count", "health"],
+	"honglian_shilian_judged": ["hearts", "card_id"], "honglian_zhouli": ["definition_id"],
+	"honglian_zhouli_next": ["definition_id", "count"], "honglian_guangyin": ["temporary"],
+	"qihai_hu_added": ["count", "remaining"], "qihai_cleared": [],
+	"jueji_activated": ["count", "targets", "amounts"],
 	"zunya_activated": ["round"], "fanghua_resolved": ["suit_count", "energy", "energy_restored", "level"],
 	"fairy_effect_prevented": ["effect_kind", "reason", "round", "protection_skill"],
 	"mingbai_pierced_fairy": ["effect_kind", "protection_skill", "card_id"],
