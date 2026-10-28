@@ -1,0 +1,38 @@
+{
+  "release_id": "sgs-mobile-v6-20261027",
+  "release_date": "2026-10-27",
+  "parent_baseline_id": "sgs-mobile-v5-20261026",
+  "parent_apk_sha256": "e207fd8e454a127d62b1a29bc32d3aaa275594e18eab6454b0526c5304dfb165",
+  "source_origin": "reconstructed mobile UI source + current desktop checkout with Honglian Mozun balance adjustments",
+  "source_archive": "source-mobile-v6.zip",
+  "source_sha256": "bbeb72aa6c4ca30ed2c7ce4c9bb365a6a435a36f20890eeb82755d269ca7d8c5",
+  "desktop_input_manifest": "桌面输入指纹.json",
+  "rules_ai_data_identical_to_current_desktop": true,
+  "mobile_overlay_files": [
+    "src/presentation/prototype/prototype_table.gd",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/hero_library.gd",
+    "src/presentation/ui/match_result.gd",
+    "src/presentation/ui/mobile_layout.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/visual_theme.gd"
+  ],
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 6,
+  "version_name": "0.6.0-mobile",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "v4_direct_upgrade_supported": false,
+  "save_migration_from_v4": "not performed; installs alongside v4",
+  "v5_same_signature_upgrade_supported": true,
+  "apk": "sgs-android-mobile-v6.apk",
+  "apk_sha256": "e888ea3a925c4b5e09e0fefa169ec1dde9e6ac8dd6e0bb9c64dab76133d24a1f",
+  "apk_bytes": 66724193
+}

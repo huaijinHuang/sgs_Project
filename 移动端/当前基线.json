@@ -1,16 +1,16 @@
 {
-  "baseline_id": "sgs-mobile-v5-20261026",
-  "received_date": "2026-10-26",
-  "apk_path": "移动端/发布/v5_20261026/sgs-android-mobile-v5.apk",
-  "sha256": "e207fd8e454a127d62b1a29bc32d3aaa275594e18eab6454b0526c5304dfb165",
+  "baseline_id": "sgs-mobile-v6-20261027",
+  "received_date": "2026-10-27",
+  "apk_path": "移动端/发布/v6_20261027/sgs-android-mobile-v6.apk",
+  "sha256": "e888ea3a925c4b5e09e0fefa169ec1dde9e6ac8dd6e0bb9c64dab76133d24a1f",
   "package_name": "org.sgsproject.yunting.mobile",
-  "version_code": 5,
-  "version_name": "0.5.0-mobile",
+  "version_code": 6,
+  "version_name": "0.6.0-mobile",
   "handoff_path": "移动端/移动版更新交接.md",
   "source_status": "reproducible_mobile_source_archive",
-  "source_archive": "移动端/发布/v5_20261026/source-mobile-v5.zip",
-  "source_sha256": "df3c8676811feba9af2a7b5e0f147275cf7b4ca6293a7271da839e1e8aa0e37f",
+  "source_archive": "移动端/发布/v6_20261027/source-mobile-v6.zip",
+  "source_sha256": "bbeb72aa6c4ca30ed2c7ce4c9bb365a6a435a36f20890eeb82755d269ca7d8c5",
   "current_checkout_is_v4_source": false,
-  "parent_baseline_id": "gemini-argon-mobile-v4",
-  "parent_apk_sha256": "b3b830ddee05e9b5cbf0eba099acd92790d472374f5a4ed78d07f509e4f4423c"
+  "parent_baseline_id": "sgs-mobile-v5-20261026",
+  "parent_apk_sha256": "e207fd8e454a127d62b1a29bc32d3aaa275594e18eab6454b0526c5304dfb165"
 }
