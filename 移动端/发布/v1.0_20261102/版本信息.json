@@ -1,0 +1,40 @@
+{
+  "release_id": "sgs-mobile-v1.0-20261102",
+  "release_date": "2026-11-02",
+  "release_tier": "official_release",
+  "parent_baseline_id": "sgs-mobile-v6-20261027",
+  "parent_apk_sha256": "e888ea3a925c4b5e09e0fefa169ec1dde9e6ac8dd6e0bb9c64dab76133d24a1f",
+  "source_origin": "reconstructed mobile UI source + official release 1.0 desktop checkout with hero wardrobe, dynamic skins, enhanced AI and rules fixes",
+  "source_archive": "source-mobile-v1.0.zip",
+  "source_sha256": "2d1dd5b5196f6b54879b10960ced36ba63fcab2999250d6d62f6bb090a9fa7cc",
+  "desktop_input_manifest": "桌面输入指纹.json",
+  "rules_ai_data_identical_to_current_desktop": true,
+  "mobile_overlay_files": [
+    "src/presentation/prototype/prototype_table.gd",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/hero_library.gd",
+    "src/presentation/ui/match_result.gd",
+    "src/presentation/ui/mobile_layout.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/visual_theme.gd"
+  ],
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 7,
+  "version_name": "1.0",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "v4_direct_upgrade_supported": false,
+  "save_migration_from_v4": "not performed; installs alongside v4",
+  "v5_same_signature_upgrade_supported": true,
+  "v6_same_signature_upgrade_supported": true,
+  "apk": "sgs-android-mobile-v1.0.apk",
+  "apk_sha256": "fb44513b9837a9906c71c9cab153bd7ea27c85a81f149638cc9a7575b67348a1",
+  "apk_bytes": 73001208
+}

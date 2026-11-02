@@ -1,4 +1,4 @@
-﻿param([string]$ReleaseManifest = '移动端/发布/v6_20261027/版本信息.json')
+﻿param([string]$ReleaseManifest = '移动端/发布/v1.0_20261102/版本信息.json')
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 if (-not [IO.Path]::IsPathRooted($ReleaseManifest)) { $ReleaseManifest = Join-Path $projectRoot $ReleaseManifest }
