@@ -337,6 +337,8 @@ func _legal_delayed_targets(parsed: Dictionary, seat_id: int, definition_id: Str
 		var target_seat_id := int(value)
 		if _host.zones.judgment_has_same_definition(target_seat_id, definition_id):
 			continue
+		if _host.boqing != null and _host.boqing.is_immune_indulgence(_host, target_seat_id, definition_id):
+			continue
 		result.append(target_seat_id)
 	result.sort()
 	return result
@@ -471,9 +473,12 @@ func validate_use(seat_id: int, card_id: int, targets: Array) -> String:
 	if definition.is_delayed_trick():
 		var legal: Array = _legal_delayed_targets(parsed, seat_id, instance.definition_id)
 		for value in targets:
-			if not legal.has(int(value)):
+			var target_seat := int(value)
+			if _host.boqing != null and _host.boqing.is_immune_indulgence(_host, target_seat, instance.definition_id):
+				return "目标席位 %d 始终免疫「乐不思蜀」（锁定技【慧剑】）" % target_seat
+			if not legal.has(target_seat):
 				return "牌「%s」的目标 %d 不是合法目标（判定区同名限制或目标规则）：%s" % [
-					String(instance.definition_id), int(value), str(parsed.get("reason", "")),
+					String(instance.definition_id), target_seat, str(parsed.get("reason", "")),
 				]
 		return _target_rule.validate_targets(parsed, seat_id, targets)
 	var target_problem: String = _target_rule.validate_targets(parsed, seat_id, targets)

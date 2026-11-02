@@ -22,6 +22,7 @@ func _run() -> void:
 	_h_zhouli()
 	_h_duzun()
 	_h_duzun_tricks()
+	_h_duzun_wugufengdeng()
 	_h_mingjie_replay()
 	_h_action_contract()
 	_h_guangyin(false)
@@ -492,12 +493,29 @@ func _h_duzun_tricks() -> void:
 	ctx.eq(session.store.player(4).max_health, before - 1, "Siming reduces max health by 1 to protect tower")
 	session.close()
 	session = _h(2, [{"seat_id": 4, "hero_id": "boqing"}])
-	var delayed := _use(session, 2, &"lebusishu", [4])
-	_drain(session)
-	ctx.eq(session.store.card(delayed).current_zone_id, Zones.DISCARD_PILE, "does not pierce Huijian delayed immunity")
+	var delayed := _give(session, 2, &"lebusishu")
+	var legal: Array = session.kernel.action_validator().legal_targets(2, delayed, Enums.ActionKind.USE_CARD)
+	ctx.check(not legal.has(4), "Duzun does not pierce Huijian target immunity")
+	var problem: String = session.kernel.action_validator().validate_use(2, delayed, [4])
+	ctx.check(problem.contains("始终免疫「乐不思蜀」"), "Duzun validate_use rejects targeting Huijian")
 	session.close()
 	ctx.end_test()
 
+
+func _h_duzun_wugufengdeng() -> void:
+	ctx.begin_test("Duzun wugufengdeng correctly reveals cards and all players draw")
+	var session := _h(2)
+	var hands_before: Dictionary = {}
+	for seat in session.state.alive_seat_id_list():
+		hands_before[seat] = session.kernel.hand_count(seat)
+	_use(session, 2, &"wugufengdeng", session.state.alive_seat_id_list())
+	_drain(session)
+	for seat in session.state.alive_seat_id_list():
+		ctx.eq(session.kernel.hand_count(seat), hands_before[seat] + 1, "seat %d drew one card from wugufengdeng" % seat)
+	var closed_events: Array = session.journal.events.filter(func(e): return e.get("action", "") == "transient_pool_closed")
+	ctx.check(not closed_events.is_empty(), "transient pool closed after wugufengdeng")
+	session.close()
+	ctx.end_test()
 func _h_mingjie_replay() -> void:
 	ctx.begin_test("Mingjie one seeded draw, same future after independent restore, real begin hook and tenth-round cutoff")
 	var seen := {}

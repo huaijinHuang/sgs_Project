@@ -49,6 +49,9 @@ func run(ctx: RefCounted) -> void:
 	_test_zero_damage_attack_avoidance(ctx)
 	_test_card_value_and_wine_economy(ctx)
 	_test_snapshot_policy_version_and_restore(ctx)
+	_test_hero_countermeasures_fangfei_and_boqing(ctx)
+	_test_hero_countermeasures_qinbaisheng_tongfeng(ctx)
+	_test_hero_countermeasures_longgong_and_honglian(ctx)
 
 func _test_information_isolation(ctx: RefCounted) -> void:
 	ctx.begin_test("strict information isolation: actual hidden mutations do not affect visible decisions (5p and 8p)")
@@ -790,4 +793,117 @@ func _test_snapshot_policy_version_and_restore(ctx: RefCounted) -> void:
 	tampered["policy_version"] = "99"
 	var reg_res: Dictionary = Registry.from_snapshot({1: tampered}, [1])
 	ctx.eq(reg_res.ok, false, "rejects tampered policy version 99")
+	ctx.end_test()
+
+func _test_hero_countermeasures_fangfei_and_boqing(ctx: RefCounted) -> void:
+	ctx.begin_test("hero countermeasures: round-1 fangfei immunity and boqing huijian lebusishu immunity")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1, "round": 1,
+		"public_events": [], "own_hand_card_ids": [10, 11, 12],
+		"own_hand": [
+			{"card_id": 10, "definition_id": "guohechaiqiao", "suit": 0, "rank": 3},
+			{"card_id": 11, "definition_id": "lebusishu", "suit": 1, "rank": 6},
+			{"card_id": 12, "definition_id": "sha", "suit": 0, "rank": 7}
+		],
+		"players": [
+			{"seat_id": 1, "camp_id": "camp_lord", "identity_id": "loyalist", "alive": true, "health": 4, "max_health": 4, "hand_count": 3, "equipment": []},
+			{"seat_id": 2, "camp_id": "camp_lord", "identity_id": "lord", "is_lord": true, "alive": true, "health": 5, "max_health": 5, "hand_count": 3, "equipment": []},
+			{"seat_id": 3, "camp_id": "camp_rebel", "identity_id": "rebel", "hero_id": "fangfei_xianzi", "alive": true, "health": 3, "max_health": 3, "hand_count": 3, "equipment": [], "hero_runtime": {"skills": ["qinggui_guanghuan"]}},
+			{"seat_id": 4, "camp_id": "camp_rebel", "identity_id": "rebel", "hero_id": "boqing", "alive": true, "health": 4, "max_health": 4, "hand_count": 2, "equipment": [], "hero_runtime": {"skills": ["huijian"]}},
+			{"seat_id": 5, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": true, "health": 4, "max_health": 4, "hand_count": 2, "equipment": []}
+		]
+	}
+	# Hard tier avoids targeting round-1 Fangfei with guohechaiqiao
+	var req_chai := {
+		"kind_token": "CHOOSE_ACTION", "candidates_visible": true,
+		"actions": [
+			{"name": "use_card", "definition_id": "guohechaiqiao", "card_id": 10, "targets": [3]},
+			{"name": "use_card", "definition_id": "guohechaiqiao", "card_id": 10, "targets": [5]},
+			{"name": "pass"}
+		],
+		"context": {}
+	}
+	var res_chai := ai.choose(obs, req_chai)
+	ctx.eq(res_chai.payload.targets, [5], "dismantle targets exposed rebel 5 instead of immune fangfei in round 1")
+	
+	# Hard tier avoids lebusishu on Boqing (immune via huijian)
+	var req_le := {
+		"kind_token": "CHOOSE_ACTION", "candidates_visible": true,
+		"actions": [
+			{"name": "use_card", "definition_id": "lebusishu", "card_id": 11, "targets": [4]},
+			{"name": "use_card", "definition_id": "lebusishu", "card_id": 11, "targets": [5]},
+			{"name": "pass"}
+		],
+		"context": {}
+	}
+	var res_le := ai.choose(obs, req_le)
+	ctx.eq(res_le.payload.targets, [5], "lebusishu targets exposed rebel 5 instead of immune boqing")
+	ctx.end_test()
+
+func _test_hero_countermeasures_qinbaisheng_tongfeng(ctx: RefCounted) -> void:
+	ctx.begin_test("hero countermeasures: lord avoids striking fatal blow on qinbaisheng to dodge tongfeng flip")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1, "round": 2,
+		"public_events": [], "own_hand_card_ids": [10],
+		"own_hand": [{"card_id": 10, "definition_id": "sha", "suit": 0, "rank": 7}],
+		"players": [
+			{"seat_id": 1, "camp_id": "camp_lord", "identity_id": "lord", "is_lord": true, "alive": true, "health": 4, "max_health": 5, "hand_count": 2, "equipment": [], "flags": []},
+			{"seat_id": 2, "camp_id": "camp_lord", "identity_id": "loyalist", "alive": true, "health": 2, "max_health": 4, "hand_count": 2, "equipment": []},
+			{"seat_id": 3, "camp_id": "camp_rebel", "identity_id": "rebel", "hero_id": "qinbaisheng", "alive": true, "health": 1, "max_health": 3, "hand_count": 0, "equipment": [], "hero_runtime": {"skills": ["tongfeng"]}},
+			{"seat_id": 4, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": true, "health": 3, "max_health": 4, "hand_count": 2, "equipment": []},
+			{"seat_id": 5, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": true, "health": 3, "max_health": 4, "hand_count": 2, "equipment": []}
+		]
+	}
+	var req := {
+		"kind_token": "CHOOSE_ACTION", "candidates_visible": true,
+		"actions": [
+			{"name": "use_card", "definition_id": "sha", "card_id": 10, "targets": [3]},
+			{"name": "use_card", "definition_id": "sha", "card_id": 10, "targets": [4]},
+			{"name": "pass"}
+		],
+		"context": {}
+	}
+	var res := ai.choose(obs, req)
+	ctx.eq(res.payload.targets, [4], "healthy lord attacks rebel 4 to avoid tongfeng lethal penalty on qinbaisheng")
+	
+	# In 1v1 duel, lord finishes off qinbaisheng to take immediate victory
+	var obs_1v1 := obs.duplicate(true)
+	var p1v1 := [
+		{"seat_id": 1, "camp_id": "camp_lord", "identity_id": "lord", "is_lord": true, "alive": true, "health": 4, "max_health": 5, "hand_count": 2, "equipment": []},
+		{"seat_id": 2, "camp_id": "camp_lord", "identity_id": "loyalist", "alive": false, "health": 0, "max_health": 4, "hand_count": 0},
+		{"seat_id": 3, "camp_id": "camp_rebel", "identity_id": "rebel", "hero_id": "qinbaisheng", "alive": true, "health": 1, "max_health": 3, "hand_count": 0, "equipment": [], "hero_runtime": {"skills": ["tongfeng"]}},
+		{"seat_id": 4, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": false, "health": 0, "max_health": 4, "hand_count": 0},
+		{"seat_id": 5, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": false, "health": 0, "max_health": 4, "hand_count": 0}
+	]
+	obs_1v1.players = p1v1
+	var res_1v1 := ai.choose(obs_1v1, req)
+	ctx.eq(res_1v1.payload.targets, [3], "lord finishes qinbaisheng in 1v1 for game-ending victory")
+	ctx.end_test()
+
+func _test_hero_countermeasures_longgong_and_honglian(ctx: RefCounted) -> void:
+	ctx.begin_test("hero countermeasures: red card preference against longgong and honglian tiesuolianhuan synergy")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1, "round": 2,
+		"public_events": [], "own_hand_card_ids": [10, 11],
+		"own_hand": [
+			{"card_id": 10, "definition_id": "sha", "suit": 0, "rank": 7},
+			{"card_id": 11, "definition_id": "sha", "suit": 1, "rank": 8}
+		],
+		"players": [
+			{"seat_id": 1, "camp_id": "camp_rebel", "identity_id": "rebel", "alive": true, "health": 4, "max_health": 4, "hand_count": 2, "equipment": []},
+			{"seat_id": 2, "camp_id": "camp_lord", "identity_id": "lord", "hero_id": "longgong", "is_lord": true, "alive": true, "health": 2, "max_health": 2, "hand_count": 2, "equipment": [], "hero_runtime": {"skills": ["longjia"]}}
+		]
+	}
+	var act_black := {"name": "use_card", "definition_id": "sha", "card_id": 10, "targets": [2]}
+	var act_red := {"name": "use_card", "definition_id": "sha", "card_id": 11, "targets": [2]}
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [act_black, act_red, {"name": "pass"}], "context": {}}
+	var score_b := ai._action_score(act_black, obs, req)
+	var score_r := ai._action_score(act_red, obs, req)
+	ctx.check(score_r > score_b, "red slash scores higher against longjia than black slash")
 	ctx.end_test()

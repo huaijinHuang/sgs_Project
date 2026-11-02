@@ -50,13 +50,14 @@ func _answer() -> Dictionary:
 	local.erase("decision")
 	return value
 
-func _ask(reason: String, options: Array = [], cards: Array = [], minimum: int = 1, maximum: int = 1, seat: int = -1, targets: Array = []) -> RefCounted:
+func _ask(reason: String, options: Array = [], cards: Array = [], minimum: int = 1, maximum: int = 1, seat: int = -1, targets: Array = [], extra_context: Dictionary = {}) -> RefCounted:
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.seat_id = source_seat_id if seat < 0 else seat
 	request.kind = Enums.ChoiceKind.CHOOSE_OPTION
 	request.options = options
 	request.can_pass = options.has("pass")
 	request.context = {"reason": "wuyong_" + reason, "target_seat_id": int(local.get("recipient", -1))}
+	request.context.merge(extra_context)
 	if not targets.is_empty():
 		request.kind = Enums.ChoiceKind.CHOOSE_TARGETS
 		request.target_candidates = targets
@@ -121,7 +122,19 @@ func _restore_response() -> RefCounted:
 
 func _response() -> RefCounted:
 	if step_cursor == 0:
-		if not local.has("decision"): return _ask("tiewan_response", ["发动铁腕", "自行响应"])
+		if not local.has("decision"):
+			var extra := {}
+			var original_ctx: Dictionary = local.get("original_request", {}).get("context", {})
+			if original_ctx.get("reason", "") == "nullify_window":
+				extra["original_reason"] = "nullify_window"
+				var scope_id := int(original_ctx.get("effect_scope_id", -1))
+				var scope: RefCounted = host.scope(scope_id)
+				var origin: RefCounted = scope
+				while origin != null and int(origin.parent_scope_id) > 0:
+					origin = host.scope(int(origin.parent_scope_id))
+				if origin != null: extra["trick_frame_id"] = int(origin.owner_frame_id)
+				if scope != null: extra["target_seat_id"] = int(scope.affected_seat_id)
+			return _ask("tiewan_response", ["发动铁腕", "自行响应"], [], 1, 1, -1, [], extra)
 		if _answer().get("option", "") != "发动铁腕": return _restore_response()
 		step_cursor = 1
 	while target_cursor < local.helpers.size():

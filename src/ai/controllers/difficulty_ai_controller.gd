@@ -211,9 +211,9 @@ func _learn(observation: Dictionary) -> void:
 			# Direct evidence about the lord's wellbeing is the strongest signal.
 			if target == lord:
 				if etype == "DAMAGE_APPLIED":
-					_adjust(actor, 3 if intentional else 1)
+					_adjust(actor, 2 if intentional else 1)
 				elif etype in ["HEALTH_RECOVERED", "DYING_RESCUED"]:
-					_adjust(actor, -3)
+					_adjust(actor, -2)
 			# Indirect evidence: how the actor treats players already leaning to a side.
 			var target_belief := int(lord_tendency.get(target, 0))
 			if etype == "DAMAGE_APPLIED" and intentional:
@@ -426,6 +426,10 @@ func _target_score(seat: int, observation: Dictionary) -> float:
 	if difficulty in ["normal", "hard"] and rel > 0.05:
 		if int(player.get("health", 4)) <= 1: score += 10.0
 		if int(player.get("hand_count", 0)) == 0: score += 4.0
+		if difficulty == "hard":
+			var trun: Dictionary = player.get("hero_runtime", {})
+			if (trun.get("skills", []).has("wuliang") or str(player.get("hero_id", "")) == "qihai_laozu") and int(player.get("hand_count", 0)) >= 4:
+				score += 4.0
 	return score
 
 func _has_attribute_attack(observation: Dictionary) -> bool:
@@ -672,6 +676,23 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 	var def := str(action.get("definition_id", ""))
 	var name := str(action.get("name", ""))
 	var score := 0.0
+
+	# 1. Complete card protection (Fangfei Xianzi in Round 1 or during active Zunya)
+	if _is_target_card_protected(target_seat, observation):
+		return -80.0 if difficulty == "hard" else -30.0
+
+	# 2. Hero specific immunity & counter for delayed tricks
+	if def == "lebusishu":
+		var target_p := _player(target_seat, observation)
+		var t_skills: Array = target_p.get("hero_runtime", {}).get("skills", [])
+		if t_skills.has("huijian") or str(target_p.get("hero_id", "")) == "boqing":
+			return -100.0
+	elif def == "bingliangcunduan" and difficulty == "hard":
+		var target_p := _player(target_seat, observation)
+		var t_skills: Array = target_p.get("hero_runtime", {}).get("skills", [])
+		if (t_skills.has("huijian") or str(target_p.get("hero_id", "")) == "boqing") and rel > 0.05:
+			score += 15.0
+
 	if rel <= 0.05:
 		if difficulty == "hard":
 			# No defensive information at all: value the attack by the known enemy share.
@@ -692,6 +713,38 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 			if predicted >= hp and rel > 0.05:
 				score += 20.0 if difficulty == "hard" else 8.0
 				if int(tp.get("hand_count", 0)) == 0 and difficulty == "hard": score += 8.0
+
+				# 3. Qin Baisheng Tongfeng countermeasure: prevent Lord/Core from suffering 1-HP flip
+				if difficulty == "hard":
+					var t_skills: Array = tp.get("hero_runtime", {}).get("skills", [])
+					if t_skills.has("tongfeng") or str(tp.get("hero_id", "")) == "qinbaisheng":
+						if _living_count(observation) <= 2:
+							score += 20.0
+						else:
+							var own_p := _player(int(observation.get("observer_seat_id", -1)), observation)
+							var own_hp := int(own_p.get("health", 4))
+							var own_flags: Array = own_p.get("flags", [])
+							var is_lord := bool(own_p.get("is_lord", false))
+							if is_lord:
+								score -= 70.0
+							elif own_hp >= 2 and not own_flags.has("FLIPPED"):
+								score -= 40.0
+							elif own_hp <= 1 or own_flags.has("FLIPPED"):
+								score += 10.0
+
+			# 4. Longgong Longjia countermeasure & Shang death induction
+			if difficulty == "hard":
+				var t_skills: Array = tp.get("hero_runtime", {}).get("skills", [])
+				if t_skills.has("longjia") or str(tp.get("hero_id", "")) == "longgong":
+					var cface := _face(int(action.get("card_id", -1)), observation)
+					var suit := int(cface.get("suit", -1))
+					if _is_black_suit(suit):
+						score -= 10.0
+					elif _is_red_suit(suit):
+						score += 6.0
+					var shang := int(tp.get("hero_runtime", {}).get("shang_count", 0))
+					if shang >= 10 and shang <= 12 and rel > 0.05:
+						score += 20.0
 		else:
 			var hp2 := int(_player(target_seat, observation).get("health", 4))
 			if difficulty == "hard" and def == "huogong": score += _chain_collateral_score(action, target_seat, observation, 1)
@@ -871,6 +924,10 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 				if not chained:
 					score += 18.0 * rel
 					if has_attr: score += 15.0 * rel
+					if difficulty == "hard":
+						var t_skills: Array = player.get("hero_runtime", {}).get("skills", [])
+						if (t_skills.has("mingjie") or str(player.get("hero_id", "")) == "honglian_mozun") and int(observation.get("round", 0)) < 9:
+							score += 16.0
 				else:
 					score -= 20.0 * rel
 			else:
@@ -980,7 +1037,15 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
 				return 25.0 + 5.0 + _nullify_hold_bonus(observation)
 			return 25.0
 		"wuzhongshengyou": return 40.0
-		"sha", "huosha", "leisha": return 15.0
+		"sha", "huosha", "leisha":
+			var val := 15.0
+			if difficulty == "hard":
+				var own_skills: Array = own.get("hero_runtime", {}).get("skills", [])
+				if own_skills.has("jiandun") or str(own.get("hero_id", "")) == "boqing":
+					val += 10.0
+				if definition in ["huosha", "leisha"]:
+					val += 3.0
+			return val
 		"shandian": return 1.0
 	return 10.0
 

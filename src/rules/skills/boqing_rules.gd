@@ -10,8 +10,11 @@ static func push(host: RefCounted, operation: String, seat: int, extra: Dictiona
 	frame.local["operation"] = operation
 	return host.push_frame(frame)
 
+static func is_immune_indulgence(host: RefCounted, seat: int, definition: StringName) -> bool:
+	return definition == &"lebusishu" and host.fairy.has_skill(host, seat, "huijian")
+
 static func immune_indulgence(host: RefCounted, seat: int, definition: StringName) -> bool:
-	if definition != &"lebusishu" or not host.fairy.has_skill(host, seat, "huijian"): return false
+	if not is_immune_indulgence(host, seat, definition): return false
 	host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "huijian_immune", "skill_id": "huijian"})
 	return true
 

@@ -52,13 +52,14 @@ func _finish() -> RefCounted:
 	result_code = &"longgong_finished"
 	return Result.make_ok()
 
-func _ask(reason: String, options: Array, seat: int = -1, candidates: Array = [], targets: bool = false, count: int = 1) -> RefCounted:
+func _ask(reason: String, options: Array, seat: int = -1, candidates: Array = [], targets: bool = false, count: int = 1, extra_context: Dictionary = {}) -> RefCounted:
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.seat_id = source_seat_id if seat < 0 else seat
 	request.kind = Enums.ChoiceKind.CHOOSE_OPTION
 	request.options = options.duplicate()
 	request.can_pass = options.has("pass")
 	request.context = {"reason": reason, "source_seat_id": source_seat_id, "target_seat_id": int(local.get("pick_target", source_seat_id))}
+	request.context.merge(extra_context)
 	if targets:
 		request.kind = Enums.ChoiceKind.CHOOSE_TARGETS
 		request.target_candidates = candidates.duplicate()
@@ -258,7 +259,19 @@ func _sangong() -> RefCounted:
 	if step_cursor == 0:
 		var options: Array = ["自行响应"]
 		for seat in local.helpers: options.append("请%d号角色响应" % host.seat_number(int(seat)))
-		if not local.has("decision"): return _ask("longgong_sangong", options)
+		if not local.has("decision"):
+			var extra := {}
+			var original_ctx: Dictionary = local.get("original_request", {}).get("context", {})
+			if original_ctx.get("reason", "") == "nullify_window":
+				extra["original_reason"] = "nullify_window"
+				var scope_id := int(original_ctx.get("effect_scope_id", -1))
+				var scope: RefCounted = host.scope(scope_id)
+				var origin: RefCounted = scope
+				while origin != null and int(origin.parent_scope_id) > 0:
+					origin = host.scope(int(origin.parent_scope_id))
+				if origin != null: extra["trick_frame_id"] = int(origin.owner_frame_id)
+				if scope != null: extra["target_seat_id"] = int(scope.affected_seat_id)
+			return _ask("longgong_sangong", options, -1, [], false, 1, extra)
 		var chosen := options.find(str(_answer().get("option", "")))
 		if chosen <= 0: return _restore_response()
 		local["helper"] = int(local.helpers[chosen - 1])

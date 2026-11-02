@@ -277,6 +277,9 @@ func _step_nullify_ask() -> RefCounted:
 	if local.get("mingbai", false) or local.get("unrespondable", false):
 		var forced_scope: RefCounted = current_scope()
 		if forced_scope != null: forced_scope.state = EffectScopeScript.State.RESOLVED
+		if int(local.get("harvest_pool_id", 0)) > 0:
+			step_cursor = STEP_POOL_CHOICE
+			return StepResultScript.make_ok()
 		step_cursor = STEP_TARGET_RESPONSE
 		return StepResultScript.make_ok()
 	var scope: RefCounted = current_scope()

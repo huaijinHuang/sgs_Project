@@ -13,6 +13,8 @@ var selected_hero: String = ""
 var dev_heroes_enabled: bool = false
 var speed: int = 3
 var effects_enabled: bool = true
+var hero_dynamics_enabled: bool = true
+var fangfei_skin: String = ""
 var sound_enabled: bool = true
 var sound_volume: float = 0.65
 var sound_style: String = AudioPalette.DEFAULT
@@ -28,6 +30,8 @@ func _init() -> void:
 			dev_heroes_enabled = bool(value.get("dev_heroes_enabled", false))
 			set_speed(int(value.get("ai_speed", 3)), false)
 			effects_enabled = bool(value.get("effects_enabled", true))
+			hero_dynamics_enabled = bool(value.get("hero_dynamics_enabled", true))
+			set_fangfei_skin(str(value.get("fangfei_skin", "")), false)
 			sound_enabled = bool(value.get("sound_enabled", true))
 			sound_volume = clampf(float(value.get("sound_volume", 0.65)), 0, 1)
 			sound_style = AudioPalette.resolve(str(value.get("sound_style", AudioPalette.DEFAULT)))
@@ -101,14 +105,78 @@ func pass_remaining_nullify(request_id: String) -> Dictionary:
 	if result.get("ok", false): nullify_pass_tricks[frame_id] = true
 	return result
 
-func auto_pass_nullify(observation: Dictionary) -> bool:
-	if autoplay: return false
+func _find_nullify_window_info(observation: Dictionary, request: Dictionary) -> Dictionary:
+	var reason := str(request.get("context", {}).get("reason", ""))
+	if reason == "nullify_window":
+		var window: Dictionary = observation.get("nullify_window", {})
+		if not window.is_empty(): return window
+	var ctx: Dictionary = request.get("context", {})
+	if ctx.get("original_reason", "") == "nullify_window":
+		var trick_id: int = int(ctx.get("trick_frame_id", -1))
+		var target_id: int = int(ctx.get("target_seat_id", -1))
+		if trick_id >= 0 and target_id >= 0:
+			return {"trick_frame_id": trick_id, "target_seat_id": target_id}
+	for suspended in observation.get("suspended_nullify_windows", []):
+		return suspended
+	if runner != null and runner.session != null:
+		var kernel: RefCounted = runner.session.kernel if "kernel" in runner.session and runner.session.kernel != null else runner.session
+		var top_frame: RefCounted = kernel.stack.top()
+		if top_frame != null and top_frame.local.has("original_request"):
+			var orig: Dictionary = top_frame.local.get("original_request", {})
+			if orig.get("context", {}).get("reason", "") == "nullify_window":
+				var nullify_frame: RefCounted = kernel.stack.find(int(orig.get("frame_id", -1)))
+				if nullify_frame != null:
+					var current: RefCounted = nullify_frame.current_scope()
+					if current != null:
+						var origin: RefCounted = current
+						while origin != null and int(origin.parent_scope_id) > 0:
+							origin = kernel.scope(int(origin.parent_scope_id))
+						return {
+							"trick_frame_id": int(origin.owner_frame_id) if origin != null else -1,
+							"target_seat_id": int(current.affected_seat_id),
+						}
+	return {}
+
+func auto_pass_decision(observation: Dictionary) -> Dictionary:
+	if autoplay: return {}
 	var request: Dictionary = observation.get("pending_request", {})
-	var window: Dictionary = observation.get("nullify_window", {})
-	return request.get("candidates_visible", false) and request.get("context", {}).get("reason", "") == "nullify_window" and int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1)))
+	if not request.get("candidates_visible", false): return {}
+	var reason := str(request.get("context", {}).get("reason", ""))
+	if reason == "nullify_window":
+		var window: Dictionary = _find_nullify_window_info(observation, request)
+		if int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
+			return {"pass": true}
+	elif reason in ["wuyong_tiewan_response", "longgong_sangong"]:
+		var ctx: Dictionary = request.get("context", {})
+		var is_nullify: bool = str(ctx.get("original_reason", "")) == "nullify_window"
+		if not is_nullify and runner != null and runner.session != null:
+			var kernel: RefCounted = runner.session.kernel if "kernel" in runner.session and runner.session.kernel != null else runner.session
+			var top_frame: RefCounted = kernel.stack.top()
+			if top_frame != null and top_frame.local.has("original_request"):
+				var orig: Dictionary = top_frame.local.get("original_request", {})
+				is_nullify = str(orig.get("context", {}).get("reason", "")) == "nullify_window"
+		if is_nullify:
+			var window: Dictionary = _find_nullify_window_info(observation, request)
+			if int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
+				return {"option": "自行响应"}
+	return {}
+
+func auto_pass_nullify(observation: Dictionary) -> bool:
+	return not auto_pass_decision(observation).is_empty()
 
 func step() -> Dictionary:
-	if runner != null and not nullify_pass_tricks.is_empty() and auto_pass_nullify(view()): return submit({"pass": true})
+	if runner != null and not nullify_pass_tricks.is_empty():
+		var decision := auto_pass_decision(view())
+		var loop_guard := 0
+		var last_result: Dictionary = {}
+		while not decision.is_empty() and loop_guard < 10:
+			loop_guard += 1
+			last_result = submit(decision)
+			if not last_result.get("ok", false) or runner == null or runner.stopped:
+				return last_result
+			decision = auto_pass_decision(view())
+		if loop_guard > 0:
+			return last_result
 	return super.step()
 
 func _prune_nullify_pass_tricks() -> void:
@@ -196,13 +264,22 @@ func set_dev_heroes_enabled(value: bool, persist: bool = true) -> void:
 	dev_heroes_enabled = value
 	if persist: _save_settings()
 
+func set_hero_dynamics_enabled(value: bool, persist: bool = true) -> void:
+	hero_dynamics_enabled = value
+	if persist: _save_settings()
+
 func _settings_path() -> String:
 	return "user://settings/ui.json" if OS.has_feature("android") else SETTINGS_PATH
+
+func set_fangfei_skin(value: String, persist: bool = true) -> void:
+	if value not in ["", "real", "divine", "dynamic"]: return
+	fangfei_skin = value
+	if persist: _save_settings()
 
 func _save_settings() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_settings_path().get_base_dir()))
 	var file := FileAccess.open(_settings_path(), FileAccess.WRITE)
-	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "sound_enabled": sound_enabled, "sound_volume": sound_volume, "sound_style": sound_style, "dev_heroes_enabled": dev_heroes_enabled}))
+	if file != null: file.store_string(JSON.stringify({"ai_speed": speed, "effects_enabled": effects_enabled, "hero_dynamics_enabled": hero_dynamics_enabled, "fangfei_skin": fangfei_skin, "sound_enabled": sound_enabled, "sound_volume": sound_volume, "sound_style": sound_style, "dev_heroes_enabled": dev_heroes_enabled}))
 
 func set_sound(on: bool, gain: float, persist: bool = true) -> void:
 	sound_enabled = on

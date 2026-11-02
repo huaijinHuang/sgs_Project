@@ -14,9 +14,17 @@ var _fairy_choice_key: String = ""
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
 const Backdrop = preload("res://src/presentation/ui/ui_backdrop.gd")
 const HeroArt = preload("res://src/presentation/ui/hero_art.gd")
+const HeroSkin = preload("res://src/presentation/ui/hero_skin.gd")
+const EquipmentHelp = preload("res://src/presentation/ui/equipment_help.gd")
+var seat_menu: Control
+var _seat_menu_id: int = -1
+var _inspected_seat: int = -1
 const ChainOverlay = preload("res://src/presentation/ui/chain_overlay.gd")
 const CardBack = preload("res://src/presentation/ui/card_back.gd")
 const BattleEffects = preload("res://src/presentation/ui/battle_effects.gd")
+const HeroDynamicEffect = preload("res://src/presentation/ui/hero_dynamic_effect.gd")
+var hero_dynamic_effect: Control
+var _dynamic_floor: int = 0
 const CardOrnament = preload("res://src/presentation/ui/card_ornament.gd")
 const VisualTheme = preload("res://src/presentation/ui/visual_theme.gd")
 const UIAudio = preload("res://src/presentation/ui/ui_audio.gd")
@@ -107,6 +115,7 @@ var _windowed_size := DEFAULT_WINDOW_SIZE
 var _windowed_position := Vector2i.ZERO
 var _windowed_mode: Window.Mode = Window.MODE_WINDOWED
 var _fullscreen_button: Button
+var _last_layout_size := Vector2.ZERO
 
 func _ready() -> void:
 	if mobile_layout:
@@ -145,6 +154,13 @@ func _ready() -> void:
 	page_root = Control.new()
 	page_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(page_root)
+	hero_dynamic_effect = HeroDynamicEffect.new()
+	hero_dynamic_effect.name = "HeroDynamicEffect"
+	add_child(hero_dynamic_effect)
+	seat_menu = Control.new()
+	seat_menu.name = "SeatQuickMenu"
+	seat_menu.hide()
+	add_child(seat_menu)
 	harvest_root = Control.new()
 	harvest_root.name = "HarvestRoot"
 	harvest_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -218,6 +234,10 @@ func _toggle_fullscreen() -> void:
 		_fullscreen_button.text = "退出全屏（F11）" if _is_fullscreen() else "全屏显示（F11）"
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and is_instance_valid(seat_menu) and seat_menu.visible:
+		var card := _seat_card(_seat_menu_id)
+		if not seat_menu.get_global_rect().has_point(event.position) and (card == null or not card.get_global_rect().has_point(event.position)):
+			_close_seat_menu()
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		_nullify_mouse_position = event.position
 		_update_nullify_hover()
@@ -286,6 +306,20 @@ func _hero_surface(color: Color, edge: Color, emphasized: bool = false) -> Style
 	surface.shadow_color = Color(0.22, 0.24, 0.20, 0.12)
 	surface.shadow_size = 5
 	surface.shadow_offset = Vector2(0, 3)
+	return surface
+
+func _seat_surface(color: Color, edge: Color, selected: bool) -> StyleBoxFlat:
+	var surface := _style(color, edge, 9)
+	if selected:
+		surface.set_border_width_all(4)
+		surface.shadow_color = Color(edge.r, edge.g, edge.b, 0.60)
+		surface.shadow_size = 10
+		surface.shadow_offset = Vector2.ZERO
+	else:
+		surface.set_border_width_all(1)
+		surface.shadow_color = Color(0.22, 0.24, 0.20, 0.12)
+		surface.shadow_size = 5
+		surface.shadow_offset = Vector2(0, 3)
 	return surface
 
 func _hero_art(parent: Control, dimensions: Vector2, tint: Color, portrait_height: float) -> Control:
@@ -373,6 +407,8 @@ func _build_top() -> void:
 
 func _layout() -> void:
 	if table_root == null: return
+	if _last_layout_size != Vector2.ZERO and _last_layout_size != size: _close_seat_menu()
+	_last_layout_size = size
 	table_root.position = Vector2(24, 110)
 	table_root.size = Vector2(size.x - 48, size.y - 364)
 	hand_root.position = Vector2(24, size.y - 238)
@@ -397,13 +433,18 @@ func _layout() -> void:
 	if page_root != null and page != "table": _show_page(page)
 	if modal_root != null and modal_root.visible:
 		if modal_kind == "tracker": _layout_tracker_dialog()
-		if modal_kind == "hero": _layout_hero_detail()
+		if modal_kind in ["hero", "match_hero"]: _layout_hero_detail()
+		if modal_kind == "wardrobe": _layout_wardrobe()
 		dialog_box.position = (size - dialog_box.size) * 0.5
 	_refresh(true)
+	if is_instance_valid(hero_dynamic_effect) and hero_dynamic_effect.playing:
+		hero_dynamic_effect.fit_bounds(_dynamic_effect_rect())
 
 func _process(delta: float) -> void:
 	_update_nullify_hover()
 	if page != "table": return
+	if not model.hero_dynamics_enabled or model.autoplay: hero_dynamic_effect.clear_effect()
+	hero_dynamic_effect.advance(delta, modal_root.visible)
 	if modal_root.visible:
 		if modal_kind == "tracker": _update_counter()
 		return
@@ -463,6 +504,8 @@ func _show_page(next: String) -> void:
 	page_root.visible = next != "table"
 	harvest_root.visible = next == "table" and not obs.get("harvest_pools", []).is_empty()
 	if next != "table":
+		_close_seat_menu()
+		hero_dynamic_effect.clear_effect()
 		if is_instance_valid(fairy_choice_panel): fairy_choice_panel.hide()
 		if is_instance_valid(longgong_judgment_panel): longgong_judgment_panel.hide()
 		battle_effects.clear_effects()
@@ -644,6 +687,17 @@ func _build_pool() -> void:
 	_label(page_root, "武将录", 32, GOLD).position = Vector2(40, 100)
 	_label(page_root, "循世界而入，随篇章识人", 15, MUTED).position = Vector2(40, 147)
 	_button(page_root, UI.text("back"), _return_lobby).position = Vector2(size.x - 190, 28)
+	var dynamics := CheckButton.new()
+	dynamics.name = "HeroDynamicsToggle"
+	dynamics.text = "开启动态特效"
+	dynamics.tooltip_text = "仅玩家自己使用芳菲仙子的技能或基本牌时播放动态立绘；AI 不播放。"
+	dynamics.position = Vector2(40, 28)
+	dynamics.custom_minimum_size = Vector2(240, 42)
+	dynamics.button_pressed = model.hero_dynamics_enabled
+	dynamics.toggled.connect(func(value: bool):
+		model.set_hero_dynamics_enabled(value)
+		if not value: hero_dynamic_effect.clear_effect())
+	page_root.add_child(dynamics)
 	var library := HeroLibrary.new()
 	library.position = Vector2(40, 190)
 	library.size = Vector2(size.x - 80, size.y - 260)
@@ -749,6 +803,7 @@ func _load_game() -> void:
 		model.cancel_opening()
 		_reset_plays()
 		if not model.events.is_empty(): _audio_floor = int(model.events[-1].seq)
+		if not model.events.is_empty(): _dynamic_floor = int(model.events[-1].seq)
 		_show_page("table")
 		# Keep existing public-card reconstruction, without replaying past health hits.
 		if not model.events.is_empty(): _feedback_floor = int(model.events[-1].seq)
@@ -815,20 +870,21 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
 	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
 	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
-	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target])
+	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target, model.fangfei_skin])
 	if card != null and card.get_meta("visual_key", "") == key: return
 	if card == null:
-		card = _button(parent, "", func(): _seat_clicked(seat), dimensions)
+		card = _button(parent, "", func(): _seat_pressed(seat), dimensions)
 		card.name = "Seat%d" % seat
 	card.set_meta("visual_key", key)
-	var edge: Color = GOLD if selected or active else JADE if seat == 1 else BORDER
+	var edge: Color = VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else (JADE if seat == 1 else BORDER))
+	var fill: Color = VisualTheme.SEAT_SELECTED_SURFACE if selected else (VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED)
 	card.position = pos
 	card.custom_minimum_size = dimensions
 	card.size = dimensions
 	card.set_deferred("size", dimensions)
-	card.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED, edge, selected))
-	card.add_theme_stylebox_override("hover", _hero_surface(VisualTheme.HOVER, GOLD if selected else JADE, true))
-	card.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.PRESSED, GOLD, true))
+	card.add_theme_stylebox_override("normal", _seat_surface(fill, edge, selected))
+	card.add_theme_stylebox_override("hover", _seat_surface(VisualTheme.SEAT_SELECTED_HOVER if selected else VisualTheme.HOVER, edge if selected else JADE, selected))
+	card.add_theme_stylebox_override("pressed", _seat_surface(VisualTheme.PRESSED, edge if selected else GOLD, true))
 	var hero := Pool.find(str(player.hero_id))
 	var emblem := str(hero.get("emblem", "将"))
 	var tint := Color(str(hero.get("color", "497b73")))
@@ -849,11 +905,24 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	if player.get("flags", []).has("CHAINED"): portrait_height = maxf(26, portrait_height)
 	art.sidebar_width = column
 	art.portrait_rect = Rect2(body_x, 32, body_width, portrait_height)
+	var skin: Control = card.get_node_or_null("HeroSkin")
+	var use_skin: bool = str(player.get("hero_id", "")) == "fangfei_xianzi" and model.fangfei_skin != ""
+	card.set_meta("skin_layout", use_skin)
+	if use_skin and skin == null:
+		skin = HeroSkin.new()
+		skin.name = "HeroSkin"
+		card.add_child(skin)
+		card.move_child(skin, 0)
+	if skin != null:
+		skin.position = Vector2(2, 2)
+		skin.configure(model.fangfei_skin if use_skin else "", dimensions - Vector2(4, 4))
+	art.visible = not use_skin
+	if card.has_node("SkinChrome"): card.get_node("SkinChrome").visible = use_skin
 	art.health = int(player.health)
 	art.max_health = int(player.max_health)
 	art.alive = bool(player.alive)
 	art.queue_redraw()
-	_hero_label(card, "SeatLabel", "%d 号 · %s" % [_seat_number(seat), "你" if seat == 1 else "AI"], Rect2(12, 7, dimensions.x - 68, 22), 14, JADE if seat == 1 else INK)
+	_hero_label(card, "SeatLabel", "%d 号 · %s" % [_seat_number(seat), "你" if seat == 1 else "AI"], Rect2(12, 7, dimensions.x - 68, 22), 14, VisualTheme.SEAT_SELECTED_BORDER if selected else (JADE if seat == 1 else INK))
 	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 54, 7, 42, 22), 14, MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var glyph_size: int = 42 if portrait_height >= 64 else 28 if portrait_height >= 40 else 16
@@ -863,7 +932,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		glyph_rect.size.y = maxf(0, glyph_rect.size.y - 11)
 	if runtime.has("shang_count"): glyph_size = 42 if glyph_rect.size.y >= 64 else 28 if glyph_rect.size.y >= 40 else 16
 	var glyph := _fixed_label(card, "HeroEmblem", emblem, glyph_rect, glyph_size, tint.darkened(0.28) if player.alive else MUTED)
-	glyph.visible = portrait_height >= 24
+	glyph.visible = portrait_height >= 24 and not use_skin
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var shang: Label = card.get_node_or_null("ShangMark")
@@ -916,6 +985,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	for zone in ["equipment", "judgment", "treasure"]:
 		for face in player.get(zone, []): extras.append(_card_name(face))
 	_render_public_card_rows(card, rows, Rect2(body_x, 32 + portrait_height + (8 if portrait_height > 0 else 0), body_width, body_height - portrait_height - (8 if portrait_height > 0 else 0)))
+	card.get_node("Equipment").visible = true
 	var states := {"CHAINED": "横置", "FLIPPED": "翻面", "DYING": "濒死", "JIU_BOOST_READY": "酒"}
 	var flags: Array = []
 	for flag in player.flags:
@@ -937,11 +1007,13 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	if int(player.get("wind_count", 0)) > 0 and player.alive: state_text = "送友风 · 忍%d" % int(player.wind_count)
 	if runtime.has("energy") and player.alive:
 		state_text = "仙气%d/%d · 仙灵%d" % [runtime.energy, runtime.energy_max, runtime.xianling_level]
-		if int(runtime.get("zunya_round", 0)) == int(obs.get("round", 0)) and int(obs.get("round", 0)) > 0: state_text = "尊雅 · 本轮守护"
-		elif int(obs.get("round", 0)) == 1: state_text = "清贵光环 · 首轮"
+		state_text = "【目标】"
+		state_text = "【目标】"
 	if _is_collateral_selection() and selected:
 		state_text = "① 出杀者" if selected_target == seat else "② 被杀者"
-	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else GOLD if selected or active else MUTED)
+	elif selected and state_text.is_empty():
+		state_text = "【目标】"
+	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else (VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else MUTED)))
 	card.tooltip_text = "%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s" % [player.label, IDENTITIES.get(player.identity_id, "身份未知"), player.health, player.max_health, player.hand_count, " · ".join(extras), state_text]
 	var marker: ColorRect = card.get_node_or_null("TurnMarker")
 	if active and marker == null:
@@ -953,8 +1025,96 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		marker.position = Vector2(14, 0)
 		marker.size = Vector2(dimensions.x - 28, 3)
 		marker.visible = active
+	if use_skin: _refine_skinned_seat(card, player, dimensions, rows, selected, identity_colors)
 	for child in card.get_children():
 		if child is Control and child.name not in ["Equipment", "IdentityNote"]: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2, rows: Array, selected: bool, identity_colors: Dictionary) -> void:
+	# Keep the original full-card art size, using slim edge labels and a low
+	# equipment dock so the face and torso remain unobstructed.
+	var rail := 36.0
+	var header := 28.0
+	var footer := 28.0
+	var dock_height := mini(rows.size(), 2) * 22.0 + (4 if not rows.is_empty() else 0)
+	var picture_rect := Rect2(rail + 4, header, dimensions.x - rail - 12, dimensions.y - header - footer - dock_height - 8)
+	var skin: Control = card.get_node("HeroSkin")
+	skin.position = Vector2(4, 4)
+	skin.configure(model.fangfei_skin, dimensions - Vector2(8, 8))
+	for state_name in ["normal", "hover", "pressed"]:
+		var surface: StyleBoxFlat = card.get_theme_stylebox(state_name).duplicate()
+		surface.set_border_width_all(2 if selected else 1)
+		surface.shadow_size = 5 if selected else 3
+		surface.shadow_color.a = 0.28 if selected else 0.10
+		card.add_theme_stylebox_override(state_name, surface)
+	var chrome: Control = card.get_node_or_null("SkinChrome")
+	if chrome == null:
+		chrome = Control.new()
+		chrome.name = "SkinChrome"
+		chrome.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(chrome)
+	chrome.show()
+	_clear(chrome)
+	for rect in [Rect2(8, header - 5, dimensions.x - 16, 1), Rect2(8, dimensions.y - footer, dimensions.x - 16, 1)]:
+		var rule := ColorRect.new()
+		rule.color = Color(VisualTheme.BORDER_SOFT, 0.35)
+		rule.position = rect.position
+		rule.size = rect.size
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chrome.add_child(rule)
+	_hero_label(card, "SeatLabel", "%d号 · %s" % [_seat_number(int(player.seat_id)), "你" if int(player.seat_id) == 1 else "AI"], Rect2(9, 4, dimensions.x - 62, 20), 12, JADE if int(player.seat_id) == 1 else INK)
+	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 49, 4, 40, 20), 12, MUTED)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var hp := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(5, header + 1, rail - 9, 20), 12, WARN if int(player.health) <= 1 else JADE)
+	hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var name := _hero_label(card, "HeroName", "\n".join(str(player.label).split("")), Rect2(6, header + 29, rail - 10, dimensions.y - header - footer - 37), 16 if dimensions.y >= 240 else 14, INK)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var identity := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(6, dimensions.y - footer + 4, 34, 20), 12, identity_colors.get(str(player.identity_id), MUTED))
+	identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_render_identity_note(card, player, Rect2(5, dimensions.y - footer + 4, 34, 20), identity_colors)
+	var state := ""
+	var runtime: Dictionary = player.get("hero_runtime", {})
+	if not player.alive: state = "阵亡"
+	elif selected: state = "已选目标"
+	elif player.get("flags", []).has("FLIPPED"): state = "翻面"
+	elif player.get("flags", []).has("CHAINED"): state = "横置"
+	elif int(runtime.get("zunya_round", 0)) == int(obs.get("round", 0)) and int(obs.get("round", 0)) > 0: state = "尊雅守护"
+	elif int(obs.get("round", 0)) == 1: state = "清贵光环"
+	else: state = "仙气%d/%d · 仙灵%s" % [int(runtime.get("energy", 0)), int(runtime.get("energy_max", 5)), "Ⅱ" if int(runtime.get("xianling_level", 1)) >= 2 else "Ⅰ"]
+	var status := _fixed_label(card, "SeatState", state, Rect2(44, dimensions.y - footer + 4, dimensions.x - 52, 20), 11, WARN if not player.alive else GOLD if selected else MUTED)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.tooltip_text = state
+	var equipment: ScrollContainer = card.get_node("Equipment")
+	equipment.visible = not rows.is_empty()
+	if not rows.is_empty():
+		_refine_skin_equipment(card, Rect2(picture_rect.position.x, picture_rect.end.y + 4, picture_rect.size.x, dock_height))
+	if card.has_node("ChainOverlay"):
+		var chains: Control = card.get_node("ChainOverlay")
+		chains.portrait_rect = Rect2(picture_rect.position.x, picture_rect.end.y - 4, picture_rect.size.x, 8)
+		chains.queue_redraw()
+
+func _refine_skin_equipment(card: Button, rect: Rect2) -> void:
+	var scroll: ScrollContainer = card.get_node("Equipment")
+	scroll.position = rect.position
+	scroll.size = rect.size
+	var list: VBoxContainer = scroll.get_node("Rows")
+	list.add_theme_constant_override("separation", 2)
+	for panel in list.get_children():
+		if not panel is PanelContainer: continue
+		var surface := _style(VisualTheme.RECESSED, VisualTheme.BORDER_SOFT, 3)
+		surface.content_margin_left = 5
+		surface.content_margin_right = 4
+		surface.content_margin_top = 0
+		surface.content_margin_bottom = 0
+		panel.add_theme_stylebox_override("panel", surface)
+		var label: Label = panel.get_node("Name")
+		label.add_theme_font_size_override("font_size", 11)
+		label.custom_minimum_size.y = 20
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.clip_text = true
 
 func _render_identity_note(card: Button, player: Dictionary, rect: Rect2, colors: Dictionary) -> void:
 	var seat := int(player.seat_id)
@@ -1020,7 +1180,7 @@ func _render_public_card_rows(card: Button, rows: Array, rect: Rect2) -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.add_child(scroll)
-	var key := str(rows)
+	var key := str([rows, card.get_meta("skin_layout", false)])
 	var previous_scroll: int = scroll.scroll_vertical
 	if scroll.get_meta("rows_key", "") != key or scroll.get_child_count() == 0:
 		scroll.set_meta("rows_key", key)
@@ -1498,6 +1658,182 @@ func _seat_clicked(seat: int) -> void:
 		return
 	super._seat_clicked(seat)
 	_auto_choose_single()
+
+func _seat_card(seat: int) -> Control:
+	var parent: Control = own_root if seat == 1 else table_root
+	return parent.get_node_or_null("Seat%d" % seat) if parent != null else null
+
+func _match_player(seat: int) -> Dictionary:
+	for player in obs.get("players", []):
+		if int(player.seat_id) == seat: return player
+	return {}
+
+func _seat_pressed(seat: int) -> void:
+	# A normal click still chooses a legal target; the two small buttons are
+	# separate controls and never submit a decision or clear the current draft.
+	_seat_clicked(seat)
+	if seat_menu.visible and _seat_menu_id == seat:
+		_close_seat_menu()
+		return
+	var card := _seat_card(seat)
+	if card == null: return
+	_seat_menu_id = seat
+	_clear(seat_menu)
+	var button_size := Vector2(88, 44) if mobile_layout else Vector2(80, 36)
+	seat_menu.size = Vector2(button_size.x * 2 + 8, button_size.y)
+	var info := _button(seat_menu, "信息", func(): _open_match_hero(seat), button_size)
+	info.name = "Info"
+	info.position = Vector2.ZERO
+	_style_seat_menu_button(info, "res://assets/icons/hero_info.svg", button_size)
+	var wardrobe := _button(seat_menu, "衣橱", func(): _open_wardrobe(seat), button_size)
+	wardrobe.name = "Wardrobe"
+	wardrobe.position = Vector2(button_size.x + 8, 0)
+	_style_seat_menu_button(wardrobe, "res://assets/icons/hero_wardrobe.svg", button_size)
+	wardrobe.disabled = str(_match_player(seat).get("hero_id", "")) != "fangfei_xianzi"
+	wardrobe.tooltip_text = "查看并更换芳菲仙子外观" if not wardrobe.disabled else "该武将衣橱暂未开放"
+	var origin := card.global_position - global_position
+	var y := origin.y - seat_menu.size.y - 10
+	if y < 106: y = origin.y + card.size.y + 10
+	seat_menu.position = Vector2(clampf(origin.x + (card.size.x - seat_menu.size.x) * 0.5, 8, size.x - seat_menu.size.x - 8), clampf(y, 8, size.y - seat_menu.size.y - 8))
+	seat_menu.show()
+
+func _style_seat_menu_button(button: Button, icon_path: String, dimensions: Vector2) -> void:
+	button.icon = load(icon_path)
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", 16)
+	button.add_theme_constant_override("h_separation", 6)
+	button.add_theme_font_size_override("font_size", 14)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var fill: Color = {"normal": VisualTheme.SURFACE, "hover": Color("e3ece6"), "pressed": Color("d4e3d8"), "disabled": VisualTheme.RECESSED}[state]
+		var edge: Color = JADE if state in ["hover", "pressed"] else VisualTheme.BORDER_SOFT
+		var surface := _style(fill, edge, 8)
+		surface.content_margin_left = 10
+		surface.content_margin_right = 10
+		surface.content_margin_top = 4
+		surface.content_margin_bottom = 4
+		surface.shadow_color = Color(0.10, 0.14, 0.12, 0.10 if state != "disabled" else 0.04)
+		surface.shadow_size = 2
+		surface.shadow_offset = Vector2(0, 1)
+		button.add_theme_stylebox_override(state, surface)
+		var ink: Color = VisualTheme.TEXT_DISABLED if state == "disabled" else JADE if state in ["hover", "pressed"] else INK
+		button.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", ink)
+		button.add_theme_color_override("icon_normal_color" if state == "normal" else "icon_" + state + "_color", ink)
+	var focus := _style(Color.TRANSPARENT, JADE, 8)
+	focus.set_border_width_all(1)
+	button.add_theme_stylebox_override("focus", focus)
+	button.size = dimensions
+	button.set_deferred("size", dimensions)
+
+func _close_seat_menu() -> void:
+	if is_instance_valid(seat_menu): seat_menu.hide()
+	_seat_menu_id = -1
+
+func _open_match_hero(seat: int) -> void:
+	var player := _match_player(seat)
+	if player.is_empty(): return
+	_inspected_seat = seat
+	_open_modal("match_hero")
+	var hero := Pool.find(str(player.get("hero_id", "")))
+	var scroll := ScrollContainer.new()
+	scroll.name = "MatchHeroScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	modal_content.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.name = "Body"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	scroll.add_child(body)
+	_detail_text(body, str(hero.get("label", player.label)), 28, GOLD)
+	_detail_text(body, "%d号位 · 体力 %d/%d · 手牌 %d · %s" % [_seat_number(seat), int(player.health), int(player.max_health), int(player.hand_count), "存活" if player.alive else "阵亡"], 17, INK)
+	if hero.has("faction_label"): _detail_text(body, "势力：" + str(hero.faction_label), 17, MUTED)
+	_detail_text(body, "技能", 23, GOLD)
+	var skills: Array = hero.get("skills", [])
+	var current: Array = player.get("hero_runtime", {}).get("skills", [])
+	if skills.is_empty(): _detail_text(body, "暂无技能。", 17, MUTED)
+	for skill in skills:
+		var note := " · 尚未获得" if not current.is_empty() and not current.has(str(skill.skill_id)) else ""
+		_detail_text(body, str(skill.label) + " · " + str(skill.type) + note, 20, JADE)
+		_detail_text(body, str(skill.description), 17, INK)
+	var catalog := HeroCatalog.new()
+	catalog.load_default()
+	for zone in ["equipment", "treasure"]:
+		_detail_text(body, "当前装备" if zone == "equipment" else "当前宝物", 23, GOLD)
+		var faces_in_zone: Array = player.get(zone, [])
+		if faces_in_zone.is_empty(): _detail_text(body, "无", 17, MUTED)
+		for face in faces_in_zone:
+			_detail_text(body, _card_name(face), 20, JADE)
+			var definition: Dictionary = card_rules.get(str(face.definition_id), {})
+			var slot_name: String = {"weapon": "武器", "armor": "防具", "mount_plus": "防御马", "mount_minus": "进攻马"}.get(str(definition.get("equip_slot", "")), "宝物")
+			var attributes := slot_name
+			if definition.get("attack_range") != null: attributes += " · 攻击范围 %d" % int(definition.attack_range)
+			if int(face.get("durability", -1)) >= 0: attributes += " · 耐久 %d" % int(face.durability)
+			_detail_text(body, attributes, 15, MUTED)
+			var exclusive := catalog.exclusive_card(str(face.definition_id))
+			var description: String = str(exclusive.get("description", ""))
+			if description.is_empty(): description = EquipmentHelp.describe(definition)
+			if not description.is_empty(): _detail_text(body, description, 17, INK)
+	_layout_hero_detail()
+
+func _open_wardrobe(seat: int) -> void:
+	if str(_match_player(seat).get("hero_id", "")) != "fangfei_xianzi": return
+	_inspected_seat = seat
+	_open_modal("wardrobe")
+	_label(modal_content, "芳菲仙子", 26, GOLD)
+	var note := _label(modal_content, "选择原画后每4秒轮换两幅原画；选择动态外观后在将牌内循环播放。", 15, MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var choices := HBoxContainer.new()
+	choices.name = "SkinChoices"
+	choices.add_theme_constant_override("separation", 16)
+	choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	modal_content.add_child(choices)
+	for value in HeroSkin.MODES:
+		var skin_id: String = value
+		var tile := _button(choices, "", func(): _select_fangfei_skin(skin_id), Vector2(0, 0))
+		tile.name = "Skin_" + skin_id
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var preview := HeroSkin.new()
+		preview.name = "Preview"
+		tile.add_child(preview)
+		var label := _label(tile, str(HeroSkin.NAMES[skin_id]), 18, VisualTheme.ON_PRIMARY if model.fangfei_skin == skin_id else INK)
+		label.name = "SkinName"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.tooltip_text = "使用" + str(HeroSkin.NAMES[skin_id])
+		if model.fangfei_skin == skin_id: tile.theme_type_variation = "AccentButton"
+	_layout_wardrobe()
+	choices.resized.connect(_fit_skin_choices)
+	_fit_skin_choices.call_deferred()
+
+func _layout_wardrobe() -> void:
+	dialog_box.size = Vector2(minf(1120, size.x - 48), minf(740, size.y - 64))
+	dialog_box.position = (size - dialog_box.size) * 0.5
+	dialog_box.get_node("Close").position = Vector2(dialog_box.size.x - 102, 15)
+	modal_content.size = dialog_box.size - Vector2(48, 98)
+	_fit_skin_choices.call_deferred()
+
+func _fit_skin_choices() -> void:
+	if modal_kind != "wardrobe" or not is_instance_valid(modal_content): return
+	var choices: HBoxContainer = modal_content.get_node_or_null("SkinChoices")
+	if choices == null: return
+	for tile in choices.get_children():
+		var preview: Control = tile.get_node("Preview")
+		preview.position = Vector2(8, 8)
+		preview.configure(str(tile.name).trim_prefix("Skin_"), Vector2(maxf(1, tile.size.x - 16), maxf(1, tile.size.y - 54)), true)
+		var label: Label = tile.get_node("SkinName")
+		label.position = Vector2(4, tile.size.y - 40)
+		label.size = Vector2(tile.size.x - 8, 32)
+		label.add_theme_font_size_override("font_size", 18 if tile.size.x >= 220 else 14)
+
+func _select_fangfei_skin(value: String) -> void:
+	model.set_fangfei_skin(value)
+	_table_visual_key = ""
+	_close_modal()
+	_refresh(true)
+	for player in obs.get("players", []):
+		if str(player.get("hero_id", "")) != "fangfei_xianzi": continue
+		var card := _seat_card(int(player.seat_id))
+		if card != null and card.has_node("HeroSkin"): card.get_node("HeroSkin").restart_selection()
 
 func _is_variable_target_selection() -> bool:
 	var actions: Array = []
@@ -2549,6 +2885,11 @@ func _sync_plays() -> void:
 		var seq := int(event.seq)
 		if seq <= play_cursor: continue
 		play_cursor = seq
+		var dynamic := ""
+		if seq > _dynamic_floor and model.hero_dynamics_enabled and not model.autoplay:
+			dynamic = HeroDynamicEffect.event_caption(event, obs, card_rules)
+		if dynamic != "" and str(event.type) not in ["CARD_USED", "CARD_RESPONDED"]:
+			play_queue.append({"seq": seq, "dynamic": dynamic})
 		if str(event.type) == "CHARACTER_DIED" and seq > _audio_floor:
 			_play_sound("death")
 			continue
@@ -2598,6 +2939,7 @@ func _sync_plays() -> void:
 		if face.is_empty(): continue
 		var play := {"face": face, "seat": int(event.payload.get("seat_id", event.payload.get("source_seat_id", 1))),
 			"targets": _played_targets(event), "effect_target": event.payload.get("effect_target", {}).duplicate(), "seq": seq}
+		if dynamic != "": play["dynamic"] = dynamic
 		if event.payload.get("skill_id", "") == "quanjian": play["quanjian_index"] = int(event.payload.get("slash_index", 0))
 		var id := int(face.card_id)
 		if str(event.type) == "CARD_RESPONDED" or face.get("virtual", false) or departures.has(id):
@@ -2656,7 +2998,14 @@ func _played_caption(play: Dictionary) -> String:
 	for target in targets: numbers.append(str(_seat_number(int(target))))
 	return "%s 对 %s号" % [user, "、".join(numbers)]
 
+func _dynamic_effect_rect() -> Rect2:
+	return Rect2(Vector2.ZERO, size)
+
 func _show_play(play: Dictionary) -> void:
+	if play.has("dynamic"):
+		if model.hero_dynamics_enabled and not model.autoplay and int(play.seq) > _dynamic_floor:
+			hero_dynamic_effect.present(str(play.dynamic), _dynamic_effect_rect())
+		if not play.has("face"): return
 	var audible := int(play.get("seq", 0)) > _audio_floor
 	if play.has("feedback"):
 		var feedback: Dictionary = play.feedback
@@ -2782,6 +3131,9 @@ func position_recent_cards(animated: bool) -> void:
 		else: card.position = target
 
 func _reset_plays() -> void:
+	_close_seat_menu()
+	_dynamic_floor = 0
+	if is_instance_valid(hero_dynamic_effect): hero_dynamic_effect.clear_effect()
 	_result_presented = false
 	_audio_floor = 0
 	if is_instance_valid(ui_audio): ui_audio.stop()
@@ -2813,6 +3165,7 @@ func _reset_plays() -> void:
 	if recent_root != null: _clear(recent_root)
 
 func _open_modal(kind: String) -> void:
+	_close_seat_menu()
 	_stop_window_drag()
 	_reset_nullify_hover()
 	_clear(modal_root)
@@ -2832,7 +3185,7 @@ func _open_modal(kind: String) -> void:
 	dialog_box.position = (size - dialog_box.size) * 0.5
 	dialog_box.add_theme_stylebox_override("panel", _style(PANEL, GOLD, 14))
 	modal_root.add_child(dialog_box)
-	var heading: String = UI.text(kind) if kind in ["settings", "tracker", "log"] else "武将资料"
+	var heading: String = UI.text(kind) if kind in ["settings", "tracker", "log"] else "衣橱" if kind == "wardrobe" else "武将信息" if kind == "match_hero" else "武将资料"
 	_label(dialog_box, heading, 25, GOLD).position = Vector2(24, 19)
 	var close_button := _button(dialog_box, UI.text("close"), _close_modal, Vector2(78, 34))
 	close_button.name = "Close"
