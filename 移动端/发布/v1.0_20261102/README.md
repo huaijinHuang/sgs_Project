@@ -1,6 +1,6 @@
 # 移动端 正式版 1.0 · 2026-11-02
 
-[下载安装包](sgs-android-mobile-v1.0.apk)：73,001,208 字节，版本 `1.0` / versionCode `7`，ARM64 / x86_64，最低 API 24，targetSdk 36。
+[下载安装包](sgs-android-mobile-v1.0.apk)：73,013,496 字节，版本 `1.0` / versionCode `7`，ARM64 / x86_64，最低 API 24，targetSdk 36。
 
 ## 本版定位与更新
 
@@ -37,6 +37,9 @@
 ## 验证结论
 
 - **单元与规则回归测试**：
+  - `run_hero_wardrobe_ui_tests.gd`：6 用例 / 328 断言 100% 全部通过（席位浮层菜单、武将衣橱与换装系统）。
+  - `run_fangfei_dynamic_ui_tests.gd`：5 用例 / 81 断言 100% 全部通过（芳菲仙子全屏着色器特效与视频粒子渲染）。
+  - `run_mobile_wardrobe_dynamic_verify.gd`：2 用例 / 32 断言 100% 全部通过（960×520 移动端分辨率对局内换装与动效专项验证）。
   - `run_mobile_v5_ui_tests.gd`：28 用例 / 496 断言 100% 全部通过。
   - `run_mobile_v5_qihai_ui_tests.gd`：13 用例 / 286 断言 100% 全部通过。
   - `run_mobile_layout_tests.gd`：12 用例 / 187 断言 100% 全部通过。

@@ -6,7 +6,7 @@
   "parent_apk_sha256": "e888ea3a925c4b5e09e0fefa169ec1dde9e6ac8dd6e0bb9c64dab76133d24a1f",
   "source_origin": "reconstructed mobile UI source + official release 1.0 desktop checkout with hero wardrobe, dynamic skins, enhanced AI and rules fixes",
   "source_archive": "source-mobile-v1.0.zip",
-  "source_sha256": "2d1dd5b5196f6b54879b10960ced36ba63fcab2999250d6d62f6bb090a9fa7cc",
+  "source_sha256": "a66069e37e6e0d3aa6cb3512fe3844ba4b78a86a43c7bdf10ba89933dd84a4b7",
   "desktop_input_manifest": "桌面输入指纹.json",
   "rules_ai_data_identical_to_current_desktop": true,
   "mobile_overlay_files": [
@@ -35,6 +35,6 @@
   "v5_same_signature_upgrade_supported": true,
   "v6_same_signature_upgrade_supported": true,
   "apk": "sgs-android-mobile-v1.0.apk",
-  "apk_sha256": "fb44513b9837a9906c71c9cab153bd7ea27c85a81f149638cc9a7575b67348a1",
-  "apk_bytes": 73001208
+  "apk_sha256": "0c8aab691161657e4863535e4431e2f73e80e08df923d62b510097c788be1775",
+  "apk_bytes": 73013496
 }
