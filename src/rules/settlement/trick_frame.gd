@@ -24,6 +24,7 @@ const StepResultScript = preload("res://src/rules/settlement/step_result.gd")
 const EffectScopeScript = preload("res://src/rules/settlement/effect_scope.gd")
 const NullifyFrameScript = preload("res://src/rules/settlement/nullify_frame.gd")
 const EffectFrameScript = preload("res://src/rules/settlement/effect_frame.gd")
+const JudgmentFrameScript = preload("res://src/rules/settlement/judgment_frame.gd")
 
 const STEP_TARGET_BEGIN := 0
 const STEP_NULLIFY_ASK := 1
@@ -38,6 +39,7 @@ const STEP_DONE := 8
 ## 逐目标先无懈，再由**当前目标本人**通过标准 CHOOSE_CARDS 从专属池选牌（B v1.3.2 15.5）。
 const STEP_POOL_CHOICE := 9
 const STEP_POOL_RESOLVE := 10
+const STEP_DODGE_JUDGMENT := 11
 
 var frame_id: int = -1
 var kind: int = F2Enums.FrameKind.TRICK
@@ -51,6 +53,8 @@ var local: Dictionary = {}
 var processed_tokens: Dictionary = {}
 var done: bool = false
 var result_code: StringName = &""
+var _await_choice_frame: RefCounted = null
+var _baguazhen_judgment_frame: RefCounted = null
 # F4-L01：宿主由会话拥有；返回引用不得形成引用计数闭环。
 var _host_ref: WeakRef = null
 var host: RefCounted:
@@ -94,6 +98,8 @@ func step_name() -> String:
 			return "TARGET_POOL_CHOICE"
 		STEP_POOL_RESOLVE:
 			return "TARGET_POOL_RESOLVE"
+		STEP_DODGE_JUDGMENT:
+			return "TARGET_DODGE_JUDGMENT"
 		_:
 			return "TRICK_DONE"
 
@@ -101,6 +107,14 @@ func step_name() -> String:
 ## 本帧使用的实体牌 ID。
 func trick_card_id() -> int:
 	return int(local.get("card_id", -1))
+
+
+## 本帧使用的锦囊牌定义 ID。
+func trick_definition_id() -> StringName:
+	var instance: RefCounted = host.store.card(trick_card_id())
+	if instance == null:
+		return StringName(local.get("virtual_definition_id", ""))
+	return instance.definition_id
 
 
 ## 当前目标席位；越界返回 -1。
@@ -147,6 +161,8 @@ func step() -> RefCounted:
 			return _step_pool_choice()
 		STEP_POOL_RESOLVE:
 			return _step_pool_resolve()
+		STEP_DODGE_JUDGMENT:
+			return _step_dodge_judgment()
 		_:
 			done = true
 			result_code = &"trick_resolved"
@@ -247,6 +263,10 @@ func _step_target_begin() -> RefCounted:
 	local.erase("effect_frame_id")
 	local.erase("nullify_frame_id")
 	local.erase("nullify_frame")
+	local.erase("baguazhen_asked")
+	local.erase("awaiting")
+	_await_choice_frame = null
+	_baguazhen_judgment_frame = null
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 		"seat_id": source_seat_id,
 		"action": "trick_target_begin",
@@ -357,6 +377,24 @@ func _step_target_response() -> RefCounted:
 	if target == null or not target.alive:
 		step_cursor = STEP_TARGET_ADVANCE
 		return StepResultScript.make_ok()
+
+	# 藤甲（A 3.5.2）：南蛮入侵与万箭齐发对装备藤甲的角色无效。
+	var t_def := trick_definition_id()
+	if t_def in [&"nanmanruqin", &"wanjianqifa"] and not bool(local.get("mingbai", false)):
+		if host.rules_query().armor_definition_id(seat_id) == &"tengjia":
+			host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+				"seat_id": seat_id,
+				"action": "tengjia_immune_aoe",
+				"source_seat_id": source_seat_id,
+				"target_seat_id": seat_id,
+				"card_id": trick_card_id(),
+				"trick_definition_id": String(t_def),
+				"armor": "tengjia",
+				"timing": "TARGET_RESPONSE",
+			})
+			step_cursor = STEP_TARGET_ADVANCE
+			return StepResultScript.make_ok()
+
 	var handler := _ensure_handler()
 	# 没有响应要求的牌直接进入 TARGET_EFFECT（A 2.6 第 5 步）。
 	if handler == null or handler.response_requirement() == &"":
@@ -368,6 +406,32 @@ func _step_target_response() -> RefCounted:
 		local["handler_response_declined"] = true
 		step_cursor = STEP_TARGET_EFFECT
 		return StepResultScript.make_ok()
+
+	# 八卦阵（A 3.5.2）：需要使用或打出【闪】时（如万箭齐发），可判定八卦阵。
+	if need == &"shan" and host.rules_query().armor_definition_id(seat_id) == &"baguazhen" and not bool(local.get("baguazhen_asked", false)):
+		local["baguazhen_asked"] = true
+		var baguazhen_frame: RefCounted = host.kernel_new_choice_frame(
+			seat_id, F2Enums.ChoiceKind.CHOOSE_OPTION,
+			["use_baguazhen", "decline"], true,
+			{
+				"reason": "baguazhen_confirm",
+				"source_seat_id": source_seat_id,
+				"target_seat_id": seat_id,
+				"card_id": trick_card_id(),
+			}
+		)
+		_await_choice_frame = baguazhen_frame
+		local["baguazhen_confirm_frame_id"] = int(baguazhen_frame.frame_id)
+		local["awaiting"] = "baguazhen_confirm"
+		step_cursor = STEP_RESPONSE_RESOLVE
+		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": seat_id,
+			"action": "baguazhen_ask",
+			"source_seat_id": source_seat_id,
+			"card_id": trick_card_id(),
+		})
+		return StepResultScript.make_ok()
+
 	var candidates: Array = host.action_validator().response_card_candidates(seat_id, need)
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.kind = F2Enums.ChoiceKind.CHOOSE_CARDS
@@ -395,6 +459,8 @@ func _step_target_response() -> RefCounted:
 
 
 func _step_response_resolve() -> RefCounted:
+	if str(local.get("awaiting", "")) == "baguazhen_confirm":
+		return _resolve_baguazhen_confirm()
 	var decision: Dictionary = local.get("decision", {})
 	var card_ids: Array = decision.get("card_ids", [])
 	var seat_id := int(local.get("current_target_seat_id", -1))
@@ -430,6 +496,84 @@ func _step_response_resolve() -> RefCounted:
 	else:
 		local["handler_response_made"] = true
 	step_cursor = STEP_TARGET_EFFECT
+	return StepResultScript.make_ok()
+
+
+func _resolve_baguazhen_confirm() -> RefCounted:
+	if _await_choice_frame != null and not _await_choice_frame.done:
+		return StepResultScript.make_ok()
+	var decision: Dictionary = _await_choice_frame.decision() if _await_choice_frame != null else {}
+	local.erase("awaiting")
+	local.erase("decision")
+	_await_choice_frame = null
+	if bool(decision.get("pass", false)) or str(decision.get("option", "")) == "decline":
+		step_cursor = STEP_TARGET_RESPONSE
+		return StepResultScript.make_ok()
+	var seat_id := int(local.get("current_target_seat_id", -1))
+	var frame: RefCounted = JudgmentFrameScript.new()
+	frame.source_seat_id = seat_id
+	frame.target_seat_ids = [seat_id]
+	frame.local["judged_seat_id"] = seat_id
+	frame.local["reason"] = "baguazhen"
+	frame.local["need_rank"] = false
+	for card_id in host.rules_query().equipment_card_ids(seat_id):
+		if host.store.card(card_id).definition_id == &"baguazhen":
+			frame.local["card_id"] = card_id
+			break
+	host.push_frame(frame)
+	_baguazhen_judgment_frame = frame
+	local["baguazhen_judgment_frame_id"] = int(frame.frame_id)
+	step_cursor = STEP_DODGE_JUDGMENT
+	return StepResultScript.make_ok()
+
+
+func _step_dodge_judgment() -> RefCounted:
+	var frame: RefCounted = _baguazhen_judgment_frame
+	if frame == null:
+		return StepResultScript.make_error(&"NO_JUDGMENT", "八卦阵判定帧缺失")
+	if not frame.done:
+		return StepResultScript.make_ok()
+	var judgment: Dictionary = frame.judgment_result()
+	var seat_id := int(local.get("current_target_seat_id", -1))
+	if str(judgment.get("status", "RESULT")) == "NO_RESULT":
+		host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+			"seat_id": seat_id,
+			"action": "baguazhen_judgment_no_result",
+			"status": "NO_RESULT",
+			"reason": str(judgment.get("reason", "")),
+			"virtual_dodge": false,
+			"card_id": trick_card_id(),
+			"note": "判定无结果：八卦阵不视为闪，继续正常闪响应",
+		})
+		step_cursor = STEP_TARGET_RESPONSE
+		return StepResultScript.make_ok()
+	var suit := int(judgment.get("suit", CardEnums.SUIT_NONE))
+	var is_red: bool = suit == CardEnums.Suit.HEART or suit == CardEnums.Suit.DIAMOND
+	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
+		"seat_id": seat_id,
+		"action": "baguazhen_judgment",
+		"judged_suit": suit,
+		"judged_rank": int(judgment.get("rank", CardEnums.RANK_NONE)),
+		"is_red": is_red,
+		"virtual_dodge": is_red,
+		"card_id": trick_card_id(),
+	})
+	if is_red:
+		host.log_event(EventJournalScript.EVENT_CARD_RESPONDED, {
+			"seat_id": seat_id,
+			"card_id": -1,
+			"definition_id": "shan",
+			"need": "shan",
+			"against_card_id": trick_card_id(),
+			"source_seat_id": source_seat_id,
+			"virtual": true,
+		})
+		local["response_made"] = true
+		local["response_card_ids"] = []
+		local["handler_response_made"] = true
+		step_cursor = STEP_TARGET_EFFECT
+		return StepResultScript.make_ok()
+	step_cursor = STEP_TARGET_RESPONSE
 	return StepResultScript.make_ok()
 
 
@@ -725,6 +869,10 @@ func _step_target_advance() -> RefCounted:
 	local.erase("effect_frame_id")
 	local.erase("nullify_frame_id")
 	local.erase("nullify_frame")
+	local.erase("baguazhen_asked")
+	local.erase("awaiting")
+	_await_choice_frame = null
+	_baguazhen_judgment_frame = null
 	step_cursor = STEP_TARGET_BEGIN
 	return StepResultScript.make_ok()
 

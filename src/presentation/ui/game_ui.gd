@@ -1007,12 +1007,13 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	if int(player.get("wind_count", 0)) > 0 and player.alive: state_text = "送友风 · 忍%d" % int(player.wind_count)
 	if runtime.has("energy") and player.alive:
 		state_text = "仙气%d/%d · 仙灵%d" % [runtime.energy, runtime.energy_max, runtime.xianling_level]
-		state_text = "【目标】"
-		state_text = "【目标】"
+	if not flags.is_empty() and player.alive:
+		state_text = ("【" + " · ".join(flags) + "】 ") + state_text
 	if _is_collateral_selection() and selected:
 		state_text = "① 出杀者" if selected_target == seat else "② 被杀者"
 	elif selected and state_text.is_empty():
 		state_text = "【目标】"
+	card.modulate = Color(0.65, 0.65, 0.65, 1.0) if player.get("flags", []).has("FLIPPED") else Color(1.0, 1.0, 1.0, 1.0)
 	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else (VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else MUTED)))
 	card.tooltip_text = "%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s" % [player.label, IDENTITIES.get(player.identity_id, "身份未知"), player.health, player.max_health, player.hand_count, " · ".join(extras), state_text]
 	var marker: ColorRect = card.get_node_or_null("TurnMarker")
@@ -1081,6 +1082,9 @@ func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2,
 	elif int(runtime.get("zunya_round", 0)) == int(obs.get("round", 0)) and int(obs.get("round", 0)) > 0: state = "尊雅守护"
 	elif int(obs.get("round", 0)) == 1: state = "清贵光环"
 	else: state = "仙气%d/%d · 仙灵%s" % [int(runtime.get("energy", 0)), int(runtime.get("energy_max", 5)), "Ⅱ" if int(runtime.get("xianling_level", 1)) >= 2 else "Ⅰ"]
+	if player.get("flags", []).has("FLIPPED") and not state.begins_with("【翻面】") and state != "翻面":
+		state = "【翻面】 " + state
+	card.modulate = Color(0.65, 0.65, 0.65, 1.0) if player.get("flags", []).has("FLIPPED") else Color(1.0, 1.0, 1.0, 1.0)
 	var status := _fixed_label(card, "SeatState", state, Rect2(44, dimensions.y - footer + 4, dimensions.x - 52, 20), 11, WARN if not player.alive else GOLD if selected else MUTED)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -2920,11 +2924,11 @@ func _sync_plays() -> void:
 		if str(event.type) == "ZONE_MOVE":
 			var p: Dictionary = event.payload
 			# 拆桥完成弃置后牌面已公开；只展示事件中的被弃牌，不读取目标其余手牌。
-			if p.get("reason", "") == "trick_dismantle" and p.get("target_zone_id", "") == "zone:discard_pile":
+			if (p.get("reason", "") in ["trick_dismantle", "jiandun"]) and p.get("target_zone_id", "") == "zone:discard_pile":
 				for public_face in p.get("public_card_faces", []):
 					var discarded_face: Dictionary = public_face
 					if discarded_face.is_empty(): continue
-					play_queue.append({"face": discarded_face.duplicate(true), "seat": int(p.get("source_owner", p.get("target_seat_id", 1))), "targets": [], "discarded": true, "seq": seq})
+					play_queue.append({"face": discarded_face.duplicate(true), "seat": int(p.get("source_owner", p.get("seat_id", p.get("target_seat_id", 1)))), "targets": [], "discarded": true, "reason": str(p.get("reason", "")), "seq": seq})
 			for value in p.get("card_ids", []):
 				var id := int(value)
 				if p.get("target_zone_id", "") == "zone:processing":
@@ -2980,6 +2984,7 @@ func _played_targets(event: Dictionary) -> Array:
 
 func _played_caption(play: Dictionary) -> String:
 	var user := "%d号" % _seat_number(int(play.seat))
+	if str(play.get("reason", "")) == "jiandun": return "%s\n剑遁弃置" % user
 	if play.get("discarded", false): return "%s\n过河拆桥弃置" % user
 	if play.has("quanjian_index"):
 		return "%s 拳剑 %d/5\n对 %d号" % [user, int(play.quanjian_index), _seat_number(int(play.targets[0]))]

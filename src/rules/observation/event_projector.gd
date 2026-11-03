@@ -68,14 +68,15 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 				payload["target_kind"] = target.kind
 			for key in ["seat_id", "source_seat_id", "target_seat_id"]:
 				if data.get("context", {}).has(key): payload[key] = data.context[key]
+			var is_snatch := str(data.get("reason", "")) == "trick_snatch"
 			var visible := false
 			if source != null and target != null and target.kind not in [CardEnums.ZoneKind.MAIN_DECK, CardEnums.ZoneKind.OUT_OF_GAME]:
-				visible = _public_zone(source) or _public_zone(target) or source.kind == CardEnums.ZoneKind.HAND and source.owner_seat_id == seat or target.kind == CardEnums.ZoneKind.HAND and target.owner_seat_id == seat
+				visible = is_snatch or _public_zone(source) or _public_zone(target) or source.kind == CardEnums.ZoneKind.HAND and source.owner_seat_id == seat or target.kind == CardEnums.ZoneKind.HAND and target.owner_seat_id == seat
 			if visible and not data.get("cards_masked", false):
 				payload["card_ids"] = data.get("card_ids", []).duplicate()
 				payload["displaced_card_ids"] = data.get("displaced_card_ids", []).duplicate()
 			else: payload["cards_masked"] = true
-			if source != null and target != null and target.kind not in [CardEnums.ZoneKind.MAIN_DECK, CardEnums.ZoneKind.OUT_OF_GAME] and (_public_zone(source) or _public_zone(target)) and not data.get("cards_masked", false):
+			if source != null and target != null and target.kind not in [CardEnums.ZoneKind.MAIN_DECK, CardEnums.ZoneKind.OUT_OF_GAME] and (is_snatch or _public_zone(source) or _public_zone(target)) and not data.get("cards_masked", false):
 				payload["public_card_faces"] = _log_faces(kernel, data.get("card_ids", []))
 				payload["displaced_faces"] = _log_faces(kernel, data.get("displaced_card_ids", []))
 		if event_type == "CARDS_DRAWN" and int(data.get("seat_id", -1)) == seat:

@@ -137,6 +137,52 @@ func _test_longgong_skill_protocols(ctx: RefCounted) -> void:
 	var req_res := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["使用桃", "使用酒", "pass"], "context": {"reason": "longgong_sanqi_rescue"}}
 	var res_res := ai.choose(obs, req_res)
 	ctx.eq(res_res.payload.option, "使用桃", "uses tao for rescue")
+
+	# Test 1: Dying with only spade cards in hand must activate sanqi rescue rather than pass
+	var obs_spade := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1,
+		"round": 2, "public_events": [], "own_hand_card_ids": [101],
+		"own_hand": [{"card_id": 101, "definition_id": "sha", "suit": 0, "rank": 7}],
+		"players": [
+			{"seat_id": 1, "identity_id": "lord", "camp_id": "camp_lord", "is_lord": true, "alive": true, "health": 0, "max_health": 5, "faction_id": "tianting"}
+		]
+	}
+	var req_res_spade := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["pass", "spade"], "context": {"reason": "longgong_sanqi_rescue"}}
+	var res_res_spade := ai.choose(obs_spade, req_res_spade)
+	ctx.eq(res_res_spade.payload.option, "spade", "activates sanqi rescue with spade instead of passing")
+
+	# Test 2: Value selection - prefer discarding low-value single club slash over preserving diamond dodges
+	var obs_defense := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1,
+		"round": 2, "public_events": [], "own_hand_card_ids": [102, 103, 104],
+		"own_hand": [
+			{"card_id": 102, "definition_id": "sha", "suit": 2, "rank": 8},
+			{"card_id": 103, "definition_id": "shan", "suit": 3, "rank": 2},
+			{"card_id": 104, "definition_id": "shan", "suit": 3, "rank": 3}
+		],
+		"players": [
+			{"seat_id": 1, "identity_id": "lord", "camp_id": "camp_lord", "is_lord": true, "alive": true, "health": 0, "max_health": 5, "faction_id": "tianting"}
+		]
+	}
+	var req_res_defense := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["club", "diamond", "pass"], "context": {"reason": "longgong_sanqi_rescue"}}
+	var res_res_defense := ai.choose(obs_defense, req_res_defense)
+	ctx.eq(res_res_defense.payload.option, "club", "discards single club sha to retain diamond dodges")
+
+	# Test 3: Value selection - prefer discarding spade slash over heart peach
+	var obs_peach := {
+		"ok": true, "mode_id": "classic_identity_5", "observer_seat_id": 1,
+		"round": 2, "public_events": [], "own_hand_card_ids": [105, 106],
+		"own_hand": [
+			{"card_id": 105, "definition_id": "sha", "suit": 0, "rank": 9},
+			{"card_id": 106, "definition_id": "tao", "suit": 1, "rank": 5}
+		],
+		"players": [
+			{"seat_id": 1, "identity_id": "lord", "camp_id": "camp_lord", "is_lord": true, "alive": true, "health": 0, "max_health": 5, "faction_id": "tianting"}
+		]
+	}
+	var req_res_peach := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["heart", "pass", "spade"], "context": {"reason": "longgong_sanqi_rescue"}}
+	var res_res_peach := ai.choose(obs_peach, req_res_peach)
+	ctx.eq(res_res_peach.payload.option, "spade", "discards spade sha to retain heart peach")
 	ctx.end_test()
 
 func _test_fangfei_skill_protocols(ctx: RefCounted) -> void:

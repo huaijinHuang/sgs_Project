@@ -154,7 +154,7 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 			var targets: Array = request.get("target_candidates", []).duplicate()
 			var reason := str(request.get("context", {}).get("reason", ""))
 			if reason in ["qinbaisheng_quanjian", "wuyong_songyoufeng_target", "qihai_huang_target"]:
-				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation))
+				targets = targets.filter(func(seat: int): return not _known_friend(seat, observation) and not _is_target_card_protected(seat, observation))
 				if targets.is_empty():
 					if last_attempted_action != "":
 						cancelled_actions[last_attempted_action] = last_attempted_state_key
@@ -439,7 +439,9 @@ func _has_attribute_attack(observation: Dictionary) -> bool:
 			return true
 	return false
 
-func _can_ignore_armor(observation: Dictionary) -> bool:
+func _can_ignore_armor(observation: Dictionary, card_def: String = "") -> bool:
+	if card_def != "" and not (card_def in ["sha", "huosha", "leisha"]):
+		return false
 	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
 	for eq in own.get("equipment", []):
 		if str(eq.get("definition_id", "")) == "qinggangjian":
@@ -477,13 +479,12 @@ func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation:
 	if _is_target_card_protected(target_seat, observation):
 		return 0
 	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
-	var force_hit: bool = false
-	var ignore_armor := _can_ignore_armor(observation)
-
 	var def := str(candidate.get("definition_id", ""))
 	var aname := str(candidate.get("name", ""))
 	if aname == "use_vision_slash":
 		def = "sha"
+	var force_hit: bool = false
+	var ignore_armor := _can_ignore_armor(observation, def)
 
 	var cface := _face(int(candidate.get("card_id", -1)), observation)
 	var suit := int(cface.get("suit", -1))
@@ -751,7 +752,7 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 			if hp2 <= 1 and rel > 0.05:
 				score += 8.0 if difficulty == "hard" else 3.0
 	# A working armour makes a plain slash less reliable; qinggangjian ignores it.
-	if is_damaging and predicted != 0 and not _can_ignore_armor(observation) and not _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"):
+	if is_damaging and predicted != 0 and not _can_ignore_armor(observation, def) and not _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"):
 		for equip in _player(target_seat, observation).get("equipment", []):
 			if str(equip.get("definition_id", "")) == "baguazhen":
 				score -= 6.0 if difficulty == "hard" else 3.0
@@ -826,6 +827,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 			if seat == int(observation.observer_seat_id) or not player.get("alive", false): continue
 			if _known_friend(seat, observation): continue
 			if _visible_distance(int(observation.observer_seat_id), seat, observation) != 1: continue
+			if _is_target_card_protected(seat, observation): continue
 			var t_score := _target_score(seat, observation)
 			if t_score > best_target_score:
 				best_target_score = t_score
@@ -909,6 +911,13 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 			if not player.get("alive", false) or int(player.seat_id) == int(observation.observer_seat_id): continue
 			if definition == "taoyuanjieyi": score -= _relation(int(player.seat_id), observation) * (float(player.max_health) - float(player.health)) * 8.0
 			else:
+				var has_tengjia := false
+				for eq in player.get("equipment", []):
+					if str(eq.get("definition_id", "")) == "tengjia":
+						has_tengjia = true
+						break
+				if has_tengjia:
+					continue
 				if _known_friend(int(player.seat_id), observation): return -50.0
 				score += _relation(int(player.seat_id), observation) * 6.0
 		return score
@@ -955,7 +964,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 			score += _target_score(int(target), observation)
 			if _relation(int(target), observation) < 0: score -= 40.0
 			var tp := _player(int(target), observation)
-			for equip in ([] if _can_ignore_armor(observation) else tp.get("equipment", [])):
+			for equip in ([] if _can_ignore_armor(observation, definition) else tp.get("equipment", [])):
 				var edef := str(equip.get("definition_id", ""))
 				if edef == "tengjia" and definition == "sha": score -= 25.0
 				elif edef == "renwangdun" and definition in ["sha", "huosha", "leisha"]:
@@ -1178,8 +1187,7 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 	if reason == "longgong_longzu":
 		if options.has("发动龙人寂灭"): return "发动龙人寂灭"
 	if reason == "longgong_sanqi_rescue":
-		if options.has("使用桃"): return "使用桃"
-		if options.has("使用酒"): return "使用酒"
+		return _choose_sanqi_rescue_suit(options, request, observation)
 	if reason == "baguazhen_confirm":
 		# A free judgement chance for a dodge is always worth taking.
 		for token in ["use_baguazhen", "activate_baguazhen", "yes", "activate", "invoke", "confirm"]:
@@ -1290,6 +1298,66 @@ func _equipment_take_value(definition: String, observation: Dictionary, stealing
 		"chitu", "dayuan", "zihuangfeidian", "dilu", "jueying", "zhuahuangfeidian", "hualiu":
 			return 6.5
 	return 4.0
+
+func _choose_sanqi_rescue_suit(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
+	if options.has("使用桃"): return "使用桃"
+	if options.has("使用酒"): return "使用酒"
+	const SUIT_MAP := {
+		"spade": 0, "heart": 1, "club": 2, "diamond": 3,
+		"黑桃": 0, "红桃": 1, "梅花": 2, "方块": 3
+	}
+	var suit_options: Array = []
+	for opt in options:
+		var s := str(opt)
+		if SUIT_MAP.has(s):
+			suit_options.append(opt)
+	if suit_options.is_empty():
+		return "pass" if options.has("pass") else options[0]
+	if suit_options.size() == 1:
+		return suit_options[0]
+
+	var total_shans := 0
+	var total_taos := 0
+	for face in observation.get("own_hand", []):
+		var def := str(face.get("definition_id", ""))
+		if def == "shan": total_shans += 1
+		elif def in ["tao", "jiu"]: total_taos += 1
+
+	var best_suit: Variant = suit_options[0]
+	var min_cost: float = 1e9
+
+	for opt in suit_options:
+		var suit_idx: int = int(SUIT_MAP[str(opt)])
+		var count := 0
+		var card_val_sum := 0.0
+		var suit_shans := 0
+		var suit_taos := 0
+
+		for face in observation.get("own_hand", []):
+			if int(face.get("suit", -1)) == suit_idx:
+				count += 1
+				var cid := int(face.get("card_id", -1))
+				var cval := _card_value(cid, observation)
+				card_val_sum += cval
+				var def := str(face.get("definition_id", ""))
+				if def == "shan": suit_shans += 1
+				elif def in ["tao", "jiu"]: suit_taos += 1
+
+		# Cost evaluation:
+		# 1. Total strategic value of cards sacrificed
+		# 2. Number of cards discarded penalty (preserving more hand cards after reviving to 1 HP)
+		# 3. Defensive retention penalty (preserving life-saving Peach/Wine or sole Dodge at lethal 1 HP)
+		var cost := card_val_sum + float(count) * 10.0
+		if total_taos > 0 and suit_taos == total_taos:
+			cost += 40.0
+		if total_shans > 0 and suit_shans == total_shans:
+			cost += 25.0
+
+		if cost < min_cost:
+			min_cost = cost
+			best_suit = opt
+
+	return best_suit
 
 static func _key(action: Dictionary) -> String:
 	return Canonical.digest(action)
