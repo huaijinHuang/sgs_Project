@@ -1,6 +1,6 @@
 ﻿param(
-    [string]$ReleaseManifest = '移动端/发布/v1.1_20261103/版本信息.json',
-    [string]$OutputPath = 'builds/android/sgs-android-mobile-v1.1.apk'
+    [string]$ReleaseManifest = '移动端/发布/v1.2_20261104/版本信息.json',
+    [string]$OutputPath = 'builds/android/sgs-android-mobile-v1.2.apk'
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path

@@ -48,9 +48,12 @@ func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int
 		return false
 	var target_seat: int = p_player_seat
 	if target_seat < 1 or target_seat > seats:
-		var seat_rng := RngService.new()
-		seat_rng.initialize(seed_value)
-		target_seat = seat_rng.next_int_in_range(1, seats)
+		if seats == 4:
+			var seat_rng := RngService.new()
+			seat_rng.initialize(seed_value)
+			target_seat = seat_rng.next_int_in_range(1, seats)
+		else:
+			target_seat = 1
 	var projection := Observe.build(probe.kernel, target_seat)
 	var own: Dictionary = {}
 	for player in projection.players:

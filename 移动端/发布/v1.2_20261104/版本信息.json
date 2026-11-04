@@ -1,0 +1,42 @@
+{
+  "release_id": "sgs-mobile-v1.2-20261104",
+  "release_date": "2026-11-04",
+  "release_tier": "official_release",
+  "parent_baseline_id": "sgs-mobile-v1.1-20261103",
+  "parent_apk_sha256": "1a4b8ab7d8706c82d0ed3930533924bbff6a3508c535bc3312fa44434ec24a9e",
+  "source_origin": "reconstructed mobile UI source + official release 1.2 desktop checkout with 2v2 team battle mode, team AI strategy and victory rules",
+  "source_archive": "source-mobile-v1.2.zip",
+  "source_sha256": "0b67fae8767c0f9ebe5db420d2e0968d5786af7b13ab9f730889bb811d2c4ad5",
+  "desktop_input_manifest": "桌面输入指纹.json",
+  "rules_ai_data_identical_to_current_desktop": true,
+  "mobile_overlay_files": [
+    "src/presentation/prototype/prototype_table.gd",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/hero_library.gd",
+    "src/presentation/ui/match_result.gd",
+    "src/presentation/ui/mobile_layout.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/visual_theme.gd"
+  ],
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 9,
+  "version_name": "1.2",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "v4_direct_upgrade_supported": false,
+  "save_migration_from_v4": "not performed; installs alongside v4",
+  "v5_same_signature_upgrade_supported": true,
+  "v6_same_signature_upgrade_supported": true,
+  "v1_0_same_signature_upgrade_supported": true,
+  "v1_1_same_signature_upgrade_supported": true,
+  "apk": "sgs-android-mobile-v1.2.apk",
+  "apk_sha256": "1b7b76c4c5e311d7de1f280785390a29841c138d78d7b551e3a2454cb5fdbf39",
+  "apk_bytes": 64415921
+}

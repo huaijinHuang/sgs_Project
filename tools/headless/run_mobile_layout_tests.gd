@@ -49,8 +49,9 @@ func _run() -> void:
 				_check(screen.own_root, "own hero")
 				_check(screen.action_root, "response actions")
 				ctx.check(not screen.hand_root.get_global_rect().intersects(screen.own_root.get_global_rect()), "hand and own hero do not overlap")
+				var own_seat: int = int(screen.obs.get("observer_seat_id", 1))
 				for player in screen.obs.players:
-					if int(player.seat_id) != 1:
+					if int(player.seat_id) != own_seat:
 						_check(screen.table_root.get_node("Seat%d" % int(player.seat_id)), "opponent")
 				var before := Full.summaries(screen.model.runner.session)
 				screen._layout()
