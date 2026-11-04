@@ -36,7 +36,7 @@ func step_name() -> String:
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能宿主已关闭")
-	if host.is_finished_session(): return _finish()
+	if host.is_finished_session() or host.is_lord_dead(): return _finish()
 	match str(local.get("operation", "")):
 		"turn_end": return _turn_end()
 		"lose_hp": return _lose_hp()
@@ -156,7 +156,7 @@ func _longzu() -> RefCounted:
 			victim.health = mini(0, victim.health)
 			host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "target_seat_id": int(seat), "action": "longzu_activated", "health_after": victim.health})
 		step_cursor = 1
-	if target_cursor >= local.victims.size(): return _finish()
+	if target_cursor >= local.victims.size() or host.is_finished_session() or host.is_lord_dead(): return _finish()
 	var seat := int(local.victims[target_cursor])
 	target_cursor += 1
 	if host.store.player(seat).hero_runtime.get("longren_jimie", false): host.start_dying_if_needed(seat, -1)

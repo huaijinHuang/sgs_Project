@@ -114,7 +114,7 @@ func step() -> RefCounted:
 	if host == null or host.is_closed():
 		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	# B 14.4 / A 2.3：终局后停止后续牌效——不再询问后续目标、不再造成伤害。
-	if host.is_finished_session():
+	if host.is_finished_session() or host.is_lord_dead():
 		done = true
 		result_code = &"slash_cancelled_after_finish"
 		return StepResultScript.make_ok()

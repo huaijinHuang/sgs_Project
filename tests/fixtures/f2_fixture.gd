@@ -62,8 +62,11 @@ static func new_session(
 ) -> RefCounted:
 	var session: RefCounted = GameSessionScript.new()
 	var merged: Dictionary = options.duplicate(true)
-	if not merged.has("identity_of_seat"):
-		merged["identity_of_seat"] = FIXED_IDENTITIES_5 if seat_count == 5 else FIXED_IDENTITIES_8
+	if not merged.has("identity_of_seat") and mode_id != &"team_2v2":
+		if seat_count == 5:
+			merged["identity_of_seat"] = FIXED_IDENTITIES_5
+		elif seat_count == 8:
+			merged["identity_of_seat"] = FIXED_IDENTITIES_8
 	session.create_default_test_f2_session(seed_value, seat_count, mode_id, merged)
 	return session
 

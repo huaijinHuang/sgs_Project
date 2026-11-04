@@ -211,7 +211,7 @@ func step() -> RefCounted:
 		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	# 终局熔断（B 14.4 / A 2.3）：任何胜负判定转 CLEANUP 后不得再产生新的传导子伤害。
 	# 正常情况下终局收尾会移除本帧；此处为防御性出口，保证即使被推进也只结束不产效果。
-	if host.is_finished_session():
+	if host.is_finished_session() or host.is_lord_dead():
 		step_cursor = STEP_DONE
 		local["child_taken_over_by_victory"] = true
 		return StepResultScript.make_ok()

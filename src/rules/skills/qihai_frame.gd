@@ -80,7 +80,7 @@ func _discard(ids: Array, reason: StringName) -> RefCounted:
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能宿主已关闭")
-	if host.is_finished_session(): return _finish()
+	if host.is_finished_session() or host.is_lord_dead(): return _finish()
 	var operation := str(local.get("operation", ""))
 	# A committed explosion continues even if its owner dies during a nested effect.
 	if not host.fairy.has_skill(host, source_seat_id, operation) and not (operation == "jueji" and local.get("committed", false)): return _finish()
@@ -196,6 +196,9 @@ func _jueji() -> RefCounted:
 		host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "action": "jueji_activated", "count": int(local.hu), "targets": target_seat_ids.duplicate(), "amounts": local.amounts.duplicate()})
 	if step_cursor == 1:
 		while target_cursor < target_seat_ids.size():
+			if host.is_finished_session() or host.is_lord_dead():
+				if not host.is_finished_session(): host.evaluate_victory(source_seat_id)
+				return _finish()
 			var target := int(target_seat_ids[target_cursor])
 			var amount := int(local.amounts[target_cursor])
 			target_cursor += 1

@@ -130,6 +130,10 @@ func final_amount() -> int:
 func step() -> RefCounted:
 	if host == null or host.is_closed():
 		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
+	if host.is_finished_session() or host.is_lord_dead():
+		step_cursor = STEP_DONE
+		done = true
+		return StepResultScript.make_ok()
 	match step_cursor:
 		STEP_BEFORE_CAUSE:
 			return _step_before_cause()
@@ -699,7 +703,7 @@ func _step_chain() -> RefCounted:
 		target_seat_id(), chain_source, attribute, chain_base,
 		int(local.get("chain_card_id", int(local.get("card_id", -1)))), frame_id
 	)
-	if host.is_finished_session():
+	if host.is_finished_session() or host.is_lord_dead():
 		# 任何胜负判定已转 CLEANUP：立即停止后续传导，沿 14.4 统一技术收尾。
 		step_cursor = STEP_DONE
 		return StepResultScript.make_ok()

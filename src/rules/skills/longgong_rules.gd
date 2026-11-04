@@ -58,6 +58,7 @@ static func push(host: RefCounted, operation: String, seat: int, targets: Array 
 	return host.push_frame(frame)
 
 static func add_shang(host: RefCounted, seat: int, count: int) -> void:
+	if host.is_finished_session() or host.is_lord_dead(): return
 	if not has_skill(host, seat, "qizong") or host.fairy.prevent(host, seat, seat, "skill", "longyu_shangbin"): return
 	for _i in range(maxi(0, count)):
 		if shang_count(host, seat) >= 13: return

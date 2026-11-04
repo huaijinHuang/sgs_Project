@@ -42,9 +42,10 @@ static func note_hit(host: RefCounted, damage: RefCounted) -> void:
 	host.log_event(&"PHASE_ACTION", {"seat_id": parent.source_seat_id, "action": "quanjian_hit", "hits": parent.local.hits, "next_damage": int(parent.local.hits) + 1})
 
 static func on_death(host: RefCounted, victim: int, killer: int) -> void:
+	if host.is_finished_session() or host.is_lord_dead(): return
 	var player: RefCounted = host.store.player(victim)
 	# Death already marked the owner dead; inspect their registered skills directly.
-	if player == null or not player.hero_runtime.get("skills", []).has("tongfeng") or killer == victim: return
+	if player == null or player.is_lord or not player.hero_runtime.get("skills", []).has("tongfeng") or killer == victim: return
 	var other: RefCounted = host.store.player(killer)
 	if other == null or not other.alive: return
 	push(host, "tongfeng", victim, {"killer": killer})

@@ -138,7 +138,7 @@ func step() -> RefCounted:
 	if host == null or host.is_closed():
 		return StepResultScript.make_error(&"HOST_RELEASED", "结算宿主已关闭或释放")
 	# B 14.4：终局后不再进行任何游戏效果；只做本帧的技术收尾。
-	if host.is_finished_session():
+	if host.is_finished_session() or host.is_lord_dead():
 		return _step_terminated()
 	match step_cursor:
 		STEP_TARGET_BEGIN:

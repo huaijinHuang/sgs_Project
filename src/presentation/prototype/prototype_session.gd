@@ -18,9 +18,11 @@ var slot: String = "res://.local/PlayablePrototype/slot1.json"
 var events: Array = []
 var _cursor: int = 0
 var message: String = Words.text("prototype.117")
+var player_seat: int = 1
 
-func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
-	if seats not in [5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
+func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1) -> bool:
+	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
+	player_seat = p_player_seat if p_player_seat in range(1, seats + 1) else 1
 	var value := Session.new()
 	var heroes: Array = hero_rows.duplicate(true)
 	if heroes.is_empty():
@@ -34,7 +36,8 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	for row in heroes:
 		if catalog.find(str(row.hero_id)).is_empty(): tests.append(row)
 		else: originals.append({"seat_id": row.seat_id, "hero_id": row.hero_id})
-	if not value.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats), {"test_heroes": tests, "original_heroes": originals}):
+	var mode_name := StringName("team_2v2") if seats == 4 else StringName("classic_identity_%d" % seats)
+	if not value.create_default_test_f2_session(seed_value, seats, mode_name, {"test_heroes": tests, "original_heroes": originals}):
 		value.close()
 		return false
 	if runner != null:
@@ -45,13 +48,13 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	level = difficulty
 	autoplay = false
 	for seat in range(1, seats + 1):
-		var controller: RefCounted = Player.new() if seat == 1 else _ai()
+		var controller: RefCounted = Player.new() if seat == player_seat else _ai()
 		runner.registry.register(seat, controller)
 	runner.attach(value)
 	_cursor = 0
 	events.clear()
 	selection.expire()
-	message = Words.text("prototype.119") % runner.session.kernel.seat_number(1)
+	message = Words.text("prototype.119") % runner.session.kernel.seat_number(player_seat)
 	step()
 	return true
 
@@ -62,7 +65,7 @@ func _ai() -> RefCounted:
 
 func view() -> Dictionary:
 	if runner == null: return {}
-	var batch: Dictionary = runner.projected_batch(1, _cursor)
+	var batch: Dictionary = runner.projected_batch(player_seat, _cursor)
 	if not batch.get("ok", false): return {}
 	_cursor = int(batch.end_seq)
 	events.append_array(batch.events)
@@ -94,7 +97,7 @@ func submit(payload: Dictionary) -> Dictionary:
 	if not preview.get("ok", false):
 		message = Words.text("prototype.123") + str(preview.get("problem", Words.text("prototype.124")))
 		return preview
-	var controller: RefCounted = runner.registry.controllers[1]
+	var controller: RefCounted = runner.registry.controllers[player_seat]
 	controller.queue(payload, str(selection.request.request_id), runner.controller_epoch)
 	var result: Dictionary = runner.tick()
 	selection.complete(result.get("ok", false))
@@ -106,9 +109,9 @@ func toggle_autoplay() -> void:
 	if runner == null: return
 	autoplay = not autoplay
 	runner.controller_epoch += 1
-	runner.registry.register(1, _ai() if autoplay else Player.new())
+	runner.registry.register(player_seat, _ai() if autoplay else Player.new())
 	selection.expire()
-	message = (Words.text("prototype.127") if autoplay else Words.text("prototype.128")) % runner.session.kernel.seat_number(1)
+	message = (Words.text("prototype.127") if autoplay else Words.text("prototype.128")) % runner.session.kernel.seat_number(player_seat)
 	view()
 
 func save() -> Dictionary:
@@ -127,7 +130,12 @@ func load_saved() -> Dictionary:
 		message = Words.text("prototype.131")
 		return result
 	runner = candidate
-	var controller: RefCounted = runner.registry.controllers.get(1)
+	player_seat = 1
+	for seat_id in runner.registry.controllers.keys():
+		if runner.registry.controllers[seat_id] is Player:
+			player_seat = int(seat_id)
+			break
+	var controller: RefCounted = runner.registry.controllers.get(player_seat)
 	autoplay = not controller is Player
 	for item in runner.registry.controllers.values():
 		if item is AI:

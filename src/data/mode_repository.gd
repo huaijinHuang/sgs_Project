@@ -18,8 +18,12 @@ const ModeConfigScript = preload("res://src/data/mode_config.gd")
 const MODE_ID_5 := &"classic_identity_5"
 ## 8 人局模式 ID。
 const MODE_ID_8 := &"classic_identity_8"
+## 2v2 对抗模式 ID。
+const MODE_ID_2V2 := &"team_2v2"
 ## 经典身份局的胜负策略 ID（A v1.6 5.3.4 / 5.4）。
 const VICTORY_STRATEGY_ID := &"classic_identity"
+## 2v2 对抗胜负策略 ID。
+const VICTORY_STRATEGY_2V2 := &"team_2v2"
 
 ## 身份 ID：主公（占主公位）。
 const IDENTITY_LORD := &"lord"
@@ -30,12 +34,22 @@ const IDENTITY_REBEL := &"rebel"
 ## 身份 ID：内奸。
 const IDENTITY_SPY := &"spy"
 
+## 2v2 身份 ID：队伍一（1号位与4号位）。
+const IDENTITY_TEAM_A := &"team_a"
+## 2v2 身份 ID：队伍二（2号位与3号位）。
+const IDENTITY_TEAM_B := &"team_b"
+
 ## 阵营 ID：主公阵营（A v1.6 2.2a）。
 const CAMP_LORD := &"camp_lord"
 ## 阵营 ID：反贼阵营（A v1.6 2.2a）。
 const CAMP_REBEL := &"camp_rebel"
 ## 阵营 ID：内奸阵营（A v1.6 2.2a）。
 const CAMP_SPY := &"camp_spy"
+
+## 2v2 阵营 ID：队伍一阵营。
+const CAMP_TEAM_A := &"camp_team_a"
+## 2v2 阵营 ID：队伍二阵营。
+const CAMP_TEAM_B := &"camp_team_b"
 
 
 ## 经典身份局 5 人局（A v1.6 5.2.1 / 2.2 表）。
@@ -88,19 +102,44 @@ static func classic_identity_8() -> RefCounted:
 	return mode
 
 
-## 按模式 ID 取模式；只认 5 人局与 8 人局，未知 ID 返回 null。
+## 2v2 对抗模式（4 人局，两个队伍对抗，不分身份，1/4号位为队伍一，2/3号位为队伍二）。
+static func team_2v2() -> RefCounted:
+	var mode: RefCounted = ModeConfigScript.new()
+	mode.mode_id = MODE_ID_2V2
+	mode.display_name = "2v2 对抗模式"
+	mode.min_players = 4
+	mode.max_players = 4
+	mode.starting_hand_size = 4
+	mode.lord_max_health_bonus = 0
+	mode.lord_identity_id = &""
+	mode.identities = _identity_definitions_2v2()
+	mode.camps = _camp_definitions_2v2()
+	mode.identity_counts_by_players = {
+		4: {
+			IDENTITY_TEAM_A: 2,
+			IDENTITY_TEAM_B: 2,
+		},
+	}
+	mode.identity_to_camp = _identity_to_camp_map_2v2()
+	mode.victory_strategy_id = VICTORY_STRATEGY_2V2
+	return mode
+
+
+## 按模式 ID 取模式；未知 ID 返回 null。
 static func by_id(mode_id: StringName) -> RefCounted:
 	match mode_id:
 		MODE_ID_5:
 			return classic_identity_5()
 		MODE_ID_8:
 			return classic_identity_8()
+		MODE_ID_2V2:
+			return team_2v2()
 	return null
 
 
 ## 全部内置模式 ID（升序，供界面与校验枚举）。
 static func mode_ids() -> Array:
-	return [MODE_ID_5, MODE_ID_8]
+	return [MODE_ID_2V2, MODE_ID_5, MODE_ID_8]
 
 
 ## 身份定义（A v1.6 2.2 开局流程第 2 条：仅主公身份明置 is_public=true，其余暗置）。
@@ -168,3 +207,51 @@ static func _identity_to_camp_map() -> Dictionary:
 		for identity_id in identity_ids:
 			mapping[StringName(identity_id)] = camp_id
 	return mapping
+
+
+## 2v2 身份定义（不分身份，两队公开对抗，全员明置）。
+static func _identity_definitions_2v2() -> Array:
+	return [
+		{
+			"identity_id": IDENTITY_TEAM_A,
+			"label": "队伍一",
+			"camp_id": CAMP_TEAM_A,
+			"is_lord": false,
+			"is_public": true,
+		},
+		{
+			"identity_id": IDENTITY_TEAM_B,
+			"label": "队伍二",
+			"camp_id": CAMP_TEAM_B,
+			"is_lord": false,
+			"is_public": true,
+		},
+	]
+
+
+## 2v2 阵营定义。
+static func _camp_definitions_2v2() -> Array:
+	return [
+		{
+			"camp_id": CAMP_TEAM_A,
+			"label": "队伍一阵营",
+			"identity_ids": [IDENTITY_TEAM_A],
+		},
+		{
+			"camp_id": CAMP_TEAM_B,
+			"label": "队伍二阵营",
+			"identity_ids": [IDENTITY_TEAM_B],
+		},
+	]
+
+
+## 2v2 身份到阵营映射。
+static func _identity_to_camp_map_2v2() -> Dictionary:
+	var mapping: Dictionary = {}
+	for camp in _camp_definitions_2v2():
+		var camp_id := StringName(camp["camp_id"])
+		var identity_ids: Array = camp["identity_ids"]
+		for identity_id in identity_ids:
+			mapping[StringName(identity_id)] = camp_id
+	return mapping
+

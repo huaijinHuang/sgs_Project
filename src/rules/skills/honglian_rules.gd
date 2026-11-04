@@ -120,6 +120,7 @@ static func after_move(host: RefCounted, request: RefCounted, ids: Array) -> voi
 		host.log_event(&"PHASE_ACTION", {"seat_id": player.seat_id, "action": "honglian_zhouli_next", "definition_id": definition, "count": matches.size()})
 
 static func defer_victory(host: RefCounted) -> bool:
+	if host.is_lord_dead(): return false
 	# A temporarily returned character cannot win before its mandatory end-of-turn death.
 	for frame in host.state.frames:
 		if frame.kind_token() == "HONGLIAN" and frame.local.get("operation", "") == "guangyin" and frame.local.get("temporary", false) and frame.step_cursor < 4: return true

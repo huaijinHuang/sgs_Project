@@ -15,7 +15,8 @@ extends RefCounted
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const ModeRepositoryScript = preload("res://src/data/mode_repository.gd")
-const VictoryStrategyScript = preload("res://src/rules/victory/classic_identity_victory.gd")
+const ClassicVictoryScript = preload("res://src/rules/victory/classic_identity_victory.gd")
+const Team2v2VictoryScript = preload("res://src/rules/victory/team_2v2_victory.gd")
 const SessionKernelScript = preload("res://src/rules/state/session_kernel.gd")
 const BootstrapResultScript = preload("res://src/rules/state/session_bootstrap_result.gd")
 const DecisionResultScript = preload("res://src/rules/settlement/decision_result.gd")
@@ -51,7 +52,7 @@ static func bootstrap(
 	var mode_id: StringName = options.get("mode_id", &"classic_identity_5")
 	var mode: RefCounted = ModeRepositoryScript.by_id(mode_id)
 	if mode == null:
-		result.fail("未知模式 ID：%s（F2 只实现 classic_identity_5 与 classic_identity_8）" % String(mode_id))
+		result.fail("未知模式 ID：%s" % String(mode_id))
 		return result
 	var player_count: int = state.players.size()
 	if not mode.supports_player_count(player_count):
@@ -163,11 +164,13 @@ static func bootstrap(
 					return result
 
 	# ---- 规则内核与模式 ----
-	var strategy: RefCounted = VictoryStrategyScript.new()
+	var strategy: RefCounted = create_victory_strategy(mode.victory_strategy_id)
 	strategy.setup(mode)
 	var kernel: RefCounted = SessionKernelScript.new(
 		state, store, zones, catalog, rng, journal, mode, strategy
 	)
+	if mode.lord_identity_id == &"":
+		kernel.starting_seat_id = int(options.get("starting_seat_id", 1))
 	result.kernel = kernel
 	if not kernel.fairy.setup(kernel):
 		result.fail("原创武将初始状态装配失败")
@@ -189,8 +192,18 @@ static func make_decision_result() -> RefCounted:
 	return DecisionResultScript.new()
 
 
-## 身份分配：按模式配置的身份组成，用会话统一随机源洗混后依次发给各席位
-## （A 2.2 开局流程第 1、2 条：洗混后面朝下发给每人 1 张；抽到主公的玩家明置身份牌）。
+## 构造可插拔胜负策略。
+static func create_victory_strategy(strategy_id: StringName) -> RefCounted:
+	match strategy_id:
+		&"team_2v2", &"team_battle":
+			return Team2v2VictoryScript.new()
+		_:
+			return ClassicVictoryScript.new()
+
+
+## 身份分配：
+## - 经典身份局：按模式配置的身份组成，用会话统一随机源洗混后发给各席位。
+## - 2v2 对抗模式：不分身份，队伍一占 1 号位与 4 号位，队伍二占 2 号位与 3 号位，全员明置。
 static func _assign_identities(
 	state: RefCounted,
 	store: RefCounted,
@@ -209,14 +222,77 @@ static func _assign_identities(
 				result.fail("显式身份配置缺少席位 %d" % int(seat_id))
 				return result
 			pool.append(StringName(str(map[int(seat_id)])))
-	else:
-		var counts: Dictionary = mode.identity_count(seats.size())
-		var keys: Array = counts.keys()
-		keys.sort()
-		for identity_id in keys:
-			for _index in range(int(counts[identity_id])):
-				pool.append(StringName(str(identity_id)))
-		pool = rng.shuffled(pool)
+		if pool.size() != seats.size():
+			result.fail("身份数量 %d 与席位数量 %d 不一致" % [pool.size(), seats.size()])
+			return result
+		var lord_seat_id := -1
+		for index in range(seats.size()):
+			var seat_id := int(seats[index])
+			var identity_id: StringName = StringName(str(pool[index]))
+			var player: RefCounted = store.player(seat_id)
+			if player == null:
+				result.fail("席位 %d 不存在" % seat_id)
+				return result
+			player.identity_id = identity_id
+			player.camp_id = mode.camp_of_identity(identity_id)
+			if player.camp_id == &"":
+				result.fail("身份 %s 在模式 %s 中没有阵营映射" % [
+					String(identity_id), String(mode.mode_id),
+				])
+				return result
+			player.is_lord = mode.is_lord_identity(identity_id)
+			if player.is_lord:
+				player.identity_reveal = F2Enums.IdentityReveal.PUBLIC
+				lord_seat_id = seat_id
+			else:
+				player.identity_reveal = F2Enums.IdentityReveal.PUBLIC if mode.lord_identity_id == &"" else F2Enums.IdentityReveal.HIDDEN
+			result.identity_of_seat[seat_id] = identity_id
+		if options.has("lord_seat_id"):
+			lord_seat_id = int(options["lord_seat_id"])
+		if mode.lord_identity_id != &"" and lord_seat_id < 0:
+			result.fail("身份分配未产生主公位（模式 %s）" % String(mode.mode_id))
+			return result
+		result.lord_seat_id = lord_seat_id
+		result.ok = true
+		return result
+
+	# 无显式身份且无主公时（2v2 对抗模式）：1/4号位为队伍一，2/3号位为队伍二
+	if mode.lord_identity_id == &"":
+		var first_seat := int(options.get("starting_seat_id", 1))
+		var order := _seat_ring_for_seats(seats, first_seat)
+		if order.size() != 4:
+			result.fail("2v2 模式需恰好 4 个席位，实际：%d" % order.size())
+			return result
+		var seat_team_map := {
+			int(order[0]): ModeRepositoryScript.IDENTITY_TEAM_A,
+			int(order[1]): ModeRepositoryScript.IDENTITY_TEAM_B,
+			int(order[2]): ModeRepositoryScript.IDENTITY_TEAM_B,
+			int(order[3]): ModeRepositoryScript.IDENTITY_TEAM_A,
+		}
+		for seat_id in seats:
+			var sid := int(seat_id)
+			var identity_id: StringName = seat_team_map.get(sid, &"")
+			var player: RefCounted = store.player(sid)
+			if player == null:
+				result.fail("席位 %d 不存在" % sid)
+				return result
+			player.identity_id = identity_id
+			player.camp_id = mode.camp_of_identity(identity_id)
+			player.is_lord = false
+			player.identity_reveal = F2Enums.IdentityReveal.PUBLIC
+			result.identity_of_seat[sid] = identity_id
+		result.lord_seat_id = -1
+		result.ok = true
+		return result
+
+	# 经典身份局：随机分配身份
+	var counts: Dictionary = mode.identity_count(seats.size())
+	var keys: Array = counts.keys()
+	keys.sort()
+	for identity_id in keys:
+		for _index in range(int(counts[identity_id])):
+			pool.append(StringName(str(identity_id)))
+	pool = rng.shuffled(pool)
 	if pool.size() != seats.size():
 		result.fail("身份数量 %d 与席位数量 %d 不一致" % [pool.size(), seats.size()])
 		return result
@@ -250,3 +326,19 @@ static func _assign_identities(
 	result.lord_seat_id = lord_seat_id
 	result.ok = true
 	return result
+
+
+## 静态计算逆时针席位环。
+static func _seat_ring_for_seats(seats: Array, from_seat_id: int) -> Array:
+	var values: Array = []
+	for seat in seats:
+		values.append(int(seat))
+	values.sort()
+	if not values.has(from_seat_id):
+		return values
+	var size := values.size()
+	var start_index := values.find(from_seat_id)
+	var ring: Array = []
+	for offset in range(size):
+		ring.append(int(values[(start_index - offset + size * size) % size]))
+	return ring

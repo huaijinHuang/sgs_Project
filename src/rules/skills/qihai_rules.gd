@@ -65,6 +65,7 @@ static func note_hit(host: RefCounted, damage: RefCounted) -> void:
 	parent.local["hits"] = hits
 
 static func defer_victory(host: RefCounted) -> bool:
+	if host.is_lord_dead(): return false
 	# Jueji is one complete explosion, including the owner's mandatory death.
 	for frame in host.state.frames:
 		if frame.kind_token() == "QIHAI" and frame.local.get("operation", "") == "jueji" and frame.local.get("committed", false) and frame.step_cursor < 4: return true

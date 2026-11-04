@@ -78,7 +78,7 @@ func _ask(reason: String, options: Array = [], cards: Array = [], minimum: int =
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能宿主已关闭")
-	if host.is_finished_session(): return _finish()
+	if host.is_finished_session() or host.is_lord_dead(): return _finish()
 	match str(local.get("operation", "")):
 		"tiewan_offer":
 			if not local.has("decision"): return _ask("tiewan_offer", ["发动铁腕", "pass"])

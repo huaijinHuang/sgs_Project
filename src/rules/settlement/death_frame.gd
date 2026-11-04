@@ -153,6 +153,12 @@ func _step_reveal_identity() -> RefCounted:
 			"camp_id": String(player.camp_id),
 			"reason": "death",
 		})
+	# 主公阵亡终局通道：按照原规划，主公阵亡则自动结束对局进入结算逻辑。
+	# 跳过阵亡技能（避免武将技能插入结算干扰终局）与击杀奖惩，直接弃牌并判定胜负终局。
+	if player.is_lord or host.is_lord_dead():
+		step_cursor = STEP_DISCARD_CARDS
+		_step_discard_cards()
+		return _step_victory()
 	step_cursor = STEP_DEATH_TRIGGER
 	return StepResultScript.make_ok()
 

@@ -5,8 +5,8 @@ signal log_requested
 signal rematch_requested
 signal lobby_requested
 const Visuals = preload("res://src/presentation/ui/visual_theme.gd")
-const ROLES := {"lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸"}
-const CAMPS := {"camp_lord": "主公阵营", "camp_rebel": "反贼阵营", "camp_spy": "内奸阵营"}
+const ROLES := {"lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸", "team_a": "龙队", "team_b": "虎队"}
+const CAMPS := {"camp_lord": "主公阵营", "camp_rebel": "反贼阵营", "camp_spy": "内奸阵营", "camp_team_a": "龙队", "camp_team_b": "虎队"}
 var observation: Dictionary = {}
 var won: bool = false
 var motion_enabled: bool = true
@@ -72,7 +72,8 @@ func _build() -> void:
 	var victory: Dictionary = observation.victory
 	var camp := str(victory.get("winning_camp", ""))
 	var caption := Label.new()
-	caption.text = "%s获胜   /   %d 人身份局   /   第 %d 轮" % [CAMPS.get(camp, camp), observation.players.size(), int(observation.get("round", 0))]
+	var mode_name := "2v2 对抗" if str(observation.get("mode_id", "")) == "team_2v2" else "%d 人身份局" % observation.players.size()
+	caption.text = "%s获胜   /   %s   /   第 %d 轮" % [CAMPS.get(camp, camp), mode_name, int(observation.get("round", 0))]
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.add_theme_font_size_override("font_size", 18)
 	caption.add_theme_color_override("font_color", Visuals.PAPER)

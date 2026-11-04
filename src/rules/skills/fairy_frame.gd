@@ -33,7 +33,7 @@ func step_name() -> String:
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能结算宿主已关闭")
-	if host.is_finished_session():
+	if host.is_finished_session() or host.is_lord_dead():
 		done = true
 		return Result.make_ok()
 	if bool(local.get("waiting", false)) and not local.has("decision"): return Result.make_ok()

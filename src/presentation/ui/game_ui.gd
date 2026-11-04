@@ -481,8 +481,15 @@ func _refresh(force: bool = false) -> void:
 	_update_harvest_layer()
 	var counts: Dictionary = tracker.remaining_identities(obs)
 	var labels: Array = []
-	for id in ["lord", "loyalist", "rebel", "spy"]:
-		labels.append("%s %d" % [IDENTITIES[id], counts.get(StringName(id), 0)])
+	if str(obs.get("mode_id", "")) == "team_2v2":
+		for id in ["team_a", "team_b"]:
+			if counts.has(StringName(id)):
+				var team_name := "龙队" if id == "team_a" else "虎队"
+				labels.append("%s %d" % [team_name, counts.get(StringName(id), 0)])
+	else:
+		for id in ["lord", "loyalist", "rebel", "spy"]:
+			if counts.has(StringName(id)):
+				labels.append("%s %d" % [IDENTITIES[id], counts.get(StringName(id), 0)])
 	identities_label.text = "  ·  ".join(labels)
 	if is_instance_valid(_result_button): _result_button.visible = bool(obs.get("victory", {}).get("finished", false))
 
@@ -546,27 +553,60 @@ func _build_lobby() -> void:
 	divider.modulate = Color(GOLD, 0.45)
 	content.add_child(divider)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
+	row.add_theme_constant_override("separation", 18)
 	content.add_child(row)
-	for seats in [5, 8]:
+	var mode_configs := [
+		{
+			"seats": 4,
+			"title": UI.text("team_2v2"),
+			"accent": WARN,
+			"number": "04",
+			"tag": "龙争虎斗",
+			"desc": "双雄联袂，死生契阔",
+			"comp": "龙队 (1 & 4 号位)  vs  虎队 (2 & 3 号位)",
+			"tooltip": "2v2 组队场 · 龙争虎斗，与 4 号位队友配合全歼虎队"
+		},
+		{
+			"seats": 5,
+			"title": UI.text("five"),
+			"accent": GOLD,
+			"number": "05",
+			"tag": "快意交锋",
+			"desc": "节奏明快，步步争先",
+			"comp": "主公 1 · 忠臣 1 · 反贼 2 · 内奸 1",
+			"tooltip": "%s · 抽取身份，选择武将后入席" % UI.text("five")
+		},
+		{
+			"seats": 8,
+			"title": UI.text("eight"),
+			"accent": JADE,
+			"number": "08",
+			"tag": "群雄逐鹿",
+			"desc": "八方博弈，谋定后动",
+			"comp": "主公 1 · 忠臣 2 · 反贼 4 · 内奸 1",
+			"tooltip": "%s · 抽取身份，选择武将后入席" % UI.text("eight")
+		}
+	]
+	var card_width := (width - 18 * (mode_configs.size() - 1)) / float(mode_configs.size())
+	var dimensions := Vector2(card_width, 224)
+	for cfg in mode_configs:
 		var entry := VBoxContainer.new()
 		row.add_child(entry)
-		var title := UI.text("five") if seats == 5 else UI.text("eight")
-		var value: int = seats
-		var dimensions := Vector2((width - 24) * 0.5, 224)
+		var title: String = cfg.title
+		var value: int = cfg.seats
+		var accent: Color = cfg.accent
 		var button := _button(entry, title, func(): _begin_mode(value), dimensions)
-		button.name = "Mode%d" % seats
-		button.tooltip_text = "%s · 抽取身份，选择武将后入席" % title
+		button.name = "Mode%d" % value
+		button.tooltip_text = cfg.tooltip
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: button.add_theme_color_override(state, Color.TRANSPARENT)
-		var accent := GOLD if seats == 5 else JADE
 		button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.SURFACE, Color(accent, 0.65)))
-		var number := _fixed_label(button, "ModeNumber", "0%d" % seats, Rect2(dimensions.x - 114, 20, 88, 84), 68, Color(accent, 0.20))
+		var number := _fixed_label(button, "ModeNumber", cfg.number, Rect2(dimensions.x - 114, 20, 88, 84), 68, Color(accent, 0.20))
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_fixed_label(button, "ModeTag", "快意交锋" if seats == 5 else "群雄逐鹿", Rect2(26, 22, 200, 26), 14, accent)
-		_fixed_label(button, "ModeTitle", title, Rect2(26, 60, 290, 44), 30, INK)
-		_fixed_label(button, "ModeDescription", "节奏明快，步步争先" if seats == 5 else "八方博弈，谋定后动", Rect2(26, 116, 330, 30), 17, MUTED)
-		_fixed_label(button, "ModeAction", "选择武将   →", Rect2(26, 174, 250, 28), 18, accent)
-		_label(entry, "主公 1 · 忠臣 1 · 反贼 2 · 内奸 1" if seats == 5 else "主公 1 · 忠臣 2 · 反贼 4 · 内奸 1", 14, MUTED)
+		_fixed_label(button, "ModeTag", cfg.tag, Rect2(26, 22, 200, 26), 14, accent)
+		_fixed_label(button, "ModeTitle", title, Rect2(26, 60, dimensions.x - 52, 44), 26 if title.length() > 5 else 30, INK)
+		_fixed_label(button, "ModeDescription", cfg.desc, Rect2(26, 116, dimensions.x - 52, 30), 16, MUTED)
+		_fixed_label(button, "ModeAction", "选择武将   →", Rect2(26, 174, 200, 28), 18, accent)
+		_label(entry, cfg.comp, 14, MUTED)
 	var links := HBoxContainer.new()
 	links.add_theme_constant_override("separation", 16)
 	content.add_child(links)
@@ -597,10 +637,36 @@ func _build_selection() -> void:
 	identity_panel.add_theme_stylebox_override("panel", _style(VisualTheme.SURFACE, GOLD, 14))
 	page_root.add_child(identity_panel)
 	_label(identity_panel, UI.text("your_identity"), 16, MUTED).position = Vector2(28, 22)
-	_label(identity_panel, str(IDENTITIES.get(model.opening.identity, "")), 46, GOLD).position = Vector2(28, 58)
-	var descriptions := {"lord": "与忠臣同心，击败反贼与内奸。", "loyalist": "守护主公，协助主公阵营获胜。", "rebel": "与反贼同伴协作，击败主公。", "spy": "隐忍周旋，成为最后的胜者。"}
-	_label(identity_panel, str(descriptions.get(model.opening.identity, "")), 20, INK).position = Vector2(230, 42)
-	_label(identity_panel, "%s · 你操作 %d 号位\n主公位：1 号 · 其他身份保持隐藏" % [UI.text("five") if setup_seats == 5 else UI.text("eight"), int(model.opening.seat_number)], 16, MUTED).position = Vector2(230, 92)
+	var is_2v2 := setup_seats == 4
+	var my_seat: int = int(model.opening.get("seat_number", 1))
+	var teammate_seat: int = 4 if my_seat == 1 else (1 if my_seat == 4 else (3 if my_seat == 2 else 2))
+	var my_team: String = "龙队" if str(model.opening.identity) == "team_a" else "虎队"
+	var enemy_team: String = "虎队" if my_team == "龙队" else "龙队"
+	var enemy_seats: String = "2/3" if my_team == "龙队" else "1/4"
+
+	var identity_display: String = my_team if is_2v2 else str(IDENTITIES.get(model.opening.identity, ""))
+	_label(identity_panel, identity_display, 46, GOLD).position = Vector2(28, 58)
+	var team_desc: String = "与 %d 号位队友同属【%s】，全歼【%s】获胜！" % [teammate_seat, my_team, enemy_team]
+	var descriptions := {
+		"lord": "与忠臣同心，击败反贼与内奸。",
+		"loyalist": "守护主公，协助主公阵营获胜。",
+		"rebel": "与反贼同伴协作，击败主公。",
+		"spy": "隐忍周旋，成为最后的胜者。",
+		"team_a": team_desc,
+		"team_b": team_desc
+	}
+	_label(identity_panel, str(descriptions.get(model.opening.identity, team_desc if is_2v2 else "")), 20, INK).position = Vector2(230, 42)
+	var mode_title := UI.text("team_2v2") if is_2v2 else (UI.text("five") if setup_seats == 5 else UI.text("eight"))
+	var mode_info := ""
+	if is_2v2:
+		mode_info = "%s · 你操作 %d 号位（%s）\n队友位于 %d 号位（%s） · 击溃敌方 %s 号位（%s）获胜" % [
+			mode_title, my_seat, my_team, teammate_seat, my_team, enemy_seats, enemy_team
+		]
+	else:
+		var lord_info: Dictionary = model.opening.get("lord", {})
+		var lord_seat_num: int = int(lord_info.get("seat_number", 1))
+		mode_info = "%s · 你操作 %d 号位\n主公位：%d 号 · 其他身份保持隐藏" % [mode_title, int(model.opening.seat_number), lord_seat_num]
+	_label(identity_panel, mode_info, 16, MUTED).position = Vector2(230, 92)
 	_label(identity_panel, "请选择下方武将，再确认入席。本页不会推进对局。", 15, JADE).position = Vector2(230, 161)
 	_label(page_root, UI.text("candidate"), 22, GOLD).position = Vector2(left, 356)
 	var row := HBoxContainer.new()
@@ -680,7 +746,8 @@ func _build_result() -> void:
 	result.rematch_requested.connect(func():
 		var seats: int = obs.get("players", []).size()
 		_return_lobby()
-		_begin_mode(seats if seats in [5, 8] else setup_seats))
+		setup_seed = _random_seed()
+		_begin_mode(seats if seats in [4, 5, 8] else setup_seats))
 	result.present(obs)
 
 func _build_pool() -> void:
@@ -825,15 +892,19 @@ func _render_table() -> void:
 			child.queue_free()
 	var seats: int = obs.players.size()
 	var dimensions := _seat_dimensions()
-	var centers: Array = [Vector2(0.93, 0.58), Vector2(0.74, 0.29), Vector2(0.26, 0.29), Vector2(0.07, 0.58)] if seats == 5 else [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.65, 0.22), Vector2(0.50, 0.22), Vector2(0.35, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
-	if seats == 5:
-		centers[1].y = 0.21
-		centers[2].y = 0.21
+	var centers: Array = []
+	if seats == 4:
+		centers = [Vector2(0.92, 0.45), Vector2(0.50, 0.21), Vector2(0.08, 0.45)]
+	elif seats == 5:
+		centers = [Vector2(0.93, 0.58), Vector2(0.74, 0.21), Vector2(0.26, 0.21), Vector2(0.07, 0.58)]
+	else:
+		centers = [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.65, 0.22), Vector2(0.50, 0.22), Vector2(0.35, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
 	_place_center_regions()
 	if _public_anchor() != _last_public_anchor: position_recent_cards(false)
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	for player in obs.players:
 		var seat := int(player.seat_id)
-		if seat == 1:
+		if seat == own_seat:
 			_render_seat(own_root, player, Vector2.ZERO, own_root.size)
 			seat_centers[seat] = own_root.position + own_root.size * 0.5
 		else:
@@ -848,7 +919,7 @@ func _render_table() -> void:
 	var heading := "%d 号位 · %s阶段" % [_seat_number(int(turn.get("turn_seat_id", 0))), phase_names[phase] if phase >= 0 and phase < 6 else "准备"]
 	if int(turn.get("turn_number", 0)) == 0: heading = "开局准备"
 	if obs.get("victory", {}).get("finished", false):
-		var camps := {"camp_lord": "主公阵营获胜", "camp_rebel": "反贼阵营获胜", "camp_spy": "内奸获胜"}
+		var camps := {"camp_lord": "主公阵营获胜", "camp_rebel": "反贼阵营获胜", "camp_spy": "内奸获胜", "camp_team_a": "龙队获胜", "camp_team_b": "虎队获胜"}
 		heading = str(camps.get(obs.victory.get("winning_camp", ""), "本局结束"))
 	phase_title.text = heading
 	phase_note.text = "第 %d 轮 · 摸牌堆 %d · 弃牌堆 %d" % [int(obs.get("round", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
@@ -876,7 +947,8 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		card = _button(parent, "", func(): _seat_pressed(seat), dimensions)
 		card.name = "Seat%d" % seat
 	card.set_meta("visual_key", key)
-	var edge: Color = VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else (JADE if seat == 1 else BORDER))
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
+	var edge: Color = VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else (JADE if seat == own_seat else BORDER))
 	var fill: Color = VisualTheme.SEAT_SELECTED_SURFACE if selected else (VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED)
 	card.position = pos
 	card.custom_minimum_size = dimensions
@@ -922,7 +994,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	art.max_health = int(player.max_health)
 	art.alive = bool(player.alive)
 	art.queue_redraw()
-	_hero_label(card, "SeatLabel", "%d 号 · %s" % [_seat_number(seat), "你" if seat == 1 else "AI"], Rect2(12, 7, dimensions.x - 68, 22), 14, VisualTheme.SEAT_SELECTED_BORDER if selected else (JADE if seat == 1 else INK))
+	_hero_label(card, "SeatLabel", "%d 号 · %s" % [_seat_number(seat), "你" if seat == own_seat else "AI"], Rect2(12, 7, dimensions.x - 68, 22), 14, VisualTheme.SEAT_SELECTED_BORDER if selected else (JADE if seat == own_seat else INK))
 	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 54, 7, 42, 22), 14, MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var glyph_size: int = 42 if portrait_height >= 64 else 28 if portrait_height >= 40 else 16
@@ -975,7 +1047,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.tooltip_text = str(player.label)
-	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": VisualTheme.SPECIAL}
+	var identity_colors := {"lord": GOLD, "loyalist": JADE, "rebel": WARN, "spy": VisualTheme.SPECIAL, "team_a": GOLD, "team_b": WARN}
 	var identity_label := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(8, dimensions.y - 29, column - 8, 23), 14 if column < 48 else 16, identity_colors.get(str(player.identity_id), MUTED))
 	identity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_render_identity_note(card, player, Rect2(6, dimensions.y - 30, column - 4, 25), identity_colors)
@@ -1015,7 +1087,8 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		state_text = "【目标】"
 	card.modulate = Color(0.65, 0.65, 0.65, 1.0) if player.get("flags", []).has("FLIPPED") else Color(1.0, 1.0, 1.0, 1.0)
 	_fixed_label(card, "SeatState", state_text, Rect2(body_x, dimensions.y - 26, body_width, 20), 11 if dimensions.x < 160 else 12, WARN if not player.alive or not flags.is_empty() else (VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else MUTED)))
-	card.tooltip_text = "%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s" % [player.label, IDENTITIES.get(player.identity_id, "身份未知"), player.health, player.max_health, player.hand_count, " · ".join(extras), state_text]
+	var role_name: String = "龙队" if str(player.identity_id) == "team_a" else ("虎队" if str(player.identity_id) == "team_b" else str(IDENTITIES.get(player.identity_id, "身份未知")))
+	card.tooltip_text = "%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s" % [player.label, role_name, player.health, player.max_health, player.hand_count, " · ".join(extras), state_text]
 	var marker: ColorRect = card.get_node_or_null("TurnMarker")
 	if active and marker == null:
 		marker = ColorRect.new()
@@ -1062,7 +1135,8 @@ func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2,
 		rule.size = rect.size
 		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chrome.add_child(rule)
-	_hero_label(card, "SeatLabel", "%d号 · %s" % [_seat_number(int(player.seat_id)), "你" if int(player.seat_id) == 1 else "AI"], Rect2(9, 4, dimensions.x - 62, 20), 12, JADE if int(player.seat_id) == 1 else INK)
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
+	_hero_label(card, "SeatLabel", "%d号 · %s" % [_seat_number(int(player.seat_id)), "你" if int(player.seat_id) == own_seat else "AI"], Rect2(9, 4, dimensions.x - 62, 20), 12, JADE if int(player.seat_id) == own_seat else INK)
 	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 49, 4, 40, 20), 12, MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var hp := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(5, header + 1, rail - 9, 20), 12, WARN if int(player.health) <= 1 else JADE)
@@ -1121,8 +1195,9 @@ func _refine_skin_equipment(card: Button, rect: Rect2) -> void:
 		label.clip_text = true
 
 func _render_identity_note(card: Button, player: Dictionary, rect: Rect2, colors: Dictionary) -> void:
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	var seat := int(player.seat_id)
-	var unknown := seat != 1 and str(player.identity_id) == ""
+	var unknown := seat != own_seat and str(player.identity_id) == ""
 	card.get_node("Identity").visible = not unknown
 	var button: MenuButton = card.get_node_or_null("IdentityNote")
 	if not unknown:
@@ -1234,22 +1309,23 @@ func _render_skill_strip() -> void:
 	elif strip.get_meta("visual_key", "") == key: return
 	strip.set_meta("visual_key", key)
 	_clear(strip)
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	for player in obs.get("players", []):
-		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("fortune"):
+		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("fortune"):
 			_render_honglian_strip(strip, player, request)
 			return
 	var xianling_level := 1
 	for player in obs.get("players", []):
-		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("energy"):
+		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("energy"):
 			var runtime: Dictionary = player.hero_runtime
 			xianling_level = int(runtime.xianling_level)
 			_label(strip, "仙气 %d/%d · 仙灵%s级" % [runtime.energy, runtime.energy_max, "二" if xianling_level >= 2 else "一"], 13, JADE)
-		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("qibing_awakened"):
+		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("qibing_awakened"):
 			_label(strip, "忍 %d · 起兵%s" % [player.get("ren_count", 0), "已觉醒" if player.hero_runtime.qibing_awakened else "未觉醒"], 13, JADE)
 			_label(strip, "无限风 %s" % ("剩余%d回合" % int(player.hero_runtime.wuxianfeng_remaining) if int(player.hero_runtime.wuxianfeng_remaining) > 0 else "已用" if player.hero_runtime.wuxianfeng_used else "未用"), 13, JADE)
-		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("shang_count"):
+		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("shang_count"):
 			_label(strip, "殇 %d/13 · 三气归来%s" % [player.hero_runtime.shang_count, "本轮失效" if int(player.hero_runtime.sanqi_disabled_round) == int(obs.get("round", 0)) else "可用"], 13, JADE)
-		if int(player.seat_id) == 1 and player.get("hero_runtime", {}).has("jueji_used"):
+		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("jueji_used"):
 			_label(strip, "乎 %d · 绝计%s" % [int(player.get("hu_count", 0)), "已用" if player.hero_runtime.jueji_used else "未用"], 13, JADE)
 	strip.position = Vector2(-144, 44 if size.x < 1320 or size.y < 860 else 6)
 	strip.size.x = 136
@@ -1282,7 +1358,7 @@ func _render_skill_strip() -> void:
 			found = true
 	# Keep all three active skills visible, with unavailable actions disabled.
 	for player in obs.get("players", []):
-		if int(player.seat_id) != 1 or not player.get("hero_runtime", {}).has("jueji_used"): continue
+		if int(player.seat_id) != own_seat or not player.get("hero_runtime", {}).has("jueji_used"): continue
 		for id in ["qihai", "huang", "jueji"]:
 			if strip.get_node_or_null("Skill_" + id) != null: continue
 			var label: String = {"qihai": "气海", "huang": "乎昂", "jueji": "绝计 · 已用" if player.hero_runtime.jueji_used else "绝计 · 限定"}[id]
@@ -1664,7 +1740,8 @@ func _seat_clicked(seat: int) -> void:
 	_auto_choose_single()
 
 func _seat_card(seat: int) -> Control:
-	var parent: Control = own_root if seat == 1 else table_root
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
+	var parent: Control = own_root if seat == own_seat else table_root
 	return parent.get_node_or_null("Seat%d" % seat) if parent != null else null
 
 func _match_player(seat: int) -> Dictionary:
@@ -3037,8 +3114,9 @@ func _show_play(play: Dictionary) -> void:
 	panel.add_theme_stylebox_override("panel", _style(VisualTheme.CARD, GOLD, 8))
 	recent_root.add_child(panel)
 	var face: Dictionary = play.face
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	# Match the source bank's quiet AI/reveal policy and skip historical uses.
-	if audible and int(play.get("seat", -1)) == 1 and not play.get("reveal", false) and not play.get("discarded", false):
+	if audible and int(play.get("seat", -1)) == own_seat and not play.get("reveal", false) and not play.get("discarded", false):
 		_play_sound(BattleEffects.style_for(card_rules.get(str(face.get("definition_id", "")), face)))
 	_add_card_ornament(panel, panel.size, face)
 	var suits := ["♠", "♥", "♣", "♦"]
@@ -3075,7 +3153,7 @@ func _show_play(play: Dictionary) -> void:
 		usage.clip_text = true
 	usage.mouse_filter = Control.MOUSE_FILTER_PASS
 	usage.tooltip_text = description
-	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == 1 else seat_centers.get(int(play.seat), hand_root.position)
+	var origin: Vector2 = hand_root.position + Vector2(hand_root.size.x * 0.5, 70) if int(play.seat) == own_seat else seat_centers.get(int(play.seat), hand_root.position)
 	panel.position = origin - panel.size * 0.5
 	recent_cards.append({"node": panel, "face": face, "seq": play.seq, "seat": play.seat, "reveal": play.get("reveal", false), "discarded": play.get("discarded", false)})
 	position_recent_cards(true)

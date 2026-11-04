@@ -288,15 +288,21 @@ func _q_jueji(lethal: bool) -> void:
 				session.close()
 				session = restored.session
 			resumed = true
-	ctx.check(not session.store.player(2).alive, "owner forcibly dies even after lord dies")
-	ctx.eq(session.kernel.qihai.hu_count(session.kernel, 2), 0, "all Hu discarded")
-	ctx.check(session.store.player(2).hero_runtime.jueji_used, "limited committed once")
-	for seat in [1, 3, 4, 5]:
-		ctx.eq(session.store.player(seat).health, (1 if lethal else 20) - int(amounts[seat]), "frozen target distance damage")
-	ctx.eq(session.journal.events.filter(func(e: Dictionary): return e.type == "DYING_STARTED" and e.get("seat_id", -1) == 2).size(), 0, "owner receives no rescue window")
-	var explosions: Array = session.journal.events.filter(func(e: Dictionary): return e.type == "DAMAGE_APPLIED" and e.get("cause", "") == "jueji")
-	ctx.eq(explosions.size(), 4, "all targets resolve before victory")
-	ctx.check(resumed, "continued actual restored explosion")
+	if lethal:
+		ctx.check(session.state.victory != null and session.state.victory.finished, "lord death immediately terminates game and enters settlement")
+		ctx.check(not session.store.player(1).alive, "lord died")
+		var explosions: Array = session.journal.events.filter(func(e: Dictionary): return e.type == "DAMAGE_APPLIED" and e.get("cause", "") == "jueji")
+		ctx.eq(explosions.size(), 1, "lord death immediately stops remaining jueji targets")
+	else:
+		ctx.check(not session.store.player(2).alive, "owner forcibly dies on normal jueji")
+		ctx.eq(session.kernel.qihai.hu_count(session.kernel, 2), 0, "all Hu discarded")
+		ctx.check(session.store.player(2).hero_runtime.jueji_used, "limited committed once")
+		for seat in [1, 3, 4, 5]:
+			ctx.eq(session.store.player(seat).health, 20 - int(amounts[seat]), "frozen target distance damage")
+		ctx.eq(session.journal.events.filter(func(e: Dictionary): return e.type == "DYING_STARTED" and e.get("seat_id", -1) == 2).size(), 0, "owner receives no rescue window")
+		var explosions: Array = session.journal.events.filter(func(e: Dictionary): return e.type == "DAMAGE_APPLIED" and e.get("cause", "") == "jueji")
+		ctx.eq(explosions.size(), 4, "all targets resolve before victory")
+		ctx.check(resumed, "continued actual restored explosion")
 	session.close()
 	ctx.end_test()
 

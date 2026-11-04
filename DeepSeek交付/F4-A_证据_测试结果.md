@@ -1,183 +1,212 @@
-# F4-A 证据_测试结果
-
-> ## 固定上下文一致性补修轮（现行版本，2026-10-02）
->
-> 下方各历史同步块（CHAIN-FIX-001 轮、P-009 轮）与第 1～4 节数字**原样保留、未改写**；
-> 其「现行版本」措辞由本块覆盖。本轮依据
-> [HANDOVER-F4-A-CHAIN-FIX-001 v1.1](../GPT交付/三国杀游戏创新与复刻_铁索传导快照定向修复交接_v1.1.md)
-> 补修 **AUD-F4A-Q06**（固定上下文一致性），上一轮 Q04／Q05 成果全部保留。
->
-> | 入口 | 命令 | 套件 | 用例 | 断言 | 失败 | 运行期错误 | 脚本错误 | 退出码 | ObjectDB／资源残留 |
-> |---|---|---|---|---|---|---|---|---|---|
-> | F4-A 全量（含 F1～F3）**本轮修复后** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd -- <证据路径>` | 25 | **233** | **3568** | 0 | 0 | 0 | 0 | 82200／41 |
-> | F3 回归（含 F1／F2）**本轮修复后** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f3_tests.gd -- <证据路径>` | 18 | 177 | 2186 | 0 | 0 | 0 | 0 | 38663／40 |
-> | 结构检查 | 捆绑 Python `tools/checks/lint_gdscript_structure.py` | — | — | `FILES=110 LINES=34534 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-> | API 检查 | 捆绑 Python `tools/checks/check_gdscript_api.py` | — | — | `FILES=110 PRELOADS=352 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-> | Q06 派生复现入口 | `probe_q06_fixed_context_derived.gd`（GPT 原文逐行副本，仅输出路径不同） | — | — | 5 反例 `ok=false`／2 对照 `ok=true`／`original_unchanged=true` | — | — | 0 | 0 | 2374／29 |
-> | 冻结指纹核对 | `python .tools/deepseek-f4a-q06-fix/verify_q06_fingerprint.py` | — | — | 120＝118 不变／2 变化／0 缺失；他方（GPT／Gemini）证据与探针 7/7 不变 | — | — | 0 | 0 | 不适用 |
->
-> 历史对照（不作本轮结果）：修复前 F4-A 25／232／3425、F3 18／177／2186；本轮净增 **1 用例 +143 断言**
-> （T58-C）。所有运行退出码 0，`SCRIPT ERROR／Parse Error／Compile Error` 均为 0；结束时仍有
-> `ObjectDB instances were leaked at exit` 与 `resources still in use at exit`（F4-L01，分列报告，
-> 不以退出码 0 声称告警消失）。证据目录 `.tools/deepseek-f4a-q06-fix/`
-> （命令／退出码／stdout／stderr 见 `execution-results.json`）；逐项见文末第 5 节与
-> [F4-A 铁索传导固定上下文一致性补修汇总 v1.0](F4-A_铁索传导固定上下文一致性补修汇总_v1.0.md)。
-
-> ## 快照校验定向修复轮（现行版本，2026-10-01）
->
-> 本轮依据 [HANDOVER-F4-A-CHAIN-FIX-001 v1.0](../GPT交付/三国杀游戏创新与复刻_铁索传导快照定向修复交接_v1.0.md)
-> （A v1.10／B v1.3.3 15.3／P-009 v1.0；工程声明 G v1.16、协调记录 G v1.17）做 AUD-F4A-Q04／Q05
-> 定向修复。下表为**真实运行**结果；下方 P-009 轮同步块与第 1～3 节的 230／3203、177／2186
-> 等数字为**历史轮次身份**，仅作对照。本轮的逐项改动、反例实测与完整哈希见
-> [F4-A 铁索传导快照校验定向修复与补验材料 v1.0](F4-A_铁索传导快照校验定向修复与补验材料_v1.0.md)
-> 与文末第 4 节。
->
-> | 入口 | 命令 | 套件 | 用例 | 断言 | 失败 | 运行期错误 | 脚本错误 | 退出码 | ObjectDB／资源残留 |
-> |---|---|---|---|---|---|---|---|---|---|
-> | F4-A 全量（含 F1～F3）**修复后** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd -- <证据路径>` | 25 | **232** | **3425** | 0 | 0 | 0 | 0 | 74142／41 |
-> | F3 回归（含 F1／F2）**修复后** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f3_tests.gd -- <证据路径>` | 18 | 177 | 2186 | 0 | 0 | 0 | 0 | 38663／40 |
-> | 结构检查 | 捆绑 Python `tools/checks/lint_gdscript_structure.py` | — | — | `FILES=110 LINES=34143 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-> | API 检查 | 捆绑 Python `tools/checks/check_gdscript_api.py` | — | — | `FILES=110 PRELOADS=352 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-> | GPT 复现入口派生运行 | 见第 4 节（脚本与 GPT 原文逐行相同，仅输出路径不同） | — | — | 4 反例 `ok=false`／2 对照 `ok=true` | — | — | 0 | 0 | 2117／29 |
-> | 扩展定向诊断（19 变体 + 1 条指纹断言） | `probe_fix_verification.gd` | — | — | 见补验材料 5.2 | — | — | 0 | 0 | 6293／30 |
->
-> 历史对照（不作本轮结果）：修复前 F4-A 25／230／3203、F3 18／177／2186；本轮新增 2 用例 +222 断言
-> （T58-A 114、T58-B 104、T47-B 加强 +4）。所有运行退出码 0，`SCRIPT ERROR／Parse Error／Compile Error`
-> 均为 0；结束时仍有 `ObjectDB instances were leaked at exit` 与 `resources still in use at exit`
-> （F4-L01，分列报告，不以退出码 0 声称告警消失）。证据目录
-> `.tools/deepseek-f4a-chain-fix/`（命令／退出码／stdout／stderr 见 `execution-results.json`）。
-
-> ## P-009 定向实施轮（历史轮次，2026-10-01）
->
-> 本批次依据 **A v1.10 / B v1.3.3 / G v1.16 / P-009 v1.0（继承 P-008 v1.0）/ F-ARCH-003 v1.0**，
-> 授权单据 **HANDOVER-F4-A-CHAIN-IMPL-001 v1.0**。下表为本轮**真实运行**结果；第 1～3 节的
-> 222／2906 与 177／2184 等数字是**上一轮（HANDOVER-F4-A-FIX-001）的历史身份**，
-> 仅作历史对照，**不是本轮结果**。
->
-> | 入口 | 命令 | 套件 | 用例 | 断言 | 失败用例 | 失败断言 | 运行期错误 | SCRIPT/Parse/Compile Error | 引擎退出码 | ObjectDB／资源残留 |
-> |---|---|---|---|---|---|---|---|---|---|---|
-> | F4-A 全量（F1+F2+F3 回归 + F4-A 新增）**（本轮 P-009）** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd` | 25 | **230** | **3203** | 0 | 0 | 0 | 0 | 0 | 63219／41（F4-L01 残留，单独报告） |
-> | F3 回归入口（含 F1／F2）**（本轮 P-009）** | `godot --headless --path <项目根目录> --script res://tools/headless/run_f3_tests.gd` | 18 | 177 | **2186** | 0 | 0 | 0 | 0 | 0 | 见 `.tools/f4a-chain/final/f3-run.log` 原始行 |
-> | 结构检查 `tools/checks/lint_gdscript_structure.py` **（本轮）** | 捆绑 Python 3 | — | — | — | — | — | — | — | 0 | `FILES=110 LINES=33500 PROBLEMS=0` |
-> | API 检查 `tools/checks/check_gdscript_api.py` **（本轮）** | 捆绑 Python 3 | — | — | — | — | — | — | — | 0 | `FILES=110 PRELOADS=352 PROBLEMS=0` |
->
-> 原始引擎输出（stdout＋stderr 合并，未改写）：
-> - F4-A：`.tools/f4a-chain/final/f4a-run.log`（含对象／资源残留原始行）、`.tools/f4a-chain/final/f4a-run3.log`（写入本文件第 4 节逐用例表的同内容运行）、`.tools/f4a-chain/final/f4a-evidence.md`（引擎生成的逐用例表）
-> - F3：`.tools/f4a-chain/final/f3-run.log`、`.tools/f4a-chain/final/f3-evidence.md`
-> - 结构／API 检查：`.tools/f4a-chain/lint.log`、`.tools/f4a-chain/api.log`
-> - 定向探针（终局／非终局、快照往返与拒绝矩阵、子帧完成结果）：`.tools/f4a-chain/probe-term2.log`、`probe-snap14.log`、`probe-child2.log`
->
-> 统计变更解释：本轮 F4-A 由 222／2906 → **230／3203**。用例 +8 来自 T51～T57 定向用例（T51×2、T52、T53、T54×2、T55、T56×3、T57、Q03 等按新规则重写后归并计数：`test_f4a_chain_conduction` 共 17 个用例）；断言 +297 来自按新规则重写与加强 T46／T47／Q03 及新增 T51～T57（**未删测、未跳测、未使用恒真断言**，具体见 [F4-A 铁索传导定向实施与复验材料 v1.0](F4-A_铁索传导定向实施与复验材料_v1.0.md)）。F3 入口 2184 → **2186**（火杀传导用例按新事件契约加强 2 条断言）。
-> 引擎退出码均为 0；`tools/checks/run_headless_check.ps1` 的 stdout＋stderr 扫描在本轮日志中未发现 `SCRIPT ERROR`／`Parse Error`／`Compile Error`。结束时引擎仍报 `ObjectDB instances were leaked at exit` 与 `resources still in use at exit`（F4-L01，见规格缺口清单 GAP-F4A-006），按要求分别报告，不以退出码 0 声称告警消失。
-> `DeepSeek交付/` 目录对本机 Godot 进程不可写（`FileAccess.open` 返回错误码 12），因此本文件由「引擎输出（原样复制）＋ 映射说明」组成；原始证据未做任何改写。
-
-## 2. 本轮（P-009）引擎生成的逐用例明细
-
-> 以下为 Godot 4.7.2 在**本轮 P-009 工作区**实测生成的逐用例表（25 套件／230 用例／3203 断言，失败 0）；完整原始输出见 `.tools/f4a-chain/final/f4a-evidence.md` 与 `.tools/f4a-chain/final/f4a-run3.log`。
-> 原始输出末尾的失败明细为空；本节不再重复粘贴整份引擎输出，逐用例表已在
-> `.tools/f4a-chain/final/f4a-evidence.md` 中保留原文（本文件第 3.5 节给出该次运行的
-> 摘要行原文）。旧轮（222／2906）的引擎输出原文保留在本文件第 3 节的历史身份材料中。
-
----
-
-# 3. 历史身份：HANDOVER-F4-A-FIX-001 轮材料（原样保留）
-
-> **历史说明**：本节为**上一轮**（A v1.9／B v1.3.2／G v1.12／P-008 v1.0，
-> HANDOVER-F4-A-FIX-001）的原始证据与映射，**原样保留、未改写**；其中的 222／2906、
-> 177／2184 等数字只作历史对照，**不是本轮 P-009 结果**。
-> 其内部的「1／2／3／4」小节编号属于该历史材料自身的编号体系，与本文件第 1～5 节无关。
-
-### 3.1 执行命令与实测结果（历史）
-
-| 项 | 内容 |
-|---|---|
-| 批次 | F4-A「规则补丁与统一交互」（HANDOVER-F4-A-001）；定向修复 HANDOVER-F4-A-FIX-001 |
-| 日期 | 2026-10-01，America/New_York |
-| 引擎 | Godot 4.7.2-stable |
-| 工程声明 | A v1.9 / B v1.3.2 / **G v1.12** / P-008 v1.0；协议版本 `f4a-proto-1`；内容版本 `content-f3-1` |
-| 工作区身份 | F2 HEAD `3819788cb23be6084d78c911f7067be580bc8967` 上的未提交工作区（F3 已验收增量 + F4-A 增量） |
-| 口径 | 本节同时列出**定向修复后**与**修复前**的统计；两者不是同一次运行，逐项材料见 [F4-A 定向修复与复验材料 v1.0](F4-A_定向修复与复验材料_v1.0.md) |
-
-```text
-# F4-A 全量（F1 + F2 + F3 回归 + F4-A 新增）—— 定向修复后
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/checks/run_headless_check.ps1 `
-  -Script res://tools/headless/run_f4a_tests.gd `
-  -EvidencePath res://.tools/dsh-f4a-fix/final-f4a-evidence.md `
-  -LogPath .tools/dsh-f4a-fix/final-f4a-log.txt
-
-# F3 回归入口（含 F1 / F2）—— 定向修复后
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/checks/run_headless_check.ps1 `
-  -Script res://tools/headless/run_f3_tests.gd `
-  -EvidencePath res://.tools/dsh-f4a-fix/final-f3-evidence.md `
-  -LogPath .tools/dsh-f4a-fix/final-f3-log.txt
-
-# 修复前历史入口（同一包装脚本，证据见 .tools/f4a/，本轮未覆盖）
-  -EvidencePath res://.tools/f4a/f4a-evidence-final.md   -LogPath .tools/f4a/final-f4a-log.txt
-  -EvidencePath res://.tools/f4a/final-f3-regression-evidence.md -LogPath .tools/f4a/final-f3-regression-log.txt
-```
-
-| 入口 | 套件 | 用例 | 断言 | 失败 | 运行期错误 | SCRIPT ERROR / Parse Error / Compile Error | 退出码 | ObjectDB／资源残留 |
-|---|---|---|---|---|---|---|---|---|
-| F4-A 全量（定向修复后） | 25 | 222 | 2906 | 0 | 0 | 0 | 0 | 56180／40 |
-| F3 回归（定向修复后） | 18 | 177 | 2184 | 0 | 0 | 0 | 0 | 38663／40 |
-| F4-A 全量（修复前，历史） | 25 | 213 | 2695 | 0 | 0 | 0 | 0 | 51229／40（GPT 复跑记录） |
-| F3 回归（修复前，历史） | 18 | 177 | 2181 | 0 | 0 | 0 | 0 | 见 `.tools/f4a/final-f3-regression-log.txt` |
-| 实施前基线（改动前 F3，历史） | 18 | 177 | 2163 | 0 | 0 | 0 | 0 | 见 `.tools/f4a/baseline-f3-log.txt` |
-| 受控回退实验（临时停用座次规范化；**仅作对照，不作结果**） | 25 | 222 | 2906 | 7 用例／32 断言 | 0 | 0 | **1** | 56180／40 |
-
-- 包装脚本 `tools/checks/run_headless_check.ps1` 同时扫描 **stdout＋stderr** 的 `SCRIPT ERROR`／`Parse Error`／`Compile Error`；定向修复后两次运行均为 0 条，退出码均 0。本机执行策略默认拒绝未签名脚本，故以 `-ExecutionPolicy Bypass` 运行**同一脚本**（未修改脚本）。
-- 统计变更解释：F4-A 新增 9 个用例（T45-0／E／F／G、T47-A'／B2／B3／D、Q03，共 172 条断言），既有用例补强（T45-A +6、T45-B +4、T45-D +2、T46 +5、T47-A 改写 +17、T47-B +2；F3 方天 2 个用例 +3）→ 2695→2906；F3 入口 2181→2184（+3）。**未删测、未跳测、未使用恒真断言**。
-- 分批回归明细（同一次 F3 回归入口运行）：F1 8 套件／57 用例／356 断言；F2 5 套件／53 用例／602 断言；F3 5 套件／67 用例／1226 断言；合计 18／177／2184。
-- 原始引擎输出（引擎生成、未改写）：`.tools/dsh-f4a-fix/final-f4a-evidence.md`（本轮 222 用例逐用例表）、`.tools/dsh-f4a-fix/final-f4a-log.txt`、`final-f3-evidence.md`、`final-f3-log.txt`；修复前历史输出 `.tools/f4a/f4a-evidence-final.md`、`.tools/f4a/final-f4a-log.txt`、`.tools/f4a/final-f3-regression-evidence.md`、`.tools/f4a/final-f3-regression-log.txt`（**未覆盖**）。
-- 说明：`DeepSeek交付/` 目录对本机引擎进程不可写（`FileAccess.open` 返回错误码 12），因此本文件由「引擎输出（原样复制）」＋「映射说明」组成；原始证据未做任何改写。
-
-### 3.2 检查 ID → 用例 → 命令／证据路径 → 实际结果（历史）
-
-命令均为上表 F4-A 全量入口；证据路径为 `.tools/dsh-f4a-fix/final-f4a-evidence.md`（逐用例表）与对应日志。
-
-| 检查 ID | 用例（套件 / 用例名） | 实际结果 |
-|---|---|---|
-| T43 | `test_f4a_judgment_no_result`：T43-A 乐不思蜀、T43-B 兵粮寸断、T43-C 闪电 | 通过（各 1 次 `judgment_no_result`／NO_RESULT／DECK_EXHAUSTED；0 翻牌、0 判定生效、0 阶段跳过、0 伤害、闪电不传且 0 传递事件、无虚假移牌） |
-| T44 | `test_f4a_judgment_no_result`：T44-A 八卦阵无结果、T44-B 主牌空弃牌非空 | 通过（无虚拟闪、无 `SLASH_DODGED`，继续正常闪响应；对照场景重洗后正常翻牌且花色取自实际翻出牌） |
-| T45 | `test_f4a_halberd_targets`：T45-0 座次契约、T45-A 1／2／3 目标、T45-B 自身／重复／死亡／第四目标、T45-C 范围外与非最后手牌、T45-D 预览与提交同源、T45-E 非席位 1／跨环／不同点击排列、T45-F 普通／火／雷杀一致、T45-G 顺序影响后续结算 | 通过（声明／移牌前捕获／`SLASH_STARTED`／预览回显／实际伤害顺序四处一致并按逆时针座次规范化；0 次自动补齐；非法集合拒绝且状态指纹完全不变；顺序改变时终局截断后续目标） |
-| F4-I02 | 同 T45-0～G | 通过（生成／预览／提交共用同一目标数量、范围、存活、非本人与去重校验，且预览与提交同序列） |
-| T46 | `test_f4a_chain_conduction`：T46 先中间减伤、后续仍按固定基数 | 通过（真实顺序 `[2,5,3]`：初始 2 点、白银狮子减为 1、后续藤甲按固定基数 2+1=3；事件顺序与数值逐项断言；1 次传导、不二次传导、全部重置） |
-| T47 | `T47-A 真实属性伤害完全防止（含未防止对照）`、`T47-A' 普通伤害不传导`、`T47-B 中间局部修正不阻断`、`T47-B2 中间完全防止契约验证`、`T47-B3 目标已不横置`、`T47-C 传导中终局`、`T47-D 终局时仍有待处理目标` | 通过（真实火焰杀被寒冰剑完全防止时 0 扣血／0 传导／0 重置且保持横置，未防止对照传导 `[2,4]`；T47-B2 为**测试置景契约验证**（非正式牌集端到端）：仍横置、0 扣血／0 受到伤害后／0 重置、后续按固定基数 2；`chain_target_no_longer_chained` 命中 1 次且不阻断；终局（含待处理 `[3,5]`）清栈、1 次 `GAME_FINISHED`、未结算者不受伤不重置、终局后 0 伤害 0 请求） |
-| Q03（说明） | `test_f4a_chain_conduction`：Q03 pending／压栈顺序／实际 LIFO 与 `chain_processed` 含义 | 通过（`chain_pending`＝`chain_processed`＝`[4,5]`（压栈前预填的计划集合）、帧栈自底向上 `[4,5]`、实际 `DAMAGE_APPLIED=[2,5,4]`；未重排事件、未改变调度） |
-| T48 | `test_f4a_dual_sword`：T48-A～E | 通过（不发动时 0 次目标询问；目标请求 `can_pass=false`；伪造 pass／空选项／错误席位／空弃／候选外／超量全部拒绝且零副作用；弃牌恰一张；技能先于闪；未答复保持等待） |
-| F4-I03 | 同 T48-A～E | 通过 |
-| T49 | `test_f4a_harvest_pool`：T49-A 池身份与非最小 ID、T49-B 外来／已取牌、T49-C 清理恰一次 | 通过（`pool_id>0`、5 名成员逐张标签一致且均在处理区；候选等于池剩余；非最小 ID 被执行并记录；外来处理区牌与已取得牌拒绝且零副作用；清池幂等、标签全清、池一致性 0 问题） |
-| T50 | `test_f4a_harvest_pool`：T50-A 抵消不问选牌、T50-B 保存恢复、T50-C 冲突拒绝 | 通过（被抵消目标不询问且其亮出牌恰 1 张进入弃牌堆；新规则对象恢复后请求 ID／序号／席位／令牌／候选／数量约束／池状态／修订与计数器与对照一致，后续 5 次选牌轨迹与清理结果逐项一致；6 类篡改快照全部拒绝且不返回半载入对象、原会话不变） |
-| F4-I01 | 同 T49／T50 | 通过 |
-| F4-I04 | `test_f4a_input_protocol`：F4-I04-A～F | 通过（请求携带会话／协议／白名单且投影不含内部令牌；跨会话／协议不匹配／未来修订／修订字段冲突／白名单外字段／客户端指定序号／旧请求 ID／错误席位／重复提交／依赖已变全部零副作用拒绝；成功提交输入序号由权威端 +1） |
-| F4-I05 | `F4-I05 白名单完整性` + T45-D／T48 实际请求 | 通过（6 个 `ChoiceKind` 均有显式 payload 白名单；预览与提交复用同一无副作用核心） |
-| F4-R01（F4-A 部分） | `test_f4a_frame_codec`：DEF-04-A～E + T50-B／C | 通过（帧往返字段一致；未知类型／schema／版本／含活对象状态的帧拒绝） |
-| DEF-04 | 同 F4-R01 | 通过（`EFFECT_CHOICE=12`、稳定 token、`EFFECT_CHOICE.v1`；清除 PHASE 借用；既有序号未重排；全部帧类型均有 schema 与重建脚本） |
-
-### 3.3 原始证据（引擎输出，原样保留，历史）
-
-> 以下为 Godot 4.7.2 定向修复后实测生成的逐用例表（F4-A 新增 45 个用例）与总结部分；完整 222 用例表（含 F1／F2／F3 回归 177 行）见 `.tools/dsh-f4a-fix/final-f4a-evidence.md`。本次失败明细为空（0 失败）。
-
-```text
 引擎版本：4.7.2-stable (official)
 生成入口：godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd
-内容版本：content-f3-1
-协议版本：f4a-proto-1
-缺口依据：G v1.12
+内容版本：content-f3-2
+协议版本：f4b-proto-1
 
 # F4-A「规则补丁与统一交互」测试结果证据（含 F1/F2/F3 全量回归）
 
-- 依据：A v1.9（2.6/2.10/2.11/3.3/3.5.1/附录 E T43～T50）/ B v1.3.2（第 15/16 章）/ G v1.12 / P-008 v1.0 / F-ARCH-002-SUPP v1.1
-- 执行命令：godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd
+- 依据：A v1.10（2.6/2.10/2.11/3.3/3.5.1/附录 E T43～T57）/ B v1.3.3（第 15/16 章）/ G v1.16 / P-009 v1.0（继承 P-008 v1.0）/ F-ARCH-003 v1.0
+- 执行命令：`godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd`
 - 结果：全部通过
-- 套件数：25
-- 用例数：222（通过 222，失败 0）
-- 断言数：2906（失败 0）
+- 套件数：26
+- 用例数：263（通过 263，失败 0）
+- 断言数：6300（失败 0）
 - 运行期错误：0（引擎 SCRIPT ERROR；任一存在即视为失败）
-```
 
 | 套件 | 用例 | 断言 | 结果 |
 |---|---|---|---|
+| test_card_model | 合法重复牌面被接受（A 3.8 C12 / U-15） | 5 | 通过 |
+| test_card_model | 宝物牌无花色无点数，且定义不含装备位与攻击范围（TR-10 / 3.6.3） | 51 | 通过 |
+| test_card_model | 引用未定义牌名的实体牌被拒绝（C14） | 2 | 通过 |
+| test_card_model | 重复实体 ID 被拒绝（C12a / GAP-006） | 2 | 通过 |
+| test_card_model | 非法花色记号的实体牌被拒绝（C14） | 4 | 通过 |
+| test_card_model | 非法牌名定义被拒绝（D1/D3/D5） | 5 | 通过 |
+| test_content_validator | 160 张牌表通过全部 C1–C16 校验（A 3.8） | 36 | 通过 |
+| test_content_validator | 牌名定义通过全部 D1–D8 校验（B 第 4 章） | 17 | 通过 |
+| test_content_validator | 缺少一张牌时 C1 失败（A 3.8 C1） | 2 | 通过 |
+| test_content_validator | 花色张数不平衡时 C10 失败（A 3.8 C10） | 3 | 通过 |
+| test_content_validator | 牌名数量不符时 C11 失败（A 3.8 C11） | 3 | 通过 |
+| test_content_validator | 牌面与 3.7 一览表不符时 C12b 失败（A 3.8 C12 / 3.7） | 2 | 通过 |
+| test_content_validator | 重复牌面数量不符时被拒绝（A 3.8 C12） | 3 | 通过 |
+| test_content_validator | 基础牌堆混入宝物牌时 C13 失败（A 3.6.1） | 2 | 通过 |
+| test_content_validator | EX 来源标记不符时 C16 失败（附录 C.5） | 3 | 通过 |
+| test_content_validator | 定义契约不满足时 D5/D7 失败（B 第 4 章 / A 3.1） | 4 | 通过 |
+| test_content_validator | 正式入口拒绝测试内容（B 第 5 章 create_session） | 3 | 通过 |
+| test_content_validator | 牌表校验失败时拒绝开局（A 3.8 / 7.6） | 4 | 通过 |
+| test_zone_move | 合法单张移动后两侧区域与实体记录一致 | 13 | 通过 |
+| test_zone_move | 合法批量移动保持顺序且两侧一致 | 7 | 通过 |
+| test_zone_move | 主牌堆→手牌移动后手牌数正确 | 3 | 通过 |
+| test_zone_move | 非法来源区域被拒绝 | 1 | 通过 |
+| test_zone_move | 非法目标区域被拒绝 | 1 | 通过 |
+| test_zone_move | 实体牌不在来源区域时被拒绝 | 1 | 通过 |
+| test_zone_move | 同一请求内重复指定实体牌时被拒绝 | 1 | 通过 |
+| test_zone_move | 来源与目标区域相同时被拒绝 | 1 | 通过 |
+| test_zone_move | 空移动请求被拒绝 | 1 | 通过 |
+| test_zone_move | 不存在的实体牌被拒绝 | 1 | 通过 |
+| test_zone_move | 批量请求含非法项时整体拒绝且不留下部分修改 | 5 | 通过 |
+| test_zone_move | 装备位已占用且未允许顶替时被拒绝 | 4 | 通过 |
+| test_zone_move | 装备同类型顶替时旧装备进入弃牌堆 | 8 | 通过 |
+| test_treasure_isolation | 装备牌置入宝物区被拒绝（TR-01 / U-11） | 4 | 通过 |
+| test_treasure_isolation | 宝物牌置入装备区被拒绝（TR-02 / U-12） | 4 | 通过 |
+| test_treasure_isolation | 宝物区无容量上限，叠加多张不顶替（TR-05 / U-13） | 16 | 通过 |
+| test_treasure_isolation | 手牌区宝物计入手牌数并可被弃置（TR-09 / TR-18 / U-16） | 9 | 通过 |
+| test_treasure_isolation | 装备区四个槽位各限一张 | 5 | 通过 |
+| test_treasure_isolation | 判定区只接受延时锦囊 | 4 | 通过 |
+| test_treasure_isolation | 宝物区与装备区互不影响（TR-03 / TR-04） | 6 | 通过 |
+| test_invariants | 开局状态满足一牌一区与区域一致性 | 8 | 通过 |
+| test_invariants | 多次合法移动后不变量仍成立 | 6 | 通过 |
+| test_invariants | 任何变更后牌张守恒 | 9 | 通过 |
+| test_invariants | 被拒请求不改变状态签名 | 4 | 通过 |
+| test_rng_shuffle | 同种子两次洗牌结果一致（U-05 / DT-04） | 4 | 通过 |
+| test_rng_shuffle | 不同种子产生不同洗牌结果 | 2 | 通过 |
+| test_rng_shuffle | 洗牌保持元素多重集不变 | 3 | 通过 |
+| test_rng_shuffle | 随机状态可快照与恢复 | 4 | 通过 |
+| test_rng_shuffle | 规则源码不使用全局随机与不确定来源（DT-02 / DT-03） | 3 | 通过 |
+| test_rng_shuffle | outer display and measurement clock exemption never allows rule/AI clocks or global RNG | 5 | 通过 |
+| test_deck_flow | 开局主牌堆 160 张、弃牌堆 0 张 | 3 | 通过 |
+| test_deck_flow | 开局洗牌经 RngService 并写日志（DK-03 / DK-04） | 9 | 通过 |
+| test_deck_flow | 摸牌从主牌堆顶依次取牌 | 7 | 通过 |
+| test_deck_flow | 主牌堆耗尽时弃牌堆重洗入主牌堆（U-06 / T8） | 11 | 通过 |
+| test_deck_flow | 两堆皆空时摸牌不产生牌且不报错（U-07 / DK-06） | 9 | 通过 |
+| test_deck_flow | 跨越牌堆耗尽边界摸牌 | 11 | 通过 |
+| test_deck_flow | 洗牌事件记录洗牌前后的张数（DK-04） | 7 | 通过 |
+| test_determinism | 同种子同操作序列得到相同状态与随机状态（DT-04） | 5 | 通过 |
+| test_determinism | 同种子两次运行的事件日志逐行一致（R-02 子集） | 3 | 通过 |
+| test_determinism | 不同种子产生不同的洗牌顺序 | 2 | 通过 |
+| test_f2_turn_flow | 开局装配：身份/阵营/主公体力加成/起始手牌（A 2.2 / 5.2.3） | 37 | 通过 |
+| test_f2_turn_flow | 六阶段按 准备→判定→摸牌→出牌→弃牌→结束 推进（A 2.5 / FR-03） | 22 | 通过 |
+| test_f2_turn_flow | 准备阶段与结束阶段不做事，只提供时机（A 2.5） | 5 | 通过 |
+| test_f2_turn_flow | 摸牌阶段从主牌堆摸 2 张（A 2.5） | 6 | 通过 |
+| test_f2_turn_flow | 回合按逆时针交给下一名存活角色（A 5.2.3 / 2.2） | 5 | 通过 |
+| test_f2_turn_flow | 弃牌阶段弃至手牌数等于当前体力值（A 2.5 / 2.13 第 19 问） | 18 | 通过 |
+| test_f2_turn_flow | 正式入口拒绝测试置景参数并使用随机身份分配（B 第 9 章 / GAP-008） | 18 | 通过 |
+| test_f2_actions | 杀的合法目标必须存活且距离不大于攻击范围（A 2.7 / 2.6） | 12 | 通过 |
+| test_f2_actions | 杀不能指定自己（A 2.13 第 22 问） | 2 | 通过 |
+| test_f2_actions | 杀每回合默认限 1 次（A 2.6 / 2.13 第 3 问） | 6 | 通过 |
+| test_f2_actions | 攻击范围来自武器，距离上限取下限 1（A 2.7） | 5 | 通过 |
+| test_f2_actions | 桃只能对已受伤角色使用（A 3.2 / 2.13 第 1 问） | 8 | 通过 |
+| test_f2_actions | 闪只能在被杀指定时打出，不能主动使用（A 2.6 / 2.13 第 2 问） | 3 | 通过 |
+| test_f2_actions | F3 同步：已实现效果生成合法动作；未注册效果处理器仍显式拒绝且不留部分状态（B 第 6 章） | 14 | 通过 |
+| test_f2_actions | 杀被闪抵消后不产生伤害（A 3.2） | 13 | 通过 |
+| test_f2_actions | 已阵亡角色不是杀与桃的合法目标（A 2.6） | 4 | 通过 |
+| test_f2_actions | 阵亡角色不占距离间隔：中间角色阵亡后两侧存活角色距离 2→1 且杀目标合法（A 2.9 / 2.7） | 12 | 通过 |
+| test_f2_actions | target_rule.range 被消费：范围改为 none 后超出攻击范围的目标变为合法（A 3.1 / 2.7） | 5 | 通过 |
+| test_f2_actions | target_rule 数量区间被消费：count_max/count_min 改变目标数量合法性（A 2.6 / 3.1） | 5 | 通过 |
+| test_f2_actions | target_rule.kind/requires 被消费：kind 与 wounded 要求改变桃的合法性（A 3.1 / 3.2） | 5 | 通过 |
+| test_f2_actions | F3 同步：词表内 all_others 被接受；未登记词表 token 仍被显式拒绝且不留部分状态（B 第 6 章 / A 3.1） | 12 | 通过 |
+| test_f2_actions | 救援候选由数据化标签与 target_rule 决定：杀不得因目标合法而成为救援牌（A 2.9 / 3.1） | 14 | 通过 |
+| test_f2_damage_dying | 伤害结算流程与时机顺序（A 2.8：BEFORE_CAUSE → BEFORE_RECEIVE → 扣减 → AFTER_RECEIVE） | 10 | 通过 |
+| test_f2_damage_dying | 伤害来源可以是无来源，且不产生击杀奖惩（A 2.8 / 2.9） | 5 | 通过 |
+| test_f2_damage_dying | 体力值可以低于 0，且需要累计回复到 1 才脱离濒死（A 2.8 / 2.9） | 4 | 通过 |
+| test_f2_damage_dying | 同一救援者在未救回前被连续询问（A 2.9 第 3 条 / 2.13 第 39 问） | 18 | 通过 |
+| test_f2_damage_dying | 只有放弃或无法继续救援才询问下一位（A 2.9 第 3 条） | 8 | 通过 |
+| test_f2_damage_dying | 任何角色均可使用桃救援濒死角色（A 2.9 第 2 条） | 8 | 通过 |
+| test_f2_damage_dying | 无人救回时角色阵亡（A 2.9 第 4 条） | 4 | 通过 |
+| test_f2_damage_dying | 回复体力不可超过体力上限（A 2.8） | 4 | 通过 |
+| test_f2_damage_dying | 部分回复但未脱离濒死时继续询问下一批救援者（A 2.9） | 5 | 通过 |
+| test_f2_death_victory | 死亡结算顺序与事件次序（A 2.9 六步） | 10 | 通过 |
+| test_f2_death_victory | 任何角色杀死反贼，击杀者摸 3 张牌（A 2.9 / 2.13 第 17 问） | 7 | 通过 |
+| test_f2_death_victory | 主公杀死忠臣：弃置所有手牌、装备区与宝物区的牌（A 2.13 第 16 问） | 9 | 通过 |
+| test_f2_death_victory | 身份牌在阵亡时翻开（A 2.2） | 4 | 通过 |
+| test_f2_death_victory | 存活阵营集合仅主公阵营 → 主公阵营胜（A 2.3 判定表第 1 行） | 7 | 通过 |
+| test_f2_death_victory | 主公阵亡且存活阵营恰为内奸阵营 → 内奸阵营胜（A 2.3 判定表第 3 行） | 5 | 通过 |
+| test_f2_death_victory | 主公阵亡的其余情形 → 反贼阵营胜（A 2.3 判定表第 4 行） | 5 | 通过 |
+| test_f2_death_victory | 经典身份局判定表四行与全员阵亡（A 2.3；5 人与 8 人） | 18 | 通过 |
+| test_f2_death_victory | T7 主公与最后一名反贼同时阵亡判反贼胜（A 附录 T7） | 4 | 通过 |
+| test_f2_death_victory | 游戏开始时不判定胜负，只有完成阵亡结算后才判定（A 2.3） | 6 | 通过 |
+| test_f2_death_victory | 主公阵亡立即终局且无插入结算干扰 | 9 | 通过 |
+| test_f2_resolution | 嵌套濒死：新濒死先完整结算，再恢复原濒死询问（A 2.12 / T1） | 18 | 通过 |
+| test_f2_resolution | 插入结算期间父帧的步骤与游标保持不变（B 第 4 章） | 15 | 通过 |
+| test_f2_resolution | 结算帧的游标状态可序列化且不含闭包/协程/节点引用（B 第 4 章） | 65 | 通过 |
+| test_f2_resolution | 非法/重复/过期答复不得改变状态、随机状态或事件日志（B 第 5/6/10 章） | 20 | 通过 |
+| test_f2_resolution | 请求所依赖的状态变化后，旧答复按过期拒绝（B 第 10 章） | 7 | 通过 |
+| test_f2_resolution | 同种子同输入得到完全一致的状态签名与事件日志（DT-04） | 6 | 通过 |
+| test_f2_resolution | 黄金路径整段重放：同种子同输入状态与日志一致 | 5 | 通过 |
+| test_f2_resolution | 不同种子产生不同的状态与日志（DT-01 / DT-02） | 2 | 通过 |
+| test_f2_resolution | 单步推进与整段推进得到一致状态（调试单步接口） | 2 | 通过 |
+| test_f2_resolution | 每个阶段的阶段结束时机恰好记录一次（A 2.5） | 9 | 通过 |
+| test_f2_resolution | 结算栈内每帧的父帧 ID 都指向仍存在的帧（B 第 4 章） | 62 | 通过 |
+| test_f2_resolution | 观察者投影不得泄露他人手牌候选（B 第 4 章） | 25 | 通过 |
+| test_f3_basic_cards | 正常：杀→闪抵消无伤害；杀→未闪造成 1 点普通伤害（A 3.2 / 2.6） | 21 | 通过 |
+| test_f3_basic_cards | 正常：火杀／雷杀分别造成火焰／雷电伤害（A 3.2 / 2.8） | 14 | 通过 |
+| test_f3_basic_cards | 嵌套：火杀的属性伤害传导给其他横置角色并各自重置（A 2.11 / T7） | 14 | 通过 |
+| test_f3_basic_cards | 边界：黑色雷杀被仁王盾免疫，不造成伤害（A 3.5.2） | 8 | 通过 |
+| test_f3_basic_cards | 边界：杀受距离与每回合次数限制且不能指定自己（A 2.7 / 2.6 / 2.13） | 10 | 通过 |
+| test_f3_basic_cards | 边界：闪只能被动打出，不产生主动使用动作（A 2.6 / 2.13 第 2 问） | 6 | 通过 |
+| test_f3_basic_cards | 正常＋边界：桃回复 1 点且封顶；满体力不可使用（A 3.2 / 2.13 第 1 问） | 14 | 通过 |
+| test_f3_basic_cards | 桃出牌仅限自己：他人受伤不生成目标，非法提交不改变状态（P-010） | 16 | 通过 |
+| test_f3_basic_cards | 正常＋边界：酒增伤不回复体力且每回合限 1 次（A 3.2 / B 14.2） | 9 | 通过 |
+| test_f3_basic_cards | 正常：增伤酒后下一张杀的伤害 +1（A 3.2 / B 14.2 / CONF-F3-002） | 10 | 通过 |
+| test_f3_basic_cards | 嵌套：闪抵消后青龙偃月刀继续使用杀，内层杀先完整结算（A 3.5.1 / 2.12） | 13 | 通过 |
+| test_f3_basic_cards | 嵌套：杀造成濒死后桃救援插入并恢复父结算（A 2.9 / 2.12） | 12 | 通过 |
+| test_f3_tricks | T31/T34：南蛮逐目标无懈窗口从使用者起逆时针，且逐目标完整结算（A 2.6） | 16 | 通过 |
+| test_f3_tricks | 5 人 AOE 20：响应消耗手牌并公开展示，未响应者受伤 | 33 | 通过 |
+| test_f3_tricks | 5 人 AOE 42：响应消耗手牌并公开展示，未响应者受伤 | 33 | 通过 |
+| test_f3_tricks | 8 人 AOE 20：响应消耗手牌并公开展示，未响应者受伤 | 57 | 通过 |
+| test_f3_tricks | 8 人 AOE 42：响应消耗手牌并公开展示，未响应者受伤 | 57 | 通过 |
+| test_f3_tricks | T33：有效抵消只跳过当前目标的响应与牌效，下一目标独立开窗（A 2.6） | 14 | 通过 |
+| test_f3_tricks | T31：非目标角色用无懈保护当前目标，只抵消该目标（A 2.6 / B 14.1） | 18 | 通过 |
+| test_f3_tricks | T32/T35：反无懈抵消后原窗口续问且目标仍被询问出闪（A 2.6 / 3.3） | 12 | 通过 |
+| test_f3_tricks | T35：顺序错误与非法／过期答复被拒绝且无副作用（A 2.6 / B 6、10） | 19 | 通过 |
+| test_f3_tricks | T38：借刀未被抵消时不出杀只转移武器；被无懈后不出杀也不交武器（A 3.3 / B 14.5） | 22 | 通过 |
+| test_f3_tricks | 规范：借刀命令下使用杀应走标准杀与闪响应（A 3.3 / P-007 变更 5） | 9 | 通过 |
+| test_f3_tricks | 铁索连环：正常横置两个目标；一张无懈只抵消其中一个（A 2.11 / B 14.1） | 15 | 通过 |
+| test_f3_tricks | T36：主公在首个目标结算中阵亡后，后续 AOE 目标无新牌效（A 2.3 / B 14.4） | 27 | 通过 |
+| test_f3_tricks | 正常：无中生有摸 2；顺手牵羊获得；过河拆桥弃置（A 3.3） | 22 | 通过 |
+| test_f3_tricks | 正常：桃园结义全体回复；决斗轮流出杀且未打出者受伤（A 3.3） | 25 | 通过 |
+| test_f3_tricks | 火攻展示与同花色弃置；五谷丰登逐目标窗口（A 3.3 / B 14.1） | 29 | 通过 |
+| test_f3_tricks | 规范：五谷丰登亮出存活数张牌且每名角色各获得一张（A 3.3） | 8 | 通过 |
+| test_f3_tricks | 规范：kind=self 的牌只能指定自己（A 3.1 / 3.9 第 2 条） | 4 | 通过 |
+| test_f3_equipment | 正常：22 张装备牌的槽位与攻击范围与数据一致（A 3.5 / 2.7） | 145 | 通过 |
+| test_f3_equipment | 边界：同类型装备顶替，旧装备进弃牌堆（A 2.4 / 2.5） | 65 | 通过 |
+| test_f3_equipment | 边界：宝物不能进装备区、装备不能进宝物区（TR-01 / TR-02） | 4 | 通过 |
+| test_f3_equipment | 正常：使用诸葛连弩置入装备区且出杀无次数限制（A 2.5 / 3.5.1） | 13 | 通过 |
+| test_f3_equipment | 边界：仁王盾免疫黑色杀、不免疫红色杀（A 3.5.2） | 13 | 通过 |
+| test_f3_equipment | 正常＋边界：藤甲免疫普通杀与南蛮；火焰伤害 +1（A 3.5.2） | 23 | 通过 |
+| test_f3_equipment | 藤甲普通杀无效：多目标杀继续结算其他目标，且不触发闪后武器 | 44 | 通过 |
+| test_f3_equipment | 正常：白银狮子把大于 1 的伤害防止为 1（A 3.5.2） | 7 | 通过 |
+| test_f3_equipment | 正常：古锭刀对无手牌目标造成 2 点伤害（A 3.5.1） | 8 | 通过 |
+| test_f3_equipment | 正常：加一马／减一马按定义修正距离（A 2.7 / 3.5.3） | 12 | 通过 |
+| test_f3_equipment | 正常＋边界：八卦阵判定红色视为闪、黑色仍需出闪（A 3.5.2） | 18 | 通过 |
+| test_f3_equipment | 正常：贯石斧弃两张牌令被闪抵消的杀仍造成伤害（A 3.5.1） | 12 | 通过 |
+| test_f3_equipment | 正常：雌雄双股剑异性别目标二选一（A 3.5.1） | 9 | 通过 |
+| test_f3_equipment | 正常：寒冰剑弃两张牌防止伤害；麒麟弓弃置坐骑（A 3.5.1） | 20 | 通过 |
+| test_f3_equipment | 规范：青釭剑无视防具，黑色杀应命中仁王盾目标（A 3.5.1） | 9 | 通过 |
+| test_f3_equipment | 规范：方天画戟最后手牌杀由使用者声明 3 个合法目标并全部结算（A v1.9 3.5.1 / B 15.2） | 34 | 通过 |
+| test_f3_equipment | 规范：方天画戟适用于火杀／雷杀且受最后手牌与 +2 上限约束（A 3.1 / 3.5.1） | 48 | 通过 |
+| test_f3_equipment | 边界：雌雄双股剑无手牌目标只剩令使用者摸牌，空弃牌答复被拒绝（AUD-F3-Q02） | 33 | 通过 |
+| test_f3_equipment | 正常：雌雄双股剑目标弃一张手牌，使用者不摸牌（A 3.5.1 / AUD-F3-Q02） | 20 | 通过 |
+| test_f3_treasure_judgment_pindian | 正常＋边界：宝物区无上限不顶替、类型隔离、无花色点数（TR-01/05/10） | 16 | 通过 |
+| test_f3_treasure_judgment_pindian | 正常：判定自然翻出牌堆顶并由调用者读取结果（A 2.10） | 10 | 通过 |
+| test_f3_treasure_judgment_pindian | 边界：改判替换判定牌并重走走查流程（A 2.10 第 2 步） | 10 | 通过 |
+| test_f3_treasure_judgment_pindian | 正常：宝物判定由判定对象选定花色与点数且不改宝物本体（A 3.6.6） | 14 | 通过 |
+| test_f3_treasure_judgment_pindian | 边界：宝物判定的非法花色／越界点数被拒绝且无副作用（A 3.6.6） | 9 | 通过 |
+| test_f3_treasure_judgment_pindian | 正常：拼点点数比较与并列全员没赢，结果只有 WIN／NOT_WIN（A 2.11） | 19 | 通过 |
+| test_f3_treasure_judgment_pindian | 正常＋边界：宝物拼点规则（A 3.6.7） | 15 | 通过 |
+| test_f3_treasure_judgment_pindian | T37/S-05：拼点全提交前遮蔽、全部提交后一次性揭示（B 14.6） | 27 | 通过 |
+| test_f3_treasure_judgment_pindian | S-04：拼点中断恢复保留私有提交且不重问已提交者（B 14.6） | 19 | 通过 |
+| test_f3_treasure_judgment_pindian | 边界：已阵亡的拼点参与者被跳过（A 2.9） | 8 | 通过 |
+| test_f3_treasure_judgment_pindian | 边界：拼点非法／重复答复被拒绝且不改变提交（B 14.6） | 13 | 通过 |
+| test_f3_treasure_judgment_pindian | 规范：拼点面朝下移牌的 ZONE_MOVE 遮蔽实体关联（P-007 变更 6 第 6 条） | 7 | 通过 |
+| test_f3_resolution | S-01：闪电传递不改写原使用者锚点，跨轮窗口仍从其起问（A 3.4 / B 14.1） | 18 | 通过 |
+| test_f3_resolution | S-01：闪电原使用者阵亡后锚点保留、从其下家存活者起问（B 14.1） | 9 | 通过 |
+| test_f3_resolution | T39/T40：负体力连续酒自救不限次数且不占增伤额度（A 3.2 / B 14.2） | 19 | 通过 |
+| test_f3_resolution | T41：已增伤后自救不改标记，第二次增伤仍被拒绝（B 14.2） | 15 | 通过 |
+| test_f3_resolution | T42：自救插入结算后恢复同一救援上下文；非法救他人被拒绝（B 14.2） | 24 | 通过 |
+| test_f3_resolution | S-02：非法／未来作用域答复无副作用且候选与提交共用校验（B 14.1） | 25 | 通过 |
+| test_f3_resolution | S-02：无懈 one_effect 词表与内容版本一致（B 14.1 / 交接单 S-02） | 12 | 通过 |
+| test_f3_resolution | P-007/T4：乐不思蜀的无懈窗口在判定阶段建立并跳过出牌阶段（A 2.5 / 2.12 T4） | 18 | 通过 |
+| test_f3_resolution | P-007/T4：兵粮寸断判定未通过时跳过摸牌阶段（A 2.5 / 3.4） | 17 | 通过 |
+| test_f3_resolution | P-007：零牌主公惩罚只有一条摘要且总数为 0（B 14.3） | 11 | 通过 |
+| test_f3_resolution | P-007：终局收尾只记录一次 GAME_FINISHED 且幂等（B 14.4） | 12 | 通过 |
+| test_f3_resolution | S-04：目标响应期间插入结算后父帧游标不变且重新询问（B 第 4、6 章） | 22 | 通过 |
+| test_session_lifecycle | F4-L01-A：20次丢弃会话，帧／服务／handler／技能实例不得保留内核 | 400 | 通过 |
+| test_session_lifecycle | F4-L01-B：20次真实终局保留结果与日志，丢弃后自动回收 | 240 | 通过 |
+| test_session_lifecycle | F4-L01-C：20次待答关闭幂等，旧请求／旧帧不得继续执行，牌区及日志保留 | 460 | 通过 |
+| test_session_lifecycle | F4-L01-D：20次真实待答快照恢复替换，旧对象回收且新对象可继续答复 | 320 | 通过 |
+| test_session_lifecycle | F4-L01-E：20轮早拒绝／重建后拒绝均无内部对象增长，原会话不变 | 402 | 通过 |
+| test_session_lifecycle | F4-L01-F：20次同一会话外壳重新装配，旧内核／状态释放且新会话可推进 | 140 | 通过 |
+| test_session_lifecycle | F4-L01-G：外部持有全部帧／服务／技能句柄不得延长宿主寿命 | 93 | 通过 |
 | test_f4a_judgment_no_result | T43-A：两堆皆空时乐不思蜀判定无结果，不跳过出牌阶段 | 18 | 通过 |
 | test_f4a_judgment_no_result | T43-B：两堆皆空时兵粮寸断判定无结果，不跳过摸牌阶段 | 16 | 通过 |
 | test_f4a_judgment_no_result | T43-C：两堆皆空时闪电判定无结果，不造成伤害也不传递 | 24 | 通过 |
@@ -191,23 +220,49 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/checks/run_headless_ch
 | test_f4a_halberd_targets | T45-E：非席位 1／跨环／不同点击排列的杀多目标座次规范化（AUD-F4A-Q01） | 54 | 通过 |
 | test_f4a_halberd_targets | T45-F：普通／火／雷杀多目标规范化一致且属性正确 | 30 | 通过 |
 | test_f4a_halberd_targets | T45-G：结算顺序改变后续结算（终局截断后续目标；A 2.6 第 5 步 / B 14.4） | 22 | 通过 |
-| test_f4a_chain_conduction | T46：先中间减伤、后续仍按固定基数（真实结算顺序 + 事件顺序与数值） | 22 | 通过 |
-| test_f4a_chain_conduction | T47-A：真实属性伤害被完全防止时不启动传导也不重置（含未防止对照） | 25 | 通过 |
-| test_f4a_chain_conduction | T47-A'：普通伤害（藤甲免疫普通杀）不启动传导——非属性防止证据 | 8 | 通过 |
-| test_f4a_chain_conduction | T47-B：中间局部修正不阻断后续，完全防止的子目标不阻断原批次 | 13 | 通过 |
-| test_f4a_chain_conduction | T47-B2：传导中间目标被完全防止（测试置景契约验证，非正式牌集端到端） | 16 | 通过 |
-| test_f4a_chain_conduction | T47-B3：传导子帧目标已不横置时跳过且不阻断后续（chain_target_no_longer_chained） | 10 | 通过 |
-| test_f4a_chain_conduction | T47-C：传导中终局立即停止后续牌效并完成技术收尾（B 14.4） | 9 | 通过 |
-| test_f4a_chain_conduction | T47-D：终局时仍有待处理传导目标，未结算者不受伤且不重置 | 18 | 通过 |
-| test_f4a_chain_conduction | Q03：pending／压栈顺序／实际 LIFO 执行顺序与 chain_processed 含义校对 | 11 | 通过 |
+| test_f4a_chain_conduction | T46：新座次下固定基数、独立修正与真实事件先后（anchor=1 → [1,5,4,3,2]） | 51 | 通过 |
+| test_f4a_chain_conduction | T47-A：真实属性伤害被完全防止时不启动传导也不重置（含未防止对照） | 30 | 通过 |
+| test_f4a_chain_conduction | T47-A'：普通伤害（藤甲免疫普通杀）不启动传导——非属性防止证据 | 9 | 通过 |
+| test_f4a_chain_conduction | T47-B：传导中间目标被完全防止（阶段夹具契约验证）→ 不重置且后续继续 | 33 | 通过 |
+| test_f4a_chain_conduction | T47-C：传导中途阵亡触发终局 → 立即停止后续传导并完成技术收尾 | 20 | 通过 |
+| test_f4a_chain_conduction | T51：回合／来源／最初目标互异，起点本人横置时首先检查本人（5 人 anchor=3） | 26 | 通过 |
+| test_f4a_chain_conduction | T51：八人跨环对照（anchor=3 → [3,2,1,8,7,6,5,4]） | 9 | 通过 |
+| test_f4a_chain_conduction | T52：初始目标实际受伤后救援失败阵亡且未终局 → 后续横置者仍按本批顺序受伤 | 23 | 通过 |
+| test_f4a_chain_conduction | T53：中途受传导者救援失败阵亡但未终局 → 完整结算后继续，且保留原回合席位锚点 | 21 | 通过 |
+| test_f4a_chain_conduction | T54：A 1 火伤→B 藤甲 2→C 1；A 藤甲原始 1 实际 2→后续 2（含白银狮子） | 25 | 通过 |
+| test_f4a_chain_conduction | T54：来源酒增伤只作用于初始伤害，传导子伤害不得再次加（真实出牌流程） | 19 | 通过 |
+| test_f4a_chain_conduction | T55：到达席位时检查当前连环状态（阶段夹具：启动后新增／解除横置均可验证） | 18 | 通过 |
+| test_f4a_chain_conduction | T56-A：初始救援 NEED_INPUT 中导出并在新规则对象恢复，续跑与不中断对照一致 | 19 | 通过 |
+| test_f4a_chain_conduction | T56-B：传导子救援 NEED_INPUT（初始者已死亡）中导出并恢复，续跑与对照一致 | 25 | 通过 |
+| test_f4a_chain_conduction | T56-C：传导调度上下文与旧 schema 篡改一律原子拒绝，且原会话不变、不返回半载入对象 | 20 | 通过 |
+| test_f4a_chain_conduction | T57：初始／中途死亡 × 终局／非终局对照；终局仅一次 GAME_FINISHED 且无后续伤害／询问 | 48 | 通过 |
+| test_f4a_chain_conduction | Q03：启动事件只记录计划检查环，调度器只记录真实进度（不再有预填完成集合） | 34 | 通过 |
+| test_f4a_chain_conduction | T58-A：Q04 子救援快照的范围内错位游标、归属键删除、现存错误父引用必须原子拒绝 | 114 | 通过 |
+| test_f4a_chain_conduction | T58-B：Q05 初始救援快照的资格字段删除／类型错误／上下文不一致必须原子拒绝 | 104 | 通过 |
+| test_f4a_chain_conduction | T58-C：Q06 固定上下文一致性——合法类型／枚举但上下文冲突必须原子拒绝 | 143 | 通过 |
 | test_f4a_dual_sword | T48-A：使用者不发动时不得向目标发任何询问 | 12 | 通过 |
 | test_f4a_dual_sword | T48-B：目标二选一 can_pass=false，伪造 pass 与空选项被拒绝且零副作用 | 17 | 通过 |
 | test_f4a_dual_sword | T48-C：无手牌目标只有摸牌选项，禁止空弃与弃牌分支 | 11 | 通过 |
 | test_f4a_dual_sword | T48-D：显式摸牌选项、先技能后闪且未答复保持等待 | 13 | 通过 |
 | test_f4a_dual_sword | T48-E：选择弃牌时必须恰弃一张且不可空弃或选候选外的牌 | 22 | 通过 |
-| test_f4a_harvest_pool | T50-A：被有效抵消的目标不询问选牌 | 17 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 1：本人先选，随后逆时针且逐人等待 | 24 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 2：本人先选，随后逆时针且逐人等待 | 28 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待 | 27 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 4：本人先选，随后逆时针且逐人等待 | 26 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 5：本人先选，随后逆时针且逐人等待 | 25 | 通过 |
+| test_f4a_harvest_pool | 5 人使用者内部席位 3：本人先选，随后逆时针且逐人等待（逆时针邻座阵亡） | 28 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 1：本人先选，随后逆时针且逐人等待 | 24 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 2：本人先选，随后逆时针且逐人等待 | 31 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待 | 30 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 4：本人先选，随后逆时针且逐人等待 | 29 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 5：本人先选，随后逆时针且逐人等待 | 28 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 6：本人先选，随后逆时针且逐人等待 | 27 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 7：本人先选，随后逆时针且逐人等待 | 26 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 8：本人先选，随后逆时针且逐人等待 | 25 | 通过 |
+| test_f4a_harvest_pool | 8 人使用者内部席位 3：本人先选，随后逆时针且逐人等待（逆时针邻座阵亡） | 31 | 通过 |
 | test_f4a_harvest_pool | T49-A：专属池唯一、标签一致，当前目标可选非最小 ID 并被执行 | 28 | 通过 |
 | test_f4a_harvest_pool | T49-B：外来处理区牌与已取得的牌被拒绝且零副作用 | 14 | 通过 |
+| test_f4a_harvest_pool | T50-A：被有效抵消的目标不询问选牌 | 17 | 通过 |
 | test_f4a_harvest_pool | T49-C：剩余亮出牌清理恰好一次并清除标签 | 16 | 通过 |
 | test_f4a_harvest_pool | T50-B：等待选牌时保存并在新规则对象中恢复，续跑结果与未中断一致 | 34 | 通过 |
 | test_f4a_harvest_pool | T50-C：池成员／标签／区域冲突的快照必须被拒绝且不返回半载入对象 | 12 | 通过 |
@@ -222,335 +277,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/checks/run_headless_ch
 | test_f4a_frame_codec | DEF-04-B：EFFECT_CHOICE 帧导出／独立重建往返一致 | 15 | 通过 |
 | test_f4a_frame_codec | DEF-04-C：未知类型与 schema 冲突必须拒绝 | 6 | 通过 |
 | test_f4a_frame_codec | DEF-04-D：含无法重建的活对象状态的帧必须明确拒绝（不伪造状态） | 4 | 通过 |
-| test_f4a_frame_codec | DEF-04-E：白名单内每个帧类型都有 schema 与重建脚本 | 3 | 通过 |
-
-```text
-失败明细：（空）
-
-结论：全部通过
-```
-
-#### 3.3.1 修复前原始证据（历史，未改写）
-
-```text
-# 修复前 F4-A 全量（证据文件 .tools/f4a/f4a-evidence-final.md）
-- 套件数：25
-- 用例数：213（通过 213，失败 0）
-- 断言数：2695（失败 0）
-- 运行期错误：0
-修复前 F4-A 新增用例逐用例表（36 行）见 .tools/f4a/f4a-evidence-final.md 与 GPT 复核材料。
-```
-
-#### 3.3.2 受控回退实验（对照，不作结果）
-
-```text
-# 临时停用 session_kernel 的两处座次规范化调用（其余不变）
-套件数：25，用例数：222，断言数：2906
-通过用例：215，失败用例：7，失败断言：32
-运行期错误：0
-结论：存在失败（引擎退出码 1）
-失败用例：test_f3_equipment 2 个方天用例、T45-A、T45-D、T45-E、T45-F、T45-G
-还原后 session_kernel.gd SHA-256 与备份一致（8FAD49737EFC2304…），随后全量恢复 0 失败。
-证据：.tools/dsh-f4a-fix/prefix-repro-evidence2.md、prefix-repro-log2.txt、prefix-restore-hashes.txt
-```
-
-### 3.4 资源与环境告警（与结论分开记录，历史）
-
-```text
-# 定向修复后 F4-A 入口（.tools/dsh-f4a-fix/final-f4a-log.txt）
-ERROR: Could not create directory: 'C:/Users/junxu/AppData/Roaming/Godot/app_userdata'.
-ERROR: Error attempting to create data dir: C:/Users/junxu/AppData/Roaming/Godot/app_userdata/sgs_rule_kernel.
-ERROR: Failed to read the root certificate store.
-WARNING: 56180 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-ERROR: 40 resources still in use at exit (run with `--verbose` for details).
-
-# 定向修复后 F3 入口（.tools/dsh-f4a-fix/final-f3-log.txt）
-WARNING: 38663 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-ERROR: 40 resources still in use at exit (run with `--verbose` for details).
-```
-
-- 上述告警在**退出码 0、0 失败、0 脚本错误**的同时出现；计数上升与本轮新增 9 个用例各自新建会话／帧直接相关，但未定位全部原因，不把残留全部归因于运行环境，也不把退出码 0 表述为没有退出错误日志。
-- `Could not create directory …/Godot/app_userdata` 与 `Error attempting to create data dir` 来自本会话的 DSH 文件沙箱（工作区外不可写）；`Failed to read the root certificate store.` 为既有环境诊断。三者均在规则代码运行之前出现，不计入脚本错误，也不据此宣称「无任何告警」。
-- 归因与治理按 B 16.9 / F4-L01 交 F4 生命周期批次（重复开局／读档／退出实验与内存趋势）。
-- 未修改包装脚本或引擎配置来规避上述告警。
-
----
-
-## 3.5 本轮（P-009）原始引擎输出摘要与资源告警
-
-> 以下为**本轮 P-009 工作区**真实运行的原始 stdout 摘要（原文摘录，未改写）；完整输出见
-> `.tools/f4a-chain/final/f4a-run.log`、`.tools/f4a-chain/final/f4a-run3.log`、
-> `.tools/f4a-chain/final/f3-run.log`。
-
-```text
-# F4-A 全量入口（.tools/f4a-chain/final/f4a-run3.log）
-=== F4-A「规则补丁与统一交互」· 无界面测试入口（含 F1/F2/F3 全量回归）===
-引擎版本：4.7.2-stable (official)
-规则依据：A v1.10
-架构依据：B v1.3.3
-缺口依据：G v1.16
-补丁依据：P-009 v1.0
-当前批次：F4-A 规则补丁与统一交互
-内容版本：content-f3-1
-协议版本：f4a-proto-1
----- F1 回归 ----
----- F2 黄金路径回归 ----
----- F3 卡牌与机制全量回归 ----
----- F4-A 规则补丁与统一交互 ----
-套件数：25，用例数：230，断言数：3203
-通过用例：230，失败用例：0，失败断言：0
-运行期错误：0
-证据文件：.tools/f4a-chain/final/f4a-evidence.md
-结论：全部通过
-# 引擎退出码：0；stderr 中无 SCRIPT ERROR / Parse Error / Compile Error
-# stderr 告警（F4-L01，单独报告，不改写为「无告警」）：
-WARNING: 63219 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-ERROR: 41 resources still in use at exit (run with `--verbose` for details).
-```
-
-```text
-# F3 回归入口（.tools/f4a-chain/final/f3-run.log）
-套件数：18，用例数：177，断言数：2186
-通过用例：177，失败用例：0，失败断言：0
-运行期错误：0
-证据文件：.tools/f4a-chain/final/f3-evidence.md
-结论：全部通过
-# 引擎退出码：0
-```
-
-```text
-# 结构检查（.tools/f4a-chain/lint.log）
-FILES=110 LINES=33462 PROBLEMS=0
-# 退出码 0
-
-# API 检查（.tools/f4a-chain/api.log）
-FILES=110 PRELOADS=352 PROBLEMS=0
-# 退出码 0
-```
-
-### 3.5.1 本轮逐用例明细（引擎生成，原文保留）
-
-> 完整逐用例表（25 套件 / 230 用例 / 3203 断言，失败 0）由引擎写入
-> `.tools/f4a-chain/final/f4a-evidence.md`（同内容副本
-> [.tools/f4a-chain/final/f4a-run3.log](.tools/f4a-chain/final/f4a-run3.log) 的控制台输出）。
-> 本节只列出与 P-009 直接相关的用例断言数，完整表以该文件为准（避免人工转录失真）。
-
-| 套件 | 用例 | 断言 | 结果 |
-|---|---|---|---|
-| test_f4a_chain_conduction | T46：新检查环下的固定基数与独立修正 | 51 | 通过 |
-| test_f4a_chain_conduction | T47-A：初始伤害被完全防止时不启动传导（真实寒冰剑＋对照） | 30 | 通过 |
-| test_f4a_chain_conduction | T47-A'：普通伤害从不传导 | 9 | 通过 |
-| test_f4a_chain_conduction | T47-B：中途完全防止不中断（阶段夹具契约验证） | 29 | 通过 |
-| test_f4a_chain_conduction | T47-C：中途终局立即停止后续传导 | 20 | 通过 |
-| test_f4a_chain_conduction | T51：五人局按锚点 3 的完整逆时针环 | 26 | 通过 |
-| test_f4a_chain_conduction | T51：八人局跨环对照 | 9 | 通过 |
-| test_f4a_chain_conduction | T52：最初目标阵亡且未终局继续传导 | 22 | 通过 |
-| test_f4a_chain_conduction | T53：中途阵亡且未终局、锚点保留原席位 | 20 | 通过 |
-| test_f4a_chain_conduction | T54：两组固定基数例证与白银狮子 | 25 | 通过 |
-| test_f4a_chain_conduction | T54：酒不重复增伤 | 19 | 通过 |
-| test_f4a_chain_conduction | T55：到达时实时检查连环状态（阶段夹具） | 18 | 通过 |
-| test_f4a_chain_conduction | T56：初始救援等待中保存恢复 | 19 | 通过 |
-| test_f4a_chain_conduction | T56：传导子救援等待中保存恢复（含初始者已死亡） | 25 | 通过 |
-| test_f4a_chain_conduction | T56：篡改快照原子拒绝且原会话不变 | 20 | 通过 |
-| test_f4a_chain_conduction | T57：初始／中途 × 终局／非终局四组合 | 47 | 通过 |
-| test_f4a_chain_conduction | Q03：真实进度而非计划集合（旧 LIFO 断言已按新规则重写） | 34 | 通过 |
-| test_f4a_frame_codec | DEF-04-A～E（含 CHAIN_CONDUCTION 类型与 schema 断言） | — | 通过 |
-| test_f3_basic_cards | 火杀属性伤害传导给其他横置角色并各自重置（按新事件契约加强） | — | 通过 |
-
-- 本套件合计 17 用例 / 423 断言（`test_f4a_chain_conduction`），全部通过。
-- 断言数变化解释：F4-A 由 222／2906 → **230／3203**；用例 +8（T51×2、T52、T53、T54×2、T55、T56×3、T57、Q03 等按新规则重写后的净计数）；F3 入口 2184 → **2186**（火杀传导用例加强）。未删测、未跳测、未使用恒真断言。
-
-## 4. 快照校验定向修复轮（HANDOVER-F4-A-CHAIN-FIX-001）实测证据
-
-### 4.1 真实运行结果（本轮，修复后）
-
-| 入口 | 命令 | 套件 | 用例 | 断言 | 失败用例 | 失败断言 | 运行期错误 | SCRIPT/Parse/Compile Error | 退出码 | ObjectDB／资源残留 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| F4-A 全量（含 F1～F3） | `godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd -- <证据路径>` | 25 | **232** | **3425** | 0 | 0 | 0 | 0 | 0 | 74142／41 |
-| F3 回归（含 F1／F2） | `godot --headless --path <项目根目录> --script res://tools/headless/run_f3_tests.gd -- <证据路径>` | 18 | 177 | **2186** | 0 | 0 | 0 | 0 | 0 | 38663／40 |
-| GPT 复现入口派生副本 | `godot --headless --path <项目根目录> --script res://.tools/deepseek-f4a-chain-fix/probe_snapshot_validation_derived.gd` | — | — | 不计入正式断言 | — | — | 0 | 0 | 0 | 2117／29 |
-| 扩展定向诊断（19 变体 + 1 条指纹断言） | `godot --headless --path <项目根目录> --script res://.tools/deepseek-f4a-chain-fix/probe_fix_verification.gd` | — | — | 不计入正式断言 | — | — | 0 | 0 | 0 | 6293／30 |
-| 只读状态导出诊断 | `godot --headless --path <项目根目录> --script res://.tools/deepseek-f4a-chain-fix/probe_state_dump.gd` | — | — | 不计入正式断言 | — | — | 0 | 0 | 0 | 2650／30 |
-| 结构检查 | `python tools/checks/lint_gdscript_structure.py` | — | — | `FILES=110 LINES=34143 PROBLEMS=0` | — | — | — | 0 | 0 | 不适用 |
-| API 检查 | `python tools/checks/check_gdscript_api.py` | — | — | `FILES=110 PRELOADS=352 PROBLEMS=0` | — | — | — | 0 | 0 | 不适用 |
-
-修复前历史对照：F4-A 25／230／3203（ObjectDB 63219／41）、F3 18／177／2186（38663／40）。
-本轮断言净增 +222：T58-A 114、T58-B 104、T47-B 加强 +4（**未删测、未跳测、未弱化既有断言**）。
-
-### 4.2 本轮新增／加强用例（引擎生成逐用例表原文摘录）
-
-> 完整逐用例表由引擎写入 `.tools/deepseek-f4a-chain-fix/final-f4a-evidence.md`
-> （与 `t58-f4a-evidence.md` 同内容，SHA-256 `6ad9eece…f06cb00`）；本节只列与本轮直接相关的行。
-
-| 套件 | 用例 | 断言 | 结果 |
-|---|---|---|---|
-| test_f4a_chain_conduction | T58-A：Q04 子救援快照的范围内错位游标、归属键删除、现存错误父引用必须原子拒绝 | **114** | 通过 |
-| test_f4a_chain_conduction | T58-B：Q05 初始救援快照的资格字段删除／类型错误／上下文不一致必须原子拒绝 | **104** | 通过 |
-| test_f4a_chain_conduction | T47-B：传导中间目标被完全防止（阶段夹具契约验证）→ 不重置且后续继续（本轮 +4） | 33 | 通过 |
-| test_f4a_chain_conduction | T56-A：初始救援 NEED_INPUT 中导出并在新规则对象恢复 | 19 | 通过 |
-| test_f4a_chain_conduction | T56-B：传导子救援 NEED_INPUT（初始者已死亡）中导出并恢复 | 25 | 通过 |
-| test_f4a_chain_conduction | T56-C：传导调度上下文与旧 schema 篡改一律原子拒绝 | 20 | 通过 |
-
-T58-A／T58-B 逐变体断言 `ok=false`、`session=null`、`problems` 非空、原会话完整指纹不变、
-原待答请求 ID／令牌不变，并在「原会话当前状态」的独立恢复副本上真实答复同一救援请求
-（`accepted=true`）证明仍可继续；有效对照（子救援 `[2,3,5,4]`、初始救援 `[3,2,5,4]`）与
-合法资格 `false`、完全防止路径、初始者已死亡均仍可恢复。逐项结果见
-[补验材料](F4-A_铁索传导快照校验定向修复与补验材料_v1.0.md) 第 5 节。
-
-### 4.3 修复后反例行为（GPT 复现入口派生运行，原文摘录）
-
-```text
-SNAPSHOT_PROBE {"variant":"valid_child","ok":true,"problems":[],"damage_targets":[2,3,5,4],...}
-SNAPSHOT_PROBE {"variant":"in_range_cursor","input_cursor":4,"ok":false,"problems":[
-  "传导调度帧 30 的真实已检查进度 0 与检查游标 4 不一致（游标必须等于真实已提交前缀长度）",
-  "传导调度帧 30 的检查游标 4 指向席位 4，与活动子帧席位 3 不一致",
-  "传导调度帧 30 的分派环索引 0 与检查游标 4 不一致"]}
-SNAPSHOT_PROBE {"variant":"missing_child_owner","ok":false,"problems":[
-  "传导调度帧 30 的活动子帧 31 缺少必需归属／上下文字段 chain_origin_frame_id"]}
-SNAPSHOT_PROBE {"variant":"wrong_parent","ok":false,"problems":[
-  "传导调度帧 30 的活动子帧 31 实际父帧为 27（应为调度帧 30）"]}
-SNAPSHOT_PROBE {"variant":"valid_initial","ok":true,"problems":[],"damage_targets":[3,2,5,4]}
-SNAPSHOT_PROBE {"variant":"missing_initial_qualification","ok":false,"problems":[
-  "伤害帧 27 已进入传导阶段（步骤 7）但缺少已捕获的传导资格 chain_qualified（不得默认成 false）"]}
-ORIGINAL_UNCHANGED true
-# 退出码 0；stderr 中无 SCRIPT ERROR / Parse Error / Compile Error
-```
-
-修复前同入口实测（GPT 冻结证据）：`in_range_cursor`／`missing_child_owner`／`wrong_parent`／
-`missing_initial_qualification` 四项均为 `ok=true` 且 `problems` 为空，续跑分别漏掉席位 5、4／
-退化为 `applied_amount=-1`／接受错误归属／把伤害序列变为 `[3]`。GPT 原文与结果文件保持逐字节不变
-（SHA-256 见补验材料第 3 节），本轮使用派生副本，不覆盖历史证据。
-
-### 4.4 引擎输出与资源残留（原文摘录）
-
-```text
-# F4-A 全量（.tools/deepseek-f4a-chain-fix/f4a-stdout.txt / f4a-stderr.txt）
-套件数：25，用例数：232，断言数：3425
-通过用例：232，失败用例：0，失败断言：0
-运行期错误：0
-结论：全部通过
-# 退出码 0
-
-# 结构／API（lint-stdout.txt / api-stdout.txt，stderr 均为空）
-FILES=110 LINES=34143 PROBLEMS=0
-FILES=110 PRELOADS=352 PROBLEMS=0
-
-# stderr 诊断（与规则代码无关，逐项如实记录，不表述为「无任何告警」）
-ERROR: Could not create directory: 'C:/Users/<用户>/AppData/Roaming/Godot/app_userdata'.
-ERROR: Error attempting to create data dir: .../sgs_rule_kernel.
-ERROR: Could not create directory: 'user://logs'.
-ERROR: Failed to open log file for writing: user://logs/godot.log
-ERROR: Failed to read the root certificate store.
-WARNING: 74142 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-ERROR: 41 resources still in use at exit (run with --verbose for details).
-```
-
-### 4.5 本轮改动文件完整 SHA-256
-
-| 文件 | SHA-256（修复后） |
-|---|---|
-| `src/rules/settlement/chain_conduction_frame.gd` | `a6b5579cf981075a0f8e245cba4b7b27ddfe44e061fa094ab51bdaa506cb7a5c` |
-| `src/rules/state/session_snapshot.gd` | `f869241b4a3a05da0ebc66d4cb75ffeaa3c4d3caef976d673df5e74b9b1d6b43` |
-| `src/rules/settlement/frame_codec_registry.gd` | `285016b8db4c431b9ca379ac211f7a0975f73be55f1c4b8d480818b977e3bd9a` |
-| `tests/unit/test_f4a_chain_conduction.gd` | `e34cfbb83f02653c1d6720eae70b53180465f7772ff39f763a56a88688a7242b` |
-
-其余 116 个冻结指纹文件逐字节不变（`round-changes.json`：116 unchanged／4 changed／0 missing）；
-`src/version_declaration.gd`、`src/data/f2_enums.gd`、`tests/fixtures/f4a_chain_scheduler_stage.gd`
-与全部牌表／data 未改，协议／内容／schema 版本未递增。
-
-## 5. Q06 固定上下文一致性补修轮实测证据（HANDOVER-F4-A-CHAIN-FIX-001 v1.1）
-
-### 5.1 真实运行结果（本轮，修复后）
-
-| 入口 | 命令 | 套件 | 用例 | 断言 | 失败 | 运行期错误 | SCRIPT/Parse/Compile | 退出码 | ObjectDB／资源残留 |
-|---|---|---|---|---|---|---|---|---|---|
-| F4-A 全量（含 F1～F3） | `godot --headless --path <根> --script res://tools/headless/run_f4a_tests.gd -- <证据>` | 25 | **233** | **3568** | 0 | 0 | 0 | 0 | 82200／41 |
-| F3 回归（含 F1／F2） | `godot --headless --path <根> --script res://tools/headless/run_f3_tests.gd -- <证据>` | 18 | 177 | 2186 | 0 | 0 | 0 | 0 | 38663／40 |
-| Q06 派生复现入口 | `godot --headless --path <根> --script res://.tools/deepseek-f4a-q06-fix/probe_q06_fixed_context_derived.gd` | — | — | 5 反例 `ok=false`＋2 对照 `ok=true`（不计入正式断言） | — | 0 | 0 | 0 | 2374／29 |
-| 冻结指纹核对 | `python .tools/deepseek-f4a-q06-fix/verify_q06_fingerprint.py` | — | — | 120＝118 不变／2 变化／0 缺失；他方（GPT／Gemini）证据与探针 7/7 不变 | — | — | 0 | 0 | 不适用 |
-| 结构检查 | `python tools/checks/lint_gdscript_structure.py` | — | — | `FILES=110 LINES=34534 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-| API 检查 | `python tools/checks/check_gdscript_api.py` | — | — | `FILES=110 PRELOADS=352 PROBLEMS=0` | — | — | 0 | 0 | 不适用 |
-
-历史对照（仅对照，不作为本轮结果）：修复前 F4-A 25／232／3425、F3 18／177／2186。
-本轮净增 **1 用例／143 断言**（T58-C）；**未删测、未跳测、未弱化任何既有断言**。
-完整输出原文：`final-f4a-stdout.txt`／`final-f4a-stderr.txt`、`final-f3-stdout.txt`／`final-f3-stderr.txt`、
-`execution-results.json`。
-
-### 5.2 本轮新增用例（引擎生成逐用例表原文摘录）
-
-| 套件 | 用例 | 断言 | 结果 |
-|---|---|---|---|
-| test_f4a_chain_conduction | T58-C：Q06 固定上下文一致性——合法类型／枚举但上下文冲突必须原子拒绝 | **143** | 通过 |
-| test_f4a_chain_conduction | T58-A：Q04 子救援快照的范围内错位游标、归属键删除、现存错误父引用必须原子拒绝（保留） | 114 | 通过 |
-| test_f4a_chain_conduction | T58-B：Q05 初始救援快照的资格字段删除／类型错误／上下文不一致必须原子拒绝（保留） | 104 | 通过 |
-| test_f4a_chain_conduction | T47-B：传导中间目标被完全防止 → 不重置且后续继续（保留，含上轮 +4） | 33 | 通过 |
-
-完整逐用例表由引擎写入 `.tools/deepseek-f4a-q06-fix/final-f4a-evidence.md`
-（SHA-256 `9b7df210…c716654f`）。
-
-### 5.3 修复后反例行为（GPT 复现入口派生运行，原文摘录）
-
-```text
-FIXED_CONTEXT_PROBE {"variant":"valid_initial","ok":true,"problems":[],...}
-FIXED_CONTEXT_PROBE {"variant":"initial_attribute_swap","ok":false,"problems":[
-  "伤害帧 27 的固定属性 chain_attribute=3 与本帧已提交伤害属性 attribute=2 不一致"]}
-FIXED_CONTEXT_PROBE {"variant":"initial_card_swap","ok":false,"problems":[
-  "伤害帧 27 的固定牌引用 chain_card_id=1 与本帧已提交牌引用 card_id=-1 不一致"]}
-FIXED_CONTEXT_PROBE {"variant":"initial_qualification_false","ok":false,"problems":[
-  "伤害帧 27 的传导资格为 false，但仍保留资格成立时的固定上下文 chain_origin_target_seat_id（已提交资格事实与捕获上下文冲突）",
-  "... chain_source_seat_id / chain_attribute / chain_card_id / chain_base_amount ..."]}
-FIXED_CONTEXT_PROBE {"variant":"valid_child","ok":true,"problems":[],...}
-FIXED_CONTEXT_PROBE {"variant":"scheduler_attribute_swap","ok":false,"problems":[
-  "传导调度帧 30 的固定上下文 attribute=3 与原伤害帧 27 的 chain_attribute=2 不一致",
-  "传导调度帧 30 的活动子帧 31 的 attribute 为 2，与本批固定值 3 不一致"]}
-FIXED_CONTEXT_PROBE {"variant":"child_source_swap","ok":false,"problems":[
-  "传导调度帧 30 的活动子帧 31 实际来源席位 4 与本批来源 1 不一致"]}
-# 退出码 0；SCRIPT ERROR / Parse Error / Compile Error 均为 0；全部变体 original_unchanged=true
-```
-
-修复前同入口实测（GPT 冻结证据 `fixed-context-results.json`，SHA-256 `624ed86e…f072b372`，
-本轮核对未变）：上述 5 个变体均为 `ok=true` 且 `problems` 为空，分别造成后续变雷伤、
-传导整体取消（`[3,2,5,4]`→`[3]`）、启动事件牌引用漂移、批次混合属性、实际来源／记录来源矛盾。
-GPT 原文与结果文件保持逐字节不变，本轮使用**派生副本**（仅输出路径不同），不覆盖历史证据。
-
-### 5.4 引擎输出与资源残留（原文摘录）
-
-```text
-# F4-A 全量（final-f4a-stdout.txt / final-f4a-stderr.txt）
-套件数：25，用例数：233，断言数：3568
-通过用例：233，失败用例：0，失败断言：0
-运行期错误：0
-结论：全部通过
-# 退出码 0
-
-# 结构／API（lint-stdout.txt / api-stdout.txt，stderr 均为空）
-FILES=110 LINES=34534 PROBLEMS=0
-FILES=110 PRELOADS=352 PROBLEMS=0
-
-# stderr 诊断（与规则代码无关，逐项如实记录，不表述为「无任何告警」）
-ERROR: Could not create directory: 'C:/Users/<用户>/AppData/Roaming/Godot/app_userdata'.
-ERROR: Error attempting to create data dir: .../sgs_rule_kernel.
-ERROR: Could not create directory: 'user://logs'.
-ERROR: Failed to open log file for writing: user://logs/godot.log
-ERROR: Failed to read the root certificate store.
-WARNING: 82200 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-ERROR: 41 resources still in use at exit (run with `--verbose` for details).
-```
-
-F3 入口同项为 38663／40（与上一轮及 GPT 复跑一致）。本轮 F4-A 残留计数高于上一轮的直接来源是
-新用例额外创建会话；同配置两次运行计数本身不同（80901／41、82200／41），**未定位全部泄漏根因**
-（F4-L01／GAP-F4A-006 仍开放）。
-
-### 5.5 本轮改动文件完整 SHA-256
-
-| 文件 | 字节 | SHA-256（本轮修复后） |
-|---|---|---|
-| `src/rules/state/session_snapshot.gd` | 46158 | `d5edcd9418e677f7ce4546d9b8ae68147658f6275882232edfbea047c26fb307` |
-| `tests/unit/test_f4a_chain_conduction.gd` | 124877 | `3bf4a0c3530c5ac067efc978cd10e58e6660539c61d4e37bddc6671d06fc2881` |
-
-其余 118 个冻结指纹文件逐字节不变（`round-changes.json`：118 unchanged／2 changed／0 missing）；
-`src/version_declaration.gd`（`a8c729b4…f261`）、`chain_conduction_frame.gd`
-（`a6b5579c…b7a5c`）、`frame_codec_registry.gd`（`285016b8…e3bd9a`）与全部牌表／data 未改，
-协议／内容／schema 版本未递增。证据文件完整哈希见
-[固定上下文补修汇总](F4-A_铁索传导固定上下文一致性补修汇总_v1.0.md) 第 11 节。
-
+| test_f4a_frame_codec | DEF-04-E：白名单内每个帧类型都有 schema 与重建脚本 | 7 | 通过 |

@@ -30,6 +30,7 @@ const TransientPoolScript = preload("res://src/rules/state/transient_pool.gd")
 const ChoiceRequestScript = preload("res://src/rules/settlement/choice_request.gd")
 const FrameCodecRegistryScript = preload("res://src/rules/settlement/frame_codec_registry.gd")
 const ModeRepositoryScript = preload("res://src/data/mode_repository.gd")
+const SessionFactoryScript = preload("res://src/rules/state/session_factory.gd")
 const VictoryStrategyScript = preload("res://src/rules/victory/classic_identity_victory.gd")
 const SessionKernelScript = preload("res://src/rules/state/session_kernel.gd")
 
@@ -450,7 +451,7 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 	if mode == null:
 		problems.append("快照的模式 ID 无法解析：%s" % String(state.mode_id))
 		return {"ok": false, "session": null, "problems": problems}
-	var strategy: RefCounted = VictoryStrategyScript.new()
+	var strategy: RefCounted = SessionFactoryScript.create_victory_strategy(mode.victory_strategy_id)
 	strategy.setup(mode)
 	var kernel: RefCounted = SessionKernelScript.new(
 		state, store, session.zones, session.catalog, session.rng, session.journal, mode, strategy

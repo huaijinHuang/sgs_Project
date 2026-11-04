@@ -39,7 +39,7 @@ const MUTED = ThemeTokens.MUTED
 const JADE = ThemeTokens.JADE
 const GOLD = ThemeTokens.GOLD
 const WARN = ThemeTokens.DANGER
-var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004")}
+var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004"), "team_a": "龙", "team_b": "虎"}
 
 func _ready() -> void:
 	var font := SystemFont.new()
@@ -206,15 +206,16 @@ func _render_table() -> void:
 		var card := Button.new()
 		card.position = position_center - seat_size * 0.5
 		card.size = seat_size
-		var edge: Color = GOLD if seat == active else (JADE if seat == 1 else BORDER)
+		var own_seat: int = int(obs.get("observer_seat_id", 1))
+		var edge: Color = GOLD if seat == active else (JADE if seat == own_seat else BORDER)
 		if selected_target == seat or draft.get("targets", []).has(seat): edge = GOLD
 		card.add_theme_stylebox_override("normal", _style(PANEL if player.alive else Color("20282b"), edge, 12))
 		card.pressed.connect(func(): _seat_clicked(seat))
 		card.tooltip_text = Words.text("prototype.013") if request.get("candidates_visible", false) else Words.text("prototype.014")
 		table_root.add_child(card)
 		var identity := str(IDENTITIES.get(player.identity_id, Words.text("prototype.015")))
-		var title := Words.text("prototype.016") % [_seat_number(seat), Words.text("prototype.017") if seat == 1 else "AI", Words.text("prototype.018") if not player.alive else ""]
-		_label(card, title, 13 if compact else 15, JADE if seat == 1 else INK).position = Vector2(12, 7)
+		var title := Words.text("prototype.016") % [_seat_number(seat), Words.text("prototype.017") if seat == own_seat else "AI", Words.text("prototype.018") if not player.alive else ""]
+		_label(card, title, 13 if compact else 15, JADE if seat == own_seat else INK).position = Vector2(12, 7)
 		var identity_label := _label(card, "%s · %s" % [player.label, identity], 11 if compact else 13, MUTED)
 		identity_label.position = Vector2(12, 27 if compact else 31)
 		identity_label.size.x = seat_size.x - 24

@@ -95,6 +95,7 @@ func _ask(reason: String, options: Array = [], targets: Array = [], cards: Array
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能宿主已关闭")
+	if host.is_finished_session() or host.is_lord_dead(): return _finish()
 	var operation := str(local.get("operation", ""))
 	var player: RefCounted = host.store.player(source_seat_id)
 	if not player.alive and not (operation == "guangyin" and step_cursor >= 3): return _finish()

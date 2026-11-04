@@ -1,4 +1,4 @@
-﻿## F2 结算测试：死亡结算顺序、击杀奖惩与经典身份局胜负策略。
+## F2 结算测试：死亡结算顺序、击杀奖惩与经典身份局胜负策略。
 ##
 ## 依据：A v1.6 2.9（死亡结算顺序六步：阵亡并翻开身份牌 → 阵亡时技能 → 击杀奖惩 →
 ##       弃置阵亡角色所有牌 → 检查胜负 → 继续未完成的结算）、
@@ -30,6 +30,7 @@ func run(ctx: RefCounted) -> void:
 	_test_victory_table_all_rows(ctx)
 	_test_t7_lord_and_last_rebel(ctx)
 	_test_victory_not_checked_before_death(ctx)
+	_test_lord_death_no_insert_settlement(ctx)
 
 
 ## 死亡结算顺序：翻开身份 → 阵亡时时机 → 奖惩 → 弃牌 → 胜负判定（A 2.9）。
@@ -331,4 +332,39 @@ func _test_victory_not_checked_before_death(ctx: RefCounted) -> void:
 	session.advance()
 	ctx.check(session.state.victory == null, "未阵亡的伤害不应触发胜负判定")
 	ctx.eq(Fixture.event_count(session, &"VICTORY_CHECK"), 0, "未阵亡时仍不应执行胜负判定")
+	ctx.end_test()
+
+
+## 主公阵亡立即终局通道：确保主公阵亡后自动结束对局进入结算，不被武将技能或奖惩插入干扰。
+func _test_lord_death_no_insert_settlement(ctx: RefCounted) -> void:
+	ctx.begin_test("主公阵亡立即终局且无插入结算干扰")
+	var session: RefCounted = Fixture.new_session(9309, 5, &"classic_identity_5", {
+		"deal_starting_hands": false,
+	})
+	if not Fixture.require_ready(session, ctx, "主公终局通道用例"):
+		ctx.end_test()
+		return
+	Fixture.advance_to_play(session)
+	# 赋予主公秦百胜技能 tongfeng（同风）以模拟新武将插入结算的场景
+	var lord: RefCounted = session.store.player(1)
+	lord.hero_runtime["skills"] = ["tongfeng"]
+	var killer: RefCounted = session.store.player(3)
+	var killer_health_before: int = killer.health
+	# 击杀主公：将主公体力置为 1，受席位 3 的 1 点伤害进入濒死
+	Fixture.damage_into_dying(session, 1, 1, 3)
+	Fixture.drive_rescue(session, -1)
+	var advance_res: RefCounted = session.advance()
+	# 断言：对局已终局，进入结算
+	ctx.check(session.state.victory != null, "主公阵亡后应立刻产生终局胜负结果")
+	if session.state.victory != null:
+		ctx.check(session.state.victory.finished, "终局状态必须为 finished")
+		ctx.eq(String(session.state.victory.winning_camp), "camp_rebel", "主公阵亡且有反贼存活判反贼胜")
+	ctx.check(session.state.frames.is_empty(), "终局后结算帧栈必须清空（无残留帧）")
+	ctx.check(session.zones.cards_in(ZoneIds.PROCESSING).is_empty(), "终局后处理区必须清空")
+	ctx.check(session.pending_request() == null, "终局后不得有未完成的待答请求")
+	# 断言：击杀者没有被同风扣血，也没有被翻面，主公阵亡未触发技能插入
+	ctx.eq(killer.health, killer_health_before, "主公阵亡绝不触发技能插入导致击杀者扣血")
+	ctx.check(not killer.has_flag(F2Enums.StateFlag.FLIPPED), "主公阵亡绝不触发技能插入导致击杀者翻面")
+	# 断言：主公阵亡不执行击杀奖惩
+	ctx.eq(session.journal.by_type(&"DEATH_REWARD").size(), 0, "主公阵亡不产生击杀奖惩")
 	ctx.end_test()

@@ -3,6 +3,7 @@ const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const Observe = preload("res://src/rules/observation/observation_builder.gd")
 const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
+const RngService = preload("res://src/rules/randomness/rng_service.gd")
 const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
 var identity_notes: Dictionary = {}
 # Personal auto-pass choices belong to one use, including its nested counters.
@@ -36,21 +37,33 @@ func _init() -> void:
 			sound_volume = clampf(float(value.get("sound_volume", 0.65)), 0, 1)
 			sound_style = AudioPalette.resolve(str(value.get("sound_style", AudioPalette.DEFAULT)))
 
-func prepare(seed_value: int, seats: int, difficulty: String) -> bool:
-	if seats not in [5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
+func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int = 0) -> bool:
+	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	var rows := Pool.shuffled(seed_value, true, dev_heroes_enabled)
 	if rows.size() < maxi(5, seats): return false
 	var probe := Session.new()
-	if not probe.create_default_test_f2_session(seed_value, seats, StringName("classic_identity_%d" % seats)):
+	var mode_name := StringName("team_2v2") if seats == 4 else StringName("classic_identity_%d" % seats)
+	if not probe.create_default_test_f2_session(seed_value, seats, mode_name):
 		probe.close()
 		return false
-	var projection := Observe.build(probe.kernel, 1)
-	var own: Dictionary = projection.players[0]
+	var target_seat: int = p_player_seat
+	if target_seat < 1 or target_seat > seats:
+		var seat_rng := RngService.new()
+		seat_rng.initialize(seed_value)
+		target_seat = seat_rng.next_int_in_range(1, seats)
+	var projection := Observe.build(probe.kernel, target_seat)
+	var own: Dictionary = {}
+	for player in projection.players:
+		if int(player.seat_id) == target_seat:
+			own = player
+			break
+	if own.is_empty() and not projection.players.is_empty():
+		own = projection.players[0]
 	var lord: Dictionary = {}
 	for player in projection.players:
-		if player.is_lord: lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
+		if player.get("is_lord", false): lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
 	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
-		"identity": own.identity_id, "seat_number": own.seat_number, "lord": lord, "rows": rows}
+		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord, "rows": rows}
 	# Draw five distinct candidates before the selection page is shown.
 	candidates = rows.slice(0, 5)
 	selected_hero = ""
@@ -68,15 +81,16 @@ func confirm_hero() -> bool:
 	if opening.is_empty() or selected_hero == "": return false
 	var chosen := Pool.find(selected_hero)
 	if chosen.is_empty(): return false
+	var target_seat: int = int(opening.get("player_seat", 1))
 	var heroes: Array = []
 	var others: Array = opening.rows.duplicate(true)
 	for index in range(others.size() - 1, -1, -1):
 		if others[index].hero_id == selected_hero: others.remove_at(index)
 	for seat in range(1, int(opening.seats) + 1):
-		var hero: Dictionary = chosen if seat == 1 else others[seat - 2]
+		var hero: Dictionary = chosen if seat == target_seat else others.pop_front()
 		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health, "faction_id": hero.get("faction_id", ""), "gender": hero.get("gender", 0)})
 	# Reconstruct via the existing factory, with the SAME seed and no RNG consumed by UI selection.
-	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes)
+	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes, target_seat)
 	if result:
 		opening.clear()
 		candidates.clear()
@@ -88,8 +102,8 @@ func cancel_opening() -> void:
 	candidates.clear()
 	selected_hero = ""
 
-func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = []) -> bool:
-	var result := super.start(seed_value, seats, difficulty, hero_rows)
+func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1) -> bool:
+	var result := super.start(seed_value, seats, difficulty, hero_rows, p_player_seat)
 	if result:
 		identity_notes.clear()
 		nullify_pass_tricks.clear()
@@ -144,7 +158,7 @@ func auto_pass_decision(observation: Dictionary) -> Dictionary:
 	var reason := str(request.get("context", {}).get("reason", ""))
 	if reason == "nullify_window":
 		var window: Dictionary = _find_nullify_window_info(observation, request)
-		if int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
+		if int(window.get("target_seat_id", -1)) != player_seat and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
 			return {"pass": true}
 	elif reason in ["wuyong_tiewan_response", "longgong_sangong"]:
 		var ctx: Dictionary = request.get("context", {})
@@ -157,7 +171,7 @@ func auto_pass_decision(observation: Dictionary) -> Dictionary:
 				is_nullify = str(orig.get("context", {}).get("reason", "")) == "nullify_window"
 		if is_nullify:
 			var window: Dictionary = _find_nullify_window_info(observation, request)
-			if int(window.get("target_seat_id", -1)) != 1 and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
+			if int(window.get("target_seat_id", -1)) != player_seat and nullify_pass_tricks.has(int(window.get("trick_frame_id", -1))):
 				return {"option": "自行响应"}
 	return {}
 
@@ -193,7 +207,7 @@ func close() -> void:
 	super.close()
 
 func set_identity_note(seat: int, identity: String) -> bool:
-	if runner == null or identity not in IDENTITY_NOTES or seat == 1: return false
+	if runner == null or identity not in IDENTITY_NOTES or seat == player_seat: return false
 	# Personal notes use only the player's public projection, never real hidden roles.
 	for player in view().get("players", []):
 		if int(player.seat_id) != seat: continue

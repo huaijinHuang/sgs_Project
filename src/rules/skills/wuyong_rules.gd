@@ -80,7 +80,7 @@ static func used_slash(host: RefCounted, seat: int, definition: StringName) -> v
 # Restore the five-card invariant immediately on hand loss. Surplus requires an
 # actual mandatory choice, inserted before the next settlement step or input.
 func after_move(host: RefCounted) -> void:
-	if _drawing or host.is_closed() or host.is_finished_session(): return
+	if _drawing or host.is_closed() or host.is_finished_session() or host.is_lord_dead(): return
 	_drawing = true
 	for seat in host.state.alive_seat_id_list():
 		if not active(host, seat): continue
@@ -89,7 +89,7 @@ func after_move(host: RefCounted) -> void:
 	_drawing = false
 
 func enforce(host: RefCounted) -> bool:
-	if host.is_finished_session(): return false
+	if host.is_finished_session() or host.is_lord_dead(): return false
 	after_move(host)
 	for frame in host.state.frames:
 		if frame.kind_token() == "WUYONG" and frame.local.get("operation", "") == "balance" and not frame.done: return false

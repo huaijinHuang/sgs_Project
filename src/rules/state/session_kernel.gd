@@ -82,6 +82,8 @@ var stack: RefCounted
 var finished: bool = false
 ## 会话生命周期关闭与游戏规则终局分离（F4-L01 / B 16.9）。
 var _closed: bool = false
+## 无主公模式下的起始席位（默认为 1 号席位）。
+var starting_seat_id: int = 1
 ## 待执行的回合交接来源席位（-1 表示无）。
 ## 回合帧在结束步骤里登记，由推进循环在移除该回合帧之后再启动下一回合，
 ## 保证新回合帧的父帧不会指向已经消失的旧帧（B 第 4 章：父帧 ID 必须可校验）。
@@ -222,7 +224,7 @@ func seat_ring_counter_clockwise(from_seat_id: int) -> Array:
 	return result
 
 
-## 对局座次：主公为一号位，沿实际回合方向依次编号；保留阵亡者的座次。
+## 对局座次：主公为一号位（无主公模式由起始席位起算），沿实际回合方向依次编号；保留阵亡者的座次。
 ## seat_id 是稳定引用，seat_number 是主公起算的对局座次，二者不可混用。
 func numbered_seat_ids() -> Array:
 	var lord_seat_id := -1
@@ -231,11 +233,39 @@ func numbered_seat_ids() -> Array:
 		if player != null and player.is_lord:
 			if lord_seat_id != -1: return []
 			lord_seat_id = int(seat_id)
-	return seat_ring_counter_clockwise(lord_seat_id) if lord_seat_id != -1 else []
+	if lord_seat_id != -1:
+		return seat_ring_counter_clockwise(lord_seat_id)
+	if mode != null and mode.lord_identity_id == &"":
+		var seats: Array = state.seat_id_list()
+		if seats.is_empty():
+			return []
+		var start_seat: int = starting_seat_id if state.players.has(starting_seat_id) else int(seats[0])
+		return seat_ring_counter_clockwise(start_seat)
+	return []
 
 
 func seat_number(seat_id: int) -> int:
 	return numbered_seat_ids().find(seat_id) + 1
+
+
+## 主公是否已阵亡（有主公模式且主公角色已不存活）。
+func is_lord_dead() -> bool:
+	if mode != null and mode.lord_identity_id != &"":
+		for seat_id in state.seat_id_list():
+			var player: RefCounted = store.player(int(seat_id))
+			if player != null and player.is_lord:
+				return not player.alive
+	return false
+
+
+## 栈中是否存在正在处理主公阵亡的 DeathFrame。
+func has_active_lord_death_frame() -> bool:
+	for frame in state.frames:
+		if frame.has_method("dead_seat_id"):
+			var p: RefCounted = store.player(frame.dead_seat_id())
+			if p != null and p.is_lord:
+				return true
+	return false
 
 
 ## 逆时针顺序的存活席位（含起始席位本人，若其存活）。
@@ -1432,6 +1462,11 @@ func advance_until_boundary(p_budget: int = -1) -> RefCounted:
 			_finish_advance_result(result)
 			return result
 		budget -= 1
+		# 终局守卫：主公阵亡必须自动结束对局进入结算逻辑（原规划 E1 终局保障）。
+		# 若栈中存在正在处理主公阵亡的 DeathFrame，让其推进完成身份揭示、卡牌弃置与胜利判定；
+		# 若没有活跃的 DeathFrame（例如技能中途直接导致主公死亡且未压入死亡帧），终局守卫兜底介入。
+		if is_lord_dead() and state.victory == null and not has_active_lord_death_frame():
+			evaluate_victory(-1)
 		# B v1.2 14.4 / A v1.8 2.3：终局后只做技术收尾——不再产生任何游戏效果，
 		# 也不再返回 NEED_INPUT；清理完成前按计算预算让出执行。
 		if finished or state.victory != null:
@@ -1567,6 +1602,20 @@ func run_termination_cleanup() -> bool:
 			"count": unique.size(),
 		})
 		send_to_discard(unique, &"termination_cleanup", {"reason": "game_finished"})
+	# 2.5) 兜底清理所有阵亡角色的卡牌与身份（防止提前终局导致死者残留手牌/装备/判定牌违反不变量）。
+	for seat_id in state.seat_id_list():
+		var player: RefCounted = store.player(int(seat_id))
+		if player != null and not player.alive:
+			if player.identity_reveal != F2Enums.IdentityReveal.PUBLIC \
+					and player.identity_reveal != F2Enums.IdentityReveal.REVEALED:
+				player.identity_reveal = F2Enums.IdentityReveal.REVEALED
+				log_event(EventJournalScript.EVENT_IDENTITY_REVEALED, {
+					"seat_id": int(seat_id),
+					"identity_id": String(player.identity_id),
+					"camp_id": String(player.camp_id),
+					"reason": "termination_cleanup",
+				})
+			discard_all_cards_of(int(seat_id), &"death")
 	# 3) 移除剩余结算帧（不再恢复普通游戏帧）。
 	if not state.frames.is_empty():
 		log_event(EventJournalScript.EVENT_PHASE_ACTION, {
@@ -2538,7 +2587,7 @@ func start_death(seat_id: int, killer_seat_id: int, cause: StringName) -> RefCou
 func apply_death_rewards(victim_seat_id: int, killer_seat_id: int) -> Array:
 	var deeds: Array = []
 	var victim: RefCounted = store.player(victim_seat_id)
-	if victim == null:
+	if victim == null or victim.is_lord or is_lord_dead():
 		return deeds
 	var killer: RefCounted = store.player(killer_seat_id)
 	if killer == null or not killer.alive:
@@ -2658,7 +2707,6 @@ func discard_all_cards_of(seat_id: int, reason: StringName) -> Array:
 func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 	if state.victory != null:
 		return state.victory
-	if qihai.defer_victory(self) or honglian.defer_victory(self): return null
 	if victory_strategy == null:
 		return null
 	var identity_of_seat := {}
@@ -2667,6 +2715,9 @@ func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 		identity_of_seat[int(seat_id)] = player.identity_id if player != null else &""
 	var raw: Dictionary = victory_strategy.evaluate(state.alive_seat_id_list(), identity_of_seat)
 	if not bool(raw.get("finished", false)):
+		return null
+	var lord_dead := is_lord_dead()
+	if not lord_dead and (qihai.defer_victory(self) or honglian.defer_victory(self)):
 		return null
 	var result: RefCounted = VictoryResultScript.new()
 	result.finished = true

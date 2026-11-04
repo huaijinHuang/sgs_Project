@@ -46,7 +46,7 @@ func _finish() -> RefCounted:
 
 func step() -> RefCounted:
 	if host == null or host.is_closed(): return Result.make_error(&"HOST_RELEASED", "技能宿主已关闭")
-	if host.is_finished_session(): return _finish()
+	if host.is_finished_session() or host.is_lord_dead(): return _finish()
 	var operation: String = str(local.get("operation", ""))
 	var escape: bool = operation == "jiandun"
 	if not escape and operation != "draw_offer": return Result.make_error(&"UNKNOWN_BOQING_OPERATION", "未知薄青技能结算")
