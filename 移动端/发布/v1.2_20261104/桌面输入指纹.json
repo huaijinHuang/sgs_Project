@@ -1,5 +1,5 @@
 {
-  "head": "267e3907831c7e74bd85e7957282eb034604f2e0",
+  "head": "fd85bee50da58064d38b8e33ce41e89c0b0e54c7",
   "branch": "codex/project-development4",
   "dirty_source": false,
   "files": {
@@ -40,7 +40,7 @@
     "src/presentation/ui/card_ornament.gd": "567d01663b767e48b17bc55361cba6d0dcdc8d29b062cea6ce04503a724092eb",
     "src/presentation/ui/chain_overlay.gd": "ec89cbb5aceac1ee6ad58d6956143cb4eefd26fef0f09f9107dd5a7352ff6e54",
     "src/presentation/ui/equipment_help.gd": "e9f513e4d47534b50296036b20fdf50d139ce1748e041475e8f37767612362e1",
-    "src/presentation/ui/game_ui.gd": "bc5643776bfe9a7c4ed3a1c422df6abeded4ed6c2cdbd0dffc796a1e09fb1cf8",
+    "src/presentation/ui/game_ui.gd": "8e40d7d1acb59a74f0c7cee605cb932366892beb8139eda1faf9628fa6e8f2a5",
     "src/presentation/ui/hero_art.gd": "774ba0794d92bd6654ad915f8a6c28dcc42875d69d38fd9e7f3f1bc5325f7cf1",
     "src/presentation/ui/hero_dynamic_effect.gd": "e2f7be4570686b12cabc73d52ea7094f7f43e74ebf9761702ba639251929befc",
     "src/presentation/ui/hero_library.gd": "e66100b2ff66b21e299d5bc4407be90028f3936766c868185a60f4ec641f5692",
@@ -168,6 +168,7 @@
     "assets/icon.svg": "b84bfd98774d68e1a3e9caf5922aefe181d9329bcee9817a7d2ab4b527ff5b91",
     "assets/icons/hero_info.svg": "17edb3bd72600e264bdbb0b99a974d6a1d0144cb6afbaa618617abf430e6b2c9",
     "assets/icons/hero_wardrobe.svg": "cafdef26842e3977ff51127f9dfa040090f3cc37e86d6227d96124cbe20a57ef",
+    "assets/logo.png": "f39fa279881955c738c15fa5dc76a368d5538489309e5cacd8e6397d56fda2eb",
     "scenes/game_ui.tscn": "4665fcc85b72c88d197771affb4c59368642f2845347abaadf9116e4abba2be8",
     "scenes/prototype_table.tscn": "e607cff7774a9248b5be85afcd772a6d8cfd589ae03c900759a88dde15fee375",
     "tests/data/codex_v9_experiment_plan.json": "41e1d82daa995787c941a0716e2abf5977be08db85612dd7004b75358f7bd19f",
@@ -333,7 +334,7 @@
     "tools/headless/run_mobile_layout_tests.gd": "056e1f8d3606b64ba71a5ada7af4e3adaabc0eb319b0cfff1e627e7b2c64b1f2",
     "tools/headless/run_mobile_v5_qihai_ui_tests.gd": "78e282a68291a3f79b2ff3a271f8a283e7499f147510b4058b63e59c51dc56f5",
     "tools/headless/run_mobile_v5_ui_tests.gd": "fee455dd9aa3791acf6b673d73fe5576ec2de3b1bb79c3468bf8f836efb69104",
-    "tools/headless/run_mobile_wardrobe_dynamic_verify.gd": "72e6f7c9acf7797363be10568aef4798632ddecd97333cdb8d913122c9e84994",
+    "tools/headless/run_mobile_wardrobe_dynamic_verify.gd": "a7052dc061a380f5bc04b8c5305f97eb3f6d6b3df9431cd1b8b73a496946c8b2",
     "tools/headless/run_neutral_theme_tests.gd": "dcc57788b8ed7bc65e039a5aaf85fc70c944325e1938b9cb1b760680d0f952da",
     "tools/headless/run_nullify_chain_ui_tests.gd": "51616e9c09cc6ff6f1ba529721e635f38cacee1860349482ec61197b008f708b",
     "tools/headless/run_nullify_drag_ui_tests.gd": "1876262c828350dd7ae3fb6f01079116492dac031d35f8265bbf5325ca49c81a",

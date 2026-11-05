@@ -1,5 +1,7 @@
 extends "res://tools/headless/run_hero_wardrobe_ui_tests.gd"
 
+const HeroPool = preload("res://src/presentation/ui/hero_pool.gd")
+
 func _run() -> void:
 	output = "res://.local/mobile_verify_screens"
 	capture = false
@@ -7,6 +9,60 @@ func _run() -> void:
 	
 	ctx.begin_suite("mobile_wardrobe_dynamic_in_game_verification")
 	
+	# Test direct wardrobe entrances on mobile (Lobby / Pool / Detail / Selection)
+	ctx.begin_test("mobile_wardrobe_global_entrances")
+	root.min_size = Vector2i.ZERO
+	root.size = Vector2i(960, 520)
+	screen = Screen.new()
+	screen.mobile_layout = true
+	root.add_child(screen)
+	screen.qa_pause = true
+	screen.set_process(false)
+	screen.model.slot = output + "/slot_entrances.json"
+	await process_frame
+	await process_frame
+	
+	# 1. Lobby entrance
+	screen._show_page("lobby")
+	await process_frame
+	var lobby_wardrobe: Button = screen.page_root.find_child("LobbyWardrobeButton", true, false)
+	ctx.check(lobby_wardrobe != null, "lobby has direct wardrobe button")
+	if lobby_wardrobe != null:
+		await _tap(lobby_wardrobe)
+		ctx.check(screen.modal_root.visible and screen.modal_kind == "wardrobe", "lobby button opens wardrobe")
+		screen._close_modal()
+		ctx.check(not screen.modal_root.visible, "closing wardrobe returns to lobby")
+	
+	# 2. Pool entrance
+	screen._show_page("pool")
+	await process_frame
+	var pool_wardrobe: Button = screen.page_root.find_child("PoolWardrobeButton", true, false)
+	ctx.check(pool_wardrobe != null, "hero pool has direct wardrobe button")
+	if pool_wardrobe != null:
+		await _tap(pool_wardrobe)
+		ctx.check(screen.modal_root.visible and screen.modal_kind == "wardrobe", "pool button opens wardrobe")
+		screen._close_modal()
+		ctx.check(not screen.modal_root.visible, "closing wardrobe returns to pool")
+	
+	# 3. Hero Detail wardrobe tab
+	var fangfei_hero: Dictionary = HeroPool.find("fangfei_xianzi")
+	screen._open_hero_detail(fangfei_hero)
+	await process_frame
+	var tabs: HFlowContainer = screen.modal_content.find_child("DetailTabs", true, false)
+	ctx.check(tabs != null and tabs.has_node("Tab_wardrobe"), "hero detail has wardrobe tab for fangfei")
+	if tabs != null and tabs.has_node("Tab_wardrobe"):
+		await _tap(tabs.get_node("Tab_wardrobe"))
+		await process_frame
+		var detail_btn: Button = screen.modal_content.find_child("OpenWardrobeFromDetail", true, false)
+		ctx.check(detail_btn != null, "wardrobe tab has open button")
+		if detail_btn != null:
+			await _tap(detail_btn)
+			ctx.check(screen.modal_root.visible and screen.modal_kind == "wardrobe", "detail button opens wardrobe")
+			screen._close_modal()
+	
+	await AudioCleanup.dispose_screen(self, screen)
+	ctx.end_test()
+
 	for seats in [5, 8]:
 		ctx.begin_test("mobile_%d_seats_wardrobe_and_dynamic" % seats)
 		root.min_size = Vector2i.ZERO

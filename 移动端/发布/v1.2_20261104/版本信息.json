@@ -6,7 +6,7 @@
   "parent_apk_sha256": "1a4b8ab7d8706c82d0ed3930533924bbff6a3508c535bc3312fa44434ec24a9e",
   "source_origin": "reconstructed mobile UI source + official release 1.2 desktop checkout with 2v2 team battle mode, team AI strategy and victory rules",
   "source_archive": "source-mobile-v1.2.zip",
-  "source_sha256": "0b67fae8767c0f9ebe5db420d2e0968d5786af7b13ab9f730889bb811d2c4ad5",
+  "source_sha256": "5e135935cd3ea7fed8a2fffb6ea4c4ab756a800228eb0eddf2b540a80f37ecaa",
   "desktop_input_manifest": "桌面输入指纹.json",
   "rules_ai_data_identical_to_current_desktop": true,
   "mobile_overlay_files": [
@@ -37,6 +37,6 @@
   "v1_0_same_signature_upgrade_supported": true,
   "v1_1_same_signature_upgrade_supported": true,
   "apk": "sgs-android-mobile-v1.2.apk",
-  "apk_sha256": "1b7b76c4c5e311d7de1f280785390a29841c138d78d7b551e3a2454cb5fdbf39",
-  "apk_bytes": 64415921
+  "apk_sha256": "0e6694ab943ab7dc26e2bc58d5511c8d7982e666ddfcbd7411c55c7be16296b0",
+  "apk_bytes": 73038259
 }

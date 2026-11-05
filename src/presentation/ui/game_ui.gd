@@ -611,6 +611,9 @@ func _build_lobby() -> void:
 	links.add_theme_constant_override("separation", 16)
 	content.add_child(links)
 	_button(links, UI.text("pool"), func(): _show_page("pool"), Vector2(150, 48))
+	var wardrobe_button := _button(links, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(150, 48))
+	wardrobe_button.name = "LobbyWardrobeButton"
+	wardrobe_button.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
 	_button(links, UI.text("continue"), _load_game, Vector2(220, 48))
 	_button(links, UI.text("settings"), func(): _open_modal("settings"), Vector2(150, 48))
 	_label(content, "AI 难度、开局种子可在设置的「对局」中调整。", 14, MUTED)
@@ -692,6 +695,9 @@ func _build_selection() -> void:
 	confirm_hero_button = _button(commands, UI.text("confirm_hero"), _confirm_hero, Vector2(300, 48))
 	confirm_hero_button.theme_type_variation = "AccentButton"
 	confirm_hero_button.disabled = model.selected_hero == ""
+	var select_wardrobe := _button(commands, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(150, 48))
+	select_wardrobe.name = "SelectionWardrobeButton"
+	select_wardrobe.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
 	_button(commands, UI.text("back"), _return_lobby, Vector2(150, 48))
 
 func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: Callable) -> Button:
@@ -765,6 +771,10 @@ func _build_pool() -> void:
 		model.set_hero_dynamics_enabled(value)
 		if not value: hero_dynamic_effect.clear_effect())
 	page_root.add_child(dynamics)
+	var pool_wardrobe := _button(page_root, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(140, 42))
+	pool_wardrobe.name = "PoolWardrobeButton"
+	pool_wardrobe.position = Vector2(300, 28)
+	pool_wardrobe.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
 	var library := HeroLibrary.new()
 	library.position = Vector2(40, 190)
 	library.size = Vector2(size.x - 80, size.y - 260)
@@ -804,9 +814,12 @@ func _build_hero_detail() -> void:
 	tabs.name = "DetailTabs"
 	tabs.add_theme_constant_override("h_separation", 12)
 	modal_content.add_child(tabs)
-	for tab in ["story", "skills", "cards"] if formal else ["story"]:
+	var tab_names: Array = ["story", "skills", "cards"] if formal else ["story"]
+	if formal and str(hero.get("hero_id", "")) == "fangfei_xianzi":
+		tab_names.append("wardrobe")
+	for tab in tab_names:
 		var tab_id: String = tab
-		var caption: String = {"story": "角色故事", "skills": "技能", "cards": "专属牌"}[tab]
+		var caption: String = {"story": "角色故事", "skills": "技能", "cards": "专属牌", "wardrobe": "衣橱外观"}[tab]
 		var button := _button(tabs, ("● " if detail_tab == tab else "") + caption, func(): detail_tab = tab_id; _build_hero_detail(), Vector2(150, 40))
 		button.name = "Tab_" + tab_id
 	var scroll := ScrollContainer.new()
@@ -834,6 +847,11 @@ func _build_hero_detail() -> void:
 			var card: Dictionary = catalog.exclusive_card(str(id))
 			_detail_text(body, card.label + " · " + card.type, 22, GOLD)
 			_detail_text(body, card.description, 17, INK)
+	elif detail_tab == "wardrobe":
+		_detail_text(body, "芳菲仙子 · 专属衣橱与动态外观", 22, GOLD)
+		_detail_text(body, "拥有「默认原画」、「月下紫藤仙姝阅卷图 / 夜灯下的静谧书房少女」双原画轮换与「全动态外观」。", 16, MUTED)
+		var btn := _button(body, "打开衣橱更换外观", func(): _open_wardrobe(-1), Vector2(220, 46))
+		btn.name = "OpenWardrobeFromDetail"
 	_layout_hero_detail()
 
 func _detail_text(parent: Node, value: String, font_size: int, tint: Color) -> RichTextLabel:
@@ -1856,8 +1874,8 @@ func _open_match_hero(seat: int) -> void:
 			if not description.is_empty(): _detail_text(body, description, 17, INK)
 	_layout_hero_detail()
 
-func _open_wardrobe(seat: int) -> void:
-	if str(_match_player(seat).get("hero_id", "")) != "fangfei_xianzi": return
+func _open_wardrobe(seat: int = -1) -> void:
+	if seat >= 0 and str(_match_player(seat).get("hero_id", "")) != "fangfei_xianzi": return
 	_inspected_seat = seat
 	_open_modal("wardrobe")
 	_label(modal_content, "芳菲仙子", 26, GOLD)
