@@ -10,7 +10,34 @@ func run(ctx: RefCounted) -> void:
 		_test_actual_turns(ctx, seats)
 		_test_random_lords(ctx, seats)
 		_test_death_and_restore(ctx, seats)
+	_test_2v2_seat_numbering(ctx)
 	_test_missing_lord(ctx)
+
+func _test_2v2_seat_numbering(ctx: RefCounted) -> void:
+	ctx.begin_test("2v2 对抗模式座次唯一连续无重复且英雄唯一")
+	var test_heroes := [
+		{"seat_id": 1, "hero_id": &"hero_a", "label": "武将甲", "max_health": 4},
+		{"seat_id": 2, "hero_id": &"hero_b", "label": "武将乙", "max_health": 4},
+		{"seat_id": 3, "hero_id": &"hero_c", "label": "武将丙", "max_health": 4},
+		{"seat_id": 4, "hero_id": &"hero_d", "label": "武将丁", "max_health": 4},
+	]
+	for seed_val in range(1, 21):
+		var session := Session.new()
+		ctx.check(session.create_default_test_f2_session(seed_val, 4, &"team_2v2", {"test_heroes": test_heroes}), "2v2 开局建立成功")
+		session.advance()
+		var observation := Observation.build(session.kernel, 1)
+		var seat_numbers: Array = []
+		var hero_ids: Array = []
+		for p in observation.players:
+			seat_numbers.append(p.seat_number)
+			hero_ids.append(p.hero_id)
+		seat_numbers.sort()
+		ctx.eq(seat_numbers, [1, 2, 3, 4], "种子 %d: 2v2 席位次序必须为严格唯一的 [1, 2, 3, 4]" % seed_val)
+		var unique_heroes := {}
+		for hid in hero_ids: unique_heroes[hid] = true
+		ctx.eq(unique_heroes.size(), 4, "种子 %d: 2v2 全员武将无重复" % seed_val)
+		session.close()
+	ctx.end_test()
 
 func _test_actual_turns(ctx: RefCounted, seats: int) -> void:
 	ctx.begin_test("%d 人实际回合事件从一号位开始按座次递增并绕回" % seats)

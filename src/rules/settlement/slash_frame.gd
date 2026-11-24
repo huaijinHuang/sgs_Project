@@ -600,7 +600,7 @@ func _resolve_qinglong() -> RefCounted:
 	if not move.ok:
 		step_cursor = STEP_NEXT_TARGET
 		return StepResultScript.make_ok()
-	host.note_slash_used()
+	host.note_slash_used(source_seat_id)
 	host.consume_pending_request()
 	# 内层杀作为新的杀结算帧压入栈顶：本帧不是栈顶，直到内层杀完整结算并弹栈后才会被再次推进，
 	# 因此此处直接指向「下一个目标」即可保证「先完整结算内层杀，再回到本帧推进目标」。

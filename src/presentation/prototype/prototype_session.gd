@@ -7,6 +7,7 @@ const Player = preload("res://src/presentation/controllers/player_controller.gd"
 const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const Selection = preload("res://src/presentation/controllers/selection_model.gd")
 const Compact = preload("res://src/rules/records/compact_record_writer.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 ## New matches expose two levels; archived controllers still restore their original level.
 const NEW_GAME_DIFFICULTIES := ["normal", "hard"]
 var runner: RefCounted
@@ -20,7 +21,7 @@ var _cursor: int = 0
 var message: String = Words.text("prototype.117")
 var player_seat: int = 1
 
-func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1) -> bool:
+func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1, contract_skills: Dictionary = {}) -> bool:
 	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	player_seat = p_player_seat if p_player_seat in range(1, seats + 1) else 1
 	var value := Session.new()
@@ -36,8 +37,13 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	for row in heroes:
 		if catalog.find(str(row.hero_id)).is_empty(): tests.append(row)
 		else: originals.append({"seat_id": row.seat_id, "hero_id": row.hero_id})
-	var mode_name := StringName("team_2v2") if seats == 4 else StringName("classic_identity_%d" % seats)
-	if not value.create_default_test_f2_session(seed_value, seats, mode_name, {"test_heroes": tests, "original_heroes": originals}):
+	var mode_name := Modes.MODE_ID_2V2 if seats == 4 else StringName("classic_identity_%d" % seats)
+	var options := {"test_heroes": tests, "original_heroes": originals}
+	if not contract_skills.is_empty():
+		mode_name = Modes.MODE_ID_CONTRACT
+		options["contract_skills"] = contract_skills
+	if not value.create_default_test_f2_session(seed_value, seats, mode_name, options):
+		message = value.setup_error
 		value.close()
 		return false
 	if runner != null:

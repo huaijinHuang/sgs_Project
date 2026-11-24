@@ -301,8 +301,8 @@ class HarvestEffect extends EffectHandlerScript:
 		}
 
 
-## 决斗：对一名其他角色使用；由其开始双方轮流打出一张杀，首先未打出者受到 1 点伤害，
-## 伤害来源为对方（A 3.3）。
+## 决斗：由目标开始，双方轮流打出杀。对手有【无双】时，须连续打出两张杀。
+## 首先未完成响应者受到对方造成的 1 点伤害（A 3.3）。
 class DuelEffect extends EffectHandlerScript:
 	var _frame: RefCounted = null
 	var _responder_seat_id: int = -1
@@ -331,11 +331,9 @@ class DuelEffect extends EffectHandlerScript:
 		_frame = null
 		var played: Array = decision.get("card_ids", [])
 		if played.is_empty():
-			# 未打出杀：该角色受到 1 点伤害，伤害来源为对方（A 3.3）。
-			var opponent: int = source_seat_id() if _responder_seat_id == target_seat_id() \
-				else target_seat_id()
+			# 未完成响应的角色受到对方造成的 1 点伤害（A 3.3）。
 			host.start_damage(
-				opponent, _responder_seat_id, 1, CardEnums.DamageAttribute.NORMAL,
+				_opponent_seat_id(), _responder_seat_id, 1, CardEnums.DamageAttribute.NORMAL,
 				&"juedou", card_id()
 			)
 			result = {"ok": true, "loser_seat_id": _responder_seat_id}
@@ -357,14 +355,20 @@ class DuelEffect extends EffectHandlerScript:
 			"source_seat_id": source_seat_id(),
 			"context": "juedou",
 		})
-		if _responder_seat_id == source_seat_id() and host.fairy.has_skill(host, target_seat_id(), "wushuang"):
+		var required := required_responses()
+		if required > 1:
 			context["wushuang_paid"] = int(context.get("wushuang_paid", 0)) + 1
-			if int(context.wushuang_paid) < 2: return _ask_slash()
+			if int(context.wushuang_paid) < required:
+				return _ask_slash()
 		context.erase("wushuang_paid")
-		# 轮到对方（A 3.3：双方轮流打出一张杀）。
-		_responder_seat_id = source_seat_id() if _responder_seat_id == target_seat_id() \
-			else target_seat_id()
+		_responder_seat_id = _opponent_seat_id()
 		return _ask_slash()
+
+	func _opponent_seat_id() -> int:
+		return source_seat_id() if _responder_seat_id == target_seat_id() else target_seat_id()
+
+	func required_responses() -> int:
+		return 2 if host.fairy.has_skill(host, _opponent_seat_id(), "wushuang") else 1
 
 	func _ask_slash() -> int:
 		var responder: RefCounted = host.store.player(_responder_seat_id)
@@ -385,7 +389,7 @@ class DuelEffect extends EffectHandlerScript:
 		frame.local["can_pass"] = true
 		frame.local["context"] = {
 			"reason": "duel_response",
-			"required_responses": 2 if _responder_seat_id == source_seat_id() and host.fairy.has_skill(host, target_seat_id(), "wushuang") else 1,
+			"required_responses": required_responses(),
 			"completed_responses": int(context.get("wushuang_paid", 0)),
 			"need": "sha",
 			"source_seat_id": source_seat_id(),
@@ -560,9 +564,7 @@ class BorrowedSwordEffect extends EffectHandlerScript:
 		if not require_live_host():
 			return StepStatus.ERROR
 		if int(context.get("jiedaosharen_phase", 0)) == 1:
-			if _frame != null and not _frame.done:
-				waiting = true
-				return StepStatus.WAIT
+			# 旧存档可能在直接压入的杀结算帧中保存，这种情况下仍由借刀效果收尾。
 			var used := int(result.get("slash_card_id", -1))
 			if used >= 0 and host.store.card(used).current_zone_id == host.zone_processing():
 				var cleanup: RefCounted = host.send_to_discard([used], &"jiedaosharen_slash_finished", {"seat_id": target_seat_id()})
@@ -611,29 +613,20 @@ class BorrowedSwordEffect extends EffectHandlerScript:
 		waiting = true
 		return StepStatus.WAIT
 
-	## 被要求出杀：走标准杀与闪响应（B 14.5）；该基本牌杀没有锦囊无懈窗口。
+	## 被要求出杀：由被借刀者走完整的用牌流程（B 14.5）。
 	func _use_slash(slash_card_id: int) -> int:
 		var forced_target := int(context.get("forced_slash_target_seat_id", -1))
 		if forced_target < 0:
 			result = {"ok": false, "error": "借刀杀人：缺少辅助杀目标参数"}
 			done = true
 			return StepStatus.DONE
-		var play: RefCounted = host.play_card(
-			slash_card_id, target_seat_id(), &"jiedaosharen_slash",
-			{"forced_slash_target_seat_id": forced_target}
-		)
-		if not play.ok:
-			result = {"ok": false, "error": play.message}
-			done = true
-			return StepStatus.DONE
-		host.note_slash_used()
-		host.wuyong.used_slash(host, target_seat_id(), host.instance_definition_id(slash_card_id))
-		_frame = host.new_slash_frame(
-			target_seat_id(), [forced_target], slash_card_id
-		)
+		var provider: int = host.wuyong.provider(host, target_seat_id(), slash_card_id)
+		host.new_card_use_frame(target_seat_id(), [forced_target], slash_card_id, {
+			"borrowed_slash": true,
+			"card_provider_seat_id": provider,
+		})
 		result = {"ok": true, "used_slash": true, "slash_card_id": slash_card_id}
 		context["jiedaosharen_phase"] = 1
-		host.boqing.used_slash(host, target_seat_id())
 		waiting = true
 		return StepStatus.WAIT
 

@@ -1,0 +1,21 @@
+run_f1_tests: 58 / 361
+run_f2_tests: 112 / 978
+run_f3_tests: 185 / 2451
+run_f4b_tests: 292 / 6962
+run_2v2_tests: 23 / 629
+run_five_fixes_tests: 7 / 35
+run_boqing_tests: 19 / 2827
+run_fairy_tests: 30 / 741
+run_honglian_tests: 24 / 1554
+run_qihai_tests: 16 / 3429
+run_official_heroes_ai_tests: 9 / 112
+contract_mobile: 2 / 343
+layout_mobile: 3 / 99
+test_2v2_consecutive_ui: 2 / 424
+run_mobile_wardrobe_dynamic_verify: 3 / 39
+honglian_mobile: 16 / 393
+run_qihai_ui_tests: 13 / 286
+run_fairy_ui_tests: 3 / 54
+run_boqing_ui_tests: 8 / 152
+
+合计 19 次入口执行，825 个用例，21869 条断言（F1–F4B 含重复回归）。

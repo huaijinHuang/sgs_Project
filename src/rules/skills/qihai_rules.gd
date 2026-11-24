@@ -39,13 +39,13 @@ static func add_hu(host: RefCounted, seat: int, count: int) -> bool:
 	return true
 
 static func play_actions(host: RefCounted, seat: int) -> Array:
-	if not host.fairy.has_skill(host, seat, "qihai") or targets(host, seat).is_empty(): return []
+	if targets(host, seat).is_empty(): return []
 	var result: Array = []
 	var count: int = hand_cost_candidates(host, seat).size()
 	var hu: int = hu_count(host, seat)
-	if count >= population(host): result.append(_action("qihai", "气海", "气海 · 弃%d张" % population(host)))
-	if count >= hu: result.append(_action("huang", "乎昂", "乎昂 · 弃%d张" % hu))
-	if not host.store.player(seat).hero_runtime.get("jueji_used", false): result.append(_action("jueji", "绝计", "绝计 · 限定"))
+	if host.fairy.has_skill(host, seat, "qihai") and count >= population(host): result.append(_action("qihai", "气海", "气海 · 弃%d张" % population(host)))
+	if host.fairy.has_skill(host, seat, "huang") and count >= hu: result.append(_action("huang", "乎昂", "乎昂 · 弃%d张" % hu))
+	if host.fairy.has_skill(host, seat, "jueji") and not host.store.player(seat).hero_runtime.get("jueji_used", false): result.append(_action("jueji", "绝计", "绝计 · 限定"))
 	return result
 
 static func _action(id: String, label: String, hint: String) -> Dictionary:
@@ -66,7 +66,7 @@ static func note_hit(host: RefCounted, damage: RefCounted) -> void:
 
 static func defer_victory(host: RefCounted) -> bool:
 	if host.is_lord_dead(): return false
-	# Jueji is one complete explosion, including the owner's mandatory death.
+	# Finish resolving the blast before checking victory ahead of the owner's death.
 	for frame in host.state.frames:
 		if frame.kind_token() == "QIHAI" and frame.local.get("operation", "") == "jueji" and frame.local.get("committed", false) and frame.step_cursor < 4: return true
 	return false

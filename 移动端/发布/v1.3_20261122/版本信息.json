@@ -1,0 +1,36 @@
+{
+  "release_id": "sgs-mobile-v1.3-20261122",
+  "release_date": "2026-11-22",
+  "release_tier": "official_release",
+  "parent_baseline_id": "sgs-mobile-v1.2-20261104",
+  "parent_apk_sha256": "b2c38890b9f71d53f51aeb6d52b3645baad1202e58318c90333a53d2f0b5ddde",
+  "source_origin": "current desktop working tree with v1.2 mobile layout and v1.3 adaptations",
+  "source_archive": "source-mobile-v1.3.zip",
+  "source_sha256": "44ab084c6eaf0b83cfaa66a0f60286f79688a5577d6d9f764e21d85c6b6bbc23",
+  "desktop_input_manifest": "桌面输入指纹.json",
+  "rules_ai_data_identical_to_current_desktop": true,
+  "mobile_overlay_files": [
+    "src/presentation/prototype/prototype_table.gd",
+    "src/presentation/ui/game_ui.gd",
+    "src/presentation/ui/hero_art.gd",
+    "src/presentation/ui/hero_library.gd",
+    "src/presentation/ui/match_result.gd",
+    "src/presentation/ui/mobile_layout.gd",
+    "src/presentation/ui/ui_backdrop.gd",
+    "src/presentation/ui/visual_theme.gd"
+  ],
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 10,
+  "version_name": "1.3",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "apk": "sgs-android-mobile-v1.3.apk",
+  "apk_sha256": "f9c946be99f45126dc80b011b25a37419d9f76a7925b219596899ead06485aed",
+  "apk_bytes": 73058914
+}

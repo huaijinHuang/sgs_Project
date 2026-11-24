@@ -20,6 +20,7 @@ const MODE_ID_5 := &"classic_identity_5"
 const MODE_ID_8 := &"classic_identity_8"
 ## 2v2 对抗模式 ID。
 const MODE_ID_2V2 := &"team_2v2"
+const MODE_ID_CONTRACT := &"contract_2v2"
 ## 经典身份局的胜负策略 ID（A v1.6 5.3.4 / 5.4）。
 const VICTORY_STRATEGY_ID := &"classic_identity"
 ## 2v2 对抗胜负策略 ID。
@@ -125,6 +126,17 @@ static func team_2v2() -> RefCounted:
 	return mode
 
 
+static func contract_2v2() -> RefCounted:
+	var mode := team_2v2()
+	mode.mode_id = MODE_ID_CONTRACT
+	mode.display_name = "契约场"
+	return mode
+
+
+static func is_team_mode(mode_id: StringName) -> bool:
+	return mode_id in [MODE_ID_2V2, MODE_ID_CONTRACT]
+
+
 ## 按模式 ID 取模式；未知 ID 返回 null。
 static func by_id(mode_id: StringName) -> RefCounted:
 	match mode_id:
@@ -134,12 +146,14 @@ static func by_id(mode_id: StringName) -> RefCounted:
 			return classic_identity_8()
 		MODE_ID_2V2:
 			return team_2v2()
+		MODE_ID_CONTRACT:
+			return contract_2v2()
 	return null
 
 
 ## 全部内置模式 ID（升序，供界面与校验枚举）。
 static func mode_ids() -> Array:
-	return [MODE_ID_2V2, MODE_ID_5, MODE_ID_8]
+	return [MODE_ID_2V2, MODE_ID_5, MODE_ID_8, MODE_ID_CONTRACT]
 
 
 ## 身份定义（A v1.6 2.2 开局流程第 2 条：仅主公身份明置 is_public=true，其余暗置）。

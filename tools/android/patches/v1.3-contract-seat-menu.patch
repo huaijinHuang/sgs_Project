@@ -1,0 +1,10 @@
+--- a/src/presentation/ui/game_ui.gd
++++ b/src/presentation/ui/game_ui.gd
+@@ -3453,5 +3453,6 @@
+ 
+ func _seat_card(seat: int) -> Control:
+-	var parent: Control = own_root if seat == 1 else table_root
++	var own_seat := int(obs.get("observer_seat_id", 1))
++	var parent: Control = own_root if seat == own_seat else table_root
+ 	return parent.get_node_or_null("Seat%d" % seat) if parent != null else null
+ 

@@ -46,7 +46,8 @@ func state_problem() -> String:
 	var operation := str(local.get("operation", ""))
 	if not limits.has(operation) or step_cursor < 0 or step_cursor > int(limits[operation]): return "红莲技能帧步骤无效"
 	var player: RefCounted = host.store.player(source_seat_id)
-	if player == null or player.hero_id != &"honglian_mozun": return "红莲技能帧来源无效"
+	var skill := "shilian" if operation == "islands" else operation
+	if player == null or not player.hero_runtime.get("skills", []).has(skill): return "红莲技能帧来源无效"
 	for seat in target_seat_ids:
 		if not seat is int or host.store.player(int(seat)) == null: return "红莲技能帧目标无效"
 	if operation == "shilian" and step_cursor > 0 and (not local.get("hearts") is int or int(local.hearts) not in range(4)): return "石莲红色牌计数无效"
@@ -225,6 +226,7 @@ func _zhouli() -> RefCounted:
 	definitions.sort()
 	if not local.has("decision"): return _ask("zhouli_name", definitions, [], [], 1, 1, false)
 	var name := str(_answer().get("option", ""))
+	host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "target_seat_id": int(target_seat_ids[0]), "action": "honglian_zhouli", "definition_id": name})
 	for seat in host.state.alive_seat_id_list():
 		if not host.honglian.same_camp(host, int(target_seat_ids[0]), seat) or host.fairy.prevent(host, seat, source_seat_id, "skill", "zhouli"): continue
 		var player: RefCounted = host.store.player(seat)
@@ -232,8 +234,7 @@ func _zhouli() -> RefCounted:
 		if not player.hero_runtime.has("zhouli_pending"): player.hero_runtime["zhouli_pending"] = []
 		if not player.hero_runtime.has("bonus"): player.hero_runtime["bonus"] = []
 		if not player.hero_runtime.zhouli_pending.has(name): player.hero_runtime.zhouli_pending.append(name)
-		if not ids.is_empty(): host.zones.move_cards(host.make_move_request(Zones.hand(seat), Zones.DISCARD_PILE, ids, &"honglian_zhouli_clear", {"seat_id": source_seat_id}))
-	host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "target_seat_id": int(target_seat_ids[0]), "action": "honglian_zhouli", "definition_id": name})
+		if not ids.is_empty(): host.zones.move_cards(host.make_move_request(Zones.hand(seat), Zones.DISCARD_PILE, ids, &"honglian_zhouli_clear", {"seat_id": seat}))
 	return _finish()
 
 func _guangyin() -> RefCounted:

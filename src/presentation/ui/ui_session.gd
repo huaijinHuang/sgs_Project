@@ -4,6 +4,7 @@ const Observe = preload("res://src/rules/observation/observation_builder.gd")
 const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
 const RngService = preload("res://src/rules/randomness/rng_service.gd")
+const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
 const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
 var identity_notes: Dictionary = {}
 # Personal auto-pass choices belong to one use, including its nested counters.
@@ -11,6 +12,9 @@ var nullify_pass_tricks: Dictionary = {}
 var opening: Dictionary = {}
 var candidates: Array = []
 var selected_hero: String = ""
+var skill_candidates: Array = []
+var selected_skill: String = ""
+var _contract_pool: Array = []
 var dev_heroes_enabled: bool = false
 var speed: int = 3
 var effects_enabled: bool = true
@@ -37,8 +41,13 @@ func _init() -> void:
 			sound_volume = clampf(float(value.get("sound_volume", 0.65)), 0, 1)
 			sound_style = AudioPalette.resolve(str(value.get("sound_style", AudioPalette.DEFAULT)))
 
-func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int = 0) -> bool:
-	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
+func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int = 0, contract: bool = false) -> bool:
+	cancel_opening()
+	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES or (contract and seats != 4): return false
+	if contract:
+		var catalog := Pool.Catalog.new()
+		if not catalog.load_default(): return false
+		_contract_pool = ContractSkills.available(catalog)
 	var rows := Pool.shuffled(seed_value, true, dev_heroes_enabled)
 	if rows.size() < maxi(5, seats): return false
 	var probe := Session.new()
@@ -66,10 +75,11 @@ func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int
 	for player in projection.players:
 		if player.get("is_lord", false): lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
 	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
-		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord, "rows": rows}
+		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord, "rows": rows, "contract": contract}
 	# Draw five distinct candidates before the selection page is shown.
 	candidates = rows.slice(0, 5)
-	selected_hero = ""
+	if contract:
+		skill_candidates = ContractSkills.offer(_contract_pool, {}, seed_value, target_seat)
 	probe.close()
 	return true
 
@@ -77,36 +87,53 @@ func choose_hero(id: String) -> bool:
 	for hero in candidates:
 		if hero.hero_id == id:
 			selected_hero = id
+			if opening.get("contract", false):
+				skill_candidates = ContractSkills.offer(_contract_pool, hero, int(opening.seed), int(opening.player_seat))
+				if not skill_candidates.any(func(skill: Dictionary): return skill.skill_id == selected_skill):
+					selected_skill = ""
 			return true
 	return false
 
+func choose_skill(id: String) -> bool:
+	if not skill_candidates.any(func(skill: Dictionary): return skill.skill_id == id): return false
+	selected_skill = id
+	return true
+
+func can_confirm_hero() -> bool:
+	return selected_hero != "" and (not opening.get("contract", false) or selected_skill != "")
+
 func confirm_hero() -> bool:
-	if opening.is_empty() or selected_hero == "": return false
+	if opening.is_empty() or not can_confirm_hero(): return false
 	var chosen := Pool.find(selected_hero)
 	if chosen.is_empty(): return false
 	var target_seat: int = int(opening.get("player_seat", 1))
 	var heroes: Array = []
+	var contract_skills := {}
 	var others: Array = opening.rows.duplicate(true)
 	for index in range(others.size() - 1, -1, -1):
 		if others[index].hero_id == selected_hero: others.remove_at(index)
 	for seat in range(1, int(opening.seats) + 1):
 		var hero: Dictionary = chosen if seat == target_seat else others.pop_front()
 		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health, "faction_id": hero.get("faction_id", ""), "gender": hero.get("gender", 0)})
+		if opening.contract:
+			var offer := ContractSkills.offer(_contract_pool, hero, int(opening.seed), seat)
+			if offer.size() != ContractSkills.OFFER_COUNT: return false
+			contract_skills[seat] = selected_skill if seat == target_seat else offer[0].skill_id
 	# Reconstruct via the existing factory, with the SAME seed and no RNG consumed by UI selection.
-	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes, target_seat)
-	if result:
-		opening.clear()
-		candidates.clear()
-		selected_hero = ""
+	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes, target_seat, contract_skills)
+	if result: cancel_opening()
 	return result
 
 func cancel_opening() -> void:
 	opening.clear()
 	candidates.clear()
 	selected_hero = ""
+	skill_candidates.clear()
+	selected_skill = ""
+	_contract_pool.clear()
 
-func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1) -> bool:
-	var result := super.start(seed_value, seats, difficulty, hero_rows, p_player_seat)
+func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1, contract_skills: Dictionary = {}) -> bool:
+	var result := super.start(seed_value, seats, difficulty, hero_rows, p_player_seat, contract_skills)
 	if result:
 		identity_notes.clear()
 		nullify_pass_tricks.clear()

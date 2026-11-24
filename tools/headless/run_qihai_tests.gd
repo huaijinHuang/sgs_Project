@@ -17,6 +17,7 @@ func _run() -> void:
 	_q_huang_prevention()
 	_q_jueji(false)
 	_q_jueji(true)
+	_q_jueji_team_victory()
 	_q_jueji_cancel_zero()
 	_q_legacy_save()
 	_q_ai()
@@ -304,6 +305,49 @@ func _q_jueji(lethal: bool) -> void:
 		ctx.eq(explosions.size(), 4, "all targets resolve before victory")
 		ctx.check(resumed, "continued actual restored explosion")
 	session.close()
+	ctx.end_test()
+
+func _q_jueji_team_victory() -> void:
+	ctx.begin_test("Jueji settles a 2v2 victory before forced self-death")
+	for teammate_survives in [false, true]:
+		var session := Session.new()
+		ctx.check(session.create_default_test_f2_session(20261024, 4, &"team_2v2", {
+			"deal_starting_hands": false,
+			"identity_of_seat": {1: "team_a", 2: "team_b", 3: "team_b", 4: "team_a"},
+			"original_heroes": [{"seat_id": 2, "hero_id": "qihai_laozu"}],
+		}), "create Qihai 2v2: " + session.setup_error)
+		session.state.frames.clear()
+		session.state.pending_request = null
+		session.state.turn.begin_turn(2, 1)
+		session.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
+		for seat in [1, 3, 4]:
+			session.store.player(seat).health = session.store.player(seat).max_health if seat == 3 and teammate_survives else 1
+		var play := PlayQ.new()
+		play.local = {"seat_id": 2}
+		session.kernel.push_frame(play)
+		session.advance()
+		_answer(session, {"action_kind": "jueji"})
+		if _until(session, "qihai_jueji"):
+			var snapshot := Full.export_session(session)
+			var old_sha_index := 1 if teammate_survives else 0
+			snapshot.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_JUEJI_VICTORY_CATALOG_SHAS[old_sha_index]
+			var restored := Full.restore(snapshot)
+			ctx.check(restored.ok, "restore a pending Jueji from the previous catalog: " + str(restored.get("error", "")))
+			if restored.ok:
+				session.close()
+				session = restored.session
+			_answer(session, {"option": "发动绝计并阵亡"})
+		_drain(session)
+		var expected_survivors: Array = [2, 3] if teammate_survives else [2]
+		ctx.eq(session.state.alive_seat_id_list(), expected_survivors, "Jueji owner survives the winning blast")
+		var victory: RefCounted = session.state.victory
+		ctx.check(victory != null and victory.finished, "game ends on team elimination")
+		if victory != null:
+			ctx.eq(victory.winning_camp, session.store.player(2).camp_id, "Qihai's team wins")
+			ctx.eq(victory.surviving_members, expected_survivors, "victory includes Qihai")
+		ctx.check(not session.journal.events.any(func(e: Dictionary): return e.type == "CHARACTER_DIED" and e.get("seat_id", -1) == 2), "no self-death event")
+		ctx.eq(session.journal.events.filter(func(e: Dictionary): return e.type == "GAME_FINISHED").size(), 1, "one final settlement")
+		session.close()
 	ctx.end_test()
 
 func _q_jueji_cancel_zero() -> void:

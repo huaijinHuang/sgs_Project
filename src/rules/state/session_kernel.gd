@@ -32,6 +32,7 @@ const EffectRegistryScript = preload("res://src/rules/effects/effect_registry.gd
 const NullifyFrameScript = preload("res://src/rules/settlement/nullify_frame.gd")
 const JudgmentFrameScript = preload("res://src/rules/settlement/judgment_frame.gd")
 const PinDianFrameScript = preload("res://src/rules/settlement/pin_dian_frame.gd")
+const CardUseFrameScript = preload("res://src/rules/settlement/card_use_frame.gd")
 const SlashFrameScript = preload("res://src/rules/settlement/slash_frame.gd")
 const EffectChoiceFrameScript = preload("res://src/rules/settlement/effect_choice_frame.gd")
 const SkillRegistryScript = preload("res://src/rules/skills/skill_registry.gd")
@@ -353,8 +354,8 @@ func slash_used_this_turn() -> int:
 
 
 ## 记录一次杀的使用。
-func note_slash_used() -> void:
-	if state.turn != null:
+func note_slash_used(source_seat_id: int) -> void:
+	if state.turn != null and int(state.turn.turn_seat_id) == source_seat_id:
 		state.turn.slash_used_this_turn = int(state.turn.slash_used_this_turn) + 1
 
 
@@ -960,6 +961,17 @@ func new_nullify_frame(
 	frame.target_seat_ids = [affected_seat_id]
 	frame.local["scope_id"] = scope_id
 	frame.local["card_id"] = card_id
+	return push_frame(frame)
+
+
+## 建立并压入一个实体牌使用帧。
+func new_card_use_frame(seat_id: int, targets: Array, card_id: int, extra: Dictionary = {}) -> RefCounted:
+	var frame: RefCounted = CardUseFrameScript.new()
+	frame.source_seat_id = seat_id
+	frame.target_seat_ids = targets.duplicate()
+	frame.local = extra.duplicate()
+	frame.local["card_id"] = card_id
+	frame.local["targets"] = frame.target_seat_ids.duplicate()
 	return push_frame(frame)
 
 

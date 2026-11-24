@@ -124,11 +124,14 @@ func _step_declare() -> RefCounted:
 	var card_id := used_card_id()
 	if card_id < 0:
 		return StepResultScript.make_error(&"CARD_NOT_FOUND", "使用牌帧缺少实体牌 ID")
-	var problem: String = host.action_validator().validate_use(
-		source_seat_id, card_id, target_seat_ids
-	)
-	if problem != "":
-		return StepResultScript.make_error(&"ILLEGAL_USE", problem)
+	if local.get("borrowed_slash", false):
+		# 借刀已声明单一目标。实体杀通过响应选择，铁腕供牌时从供牌者手中移出。
+		if not host.action_validator().response_card_candidates(_card_provider_seat_id(), &"sha").has(card_id):
+			return StepResultScript.make_error(&"ILLEGAL_USE", "借刀杀人：所选的杀已不可使用")
+	else:
+		var problem: String = host.action_validator().validate_use(source_seat_id, card_id, target_seat_ids)
+		if problem != "":
+			return StepResultScript.make_error(&"ILLEGAL_USE", problem)
 	var instance: RefCounted = host.store.card(card_id)
 	# F4-A（A v1.9 3.5.1 / B v1.3.2 15.2 GAP-F3-008）：取消内核自动补齐目标。
 	# 方天画戟的 1～3 个目标由使用者在声明阶段一次性提交（生成、预览与提交共用校验），
@@ -233,7 +236,7 @@ func _step_convert() -> RefCounted:
 ## step 1：手牌 → 处理区（原子提交；A 2.4）。
 func _step_to_processing() -> RefCounted:
 	var card_id := used_card_id()
-	var player: RefCounted = host.store.player(source_seat_id)
+	var player: RefCounted = host.store.player(_card_provider_seat_id())
 	var move: RefCounted = host.zones.move_cards(host.make_move_request(
 		player.hand_zone_id, host.zone_processing(), [card_id], &"card_use",
 		{"seat_id": source_seat_id, "frame_id": frame_id}
@@ -245,13 +248,17 @@ func _step_to_processing() -> RefCounted:
 	return StepResultScript.make_ok()
 
 
+func _card_provider_seat_id() -> int:
+	return int(local.get("card_provider_seat_id", source_seat_id))
+
+
 ## step 2：使用代价（A 2.6 次数限制；A v1.8 3.2 / B 14.2 酒的额度与标记）。
 func _step_pay_cost() -> RefCounted:
 	var definition: RefCounted = host.catalog.definition(used_definition_id())
 	if definition == null:
 		return StepResultScript.make_error(&"NO_DEFINITION", "牌定义不存在")
 	if host.action_validator().is_slash_definition(definition.definition_id):
-		host.note_slash_used()
+		host.note_slash_used(source_seat_id)
 		host.wuyong.used_slash(host, source_seat_id, definition.definition_id)
 		# 酒增伤：本回合已设置的增伤标记在该席位使用杀时消耗（A v1.8 3.2）。
 		if host.consume_jiu_boost(source_seat_id):

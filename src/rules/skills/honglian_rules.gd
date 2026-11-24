@@ -43,15 +43,14 @@ static func round_end(host: RefCounted) -> void:
 		host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "honglian_mingjie_weights", "weights": runtime.mingjie_weights.duplicate(), "round": number})
 
 static func turn_start(host: RefCounted, seat: int) -> void:
-	if not host.fairy.has_skill(host, seat, "mingjie"): return
 	var runtime: Dictionary = host.store.player(seat).hero_runtime
 	var number := int(host.state.story_runtime.get("round", 0))
-	if number >= 10 and not runtime.shilian_awakened:
+	if number >= 10 and host.fairy.has_skill(host, seat, "shilian") and not runtime.shilian_awakened:
 		runtime.shilian_awakened = true
 		runtime.skills.erase("shilian")
 		runtime.skills.append_array(["zhouli", "guangyin"])
 		host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "honglian_shilian_awakened"})
-	if number in range(1, 10): push(host, "mingjie", seat)
+	if number in range(1, 10) and host.fairy.has_skill(host, seat, "mingjie"): push(host, "mingjie", seat)
 
 static func red_hand(host: RefCounted, seat: int) -> Array:
 	return host.zones.cards_in(Zones.hand(seat)).filter(func(id): return host.store.card(int(id)).suit in [Cards.Suit.HEART, Cards.Suit.DIAMOND])
@@ -90,6 +89,7 @@ static func on_death(host: RefCounted, victim: int, cause: String) -> void:
 	if origin.local.get("cause", "") != "honglian_mingjie": return
 	var owner := int(origin.source_seat_id)
 	if owner == victim or not host.fairy.has_skill(host, owner, "mingjie") or not same_camp(host, owner, victim): return
+	if host.store.player(owner).hero_id != &"honglian_mozun": return
 	var runtime: Dictionary = host.store.player(owner).hero_runtime
 	if runtime.huiwu_awakened: return
 	runtime.huiwu_awakened = true
@@ -105,10 +105,9 @@ static func mark_card(host: RefCounted, card: int, delayed: bool, forced: bool) 
 static func forced_move(_host: RefCounted, _request: RefCounted) -> bool:
 	return false
 
-static func after_move(host: RefCounted, request: RefCounted, ids: Array) -> void:
-	if host.is_finished_session(): return
-	var zone: RefCounted = host.store.zone(request.target_zone_id)
-	if zone == null or zone.owner_seat_id < 1 or zone.zone_id != Zones.hand(zone.owner_seat_id): return
+static func after_gain(host: RefCounted, zone: RefCounted, ids: Array) -> void:
+	if ids.is_empty() or host.is_finished_session(): return
+	if zone == null or zone.kind != Cards.ZoneKind.HAND: return
 	var player: RefCounted = host.store.player(zone.owner_seat_id)
 	var pending: Array = player.hero_runtime.get("zhouli_pending", [])
 	if pending.is_empty(): return
@@ -116,8 +115,9 @@ static func after_move(host: RefCounted, request: RefCounted, ids: Array) -> voi
 		var matches: Array = ids.filter(func(id): return host.instance_definition_id(int(id)) == StringName(str(definition)) and host.store.card(int(id)).current_zone_id == zone.zone_id)
 		if matches.is_empty(): continue
 		pending.erase(definition)
-		host.zones.move_cards(host.make_move_request(zone.zone_id, Zones.DISCARD_PILE, matches, &"honglian_zhouli_next", {"seat_id": player.seat_id}))
-		host.log_event(&"PHASE_ACTION", {"seat_id": player.seat_id, "action": "honglian_zhouli_next", "definition_id": definition, "count": matches.size()})
+		var move: RefCounted = host.zones.move_cards(host.make_move_request(zone.zone_id, Zones.DISCARD_PILE, matches, &"honglian_zhouli_next", {"seat_id": player.seat_id}))
+		if not move.moved_card_ids.is_empty():
+			host.log_event(&"PHASE_ACTION", {"seat_id": player.seat_id, "action": "honglian_zhouli_next", "definition_id": definition, "count": move.moved_card_ids.size()})
 
 static func defer_victory(host: RefCounted) -> bool:
 	if host.is_lord_dead(): return false
@@ -156,5 +156,5 @@ static func public_state_problem(host: RefCounted, player: RefCounted) -> String
 		for name in r.zhouli_pending:
 			if not name is String or not host.catalog.has_definition(StringName(name)) or seen.has(name): return "宙离牌名记录无效"
 			seen[name] = true
-	if player.hero_id != &"honglian_mozun" and not host.zones.cards_in(island_zone(player.seat_id)).is_empty(): return "非红莲角色持有岛"
+	if player.hero_id != &"honglian_mozun" and r.get("contract_skill_id") != "shilian" and not host.zones.cards_in(island_zone(player.seat_id)).is_empty(): return "角色缺少持有岛的技能"
 	return ""

@@ -167,7 +167,7 @@ func _step_resolve() -> RefCounted:
 	processing_card_ids = []
 	for value in move.moved_card_ids:
 		processing_card_ids.append(int(value))
-	host.note_slash_used()
+	host.note_slash_used(source_seat_id)
 	host.log_event(EventJournalScript.EVENT_CARD_USED, {
 		"seat_id": source_seat_id,
 		"card_id": -1,

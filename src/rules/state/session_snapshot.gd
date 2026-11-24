@@ -268,10 +268,11 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 	# ---- 建立空白会话（内容校验、区域与实体牌登记由既有工厂完成）----
 	var session: RefCounted = (load(GAME_SESSION_PATH) as GDScript).new()
 	var built := false
+	var contract_content := StringName(session_info.get("mode_id", "")) == ModeRepositoryScript.MODE_ID_CONTRACT
 	if bool(session_info.get("is_test_session", false)):
-		built = session.create_default_test_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"))
+		built = session.create_default_test_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"), contract_content)
 	else:
-		built = session.create_default_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"))
+		built = session.create_default_session(int(rng_data.get("seed", 0)), seat_count, snapshot.get("cards", {}).has("10001"), contract_content)
 	if not built or not session.is_ready():
 		problems.append("内容装配失败，无法重建会话：%s" % session.setup_error)
 		return {"ok": false, "session": null, "problems": problems}

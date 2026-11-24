@@ -210,6 +210,8 @@ func _h_zhouli_ui() -> void:
 	var session := _h_ui_scene(true)
 	var islands: Array = session.zones.cards_in(session.kernel.zone_main_deck()).filter(func(id): return session.store.card(int(id)).suit in [1, 3]).slice(0, 2)
 	ctx.check(session.zones.move_cards(session.kernel.make_masked_move_request(session.kernel.zone_main_deck(), session.kernel.honglian.island_zone(1), islands, &"fixture")).ok, "island fixture")
+	var opponent_shan: int = session.zones.cards_in(session.kernel.zone_main_deck()).filter(func(id): return session.kernel.instance_definition_id(id) == &"shan")[0]
+	ctx.check(session.kernel.fairy.move_to_hand(session.kernel, 3, [opponent_shan], &"fixture"), "target holds a Shan")
 	await _h_play_ui(session)
 	await _h_verify_strip()
 	ctx.check(_h_button("shilian").disabled, "Stone Lotus expired")
@@ -235,13 +237,35 @@ func _h_zhouli_ui() -> void:
 	session.advance()
 	screen._refresh(true)
 	ctx.eq(session.state.pending_request.context.reason, "honglian_zhouli_name", "name prompt")
-	var option := _option_button("闪")
-	ctx.check(option != null, "card name option exists")
-	if option != null: ctx.check(option.text.contains("闪"), "localized name")
-	await _capture("honglian_name_before_%dx%d" % [root.size.x, root.size.y])
-	await _h_click_name_ui("闪")
+	var picker: Control = screen.zhouli_name_picker
+	ctx.check(picker.is_visible_in_tree() and not screen.side_root.visible, "standalone picker replaces side choices")
+	var panel: Panel = picker.get_node("Dialog")
+	ctx.check(Rect2(Vector2.ZERO, screen.size).encloses(panel.get_global_rect()), "picker stays within viewport")
+	ctx.check(panel.size.x >= screen.side_root.size.x * 2, "picker has at least twice the width of the side choices")
+	ctx.eq(picker.find_children("Name_*", "Button", true, false).size(), session.state.pending_request.options.size(), "each legal definition appears once")
+	var option: Button = panel.find_child("Name_shan", true, false)
+	var other: Button = panel.find_child("Name_jiantian_ta", true, false)
+	var scroll: ScrollContainer = panel.find_child("CardNames", true, false)
+	var confirm: Button = panel.find_child("ConfirmName", true, false)
+	ctx.eq(option.text, "闪", "localized name")
+	ctx.check(confirm.disabled, "declaration requires a selection")
+	await process_frame
+	scroll.ensure_control_visible(other)
+	await process_frame
+	await _tap(other)
+	ctx.eq(screen.draft.get("option", ""), "jiantian_ta", "treasure name at the bottom can be selected")
+	scroll.ensure_control_visible(option)
+	await process_frame
+	await _tap(option)
+	ctx.eq(screen.draft.get("option", ""), "shan", "real name button selects raw definition")
+	ctx.check(option.button_pressed and not other.button_pressed and not confirm.disabled, "single selection enables confirmation")
+	await _capture("honglian_name_picker_%dx%d" % [root.size.x, root.size.y])
+	await _tap(confirm)
 	session.advance()
 	screen._refresh(true)
+	ctx.check(not picker.visible, "picker closes after resolving the choice")
+	ctx.eq(session.store.card(opponent_shan).current_zone_id, session.kernel.zone_discard_pile(), "actual declaration discards target's matching hand card")
+	ctx.check(screen.model.events.any(func(event): return screen._event_line(event).contains("因【宙离】弃置1张牌")), "battle log identifies the immediate discard")
 	ctx.check(session.store.player(3).hero_runtime.get("zhouli_pending", []).has("shan"), "mark actually applied: " + str(session.state.pending_request.context if session.state.pending_request != null else {}) + " draft=" + str(screen.draft) + " runtime=" + str(session.store.player(3).hero_runtime) + " message=" + screen.model.message)
 	await _capture("honglian_four_skills_%dx%d" % [root.size.x, root.size.y])
 	ctx.end_test()
@@ -271,18 +295,3 @@ func _h_guangyin_ui() -> void:
 	ctx.eq(session.state.turn.turn_seat_id, target, "actual extra turn begins")
 	await _capture("honglian_guangyin_%dx%d" % [root.size.x, root.size.y])
 	ctx.end_test()
-
-func _h_click_name_ui(label: String) -> void:
-	var button := _option_button(label)
-	ctx.check(button != null, "localized card option")
-	if button == null: return
-	await process_frame
-	await process_frame
-	var ancestor: Node = button.get_parent()
-	while ancestor != null:
-		if ancestor is ScrollContainer: ancestor.ensure_control_visible(button)
-		ancestor = ancestor.get_parent()
-	await process_frame
-	await _tap(button)
-	ctx.eq(screen.draft.get("option", ""), "shan", "real name button selects raw definition")
-	await _tap(screen.action_root.get_node("Confirm"))

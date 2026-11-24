@@ -91,7 +91,7 @@ func _library() -> void:
 
 func _prepare_sampled_hero(hero_id: String, seats: int, first_seed: int, require_lord: bool = false) -> bool:
 	for seed_value in range(first_seed, first_seed + 256):
-		var sample: Array = SelectionPool.shuffled(seed_value).slice(0, 5)
+		var sample: Array = SelectionPool.shuffled(seed_value, true, screen.model.dev_heroes_enabled).slice(0, 5)
 		if not sample.any(func(hero: Dictionary): return hero.hero_id == hero_id): continue
 		if not screen.model.prepare(seed_value, seats, "normal"): return false
 		if not require_lord or screen.model.opening.identity == "lord": return true

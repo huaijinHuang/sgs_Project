@@ -36,6 +36,8 @@ func run(ctx: RefCounted) -> void:
 	_test_t35_order_error_rejected(ctx)
 	_test_t38_borrowed_sword_transfer_and_nullify(ctx)
 	_test_borrowed_sword_forced_target(ctx)
+	_test_borrowed_sword_slash_quota(ctx)
+	_test_borrowed_sword_attacker_skills(ctx)
 	_test_iron_chain_normal_and_single_nullify(ctx)
 	_test_t36_terminal_stops_remaining_effects(ctx)
 	_test_instant_tricks_draw_gain(ctx)
@@ -469,6 +471,77 @@ func _test_borrowed_sword_forced_target(ctx: RefCounted) -> void:
 	ctx.eq(Fixture.actions(session, "jiedaosharen_weapon_transferred").size(), 0,
 		"有效使用杀后不应再转移武器")
 	ctx.end_test()
+
+
+func _test_borrowed_sword_slash_quota(ctx: RefCounted) -> void:
+	ctx.begin_test("借刀后的杀和青龙追杀均不占用锦囊使用者的出杀次数")
+	var session: RefCounted = Fixture.new_session(7508)
+	if not Fixture.require_ready(session, ctx, "借刀出杀次数用例"):
+		ctx.end_test()
+		return
+	ctx.check(Fixture.give(session, 1, [Fixture.C_JIEDAO, Fixture.C_SHA_RED]), "席位 1 持借刀和杀")
+	ctx.check(Fixture.give(session, 2, [Fixture.C_SHA_BLACK, 23]), "席位 2 持两张杀")
+	ctx.check(Fixture.give(session, 3, [Fixture.C_SHAN_HEART]), "席位 3 持闪")
+	ctx.check(Fixture.place_equipment(session, 2, Fixture.C_EQ_QINGLONG).ok, "席位 2 装备青龙偃月刀")
+	ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
+	ctx.check(session.submit_decision(1, Fixture.answer(session, {
+		"kind": "CHOOSE_ACTION", "action_kind": "use_card", "card_id": Fixture.C_JIEDAO,
+		"targets": [2], "forced_slash_target_seat_id": 3,
+	})).accepted, "席位 1 借席位 2 的刀杀席位 3")
+	var outcome: Dictionary = Fixture.auto(session, {
+		"response_plan": [{"seat": 2, "card_id": Fixture.C_SHA_BLACK}, {"seat": 3, "card_id": Fixture.C_SHAN_HEART}],
+		"stop_at_reason": "qinglong_continue_slash",
+	})
+	ctx.eq(outcome.stop_reason, "stop_at_reason", "第一张杀被闪抵消后可追杀")
+	ctx.eq(session.kernel.slash_used_this_turn(), 0, "借刀出杀后本回合用杀计数仍为零")
+	ctx.check(Fixture.cards_request(session, 2, [23]).accepted, "席位 2 发动青龙追杀")
+	session.advance()
+	ctx.check(Fixture.cards_request(session, 3, []).accepted, "席位 3 放弃响应追杀")
+	session.advance()
+	ctx.eq(session.kernel.slash_used_this_turn(), 0, "青龙追杀也不占用席位 1 的出杀次数")
+	ctx.check(Fixture.use_card(session, 1, Fixture.C_SHA_RED, [2]).accepted, "席位 1 仍可主动使用自己的杀")
+	session.advance()
+	ctx.eq(session.kernel.slash_used_this_turn(), 1, "只有席位 1 主动出杀计入其额度")
+	session.close()
+	ctx.end_test()
+
+
+func _test_borrowed_sword_attacker_skills(ctx: RefCounted) -> void:
+	for hero in ["honglian_mozun", "boqing", "longgong"]:
+		ctx.begin_test("借刀出杀按出杀者结算技能：" + hero)
+		var session: RefCounted = Fixture.new_session(7508, 5, &"classic_identity_5", {
+			"original_heroes": [{"seat_id": 2, "hero_id": hero}],
+		})
+		if not Fixture.require_ready(session, ctx, "借刀出杀技能用例"):
+			ctx.end_test()
+			continue
+		if hero == "longgong":
+			session.kernel.longgong.add_shang(session.kernel, 2, 1)
+		ctx.check(Fixture.give(session, 1, [Fixture.C_JIEDAO]), "席位 1 持借刀")
+		ctx.check(Fixture.give(session, 2, [Fixture.C_SHA_BLACK]), "席位 2 持杀")
+		ctx.check(Fixture.give(session, 3, [Fixture.C_SHAN_HEART]), "席位 3 持闪")
+		ctx.check(Fixture.place_equipment(session, 2, Fixture.C_EQ_QINGGANG).ok, "席位 2 装备青釭剑")
+		ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
+		ctx.check(session.submit_decision(1, Fixture.answer(session, {
+			"kind": "CHOOSE_ACTION", "action_kind": "use_card", "card_id": Fixture.C_JIEDAO,
+			"targets": [2], "forced_slash_target_seat_id": 3,
+		})).accepted, "席位 1 借席位 2 的刀杀席位 3")
+		var plan: Array = [{"seat": 2, "card_id": Fixture.C_SHA_BLACK}]
+		if hero == "boqing":
+			plan.append({"seat": 3, "card_id": Fixture.C_SHAN_HEART})
+		var outcome: Dictionary = Fixture.auto(session, {"response_plan": plan, "stop_at_turn": 2})
+		ctx.eq(outcome.stop_reason, "stop_at_turn", "借刀结算后正常进入下一回合")
+		var expected_asks: Array = {"honglian_mozun": [], "boqing": [3, 3], "longgong": [3]}[hero]
+		ctx.eq(Fixture.ask_seats(outcome.asks, "slash_target_response"), expected_asks,
+			"独尊禁止响应，无双要求两张闪，气宗按常规询问闪")
+		var damage: Array = Fixture.events(session, EventJournalScript.EVENT_DAMAGE_APPLIED)
+		ctx.eq(damage.size(), 1, "被杀目标受到一次伤害")
+		if damage.size() == 1:
+			ctx.eq(damage[0].source_seat_id, 2, "伤害来源为被借刀的出杀者")
+			ctx.eq(damage[0].target_seat_id, 3, "伤害落在声明的被杀目标")
+			ctx.eq(damage[0].amount, 2 if hero == "longgong" else 1, "气宗按出杀者的殇标记加伤")
+		session.close()
+		ctx.end_test()
 
 
 ## P-007：铁索连环逐目标结算，一张无懈只抵消当前目标的横置／重置（A 2.11 / 3.3 / B 14.1）。

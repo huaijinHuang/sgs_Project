@@ -15,6 +15,7 @@ extends RefCounted
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const ModeRepositoryScript = preload("res://src/data/mode_repository.gd")
+const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
 const ClassicVictoryScript = preload("res://src/rules/victory/classic_identity_victory.gd")
 const Team2v2VictoryScript = preload("res://src/rules/victory/team_2v2_victory.gd")
 const SessionKernelScript = preload("res://src/rules/state/session_kernel.gd")
@@ -39,6 +40,7 @@ const HERO_PLACEHOLDER := &""
 ##   hand_fill: Array                    —— 开局额外放入指定席位手牌的实体牌 ID 列表
 ##   starting_hand_size: int             —— 覆盖起始手牌数
 ##   deal_starting_hands: bool           —— 是否执行开局摸牌（默认 true）
+##   contract_skills: Dictionary        —— 契约场每个席位选择的技能 ID
 static func bootstrap(
 	state: RefCounted,
 	store: RefCounted,
@@ -101,6 +103,12 @@ static func bootstrap(
 	if not original_catalog.load_default():
 		result.fail("原创武将目录无效")
 		return result
+	var contract := mode_id == ModeRepositoryScript.MODE_ID_CONTRACT
+	var skill_choices: Variant = options.get("contract_skills", {})
+	if not skill_choices is Dictionary or skill_choices.size() != (player_count if contract else 0):
+		result.fail("契约技能配置与模式或席位数不符")
+		return result
+	var contract_pool := ContractSkills.available(original_catalog) if contract else []
 	for row in options.get("original_heroes", []):
 		var hero: Dictionary = original_catalog.find(str(row.get("hero_id", "")))
 		var seat := int(row.get("seat_id", -1))
@@ -122,6 +130,13 @@ static func bootstrap(
 			player.faction_id = StringName(str(row["faction_id"]))
 		if row.has("gender"):
 			player.gender = int(row["gender"])
+		if contract:
+			var id: Variant = skill_choices.get(int(seat_id))
+			var offer := ContractSkills.offer(contract_pool, original_catalog.find(String(player.hero_id)), rng.get_seed(), int(seat_id))
+			if not id is String or not offer.any(func(skill: Dictionary): return skill.skill_id == id):
+				result.fail("席位 %d 的契约技能不在候选中" % int(seat_id))
+				return result
+			player.hero_runtime["contract_skill_id"] = id
 		if player.is_lord:
 			base_health += int(mode.lord_max_health_bonus)
 		player.setup_health(base_health)

@@ -9,8 +9,7 @@ func _run() -> void:
 	
 	ctx.begin_suite("mobile_wardrobe_dynamic_in_game_verification")
 	
-	# Test direct wardrobe entrances on mobile (Lobby / Pool / Detail / Selection)
-	ctx.begin_test("mobile_wardrobe_global_entrances")
+	ctx.begin_test("mobile_wardrobe_navigation")
 	root.min_size = Vector2i.ZERO
 	root.size = Vector2i(960, 520)
 	screen = Screen.new()
@@ -22,29 +21,19 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	
-	# 1. Lobby entrance
 	screen._show_page("lobby")
 	await process_frame
-	var lobby_wardrobe: Button = screen.page_root.find_child("LobbyWardrobeButton", true, false)
-	ctx.check(lobby_wardrobe != null, "lobby has direct wardrobe button")
-	if lobby_wardrobe != null:
-		await _tap(lobby_wardrobe)
-		ctx.check(screen.modal_root.visible and screen.modal_kind == "wardrobe", "lobby button opens wardrobe")
-		screen._close_modal()
-		ctx.check(not screen.modal_root.visible, "closing wardrobe returns to lobby")
+	ctx.check(screen.page_root.find_child("LobbyWardrobeButton", true, false) == null, "lobby has no direct wardrobe button")
 	
-	# 2. Pool entrance
+	screen._begin_mode(5)
+	await process_frame
+	ctx.eq(screen.page, "select", "entered hero selection")
+	ctx.check(screen.page_root.find_child("SelectionWardrobeButton", true, false) == null, "selection has no direct wardrobe button")
+
 	screen._show_page("pool")
 	await process_frame
-	var pool_wardrobe: Button = screen.page_root.find_child("PoolWardrobeButton", true, false)
-	ctx.check(pool_wardrobe != null, "hero pool has direct wardrobe button")
-	if pool_wardrobe != null:
-		await _tap(pool_wardrobe)
-		ctx.check(screen.modal_root.visible and screen.modal_kind == "wardrobe", "pool button opens wardrobe")
-		screen._close_modal()
-		ctx.check(not screen.modal_root.visible, "closing wardrobe returns to pool")
+	ctx.check(screen.page_root.find_child("PoolWardrobeButton", true, false) == null, "hero pool has no direct wardrobe button")
 	
-	# 3. Hero Detail wardrobe tab
 	var fangfei_hero: Dictionary = HeroPool.find("fangfei_xianzi")
 	screen._open_hero_detail(fangfei_hero)
 	await process_frame

@@ -4,6 +4,8 @@ const Catalog = preload("res://src/data/hero_catalog.gd")
 const Frame = preload("res://src/rules/skills/fairy_frame.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
 const Cards = preload("res://src/data/card_enums.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
+const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
 const SUPPLY := &"fairy_supply"
 const REMOVED := &"fairy_removed"
 
@@ -17,9 +19,10 @@ static func setup(host: RefCounted) -> bool:
 	for seat in host.state.seat_id_list():
 		var player: RefCounted = host.store.player(seat)
 		var hero := catalog.find(String(player.hero_id))
-		if hero.is_empty(): continue
+		var contract_id: String = player.hero_runtime.get("contract_skill_id", "")
+		if hero.is_empty() and contract_id == "": continue
 		var skills: Array = []
-		for skill in hero.skills: skills.append(skill.skill_id)
+		for skill in hero.get("skills", []): skills.append(skill.skill_id)
 		var resource: Dictionary = hero.get("initial_resource", {})
 		player.hero_runtime = {"skills": skills, "energy": int(resource.get("value", 0)), "energy_max": int(resource.get("maximum", 0)), "xianling_level": 1, "zunya_used": false, "zunya_round": 0, "bonus": []}
 		if skills.has("qizong"):
@@ -38,6 +41,31 @@ static func setup(host: RefCounted) -> bool:
 		if skills.has("qibing"):
 			player.hero_runtime = {"skills": skills, "bonus": [], "faction_ids": hero.faction_ids.duplicate(), "qibing_awakened": false, "wuxianfeng_used": false, "wuxianfeng_remaining": 0, "tiewan_turn": -1, "tiewan_borrowers": [], "yinren_slash_turn": -1}
 			player.hero_runtime.skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
+		if contract_id != "":
+			var runtime: Dictionary = player.hero_runtime
+			if hero.is_empty(): runtime = {"skills": [], "bonus": []}
+			runtime["contract_skill_id"] = contract_id
+			runtime.skills.append(contract_id)
+			match contract_id:
+				"xianling", "fanghua":
+					runtime.merge({"zunya_used": false, "zunya_round": 0})
+					runtime["energy"] = 3
+					runtime["energy_max"] = 5
+					runtime["xianling_level"] = 1
+				"zunya":
+					runtime.merge({"zunya_used": false, "zunya_round": 0})
+				"qizong", "longzu":
+					runtime.merge({"longzu_used": false, "sanqi_disabled_round": -1, "shang_count": 0})
+				"hunya", "quanjian":
+					runtime.merge({"quanjian_used": false, "hunya_remaining": 0})
+				"boqing_quanjian":
+					runtime.merge({"boqing_slash_turn": -1, "boqing_slash_count": 0})
+				"yinren":
+					runtime["yinren_slash_turn"] = -1
+				"mingjie", "mingjia", "chunqiu", "shilian":
+					runtime.merge(host.honglian.initial_runtime([]))
+			player.hero_runtime = runtime
+			if contract_id == "huang" and not host.qihai.add_hu(host, seat, host.qihai.population(host)): return false
 		var supply: Array = host.zones.cards_in(Zones.out_of_game(SUPPLY))
 		for card_definition in hero.get("starting_cards", []):
 			var definition := StringName(str(card_definition))
@@ -46,7 +74,16 @@ static func setup(host: RefCounted) -> bool:
 			var destination: StringName = player.treasure_zone_id if host.catalog.definition(definition).card_class == Cards.CardClass.TREASURE else player.hand_zone_id
 			var move: RefCounted = host.zones.move_cards(host.make_move_request(Zones.out_of_game(SUPPLY), destination, [int(ids[0])], &"fairy_starting_card", {"seat_id": seat}))
 			if not move.ok: return false
+	for seat in host.state.seat_id_list():
+		var player: RefCounted = host.store.player(seat)
+		if player.hero_runtime.get("contract_skill_id") == "siming" and not _equip_contract_tower(host, player):
+			return false
 	return true
+
+static func _equip_contract_tower(host: RefCounted, player: RefCounted) -> bool:
+	var supply := Zones.out_of_game(SUPPLY)
+	var ids := cards_of(host, supply, &"jiantian_ta")
+	return not ids.is_empty() and host.zones.move_cards(host.make_move_request(supply, player.treasure_zone_id, [ids[0]], &"fairy_starting_card", {"seat_id": player.seat_id})).ok
 
 static func protected(host: RefCounted, target: int, source: int, effect_kind: String = "card") -> bool:
 	var player: RefCounted = host.store.player(target)
@@ -142,49 +179,68 @@ static func state_problem(host: RefCounted) -> String:
 	var tower_problem: String = host.jiantian.state_problem(host)
 	if tower_problem != "": return tower_problem
 	var seen_heroes := {}
+	var contract: bool = host.state.mode_id == Modes.MODE_ID_CONTRACT
+	var contract_pool := ContractSkills.available(catalog) if contract else []
 	for player in host.state.players.values():
 		var honglian_problem: String = host.honglian.public_state_problem(host, player)
 		if honglian_problem != "": return honglian_problem
 		var runtime: Dictionary = player.hero_runtime
 		var hero := catalog.find(String(player.hero_id))
-		if String(player.hero_id) != "qihai_laozu" and host.qihai.hu_count(host, int(player.seat_id)) > 0: return "非气海老祖持有乎"
+		var contract_id: Variant = runtime.get("contract_skill_id", "")
+		if contract:
+			var offer := ContractSkills.offer(contract_pool, hero, host.rng.get_seed(), int(player.seat_id))
+			if not contract_id is String or not offer.any(func(skill: Dictionary): return skill.skill_id == contract_id): return "契约技能状态无效"
+		elif runtime.has("contract_skill_id"): return "此模式不使用契约技能"
+		if String(player.hero_id) != "qihai_laozu" and contract_id != "huang" and host.qihai.hu_count(host, int(player.seat_id)) > 0: return "角色缺少持有乎的技能"
 		if not hero.is_empty():
 			if seen_heroes.has(player.hero_id): return "同一原创武将重复入席"
 			seen_heroes[player.hero_id] = true
+		if not hero.is_empty() or contract:
 			var skills: Array = []
-			for skill in hero.skills: skills.append(skill.skill_id)
+			for skill in hero.get("skills", []): skills.append(skill.skill_id)
+			var native_skills := skills.duplicate()
+			if contract: skills.append(contract_id)
 			if skills.has("qibing") and not runtime.get("qibing_awakened", false): skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
-			if skills.has("mingjie"):
-				if not runtime.get("huiwu_awakened", false): skills.erase("huiwu")
-				if runtime.get("shilian_awakened", false): skills.erase("shilian")
+			if not runtime.get("huiwu_awakened", false): skills.erase("huiwu")
+			if skills.has("shilian"):
+				if runtime.get("shilian_awakened", false):
+					skills.erase("shilian")
+					if not skills.has("zhouli"): skills.append("zhouli")
+					if not skills.has("guangyin"): skills.append("guangyin")
 				else:
 					skills.erase("zhouli")
 					skills.erase("guangyin")
-			if runtime.get("skills") != skills: return "原创武将技能状态无效"
-			if skills.has("mingjie"):
+			var current: Variant = runtime.get("skills")
+			if contract:
+				if not current is Array or current.size() != skills.size() or not skills.all(func(id): return current.count(id) == 1): return "原创武将技能状态无效"
+			elif current != skills: return "原创武将技能状态无效"
+			if native_skills.has("mingjie") or contract_id in ["mingjie", "mingjia", "chunqiu", "shilian"]:
 				var problem: String = host.honglian.state_problem(host, player)
 				if problem != "": return problem
-			elif skills.has("qizong"):
+			if skills.has("qizong") or skills.has("longzu"):
 				var problem: String = host.longgong.state_problem(host, player)
 				if problem != "": return problem
-			elif skills.has("quanjian"):
+			if skills.has("quanjian") or skills.has("hunya"):
 				var problem: String = host.qinbaisheng.state_problem(player)
 				if problem != "": return problem
-			elif skills.has("qibing"):
+			if skills.has("qibing"):
 				var problem: String = host.wuyong.state_problem(host, player)
 				if problem != "": return problem
-			elif skills.has("boqing_quanjian"):
+			if skills.has("boqing_quanjian"):
 				var problem: String = host.boqing.state_problem(player)
 				if problem != "": return problem
-			elif skills.has("wuliang"):
+			if native_skills.has("wuliang"):
 				var problem: String = host.qihai.state_problem(player)
 				if problem != "": return problem
-			elif not skills.has("siming"):
+			if contract_id == "yinren" and not runtime.get("yinren_slash_turn") is int: return "隐忍回合状态无效"
+			if skills.has("xianling") or skills.has("fanghua"):
 				if not runtime.get("energy") is int or not runtime.get("energy_max") is int or not runtime.get("xianling_level") is int: return "原创武将资源状态无效"
-				if int(runtime.energy_max) != int(hero.initial_resource.maximum) or int(runtime.energy) < 0 or int(runtime.energy) > int(runtime.energy_max) or int(runtime.xianling_level) not in [1, 2]: return "仙气或仙灵等级无效"
+				var maximum: int = int(hero.get("initial_resource", {}).get("maximum", 5))
+				if int(runtime.energy_max) != maximum or int(runtime.energy) < 0 or int(runtime.energy) > maximum or int(runtime.xianling_level) not in [1, 2]: return "仙气或仙灵等级无效"
+				if host.store.card(10006) == null: return "原创武将缺少场外牌内容"
+			if skills.has("zunya"):
 				if not runtime.get("zunya_used") is bool or not runtime.get("zunya_round") is int or int(runtime.zunya_round) < 0 or int(runtime.zunya_round) > round_number: return "尊雅状态无效"
 				if int(runtime.zunya_round) > 0 and not runtime.zunya_used: return "尊雅使用次数与保护轮次冲突"
-				if host.store.card(10006) == null: return "原创武将缺少场外牌内容"
 		elif runtime.has("skills") or runtime.has("energy"): return "非原创武将含伪造的原创技能状态"
 		if not runtime.is_empty():
 			if not runtime.get("bonus") is Array: return "仙灵奖励队列无效"

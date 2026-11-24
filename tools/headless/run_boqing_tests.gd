@@ -15,7 +15,9 @@ func _run() -> void:
 	_multi_dodge()
 	_duel_boqing(false)
 	_duel_boqing(true)
-	_duel_partial()
+	_duel_partial(false)
+	_duel_partial(true)
+	_duel_legacy_save()
 	_quanjian_boqing()
 	_vision_boqing()
 	_end_boqing()
@@ -154,33 +156,45 @@ func _double_dodge(count: int) -> void:
 	ctx.end_test()
 
 func _duel_boqing(initiated: bool) -> void:
-	ctx.begin_test("Wushuang duel scope initiated=" + str(initiated))
+	ctx.begin_test("Wushuang requires two Slashes from the opponent; initiated=" + str(initiated))
 	var session := _bo()
 	_begin(session, 2 if initiated else 3)
 	var bo_slash := _give(session, 2, &"sha")
-	var other1 := _give(session, 3, &"sha")
-	var other2 := _give(session, 3, &"leisha")
+	var bo_next_slash := _give(session, 2, &"sha") if not initiated else bo_slash
+	var other_first := _give(session, 3, &"sha")
+	var other_second := _give(session, 3, &"leisha")
 	_play_bo(session, 2 if initiated else 3, &"juedou", [3 if initiated else 2])
 	ctx.check(_until(session, "duel_response"), "duel first")
 	if not initiated:
+		ctx.eq(session.state.pending_request.seat_id, 2, "Bo responds first as the target")
+		ctx.eq(session.state.pending_request.context.get("required_responses", 0), 1, "Bo requires one Slash")
 		_answer(session, {"card_ids": [bo_slash]})
 		ctx.check(_until(session, "duel_response"), "opponent first Slash")
 	ctx.eq(session.state.pending_request.seat_id, 3, "opponent responds")
-	_answer(session, {"card_ids": [other1]})
-	ctx.check(_until(session, "duel_response"), "next response")
-	if initiated:
-		ctx.eq(session.state.pending_request.seat_id, 2, "own initiated duel only one opponent Slash")
-	else:
-		ctx.eq(session.state.pending_request.seat_id, 3, "opponent must supply second Slash")
-		ctx.eq(session.state.pending_request.context.get("completed_responses", 0), 1, "duel progress")
+	ctx.eq(session.state.pending_request.context.get("required_responses", 0), 2, "opponent requires two Slashes")
+	ctx.eq(session.state.pending_request.context.get("completed_responses", -1), 0, "first response starts at zero")
+	_answer(session, {"card_ids": [other_first]})
+	ctx.check(_until(session, "duel_response"), "second response")
+	var view := Observe.build(session.kernel, 3)
+	ctx.eq(session.state.pending_request.seat_id, 3, "opponent must supply second Slash")
+	if session.state.pending_request.seat_id == 3:
+		ctx.eq(view.pending_request.context.get("required_responses", 0), 2, "visible double response")
+		ctx.eq(view.pending_request.context.get("completed_responses", 0), 1, "visible duel progress")
+		ctx.eq(session.state.pending_request.card_candidates, [other_second], "first Slash cannot be reused")
 		var restored := Full.restore(Full.export_session(session))
 		ctx.check(restored.ok, "restore mid double duel")
 		if restored.ok:
 			session.close()
 			session = restored.session
-		_answer(session, {"card_ids": [other2]})
+		_answer(session, {"card_ids": [other_second]})
 		ctx.check(_until(session, "duel_response"), "switch after two")
 		ctx.eq(session.state.pending_request.seat_id, 2, "Bo responds after both")
+		ctx.eq(session.state.pending_request.context.get("required_responses", 0), 1, "Bo requires one Slash")
+		_answer(session, {"card_ids": [bo_next_slash]})
+		ctx.check(_until(session, "duel_response"), "opponent's next round")
+		ctx.eq(session.state.pending_request.seat_id, 3, "opponent responds again")
+		ctx.eq(session.state.pending_request.context.get("required_responses", 0), 2, "each round requires two Slashes")
+		ctx.eq(session.state.pending_request.context.get("completed_responses", -1), 0, "next round starts at zero")
 	ctx.eq(session.store.player(2).hero_runtime.boqing_slash_count, 0, "played responses are not used Slashes")
 	_drain(session)
 	_snapshot(session)
@@ -206,21 +220,47 @@ func _multi_dodge() -> void:
 	session.close()
 	ctx.end_test()
 
-func _duel_partial() -> void:
-	ctx.begin_test("targeted duel opponent loses after only one of required two Slashes")
+func _duel_partial(initiated: bool) -> void:
+	ctx.begin_test("Duel opponent loses after only one of two Slashes; initiated=" + str(initiated))
 	var session := _bo()
-	_begin(session, 3)
-	var first := _give(session, 2, &"sha")
+	_begin(session, 2 if initiated else 3)
+	var bo_slash := _give(session, 2, &"sha")
 	var other := _give(session, 3, &"sha")
-	_play_bo(session, 3, &"juedou", [2])
-	ctx.check(_until(session, "duel_response"), "Bo first")
-	_answer(session, {"card_ids": [first]})
-	ctx.check(_until(session, "duel_response"), "opponent first")
+	_play_bo(session, 2 if initiated else 3, &"juedou", [3 if initiated else 2])
+	ctx.check(_until(session, "duel_response"), "duel first")
+	if not initiated:
+		_answer(session, {"card_ids": [bo_slash]})
+		ctx.check(_until(session, "duel_response"), "opponent first")
 	_answer(session, {"card_ids": [other]})
 	_drain(session)
 	ctx.eq(session.store.player(3).health, 3, "partial pair loses")
 	ctx.eq(session.store.player(2).health, 4, "Bo wins")
 	session.close()
+	ctx.end_test()
+
+func _duel_legacy_save() -> void:
+	ctx.begin_test("Older save resumes Boqing's Duel with the double response prompt")
+	var session := _bo()
+	_begin(session)
+	var other_slash := _give(session, 3, &"sha")
+	_play_bo(session, 2, &"juedou", [3])
+	ctx.check(_until(session, "duel_response"), "duel first")
+	session.state.pending_request.context["required_responses"] = 1
+	session.kernel.stack.top().local.context["required_responses"] = 1
+	var snapshot := Full.export_session(session)
+	session.close()
+	snapshot.content_fingerprint["res://data/heroes/original_catalog.json"] = "f29c96a57265d554743c0efc462ce7ff1fa018215593e18ea7b283d44fafe656"
+	var restored := Full.restore(snapshot)
+	ctx.check(restored.ok, "restore previous catalog and prompt")
+	if restored.ok:
+		session = restored.session
+		var view := Observe.build(session.kernel, 3)
+		ctx.eq(view.pending_request.context.get("required_responses", 0), 2, "restored first prompt requires two Slashes")
+		_answer(session, {"card_ids": [other_slash]})
+		_drain(session)
+		ctx.eq(session.store.player(3).health, 3, "single Slash still loses after restoring")
+		ctx.eq(session.store.player(2).health, 4, "Bo wins after restoring")
+		session.close()
 	ctx.end_test()
 
 func _chain_boqing() -> void:

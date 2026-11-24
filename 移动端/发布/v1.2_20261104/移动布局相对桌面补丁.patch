@@ -1649,7 +1649,7 @@
  func _seat_surface(color: Color, edge: Color, selected: bool) -> StyleBoxFlat:
  	var surface := _style(color, edge, 9)
  	if selected:
-@@ -322,679 +298,671 @@
+@@ -322,687 +298,705 @@
  		surface.shadow_offset = Vector2(0, 3)
  	return surface
  
@@ -2043,6 +2043,7 @@
 -		_clear_draft()
 -		last_request = ""
 -		_side_visual_key = ""
+-		_table_visual_key = ""
 -		_refresh(true)
 +	_apply_table_background ( )
 +	top_root . visible = next == 'table'
@@ -2072,6 +2073,7 @@
 +		_clear_draft ( )
 +		last_request = ''
 +		_side_visual_key = ''
++		_table_visual_key = ''
 +		_refresh ( true )
  		return
 -	_label(page_root, "三国杀 · 云庭", 24, GOLD).position = Vector2(40, 28)
@@ -2237,17 +2239,20 @@
 +		_fixed_label ( button , 'ModeTitle' , title , Rect2 ( 16 , 40 , dimensions . x - 32 , 36 ) , 22 if title . length ( ) > 5 else 24 , INK )
 +		_fixed_label ( button , 'ModeDescription' , cfg . desc , Rect2 ( 16 , 80 , dimensions . x - 32 , 26 ) , 14 , MUTED )
 +		_fixed_label ( button , 'ModeAction' , '选择武将   →' , Rect2 ( 16 , card_h - 38 , 160 , 26 ) , 15 , accent )
-+		_label ( entry , cfg . comp , 12 , MUTED )
++		var comp_lbl := _label ( entry , cfg . comp , 11 , MUTED )
++		comp_lbl . horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++		comp_lbl . text_overrun_behavior = TextServer . OVERRUN_TRIM_ELLIPSIS
 +	var links := HBoxContainer . new ( )
 +	links . add_theme_constant_override ( 'separation' , 10 )
 +	content . add_child ( links )
-+	_button ( links , UI . text ( 'pool' ) , func ( ) : _show_page ( 'pool' ) , Vector2 ( 110 , 44 ) )
-+	var wardrobe_button := _button ( links , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 120 , 44 ) )
++	_button ( links , UI . text ( 'pool' ) , func ( ) : _show_page ( 'pool' ) , Vector2 ( 100 , 42 ) )
++	var wardrobe_button := _button ( links , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 110 , 42 ) )
 +	wardrobe_button . name = 'LobbyWardrobeButton'
 +	wardrobe_button . tooltip_text = '查看并更换芳菲仙子专属原画与动态外观'
-+	_button ( links , UI . text ( 'continue' ) , _load_game , Vector2 ( 160 , 44 ) )
-+	_button ( links , UI . text ( 'settings' ) , func ( ) : _open_modal ( 'settings' ) , Vector2 ( 110 , 44 ) )
-+	_label ( links , '   AI 难度与种子可在「设置」中调整' , 13 , MUTED )
++	_button ( links , UI . text ( 'continue' ) , _load_game , Vector2 ( 150 , 42 ) )
++	_button ( links , UI . text ( 'settings' ) , func ( ) : _open_modal ( 'settings' ) , Vector2 ( 100 , 42 ) )
++	var hint_lbl := _label ( links , '   AI 难度与种子可在「设置」中调整' , 12 , MUTED )
++	hint_lbl . text_overrun_behavior = TextServer . OVERRUN_TRIM_ELLIPSIS
 +	if model . message != Words . text ( 'prototype.117' ) and model . message != '' :
 +		_label ( content , model . message , 13 , WARN )
 +func _begin_mode ( seats : int ) -> void :
@@ -2271,7 +2276,25 @@
 -	identity_panel.add_theme_stylebox_override("panel", _style(VisualTheme.SURFACE, GOLD, 14))
 -	page_root.add_child(identity_panel)
 -	_label(identity_panel, UI.text("your_identity"), 16, MUTED).position = Vector2(28, 22)
--	var is_2v2 := setup_seats == 4
++	var difficulty : String = UIModel . NEW_GAME_DIFFICULTIES [ setup_level ]
++	if model . prepare ( setup_seed , seats , difficulty ) :
++		_preview_identity = str ( model . opening . identity )
++		_show_page ( 'select' )
++	else :
++		model . message = '开局准备失败，请检查开发武将池与牌表。'
++		_show_page ( 'lobby' )
++func _build_selection ( ) -> void :
++	var safe := _safe_rect ( )
++	var width : float = minf ( 1160 , safe . size . x - 8 )
++	var left : float = safe . position . x + ( safe . size . x - width ) * 0.5
++	var step := _fixed_label ( page_root , 'SelectionStep' , '01 确认身份   /   02 挑选武将   /   03 入席交锋' , Rect2 ( safe . end . x - 520 , safe . position . y + 4 , 512 , 26 ) , 14 , MUTED )
++	step . horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++	var identity_panel := Panel . new ( )
++	identity_panel . position = Vector2 ( left , safe . position . y + 34 )
++	identity_panel . size = Vector2 ( width , 76 )
++	identity_panel . add_theme_stylebox_override ( 'panel' , _style ( VisualTheme . SURFACE , GOLD , 12 ) )
++	page_root . add_child ( identity_panel )
+ 	var is_2v2 := setup_seats == 4
 -	var my_seat: int = int(model.opening.get("seat_number", 1))
 -	var teammate_seat: int = 4 if my_seat == 1 else (1 if my_seat == 4 else (3 if my_seat == 2 else 2))
 -	var my_team: String = "龙队" if str(model.opening.identity) == "team_a" else "虎队"
@@ -2281,14 +2304,29 @@
 -	var identity_display: String = my_team if is_2v2 else str(IDENTITIES.get(model.opening.identity, ""))
 -	_label(identity_panel, identity_display, 46, GOLD).position = Vector2(28, 58)
 -	var team_desc: String = "与 %d 号位队友同属【%s】，全歼【%s】获胜！" % [teammate_seat, my_team, enemy_team]
--	var descriptions := {
++	var my_seat : int = int ( model . opening . get ( 'seat_number' , 1 ) )
++	var teammate_seat : int = 4 if my_seat == 1 else ( 1 if my_seat == 4 else ( 3 if my_seat == 2 else 2 ) )
++	var my_team : String = '龙队' if str ( model . opening . identity ) == 'team_a' else '虎队'
++	var enemy_team : String = '虎队' if my_team == '龙队' else '龙队'
++	var enemy_seats : String = '2/3' if my_team == '龙队' else '1/4'
++	var identity_display : String = my_team if is_2v2 else str ( IDENTITIES . get ( model . opening . identity , '' ) )
++	_label ( identity_panel , UI . text ( 'your_identity' ) , 13 , MUTED ) . position = Vector2 ( 18 , 6 )
++	_label ( identity_panel , identity_display , 30 , GOLD if str ( model . opening . identity ) == 'team_a' else ( WARN if is_2v2 else GOLD ) ) . position = Vector2 ( 18 , 28 )
++	var team_desc : String = '与 %d 号位队友同属【%s】，全歼【%s】获胜！' % [ teammate_seat , my_team , enemy_team ]
+ 	var descriptions := {
 -		"lord": "与忠臣同心，击败反贼与内奸。",
 -		"loyalist": "守护主公，协助主公阵营获胜。",
 -		"rebel": "与反贼同伴协作，击败主公。",
 -		"spy": "隐忍周旋，成为最后的胜者。",
 -		"team_a": team_desc,
 -		"team_b": team_desc
--	}
++		'lord' : '与忠臣同心，击败反贼与内奸。' ,
++		'loyalist' : '守护主公，协助主公阵营获胜。' ,
++		'rebel' : '与反贼同伴协作，击败主公。' ,
++		'spy' : '隐忍周旋，成为最后的胜者。' ,
++		'team_a' : team_desc ,
++		'team_b' : team_desc
+ 	}
 -	_label(identity_panel, str(descriptions.get(model.opening.identity, team_desc if is_2v2 else "")), 20, INK).position = Vector2(230, 42)
 -	var mode_title := UI.text("team_2v2") if is_2v2 else (UI.text("five") if setup_seats == 5 else UI.text("eight"))
 -	var mode_info := ""
@@ -2348,29 +2386,16 @@
 -	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 -	button.tooltip_text = str(hero.label) + "\n" + (str(hero.get("subtitle", "")) if formal else UI.text("test_hero"))
 -	for child in button.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
-+	var difficulty : String = UIModel . NEW_GAME_DIFFICULTIES [ setup_level ]
-+	if model . prepare ( setup_seed , seats , difficulty ) :
-+		_preview_identity = str ( model . opening . identity )
-+		_show_page ( 'select' )
++	_label ( identity_panel , str ( descriptions . get ( model . opening . identity , team_desc if is_2v2 else '' ) ) , 16 , INK ) . position = Vector2 ( 140 , 10 )
++	var mode_title := UI . text ( 'team_2v2' ) if is_2v2 else ( UI . text ( 'five' ) if setup_seats == 5 else UI . text ( 'eight' ) )
++	var mode_info := ''
++	if is_2v2 :
++		mode_info = '%s · 你操作 %d 号位（%s） · 队友 %d 号位（%s） · 击溃敌方 %s 号位（%s）' % [ mode_title , my_seat , my_team , teammate_seat , my_team , enemy_seats , enemy_team ]
 +	else :
-+		model . message = '开局准备失败，请检查开发武将池与牌表。'
-+		_show_page ( 'lobby' )
-+func _build_selection ( ) -> void :
-+	var safe := _safe_rect ( )
-+	var width : float = minf ( 1160 , safe . size . x - 8 )
-+	var left : float = safe . position . x + ( safe . size . x - width ) * 0.5
-+	var step := _fixed_label ( page_root , 'SelectionStep' , '01 确认身份   /   02 挑选武将   /   03 入席交锋' , Rect2 ( safe . end . x - 520 , safe . position . y + 4 , 512 , 26 ) , 14 , MUTED )
-+	step . horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-+	var identity_panel := Panel . new ( )
-+	identity_panel . position = Vector2 ( left , safe . position . y + 34 )
-+	identity_panel . size = Vector2 ( width , 76 )
-+	identity_panel . add_theme_stylebox_override ( 'panel' , _style ( VisualTheme . SURFACE , GOLD , 12 ) )
-+	page_root . add_child ( identity_panel )
-+	_label ( identity_panel , UI . text ( 'your_identity' ) , 13 , MUTED ) . position = Vector2 ( 18 , 6 )
-+	_label ( identity_panel , str ( IDENTITIES . get ( model . opening . identity , '' ) ) , 30 , GOLD ) . position = Vector2 ( 18 , 28 )
-+	var descriptions := { 'lord' : '与忠臣同心，击败反贼与内奸。' , 'loyalist' : '守护主公，协助主公阵营获胜。' , 'rebel' : '与反贼同伴协作，击败主公。' , 'spy' : '隐忍周旋，成为最后的胜者。' }
-+	_label ( identity_panel , str ( descriptions . get ( model . opening . identity , '' ) ) , 17 , INK ) . position = Vector2 ( 156 , 10 )
-+	_label ( identity_panel , '%s · 你操作 %d 号位（主公 1 号 · 其他身份隐藏）· 请点击下方武将卡选择' % [ UI . text ( 'five' ) if setup_seats == 5 else UI . text ( 'eight' ) , int ( model . opening . seat_number ) ] , 13 , JADE ) . position = Vector2 ( 156 , 42 )
++		var lord_info : Dictionary = model . opening . get ( 'lord' , { } )
++		var lord_seat_num : int = int ( lord_info . get ( 'seat_number' , 1 ) )
++		mode_info = '%s · 你操作 %d 号位（主公 %d 号 · 其他身份隐藏） · 请点击下方武将卡选择' % [ mode_title , int ( model . opening . seat_number ) , lord_seat_num ]
++	_label ( identity_panel , mode_info , 12 , JADE ) . position = Vector2 ( 140 , 42 )
 +	var row_y : float = identity_panel . position . y + identity_panel . size . y + 10
 +	var row := HBoxContainer . new ( )
 +	row . position = Vector2 ( left , row_y )
@@ -2391,15 +2416,15 @@
 +	commands . position = Vector2 ( left , bottom_y )
 +	commands . add_theme_constant_override ( 'separation' , 14 )
 +	page_root . add_child ( commands )
-+	confirm_hero_button = _button ( commands , UI . text ( 'confirm_hero' ) , _confirm_hero , Vector2 ( 220 , 44 ) )
++	confirm_hero_button = _button ( commands , UI . text ( 'confirm_hero' ) , _confirm_hero , Vector2 ( 200 , 44 ) )
 +	confirm_hero_button . theme_type_variation = 'AccentButton'
 +	confirm_hero_button . disabled = model . selected_hero == ''
-+	var select_wardrobe := _button ( commands , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 120 , 44 ) )
++	var select_wardrobe := _button ( commands , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 110 , 44 ) )
 +	select_wardrobe . name = 'SelectionWardrobeButton'
 +	select_wardrobe . tooltip_text = '查看并更换芳菲仙子专属原画与动态外观'
-+	_button ( commands , UI . text ( 'back' ) , _return_lobby , Vector2 ( 110 , 44 ) )
++	_button ( commands , UI . text ( 'back' ) , _return_lobby , Vector2 ( 96 , 44 ) )
 +	selected_label = _label ( page_root , UI . text ( 'select_hint' ) if model . selected_hero == '' else UI . text ( 'selected' ) + '：' + str ( Pool . find ( model . selected_hero ) . label ) , 15 , JADE )
-+	selected_label . position = Vector2 ( left + 424 , bottom_y + 8 )
++	selected_label . position = Vector2 ( left + 444 , bottom_y + 8 )
 +func _hero_tile ( parent : Node , hero : Dictionary , dimensions : Vector2 , callback : Callable ) -> Button :
 +	var button := _button ( parent , '' , callback , dimensions )
 +	button . add_theme_stylebox_override ( 'normal' , _hero_surface ( VisualTheme . RECESSED , BORDER ) )
@@ -2493,18 +2518,18 @@
 +	result . present ( obs )
 +func _build_pool ( ) -> void :
 +	var safe := _safe_rect ( )
-+	_label ( page_root , '武将录 · 循世界而入，随篇章识人' , 20 , GOLD ) . position = safe . position + Vector2 ( 200 , 4 )
-+	_button ( page_root , UI . text ( 'back' ) , _return_lobby , Vector2 ( 136 , 38 ) ) . position = Vector2 ( safe . end . x - 140 , safe . position . y + 2 )
++	_label ( page_root , '武将录 · 循环、篇章与试玩标识' , 18 , GOLD ) . position = safe . position + Vector2 ( 296 , 8 )
++	_button ( page_root , UI . text ( 'back' ) , _return_lobby , Vector2 ( 110 , 38 ) ) . position = Vector2 ( safe . end . x - 114 , safe . position . y + 2 )
  	var dynamics := CheckButton.new()
  	dynamics.name = "HeroDynamicsToggle"
 -	dynamics.text = "开启动态特效"
 -	dynamics.tooltip_text = "仅玩家自己使用芳菲仙子的技能或基本牌时播放动态立绘；AI 不播放。"
 -	dynamics.position = Vector2(40, 28)
 -	dynamics.custom_minimum_size = Vector2(240, 42)
-+	dynamics.text = "动态动效"
-+	dynamics.tooltip_text = "为自己使用芳菲的技能或牌时播放动态画卷；AI 播放跳过。"
++	dynamics.text = "动态特效"
++	dynamics.tooltip_text = "为自己使用牌或技能时播放动态全屏特效（AI 使用不播放）。"
 +	dynamics.position = safe.position + Vector2(4, 2)
-+	dynamics.custom_minimum_size = Vector2(180, 38)
++	dynamics.custom_minimum_size = Vector2(160, 38)
  	dynamics.button_pressed = model.hero_dynamics_enabled
  	dynamics.toggled.connect(func(value: bool):
  		model.set_hero_dynamics_enabled(value)
@@ -2523,9 +2548,9 @@
 -	library.state = library_filters.duplicate(true)
 -	library.hero_selected.connect(_open_hero_detail)
 -	library.filters_changed.connect(func(value: Dictionary):
-+	var pool_wardrobe := _button ( page_root , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 130 , 38 ) )
++	var pool_wardrobe := _button ( page_root , '芳菲衣橱' , func ( ) : _open_wardrobe ( - 1 ) , Vector2 ( 110 , 38 ) )
 +	pool_wardrobe . name = 'PoolWardrobeButton'
-+	pool_wardrobe . position = safe . position + Vector2 ( 190 , 2 )
++	pool_wardrobe . position = safe . position + Vector2 ( 172 , 2 )
 +	pool_wardrobe . tooltip_text = '查看并更换芳菲仙子专属原画与动态外观'
 +	var library := HeroLibrary . new ( )
 +	library . position = safe . position + Vector2 ( 4 , 44 )
@@ -2725,7 +2750,8 @@
 -
 -func _render_table() -> void:
 -	# Request IDs/revisions change on every pass; portraits and public zones do not.
--	var key := str([obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+-	var own_seat: int = int(obs.get("observer_seat_id", 1))
+-	var key := str([own_seat, obs.get("session_id", ""), obs.get("seat_order", []), obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
 -	if key == _table_visual_key and table_root.get_child_count() > 0: return
 +func _layout_hero_detail ( ) -> void :
 +	var safe := _safe_rect ( )
@@ -2754,16 +2780,24 @@
 +	elif page != 'table' : _show_page ( page )
 +	else : _refresh ( true )
 +func _render_table ( ) -> void :
-+	var key := str ( [ obs . get ( 'players' , [ ] ) , model . identity_notes , obs . get ( 'turn' , { } ) , obs . get ( 'round' , 0 ) , obs . get ( 'victory' , { } ) , obs . get ( 'main_deck_count' , 0 ) , obs . get ( 'discard_pile_count' , 0 ) , selected_target , draft . get ( 'targets' , [ ] ) , draft . get ( 'forced_slash_target_seat_id' , - 1 ) , _is_collateral_selection ( ) , obs . get ( 'pending_request' , { } ) . get ( 'actions' , [ ] ) , model . autoplay , size , _public_anchor ( ) ] )
++	var own_seat : int = int ( obs . get ( 'observer_seat_id' , 1 ) )
++	var key := str ( [ own_seat , obs . get ( 'session_id' , '' ) , obs . get ( 'seat_order' , [ ] ) , obs . get ( 'players' , [ ] ) , model . identity_notes , obs . get ( 'turn' , { } ) , obs . get ( 'round' , 0 ) , obs . get ( 'victory' , { } ) , obs . get ( 'main_deck_count' , 0 ) , obs . get ( 'discard_pile_count' , 0 ) , selected_target , draft . get ( 'targets' , [ ] ) , draft . get ( 'forced_slash_target_seat_id' , - 1 ) , _is_collateral_selection ( ) , obs . get ( 'pending_request' , { } ) . get ( 'actions' , [ ] ) , model . autoplay , size , _public_anchor ( ) ] )
 +	if key == _table_visual_key and table_root . get_child_count ( ) > 0 : return
  	_table_visual_key = key
 -	seat_centers.clear()
 -	if obs.is_empty(): return
--	var seat_names: Array = []
--	for player in obs.players: seat_names.append("Seat%d" % int(player.seat_id))
+-	var other_seat_names: Array = []
+-	for player in obs.players:
+-		var s := int(player.seat_id)
+-		if s != own_seat: other_seat_names.append("Seat%d" % s)
 -	for child in table_root.get_children():
--		if str(child.name).begins_with("Seat") and not seat_names.has(str(child.name)):
+-		if str(child.name).begins_with("Seat") and not other_seat_names.has(str(child.name)):
 -			table_root.remove_child(child)
+-			child.queue_free()
+-	var own_seat_name := "Seat%d" % own_seat
+-	for child in own_root.get_children():
+-		if str(child.name).begins_with("Seat") and str(child.name) != own_seat_name:
+-			own_root.remove_child(child)
 -			child.queue_free()
 -	var seats: int = obs.players.size()
 -	var dimensions := _seat_dimensions()
@@ -2776,7 +2810,6 @@
 -		centers = [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.65, 0.22), Vector2(0.50, 0.22), Vector2(0.35, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
 -	_place_center_regions()
 -	if _public_anchor() != _last_public_anchor: position_recent_cards(false)
--	var own_seat: int = int(obs.get("observer_seat_id", 1))
 -	for player in obs.players:
 -		var seat := int(player.seat_id)
 -		if seat == own_seat:
@@ -2813,16 +2846,16 @@
 -
 -func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions: Vector2) -> void:
 -	var seat := int(player.seat_id)
+-	var own_seat: int = int(obs.get("observer_seat_id", 1))
 -	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
 -	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
 -	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
--	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target, model.fangfei_skin])
+-	var key := str([obs.get("session_id", ""), player, own_seat, _seat_number(seat), model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target, model.fangfei_skin])
 -	if card != null and card.get_meta("visual_key", "") == key: return
 -	if card == null:
 -		card = _button(parent, "", func(): _seat_pressed(seat), dimensions)
 -		card.name = "Seat%d" % seat
 -	card.set_meta("visual_key", key)
--	var own_seat: int = int(obs.get("observer_seat_id", 1))
 -	var edge: Color = VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else (JADE if seat == own_seat else BORDER))
 -	var fill: Color = VisualTheme.SEAT_SELECTED_SURFACE if selected else (VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED)
 -	card.position = pos
@@ -2854,11 +2887,18 @@
 -	art.portrait_rect = Rect2(body_x, 32, body_width, portrait_height)
 +	seat_centers . clear ( )
 +	if obs . is_empty ( ) : return
-+	var seat_names : Array = [ ]
-+	for player in obs . players : seat_names . append ( 'Seat%d' % int ( player . seat_id ) )
++	var other_seat_names : Array = [ ]
++	for player in obs . players :
++		var s := int ( player . seat_id )
++		if s != own_seat : other_seat_names . append ( 'Seat%d' % s )
 +	for child in table_root . get_children ( ) :
-+		if str ( child . name ) . begins_with ( 'Seat' ) and not seat_names . has ( str ( child . name ) ) :
++		if str ( child . name ) . begins_with ( 'Seat' ) and not other_seat_names . has ( str ( child . name ) ) :
 +			table_root . remove_child ( child )
++			child . queue_free ( )
++	var own_seat_name := 'Seat%d' % own_seat
++	for child in own_root . get_children ( ) :
++		if str ( child . name ) . begins_with ( 'Seat' ) and str ( child . name ) != own_seat_name :
++			own_root . remove_child ( child )
 +			child . queue_free ( )
 +	var seats : int = obs . players . size ( )
 +	var dimensions := _seat_dimensions ( )
@@ -2871,7 +2911,6 @@
 +		centers = [ Vector2 ( 0.92 , 0.73 ) , Vector2 ( 0.84 , 0.2 ) , Vector2 ( 0.67 , 0.2 ) , Vector2 ( 0.5 , 0.2 ) , Vector2 ( 0.33 , 0.2 ) , Vector2 ( 0.16 , 0.2 ) , Vector2 ( 0.08 , 0.73 ) ]
 +	_place_center_regions ( )
 +	if _public_anchor ( ) != _last_public_anchor : position_recent_cards ( false )
-+	var own_seat : int = int ( obs . get ( 'observer_seat_id' , 1 ) )
 +	for player in obs . players :
 +		var seat := int ( player . seat_id )
 +		if seat == own_seat :
@@ -2889,7 +2928,7 @@
 +	var heading := '%d号位 · %s阶段' % [ _seat_number ( int ( turn . get ( 'turn_seat_id' , 0 ) ) ) , phase_names [ phase ] if phase >= 0 and phase < 6 else '准备' ]
 +	if int ( turn . get ( 'turn_number' , 0 ) ) == 0 : heading = '开局准备'
 +	if obs . get ( 'victory' , { } ) . get ( 'finished' , false ) :
-+		var camps := { 'camp_lord' : '主公阵营获胜' , 'camp_rebel' : '反贼阵营获胜' , 'camp_spy' : '内奸获胜' }
++		var camps := { 'camp_lord' : '主公阵营获胜' , 'camp_rebel' : '反贼阵营获胜' , 'camp_spy' : '内奸获胜' , 'camp_team_a' : '龙队获胜' , 'camp_team_b' : '虎队获胜' }
 +		heading = str ( camps . get ( obs . victory . get ( 'winning_camp' , '' ) , '本局结束' ) )
 +	phase_title . text = heading
 +	phase_note . text = '第 %d 轮 · 牌堆 %d · 弃牌 %d' % [ int ( obs . get ( 'round' , 0 ) ) , int ( obs . get ( 'main_deck_count' , 0 ) ) , int ( obs . get ( 'discard_pile_count' , 0 ) ) ]
@@ -2911,7 +2950,7 @@
 +	var selected : bool = selected_target == seat or draft . get ( 'targets' , [ ] ) . has ( seat ) or ( _is_collateral_selection ( ) and int ( draft . get ( 'forced_slash_target_seat_id' , - 1 ) ) == seat )
 +	var active : bool = int ( obs . get ( 'turn' , { } ) . get ( 'turn_seat_id' , - 1 ) ) == seat
 +	var card : Button = parent . get_node_or_null ( NodePath ( 'Seat%d' % seat ) )
-+	var key := str ( [ player , model . identity_notes . get ( seat , '' ) , pos , dimensions , selected , active , _is_collateral_selection ( ) , selected_target , model . fangfei_skin ] )
++	var key := str ( [ obs . get ( 'session_id' , '' ) , player , own_seat , _seat_number ( seat ) , model . identity_notes . get ( seat , '' ) , pos , dimensions , selected , active , _is_collateral_selection ( ) , selected_target , model . fangfei_skin ] )
 +	if card != null and card . get_meta ( 'visual_key' , '' ) == key : return
 +	if card == null :
 +		card = _button ( parent , '' , func ( ) : _seat_pressed ( seat ) , dimensions )
@@ -2956,7 +2995,7 @@
  	var skin: Control = card.get_node_or_null("HeroSkin")
  	var use_skin: bool = str(player.get("hero_id", "")) == "fangfei_xianzi" and model.fangfei_skin != ""
  	card.set_meta("skin_layout", use_skin)
-@@ -1003,763 +971,2219 @@
+@@ -1011,763 +1005,2245 @@
  		skin.name = "HeroSkin"
  		card.add_child(skin)
  		card.move_child(skin, 0)
@@ -3117,8 +3156,11 @@
 +	name_label . horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 +	name_label . vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 +	name_label . tooltip_text = str ( player . label )
-+	var identity_colors := { 'lord' : GOLD , 'loyalist' : JADE , 'rebel' : WARN , 'spy' : VisualTheme . SPECIAL }
-+	var identity_label := _hero_label ( card , 'Identity' , str ( IDENTITIES . get ( player . identity_id , '未知' ) ) , Rect2 ( 5 , dimensions . y - 22 , column - 2 , 18 ) , 11 , identity_colors . get ( str ( player . identity_id ) , MUTED ) )
++	var is_2v2 := str ( obs . get ( 'mode_id' , '' ) ) == 'team_2v2'
++	var identity_colors := { 'lord' : GOLD , 'loyalist' : JADE , 'rebel' : WARN , 'spy' : VisualTheme . SPECIAL , 'team_a' : GOLD , 'team_b' : WARN }
++	var role_name := ( '龙' if str ( player . identity_id ) == 'team_a' else ( '虎' if str ( player . identity_id ) == 'team_b' else '' ) ) if is_2v2 else str ( IDENTITIES . get ( player . identity_id , '未知' ) )
++	var id_color : Color = identity_colors . get ( str ( player . identity_id ) , MUTED )
++	var identity_label := _hero_label ( card , 'Identity' , role_name , Rect2 ( 5 , dimensions . y - 22 , column - 2 , 18 ) , 11 , id_color )
 +	identity_label . horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 +	_render_identity_note ( card , player , Rect2 ( 4 , dimensions . y - 23 , column - 1 , 19 ) , identity_colors )
 +	var health_label := _hero_label ( card , 'Health' , '%d/%d' % [ player . health , player . max_health ] , Rect2 ( 5 , 26 , column - 2 , 18 ) , 12 , WARN if int ( player . health ) <= 1 else JADE )
@@ -3158,7 +3200,12 @@
 +		state_text = '【目标】'
 +	card . modulate = Color ( 0.65 , 0.65 , 0.65 , 1.0 ) if player . get ( 'flags' , [ ] ) . has ( 'FLIPPED' ) else Color ( 1.0 , 1.0 , 1.0 , 1.0 )
 +	_fixed_label ( card , 'SeatState' , state_text , Rect2 ( body_x , dimensions . y - 19 , body_width , 17 ) , 11 , WARN if not player . alive or not flags . is_empty ( ) else GOLD if selected or active else MUTED )
-+	card . tooltip_text = '%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s' % [ player . label , IDENTITIES . get ( player . identity_id , '身份未知' ) , player . health , player . max_health , player . hand_count , ' · ' . join ( extras ) , state_text ]
++	var role_desc : String = ''
++	if is_2v2 :
++		role_desc = '龙队 (1 & 4 号位)' if str ( player . identity_id ) == 'team_a' else ( '虎队 (2 & 3 号位)' if str ( player . identity_id ) == 'team_b' else '阵营未知' )
++	else :
++		role_desc = str ( IDENTITIES . get ( player . identity_id , '身份未知' ) )
++	card . tooltip_text = '%s\n%s\n体力 %d/%d · 手牌 %d\n%s\n%s' % [ player . label , role_desc , player . health , player . max_health , player . hand_count , ' · ' . join ( extras ) , state_text ]
 +	var marker : ColorRect = card . get_node_or_null ( 'TurnMarker' )
 +	if active and marker == null :
 +		marker = ColorRect . new ( )
@@ -3277,14 +3324,12 @@
 +	for child in card . get_children ( ) :
 +		if child is Control and child . name not in [ 'Equipment' , 'IdentityNote' ] : child . mouse_filter = Control . MOUSE_FILTER_IGNORE
 +func _render_identity_note ( card : Button , player : Dictionary , rect : Rect2 , colors : Dictionary ) -> void :
++	var own_seat : int = int ( obs . get ( 'observer_seat_id' , 1 ) )
 +	var seat := int ( player . seat_id )
-+	var unknown := seat != 1 and str ( player . identity_id ) == ''
-+	card . get_node ( 'Identity' ) . visible = not unknown
-+	var button : MenuButton = card . get_node_or_null ( 'IdentityNote' )
-+	if not unknown :
-+		if button != null :
-+			button . get_popup ( ) . hide ( )
-+			button . hide ( )
++	var is_2v2 := str ( obs . get ( 'mode_id' , '' ) ) == 'team_2v2'
++	if is_2v2 :
++		card . get_node ( 'Identity' ) . visible = true
++		if card . has_node ( 'IdentityNote' ) : card . get_node ( 'IdentityNote' ) . visible = false
  		return
 -	if button == null:
 -		button = MenuButton.new()
@@ -3330,6 +3375,14 @@
 -	for zone in ["treasure", "judgment"]:
 -		for face in player.get(zone, []):
 -			rows.append({"name": _card_name(face), "category": "宝物" if zone == "treasure" else "判定", "color": VisualTheme.SPECIAL if zone == "treasure" else WARN, "face": face})
++	var unknown := seat != own_seat and str ( player . identity_id ) == ''
++	card . get_node ( 'Identity' ) . visible = not unknown
++	var button : MenuButton = card . get_node_or_null ( 'IdentityNote' )
++	if not unknown :
++		if button != null :
++			button . get_popup ( ) . hide ( )
++			button . hide ( )
++		return
 +	if button == null :
 +		button = MenuButton . new ( )
 +		button . name = 'IdentityNote'
@@ -5518,6 +5571,18 @@
 +		_clear ( judgment_root )
 +		judgment_root . hide ( )
 +	if recent_root != null : _clear ( recent_root )
++	_table_visual_key = ''
++	seat_centers . clear ( )
++	if table_root != null :
++		for child in table_root . get_children ( ) :
++			if str ( child . name ) . begins_with ( 'Seat' ) :
++				table_root . remove_child ( child )
++				child . queue_free ( )
++	if own_root != null :
++		for child in own_root . get_children ( ) :
++			if str ( child . name ) . begins_with ( 'Seat' ) :
++				own_root . remove_child ( child )
++				child . queue_free ( )
 +func _open_modal ( kind : String ) -> void :
 +	_stop_window_drag ( )
 +	_reset_nullify_hover ( )
@@ -5894,7 +5959,7 @@
  	return parent.get_node_or_null("Seat%d" % seat) if parent != null else null
  
  func _match_player(seat: int) -> Dictionary:
-@@ -1768,8 +3192,6 @@
+@@ -1776,8 +3252,6 @@
  	return {}
  
  func _seat_pressed(seat: int) -> void:
@@ -5903,7 +5968,7 @@
  	_seat_clicked(seat)
  	if seat_menu.visible and _seat_menu_id == seat:
  		_close_seat_menu()
-@@ -1878,12 +3300,12 @@
+@@ -1886,12 +3360,12 @@
  	if seat >= 0 and str(_match_player(seat).get("hero_id", "")) != "fangfei_xianzi": return
  	_inspected_seat = seat
  	_open_modal("wardrobe")
@@ -5919,7 +5984,7 @@
  	choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
  	modal_content.add_child(choices)
  	for value in HeroSkin.MODES:
-@@ -1905,10 +3327,11 @@
+@@ -1913,10 +3387,11 @@
  	_fit_skin_choices.call_deferred()
  
  func _layout_wardrobe() -> void:
@@ -5935,7 +6000,7 @@
  	_fit_skin_choices.call_deferred()
  
  func _fit_skin_choices() -> void:
-@@ -1934,1703 +3357,96 @@
+@@ -1942,1715 +3417,98 @@
  		var card := _seat_card(int(player.seat_id))
  		if card != null and card.has_node("HeroSkin"): card.get_node("HeroSkin").restart_selection()
  
@@ -7217,7 +7282,7 @@
 +		rule.size = rect.size
 +		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 +		chrome.add_child(rule)
-+	_hero_label(card, "SeatLabel", "%d号 · %s" % [_seat_number(int(player.seat_id)), "你" if int(player.seat_id) == 1 else "AI"], Rect2(9 if not is_compact else 4, 4 if not is_compact else 2, dimensions.x - 62 if not is_compact else dimensions.x - 46, 20 if not is_compact else 17), 12 if not is_compact else 11, JADE if int(player.seat_id) == 1 else INK)
++	_hero_label(card, "SeatLabel", "%d号 · %s" % [_seat_number(int(player.seat_id)), "你" if int(player.seat_id) == int(obs.get("observer_seat_id", 1)) else "AI"], Rect2(9 if not is_compact else 4, 4 if not is_compact else 2, dimensions.x - 62 if not is_compact else dimensions.x - 46, 20 if not is_compact else 17), 12 if not is_compact else 11, JADE if int(player.seat_id) == int(obs.get("observer_seat_id", 1)) else INK)
 +	var count := _hero_label(card, "HandCount", "%d张" % int(player.hand_count), Rect2(dimensions.x - 49 if not is_compact else dimensions.x - 40, 4 if not is_compact else 2, 40 if not is_compact else 36, 20 if not is_compact else 17), 12 if not is_compact else 11, MUTED)
 +	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 +	var hp := _hero_label(card, "Health", "%d/%d" % [player.health, player.max_health], Rect2(5 if not is_compact else 4, header + 1 if not is_compact else 22, rail - (9 if not is_compact else 6), 20 if not is_compact else 17), 12 if not is_compact else 11, WARN if int(player.health) <= 1 else JADE)
@@ -7225,7 +7290,9 @@
 +	var name := _hero_label(card, "HeroName", "\n".join(str(player.label).split("")), Rect2(6 if not is_compact else 4, header + 29 if not is_compact else 41, rail - (10 if not is_compact else 6), (dimensions.y - header - footer - 37) if not is_compact else (dimensions.y - footer - 43)), 16 if dimensions.y >= 240 else 14 if not is_compact else 10, INK)
 +	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 +	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-+	var identity := _hero_label(card, "Identity", str(IDENTITIES.get(player.identity_id, "未知")), Rect2(6 if not is_compact else 4, dimensions.y - footer + (4 if not is_compact else 2), 34 if not is_compact else 28, 20 if not is_compact else 16), 12 if not is_compact else 11, identity_colors.get(str(player.identity_id), MUTED))
++	var is_2v2_skin := str(obs.get("mode_id", "")) == "team_2v2"
++	var skin_role_name := ("龙" if str(player.identity_id) == "team_a" else ("虎" if str(player.identity_id) == "team_b" else "")) if is_2v2_skin else str(IDENTITIES.get(player.identity_id, "未知"))
++	var identity := _hero_label(card, "Identity", skin_role_name, Rect2(6 if not is_compact else 4, dimensions.y - footer + (4 if not is_compact else 2), 34 if not is_compact else 28, 20 if not is_compact else 16), 12 if not is_compact else 11, identity_colors.get(str(player.identity_id), MUTED))
 +	identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 +	_render_identity_note(card, player, Rect2(5 if not is_compact else 4, dimensions.y - footer + (4 if not is_compact else 2), 34 if not is_compact else 28, 20 if not is_compact else 16), identity_colors)
 +	var state := ""
@@ -7357,6 +7424,18 @@
 -		_clear(judgment_root)
 -		judgment_root.hide()
 -	if recent_root != null: _clear(recent_root)
+-	_table_visual_key = ""
+-	seat_centers.clear()
+-	if table_root != null:
+-		for child in table_root.get_children():
+-			if str(child.name).begins_with("Seat"):
+-				table_root.remove_child(child)
+-				child.queue_free()
+-	if own_root != null:
+-		for child in own_root.get_children():
+-			if str(child.name).begins_with("Seat"):
+-				own_root.remove_child(child)
+-				child.queue_free()
 -
 -func _open_modal(kind: String) -> void:
 -	_close_seat_menu()

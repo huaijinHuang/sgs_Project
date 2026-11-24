@@ -4,13 +4,18 @@ const Graph = preload("res://src/rules/records/runtime_graph_codec.gd")
 const Frames = preload("res://src/rules/settlement/frame_codec_registry.gd")
 const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const Victory = preload("res://src/rules/victory/victory_result.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
+const Content = preload("res://src/data/content_loader.gd")
 const SCHEMA := "f4b-session-1"
 const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
 const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
 const PHYSICAL_SHANG_CATALOG_SHA := "f580499eddac9624e2e2f21246184ad8b19d3aef388c4d7e448fe3081084cae6"
 const PRE_HONGLIAN_CATALOG_SHAS := ["885cff3a7793fa550594bf493318e656fca6701728d73921d6bbd89180dd32fe", "54126d1d2050465002a717ee19ad7ce1c5d5736d01dae7edc3e1d0a8cde37811"]
 const PRE_QIHAI_CATALOG_SHAS := ["d4c563bbf8aca2beab966ebd5daded177dd693200d8927ff7699be1debdfc907", "e7060e3dccf18f7d2332a57360111ea5610542bb19d0321b810b62cdbf6d449e"]
+const MOBILE_V5_CATALOG_SHA := "b8a08e6279e92798bc408e098d3007e01619ccf8e9df5d59e6008ecc25c23c57"
 const OPTIONAL_HU_CATALOG_SHAS := ["ac39ab9df30611e399f1615b947e45ea947767b829d07453701cdc60b3df3833", "1ec1818c592138269cf358b9fa5d59ae720a21c38e89d0e240a70a13c01777a6"]
+const PRE_WUSHUANG_DUEL_CATALOG_SHAS := ["8a53365940d7516974e5e6b6dcf7712606656a08922753466c3c1ec25edfbf69", "f29c96a57265d554743c0efc462ce7ff1fa018215593e18ea7b283d44fafe656"]
+const PRE_JUEJI_VICTORY_CATALOG_SHAS := ["0b87f8ccfd885fe7ab38970f890931f22b75c8314f3689f18d7842f3e77ee469", "3bd81573a6134cdb5bdfd5c07ebd4c975ac115368a9248b6264176c59fd4e63c"]
 
 static func content_fingerprint() -> Dictionary:
 	var result := {}
@@ -50,7 +55,7 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not outcome.ok: return _fail("Rule snapshot rejected: " + str(outcome.problems))
 	var session: RefCounted = outcome.session
 	# Card identity is immutable content; a matching file fingerprint does not justify altered entities.
-	var immutable: Dictionary = _immutable_cards(session.state.is_test_session, session.state.cards.has(10001))
+	var immutable := _immutable_cards(session.state.is_test_session, session.state.cards.has(10001), session.state.mode_id == Modes.MODE_ID_CONTRACT)
 	for key in original_rule.cards:
 		var row: Dictionary = original_rule.cards[key]
 		if not immutable.has(int(key)):
@@ -101,6 +106,14 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	var top: RefCounted = session.kernel.stack.top()
 	if pending != null and pending.context.get("reason", "") == "qihai_gain_hu" and top != null and top.kind_token() == "QIHAI" and top.local.get("operation", "") == "qihai" and top.step_cursor == 3:
 		session.kernel.consume_pending_request()
+	# Older saves can be waiting for a single Slash against a Duel initiated by Boqing.
+	if pending != null and pending.context.get("reason", "") == "duel_response" and top != null and top.kind_token() == "EFFECT_CHOICE" and top.local.get("context") is Dictionary:
+		var parent: RefCounted = session.kernel.stack.find(top.parent_frame_id)
+		var handler: RefCounted = parent.local.get("handler") if parent != null else null
+		if handler != null and handler.effect_id() == &"effect_juedou" and handler.get("_frame") == top:
+			var required: int = handler.required_responses()
+			pending.context["required_responses"] = required
+			top.local.context["required_responses"] = required
 	return {"ok": true, "session": session}
 
 static func _validate(session: RefCounted) -> Array:
@@ -146,12 +159,13 @@ static func _validate(session: RefCounted) -> Array:
 	else: problems.append("Invalid termination state")
 	return problems
 
-static func _immutable_cards(is_test: bool, include_story: bool = false) -> Dictionary:
+static func _immutable_cards(is_test: bool, include_story: bool = false, contract_content: bool = false) -> Dictionary:
 	var errors: Array = []
-	var content: Dictionary = load("res://src/data/content_loader.gd").load_f1_content(is_test, errors)
+	var content := Content.load_f1_content(is_test, errors)
 	var result := {}
 	var instances: Array = content.get("deck_instances", []) + content.get("test_instances", [])
 	if include_story: instances.append_array(content.get("outside_instances", []))
+	if contract_content: instances.append_array(Content.contract_tower_instances())
 	for instance in instances:
 		result[int(instance.instance_id)] = {"definition_id": String(instance.definition_id), "suit": instance.suit, "rank": instance.rank, "source_set": String(instance.source_set)}
 	return result
@@ -245,10 +259,11 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	var actual: Variant = snapshot.get("content_fingerprint")
 	var current := content_fingerprint()
 	if Canonical.digest(actual) == Canonical.digest(current): return true
-	# Only the Hu-trigger wording changed in these exact previous catalogs.
-	if actual is Dictionary and actual.size() == current.size() and actual.get("res://data/heroes/original_catalog.json", "") in OPTIONAL_HU_CATALOG_SHAS:
+	# These previous catalogs use earlier skill descriptions with the same hero IDs and state.
+	var catalog_path := "res://data/heroes/original_catalog.json"
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
-			if path != "res://data/heroes/original_catalog.json" and actual.get(path) != current[path]: return false
+			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true
 	if actual is Dictionary and actual.size() == current.size() and actual.get("res://data/heroes/original_catalog.json", "") in PRE_HONGLIAN_CATALOG_SHAS and snapshot.get("rule") is Dictionary and snapshot.rule.get("players") is Dictionary:
 		var compatible := true
@@ -259,7 +274,6 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 		if compatible: return true
 	# Qihai only appends content; the six existing heroes and card data are unchanged.
 	# Accept the exact previous LF/CRLF catalog, never an arbitrary catalog mismatch.
-	var catalog_path := "res://data/heroes/original_catalog.json"
 	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in PRE_QIHAI_CATALOG_SHAS and snapshot.get("rule") is Dictionary and snapshot.rule.get("players") is Dictionary:
 		var compatible := true
 		for path in current:

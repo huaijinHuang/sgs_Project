@@ -209,14 +209,14 @@ func _q_jueji_controls() -> void:
 	await _q_play(session)
 	await _q_activate("jueji")
 	ctx.eq(session.state.pending_request.context.reason, "qihai_jueji", "explicit dangerous confirmation")
-	ctx.check(screen._request_hint(screen.obs.pending_request).contains("强制阵亡"), "consequence visible")
+	ctx.check(screen._request_hint(screen.obs.pending_request).contains("若对局仍未结束，你强制阵亡"), "conditional forced death visible")
 	await _tap(screen.action_root.get_node("Pass"))
 	session.advance()
 	screen._refresh(true)
 	ctx.check(not session.store.player(1).hero_runtime.jueji_used, "cancel preserves limited")
 	await _q_activate("jueji")
 	await _capture("jueji_confirm_%dx%d" % [root.size.x, root.size.y])
-	await _click_option("发动绝计并阵亡")
+	await _click_option("发动绝计")
 	for _i in range(200):
 		if not session.store.player(1).alive or session.kernel.is_finished_session(): break
 		session.advance()

@@ -91,7 +91,7 @@ func step() -> RefCounted:
 	return Result.make_error(&"UNKNOWN_QIHAI_OPERATION", "未知气海老祖技能结算")
 
 func _use_slash(skill: String, bonus: int = 0) -> void:
-	host.note_slash_used()
+	host.note_slash_used(source_seat_id)
 	host.wuyong.used_slash(host, source_seat_id, &"sha")
 	var wine: int = 1 if host.consume_jiu_boost(source_seat_id) else 0
 	host.log_event(&"CARD_USED", {"seat_id": source_seat_id, "source_seat_id": source_seat_id, "card_id": -1, "definition_id": "sha", "virtual": true, "skill_id": skill, "targets": target_seat_ids.duplicate(), "cause": skill})
@@ -133,7 +133,7 @@ func _qihai() -> RefCounted:
 			target_cursor += 1
 			return Result.make_ok()
 		step_cursor = 3
-	if not host.qihai.add_hu(host, source_seat_id, 1): return Result.make_error(&"HU_GAIN_FAILED", "乎扣置失败")
+	if host.fairy.has_skill(host, source_seat_id, "huang") and not host.qihai.add_hu(host, source_seat_id, 1): return Result.make_error(&"HU_GAIN_FAILED", "乎扣置失败")
 	return _finish()
 
 func _huang() -> RefCounted:
@@ -206,9 +206,8 @@ func _jueji() -> RefCounted:
 			host.start_damage(source_seat_id, target, amount, Cards.DamageAttribute.NORMAL, &"jueji", -1)
 			return Result.make_ok()
 		step_cursor = 4
+		if host.evaluate_victory(source_seat_id) != null: return _finish()
 		if player.alive:
 			host.start_death(source_seat_id, -1, &"jueji")
 			return Result.make_ok()
-		# A nested effect may have killed the owner while victory was deferred.
-		host.evaluate_victory(source_seat_id)
 	return _finish()

@@ -13,7 +13,7 @@ const Delayed = preload("res://src/rules/settlement/delayed_trick_frame.gd")
 
 func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_f4b_snapshot")
-	for scenario in ["duel", "dismantle", "snatch", "fire_attack", "fire_discard", "harvest", "nullify", "dying", "pin_dian", "delayed_judgment", "delayed_trick", "borrowed_sword", "chain", "dual_sword"]:
+	for scenario in ["duel", "dismantle", "snatch", "fire_attack", "fire_discard", "harvest", "nullify", "dying", "pin_dian", "delayed_judgment", "delayed_trick", "borrowed_sword", "borrowed_sword_slash", "chain", "dual_sword"]:
 		_test_scenario(ctx, scenario)
 	_test_completed_child(ctx)
 	_test_terminal(ctx)
@@ -55,7 +55,7 @@ func _setup(scenario: String) -> RefCounted:
 			frame.processing_card_ids = [Fixture.C_LEBUSISHU]
 			frame.local = {"card_id": Fixture.C_LEBUSISHU, "judged_seat_id": 1}
 			session.kernel.push_frame(frame)
-		"borrowed_sword":
+		"borrowed_sword", "borrowed_sword_slash":
 			Fixture.place_equipment(session, 2, Fixture.C_EQ_QINGGANG)
 			Fixture.give(session, 1, [Fixture.C_JIEDAO])
 			Fixture.give(session, 2, [Fixture.C_SHA_BLACK])
@@ -134,6 +134,7 @@ func _test_scenario(ctx: RefCounted, scenario: String) -> void:
 				"duel": reason.contains("duel"), "dismantle": reason.contains("dismantle"), "snatch": reason.contains("snatch"),
 				"fire_attack": reason.contains("huogong"), "harvest": reason.contains("harvest"),
 				"fire_discard": reason == "huogong_discard", "borrowed_sword": reason == "jiedaosharen_command", "delayed_trick": reason == "treasure_judgment_choice",
+				"borrowed_sword_slash": reason == "slash_target_response",
 				"nullify": session.state.effect_scopes.size() >= 2,
 				"dying": reason.contains("dying") or reason.contains("rescue"), "pin_dian": reason.contains("pin_dian") and session.kernel.stack.top().local.get("submitted", {}).size() == 1,
 				"delayed_judgment": reason.contains("baguazhen"), "chain": reason.contains("dying") or reason.contains("rescue"),
@@ -143,6 +144,9 @@ func _test_scenario(ctx: RefCounted, scenario: String) -> void:
 				reached = true
 				_checkpoint(ctx, session)
 				break
+			if scenario == "borrowed_sword_slash" and reason == "jiedaosharen_command":
+				ctx.check(Fixture.cards_request(session, 2, [Fixture.C_SHA_BLACK]).accepted, "wielder uses Slash")
+				continue
 			var answer := _answer(session, scenario == "nullify")
 			ctx.check(answer.ok, "preparation answer: " + str(answer))
 			if not answer.ok: break

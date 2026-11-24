@@ -4,6 +4,7 @@ extends RefCounted
 const Base = preload("res://src/ai/controllers/baseline_ai_controller.gd")
 const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const CardEnums = preload("res://src/data/card_enums.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 const POLICY_ID := "difficulty-visible"
 const POLICY_VERSION := "9"
 const DIFFICULTIES := ["easy", "normal", "hard", "hash"]
@@ -83,7 +84,8 @@ func _state_key(observation: Dictionary) -> String:
 
 func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 	if not observation.get("ok", false) or not request.get("candidates_visible", false): return {"ok": false, "error": "NOT_OWN_REQUEST"}
-	if observation.get("mode_id", "") not in ["classic_identity_5", "classic_identity_8", "team_2v2"]: return {"ok": false, "error": "UNSUPPORTED_AI_MODE"}
+	var mode_id := StringName(observation.get("mode_id", ""))
+	if not Modes.is_team_mode(mode_id) and mode_id not in [Modes.MODE_ID_5, Modes.MODE_ID_8]: return {"ok": false, "error": "UNSUPPORTED_AI_MODE"}
 	_learn(observation)
 
 	var cur_key := _state_key(observation)
@@ -191,7 +193,7 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 ## Public-information belief update. `lord_tendency` keeps signed evidence per seat:
 ## positive = acted against the lord (rebel leaning), negative = acted for the lord.
 func _learn(observation: Dictionary) -> void:
-	if str(observation.get("mode_id", "")) == "team_2v2":
+	if Modes.is_team_mode(StringName(observation.get("mode_id", ""))):
 		for event in observation.get("public_events", []):
 			var seq := int(event.get("seq", 0))
 			if seq > event_cursor: event_cursor = seq
@@ -278,7 +280,7 @@ func _remaining_role_count(role: String, observation: Dictionary) -> int:
 		elif role == "loyalist": total = 2
 		elif role == "rebel": total = 4
 		elif role == "spy": total = 1
-	elif mode == "team_2v2":
+	elif Modes.is_team_mode(StringName(mode)):
 		if role in ["team_a", "camp_team_a", "team_b", "camp_team_b"]: total = 2
 	var known := 0
 	var own := _player(int(observation.get("observer_seat_id", -1)), observation)
@@ -443,7 +445,7 @@ func _target_score(seat: int, observation: Dictionary) -> float:
 			var trun: Dictionary = player.get("hero_runtime", {})
 			if (trun.get("skills", []).has("wuliang") or str(player.get("hero_id", "")) == "qihai_laozu") and int(player.get("hand_count", 0)) >= 4:
 				score += 4.0
-	if str(observation.get("mode_id", "")) == "team_2v2" and rel > 0.05:
+	if Modes.is_team_mode(StringName(observation.get("mode_id", ""))) and rel > 0.05:
 		score += (4.0 - float(player.get("health", 4))) * 3.0
 	return score
 
@@ -710,7 +712,7 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 			score += 15.0
 
 	# 2v2 mode: delayed tricks prioritize the immediately next-acting enemy
-	if str(observation.get("mode_id", "")) == "team_2v2" and def in ["lebusishu", "bingliangcunduan"] and rel > 0.05:
+	if Modes.is_team_mode(StringName(observation.get("mode_id", ""))) and def in ["lebusishu", "bingliangcunduan"] and rel > 0.05:
 		var observer_seat := int(observation.get("observer_seat_id", -1))
 		var next_seats := [ (observer_seat % 4) + 1, ((observer_seat + 1) % 4) + 1, ((observer_seat + 2) % 4) + 1 ]
 		for s in next_seats:

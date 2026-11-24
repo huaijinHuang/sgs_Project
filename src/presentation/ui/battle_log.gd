@@ -5,6 +5,7 @@ const SKILLS := {"wuliang": "无量", "qihai": "气海", "huang": "乎昂", "jue
 const REASONS := {
 	"qihai_cost": "气海", "qihai_clear": "气海清空", "qihai_hu": "乎昂扣置", "huang_cost": "乎昂", "huang_boost": "乎昂增伤", "jueji_cost": "绝计", "jueji": "绝计",
 	"boqing_quanjian_draw": "拳剑", "boqing_quanjian_end": "拳剑回合结束", "jiandun": "剑遁",
+	"honglian_zhouli_clear": "【宙离】",
 	"yinren": "隐忍", "songyoufeng": "送友风", "songyoufeng_decay": "送友风", "wuxianfeng_draw": "无限风", "wuxianfeng_discard": "无限风", "wuxianfeng_cost": "无限风", "tiewan_borrow": "铁腕", "tiewan_return": "铁腕",
 	"initial_hand": "开局发牌", "opening_hand": "开局发牌", "draw_phase": "摸牌阶段",
 	"trick_draw_two": "无中生有", "trick_wuzhongshengyou": "无中生有", "recast_draw": "重铸",
@@ -180,7 +181,7 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"honglian_guangyin": return "%s发动【光阴】，令%s执行额外回合%s。" % [who, target, "，结束后再次阵亡" if p.get("temporary", false) else ""]
 		"qihai_hu_added": return "%s获得%d张【乎】，现有%d张。" % [who, int(p.get("count", 0)), int(p.get("remaining", 0))]
 		"qihai_cleared": return "%s发动【气海】，弃置%s的全部手牌和装备。" % [who, target]
-		"jueji_activated": return "%s发动【绝计】，弃置全部%d张乎，对所有其他角色造成按距离计算的伤害，随后强制阵亡。" % [who, int(p.get("count", 0))]
+		"jueji_activated": return "%s发动【绝计】，弃置全部%d张乎，对所有其他角色造成按距离计算的伤害。" % [who, int(p.get("count", 0))]
 		"tongfeng_resolved": return "%s发动【同风】，令%s体力变为%d，%s。" % [actor(int(p.get("source_seat_id", -1))), who, int(p.get("health_after", 1)), "翻至背面" if p.get("flipped", false) else "翻回正面"]
 		"siming_loss": return "%s发动【司命】，体力上限减至%d；%s。" % [who, int(p.get("max_health", 0)), "防止监天塔失去" if p.get("prevented", false) else "监天塔耐久归零，自动入堆"]
 		"mingbai_consumed": return "%s发动【命败】，消耗1点耐久，使本次伤害牌强制命中原目标；监天塔剩余耐久%d/5。" % [who, int(p.get("durability", 0))]

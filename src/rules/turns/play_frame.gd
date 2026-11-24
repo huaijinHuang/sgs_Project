@@ -15,7 +15,6 @@ extends RefCounted
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
 const StepResultScript = preload("res://src/rules/settlement/step_result.gd")
-const CardUseFrameScript = preload("res://src/rules/settlement/card_use_frame.gd")
 const RecastFrameScript = preload("res://src/rules/settlement/recast_frame.gd")
 const VisionFrameScript = preload("res://src/rules/settlement/vision_frame.gd")
 
@@ -236,13 +235,10 @@ func _apply_decision() -> RefCounted:
 			continue
 		forced_slash_target = int(action.get("forced_slash_target_seat_id", -1))
 		break
-	var card_frame: RefCounted = CardUseFrameScript.new()
-	card_frame.source_seat_id = play_seat_id()
-	card_frame.local["card_id"] = card_id
-	card_frame.local["targets"] = Array(targets)
+	var extra := {}
 	if forced_slash_target >= 0:
-		card_frame.local["forced_slash_target_seat_id"] = forced_slash_target
-	host.push_frame(card_frame)
+		extra["forced_slash_target_seat_id"] = forced_slash_target
+	var card_frame: RefCounted = host.new_card_use_frame(play_seat_id(), targets, card_id, extra)
 	host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
 		"frame_id": card_frame.frame_id,
 		"frame_kind": card_frame.kind_token(),

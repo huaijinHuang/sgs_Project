@@ -17,6 +17,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const ContentLoaderScript = preload("res://src/data/content_loader.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 const ContentValidatorScript = preload("res://src/data/content_validator.gd")
 const ValidationReportScript = preload("res://src/data/validation_report.gd")
 const GameStateScript = preload("res://src/rules/state/game_state.gd")
@@ -75,6 +76,7 @@ var f2_options: Dictionary = {}
 ## 生命周期关闭不等同于游戏规则终局；关闭后仍可检查已有状态和日志。
 var _closed: bool = false
 var _outside_content_enabled: bool = false
+var _contract_content_enabled: bool = false
 
 
 ## 取消本会话执行并解除内核拥有关系；幂等，不改变已提交的游戏结果或日志。
@@ -95,8 +97,9 @@ func is_closed() -> bool:
 
 
 ## 正式入口：加载正式内容并建立会话；含测试定义或校验失败时拒绝开局。
-func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false) -> bool:
-	_outside_content_enabled = include_story
+func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false, contract_content: bool = false) -> bool:
+	_contract_content_enabled = contract_content
+	_outside_content_enabled = include_story or contract_content
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(false, errors)
 	if not errors.is_empty():
@@ -110,8 +113,9 @@ func create_default_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_CO
 
 
 ## 测试入口：额外加载显式标记的测试宝物数据，并在会话上写明测试标识。
-func create_default_test_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false) -> bool:
-	_outside_content_enabled = include_story
+func create_default_test_session(seed_value: int, p_seat_count: int = DEFAULT_SEAT_COUNT, include_story: bool = false, contract_content: bool = false) -> bool:
+	_contract_content_enabled = contract_content
+	_outside_content_enabled = include_story or contract_content
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(true, errors)
 	if not errors.is_empty():
@@ -193,7 +197,8 @@ func _build_f2(
 	options: Dictionary,
 	is_test_session: bool
 ) -> bool:
-	_outside_content_enabled = not options.get("original_heroes", []).is_empty()
+	_contract_content_enabled = StringName(options.get("mode_id", "")) == Modes.MODE_ID_CONTRACT
+	_outside_content_enabled = not options.get("original_heroes", []).is_empty() or _contract_content_enabled
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(is_test_session, errors)
 	if not errors.is_empty():
@@ -419,6 +424,7 @@ func _build(
 		if not outside_errors.is_empty():
 			setup_error = "场外牌加载失败：" + str(outside_errors)
 			return false
+		if _contract_content_enabled: outside.append_array(ContentLoaderScript.contract_tower_instances())
 		store.create_out_of_game_zone(&"fairy_supply")
 		store.create_out_of_game_zone(&"fairy_removed")
 		for instance in outside:

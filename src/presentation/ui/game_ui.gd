@@ -5,10 +5,14 @@ var mobile_layout: bool = MobileLayout.enabled()
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
 const HeroLibrary = preload("res://src/presentation/ui/hero_library.gd")
 const HeroCatalog = preload("res://src/data/hero_catalog.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
+const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
 var library_filters := {"world_id": "", "chapter_id": "", "query": "", "test_only": false}
 var detail_hero: Dictionary = {}
 var detail_tab: String = "story"
 var fairy_choice_panel: Panel
+var zhouli_name_picker: ColorRect
+var _zhouli_name_key: String = ""
 var longgong_judgment_panel: Panel
 var _fairy_choice_key: String = ""
 const Tracker = preload("res://src/presentation/ui/public_tracker.gd")
@@ -58,6 +62,7 @@ var speed_label: Label
 var confirm_hero_button: Button
 var selected_label: Label
 var hero_buttons: Dictionary = {}
+var contract_panel: Control
 var seat_centers: Dictionary = {}
 var play_queue: Array = []
 var recent_cards: Array = []
@@ -479,9 +484,10 @@ func _refresh(force: bool = false) -> void:
 	_render_target_pick(force)
 	_render_judgment(force)
 	_update_harvest_layer()
+	_render_zhouli_name_picker()
 	var counts: Dictionary = tracker.remaining_identities(obs)
 	var labels: Array = []
-	if str(obs.get("mode_id", "")) == "team_2v2":
+	if Modes.is_team_mode(StringName(obs.get("mode_id", ""))):
 		for id in ["team_a", "team_b"]:
 			if counts.has(StringName(id)):
 				var team_name := "龙队" if id == "team_a" else "虎队"
@@ -514,6 +520,7 @@ func _show_page(next: String) -> void:
 		_close_seat_menu()
 		hero_dynamic_effect.clear_effect()
 		if is_instance_valid(fairy_choice_panel): fairy_choice_panel.hide()
+		if is_instance_valid(zhouli_name_picker): zhouli_name_picker.hide()
 		if is_instance_valid(longgong_judgment_panel): longgong_judgment_panel.hide()
 		battle_effects.clear_effects()
 		_stop_window_drag()
@@ -529,6 +536,7 @@ func _show_page(next: String) -> void:
 		_clear_draft()
 		last_request = ""
 		_side_visual_key = ""
+		_table_visual_key = ""
 		_refresh(true)
 		return
 	_label(page_root, "三国杀 · 云庭", 24, GOLD).position = Vector2(40, 28)
@@ -541,7 +549,7 @@ func _show_page(next: String) -> void:
 
 func _build_lobby() -> void:
 	var content := VBoxContainer.new()
-	var width := minf(1400 if mobile_layout else 1040, size.x - 120)
+	var width := minf(1400 if mobile_layout else 1200, size.x - 100)
 	content.position = Vector2((size.x - width) * 0.5, 128 if size.y < 860 else 160)
 	content.size = Vector2(width, 580)
 	content.add_theme_constant_override("separation", 18)
@@ -563,8 +571,19 @@ func _build_lobby() -> void:
 			"number": "04",
 			"tag": "龙争虎斗",
 			"desc": "双雄联袂，死生契阔",
-			"comp": "龙队 (1 & 4 号位)  vs  虎队 (2 & 3 号位)",
+			"comp": "龙队 1／4 · 虎队 2／3",
 			"tooltip": "2v2 组队场 · 龙争虎斗，与 4 号位队友配合全歼虎队"
+		},
+		{
+			"seats": 4,
+			"title": "契约场",
+			"contract": true,
+			"accent": Color("#6b6597"),
+			"number": "04",
+			"tag": "组队对抗",
+			"desc": "选将之外，另选一技",
+			"comp": "随机技能三选一",
+			"tooltip": "沿用 2v2 组队规则，选将时从三个随机技能中选取一个带入对局。"
 		},
 		{
 			"seats": 5,
@@ -594,9 +613,10 @@ func _build_lobby() -> void:
 		row.add_child(entry)
 		var title: String = cfg.title
 		var value: int = cfg.seats
+		var contract: bool = cfg.get("contract", false)
 		var accent: Color = cfg.accent
-		var button := _button(entry, title, func(): _begin_mode(value), dimensions)
-		button.name = "Mode%d" % value
+		var button := _button(entry, title, func(): _begin_mode(value, contract), dimensions)
+		button.name = "ModeContract" if contract else "Mode%d" % value
 		button.tooltip_text = cfg.tooltip
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: button.add_theme_color_override(state, Color.TRANSPARENT)
 		button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.SURFACE, Color(accent, 0.65)))
@@ -611,18 +631,15 @@ func _build_lobby() -> void:
 	links.add_theme_constant_override("separation", 16)
 	content.add_child(links)
 	_button(links, UI.text("pool"), func(): _show_page("pool"), Vector2(150, 48))
-	var wardrobe_button := _button(links, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(150, 48))
-	wardrobe_button.name = "LobbyWardrobeButton"
-	wardrobe_button.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
 	_button(links, UI.text("continue"), _load_game, Vector2(220, 48))
 	_button(links, UI.text("settings"), func(): _open_modal("settings"), Vector2(150, 48))
 	_label(content, "AI 难度、开局种子可在设置的「对局」中调整。", 14, MUTED)
 	_label(content, model.message if model.message != Words.text("prototype.117") else "", 14, WARN)
 
-func _begin_mode(seats: int) -> void:
+func _begin_mode(seats: int, contract: bool = false) -> void:
 	setup_seats = seats
 	var difficulty: String = UIModel.NEW_GAME_DIFFICULTIES[setup_level]
-	if model.prepare(setup_seed, seats, difficulty):
+	if model.prepare(setup_seed, seats, difficulty, 0, contract):
 		_preview_identity = str(model.opening.identity)
 		_show_page("select")
 	else:
@@ -630,9 +647,13 @@ func _begin_mode(seats: int) -> void:
 		_show_page("lobby")
 
 func _build_selection() -> void:
+	if model.opening.get("contract", false):
+		_build_contract_selection()
+		return
 	var width: float = minf(1500 if mobile_layout else 1080, size.x - 80)
 	var left: float = (size.x - width) * 0.5
-	var step := _fixed_label(page_root, "SelectionStep", "01  确认身份     /     02  挑选武将     /     03  入席交锋", Rect2(size.x - 620, 34, 580, 25), 15, MUTED)
+	var guidance := "01  确认身份     /     02  挑选武将     /     03  入席交锋"
+	var step := _fixed_label(page_root, "SelectionStep", guidance, Rect2(size.x - 620, 34, 580, 25), 15, MUTED)
 	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var identity_panel := Panel.new()
 	identity_panel.position = Vector2(left, 112)
@@ -672,33 +693,138 @@ func _build_selection() -> void:
 	_label(identity_panel, mode_info, 16, MUTED).position = Vector2(230, 92)
 	_label(identity_panel, "请选择下方武将，再确认入席。本页不会推进对局。", 15, JADE).position = Vector2(230, 161)
 	_label(page_root, UI.text("candidate"), 22, GOLD).position = Vector2(left, 356)
-	var row := HBoxContainer.new()
 	var compact: bool = size.y < 860
-	row.position = Vector2(left, 392 if compact else 406)
+	_build_candidate_tiles(page_root, Rect2(left, 392 if compact else 406, width, 232 if compact else 252))
+	_add_selected_hero_label(page_root, Vector2(left, 638 if compact else 680))
+	_build_selection_commands(Vector2(left, 682 if compact else 724), false)
+
+func _build_contract_selection() -> void:
+	var width := minf(1400 if mobile_layout else 1240, size.x - 80)
+	var left := (size.x - width) * 0.5
+	var heading := _fixed_label(page_root, "SelectionStep", "契约场", Rect2(size.x - 270, 26, 230, 38), 26, GOLD)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	var hero_height := clampf(size.y * 0.48 - 100, 278, 332)
+	var hero_top := 116.0
+	var skill_top := hero_top + hero_height + 22.0
+	var skill_height := 192.0 if size.y < 860 else 206.0
+	var commands_y := size.y - 96
+	var scroll := ScrollContainer.new()
+	scroll.name = "ContractSelectionScroll"
+	scroll.position = Vector2(left - 8, 82)
+	scroll.size = Vector2(width + 32, commands_y - scroll.position.y - 4)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.scroll_deadzone = 8
+	page_root.add_child(scroll)
+	var margins := MarginContainer.new()
+	margins.add_theme_constant_override("margin_left", 8)
+	scroll.add_child(margins)
+	var body := Control.new()
+	body.custom_minimum_size = Vector2(width, skill_top + skill_height + 4)
+	margins.add_child(body)
+
+	var seat := int(model.opening.seat_number)
+	var is_dragon: bool = model.opening.identity == "team_a"
+	var team_name := "龙队" if is_dragon else "虎队"
+	var enemy := "虎队 · 2／3 号位" if is_dragon else "龙队 · 1／4 号位"
+	var identity := Panel.new()
+	identity.position.y = 4
+	identity.size = Vector2(width, 60)
+	identity.add_theme_stylebox_override("panel", _style(VisualTheme.SURFACE, VisualTheme.BORDER_SOFT, 10))
+	body.add_child(identity)
+	_fixed_label(identity, "Team", team_name, Rect2(20, 9, 66, 42), 26, GOLD)
+	_fixed_label(identity, "SeatInfo", "你在 %d 号位   ·   队友在 %d 号位" % [seat, 5 - seat],
+		Rect2(102, 14, width * 0.5, 32), 17, INK)
+	var opposition := _fixed_label(identity, "Opposition", "对阵  " + enemy, Rect2(width - 254, 14, 234, 32), 16, MUTED)
+	opposition.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	_label(body, "选择武将", 26, GOLD).position = Vector2(0, 75)
+	_add_selected_hero_label(body, Vector2(128, 83))
+	_build_candidate_tiles(body, Rect2(0, hero_top, width, hero_height))
+
+	contract_panel = Panel.new()
+	contract_panel.name = "ContractSkills"
+	contract_panel.position = Vector2(0, skill_top)
+	contract_panel.size = Vector2(width, skill_height)
+	contract_panel.add_theme_stylebox_override("panel", _style(VisualTheme.SURFACE, BORDER, 10))
+	body.add_child(contract_panel)
+	_render_contract_choices()
+	_build_selection_commands(Vector2(left + width - 466, commands_y), true)
+
+func _build_candidate_tiles(parent: Control, area: Rect2) -> void:
+	var row := HBoxContainer.new()
+	row.position = area.position
 	row.add_theme_constant_override("separation", 18)
-	page_root.add_child(row)
+	parent.add_child(row)
 	var candidate_count: int = maxi(1, model.candidates.size())
-	var card_width: float = (width - 18 * (candidate_count - 1)) / candidate_count
+	var card_width := (area.size.x - 18 * (candidate_count - 1)) / candidate_count
 	for hero in model.candidates:
 		var id: String = hero.hero_id
-		var button := _hero_tile(row, hero, Vector2(card_width, 232 if compact else 252), func(): _select_hero(id))
+		var button := _hero_tile(row, hero, Vector2(card_width, area.size.y), func(): _select_hero(id))
 		hero_buttons[id] = button
 		if model.selected_hero == id:
 			button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD, true))
 			button.get_node("TestBadge").text = "已选择  ✓"
-	selected_label = _label(page_root, UI.text("select_hint") if model.selected_hero == "" else UI.text("selected") + "：" + str(Pool.find(model.selected_hero).label), 16, JADE)
-	selected_label.position = Vector2(left, 638 if compact else 680)
+
+func _add_selected_hero_label(parent: Control, offset: Vector2) -> void:
+	var caption := UI.text("select_hint") if model.selected_hero == "" else UI.text("selected") + "：" + str(Pool.find(model.selected_hero).label)
+	selected_label = _label(parent, caption, 16, JADE)
+	selected_label.position = offset
+
+func _build_selection_commands(offset: Vector2, contract: bool) -> void:
 	var commands := HBoxContainer.new()
-	commands.position = Vector2(left, 682 if compact else 724)
+	commands.position = offset
 	commands.add_theme_constant_override("separation", 16)
 	page_root.add_child(commands)
-	confirm_hero_button = _button(commands, UI.text("confirm_hero"), _confirm_hero, Vector2(300, 48))
+	if contract: _button(commands, UI.text("back"), _return_lobby, Vector2(150, 48))
+	confirm_hero_button = _button(commands, "确认契约，进入牌桌" if contract else UI.text("confirm_hero"), _confirm_hero, Vector2(300, 48))
 	confirm_hero_button.theme_type_variation = "AccentButton"
-	confirm_hero_button.disabled = model.selected_hero == ""
-	var select_wardrobe := _button(commands, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(150, 48))
-	select_wardrobe.name = "SelectionWardrobeButton"
-	select_wardrobe.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
-	_button(commands, UI.text("back"), _return_lobby, Vector2(150, 48))
+	confirm_hero_button.disabled = not model.can_confirm_hero()
+	if not contract: _button(commands, UI.text("back"), _return_lobby, Vector2(150, 48))
+
+func _render_contract_choices() -> void:
+	_clear(contract_panel)
+	var choice_width := minf(340, contract_panel.size.x * 0.37)
+	_label(contract_panel, "契约技能 · 三选一", 20, GOLD).position = Vector2(18, 10)
+	var choices := VBoxContainer.new()
+	choices.position = Vector2(18, 40)
+	choices.add_theme_constant_override("separation", 4)
+	contract_panel.add_child(choices)
+	var title := "技能说明"
+	var description := "点击左侧技能，查看完整说明。"
+	for skill in model.skill_candidates:
+		var id: String = skill.skill_id
+		var picked: bool = model.selected_skill == id
+		var caption := "%s%s · %s" % ["✓ " if picked else "", skill.label, skill.hero_label]
+		var button := _button(choices, caption, func(): _select_contract_skill(id), Vector2(choice_width, 44))
+		button.name = "Skill_" + id
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.tooltip_text = str(skill.description)
+		if picked:
+			button.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD, true))
+			title = "%s · %s" % [skill.label, skill.type]
+			description = str(skill.description)
+	var detail_left := choice_width + 54.0
+	var divider := VSeparator.new()
+	divider.position = Vector2(detail_left - 19, 16)
+	divider.size = Vector2(1, contract_panel.size.y - 32)
+	contract_panel.add_child(divider)
+	_label(contract_panel, title, 20, GOLD).position = Vector2(detail_left, 10)
+	var detail := RichTextLabel.new()
+	detail.name = "ContractSkillDescription"
+	detail.position = Vector2(detail_left, 44)
+	detail.size = Vector2(contract_panel.size.x - detail_left - 20, contract_panel.size.y - 58)
+	detail.add_theme_font_size_override("normal_font_size", 16)
+	detail.add_theme_constant_override("line_separation", 4)
+	detail.add_theme_color_override("default_color", INK)
+	detail.text = description
+	contract_panel.add_child(detail)
+
+func _select_contract_skill(id: String) -> void:
+	if not model.choose_skill(id): return
+	_render_contract_choices()
+	confirm_hero_button.disabled = not model.can_confirm_hero()
 
 func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: Callable) -> Button:
 	var button := _button(parent, "", callback, dimensions)
@@ -708,7 +834,8 @@ func _hero_tile(parent: Node, hero: Dictionary, dimensions: Vector2, callback: C
 	_hero_art(button, dimensions, Color(str(hero.color)), dimensions.y - 105)
 	var formal := hero.has("world_id")
 	_hero_label(button, "TestBadge", ("原创 · 可试玩" if hero.get("playable", false) else "原创 · 构建中") if formal else "开发测试", Rect2(12, 10, dimensions.x - 24, 24), 14, MUTED)
-	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), 64, Color(str(hero.color)).darkened(0.28))
+	var emblem_size := clampi(roundi(64.0 + (dimensions.y - 252.0) * 0.32), 64, 90)
+	var emblem := _fixed_label(button, "HeroEmblem", str(hero.emblem), Rect2(0, 35, dimensions.x, dimensions.y - 145), emblem_size, Color(str(hero.color)).darkened(0.28))
 	emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var title := _hero_label(button, "HeroName", str(hero.label), Rect2(12, dimensions.y - 88, dimensions.x - 24, 34), 22, INK)
@@ -725,7 +852,8 @@ func _select_hero(id: String) -> void:
 		hero_buttons[key].add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE if id == key else VisualTheme.RECESSED, GOLD if id == key else BORDER, id == key))
 		hero_buttons[key].get_node("TestBadge").text = "已选择  ✓" if id == key else "原创武将" if Pool.find(str(key)).has("world_id") else "开发测试"
 	selected_label.text = UI.text("selected") + "：" + str(Pool.find(id).label)
-	confirm_hero_button.disabled = false
+	if model.opening.get("contract", false): _render_contract_choices()
+	confirm_hero_button.disabled = not model.can_confirm_hero()
 
 func _confirm_hero() -> void:
 	if not model.confirm_hero(): return
@@ -751,9 +879,10 @@ func _build_result() -> void:
 	result.lobby_requested.connect(_return_lobby)
 	result.rematch_requested.connect(func():
 		var seats: int = obs.get("players", []).size()
+		var contract := StringName(obs.get("mode_id", "")) == Modes.MODE_ID_CONTRACT
 		_return_lobby()
 		setup_seed = _random_seed()
-		_begin_mode(seats if seats in [4, 5, 8] else setup_seats))
+		_begin_mode(seats if seats in [4, 5, 8] else setup_seats, contract))
 	result.present(obs)
 
 func _build_pool() -> void:
@@ -771,10 +900,6 @@ func _build_pool() -> void:
 		model.set_hero_dynamics_enabled(value)
 		if not value: hero_dynamic_effect.clear_effect())
 	page_root.add_child(dynamics)
-	var pool_wardrobe := _button(page_root, "芳菲衣橱", func(): _open_wardrobe(-1), Vector2(140, 42))
-	pool_wardrobe.name = "PoolWardrobeButton"
-	pool_wardrobe.position = Vector2(300, 28)
-	pool_wardrobe.tooltip_text = "查看并更换芳菲仙子专属原画与动态外观"
 	var library := HeroLibrary.new()
 	library.position = Vector2(40, 190)
 	library.size = Vector2(size.x - 80, size.y - 260)
@@ -897,16 +1022,24 @@ func _load_game() -> void:
 
 func _render_table() -> void:
 	# Request IDs/revisions change on every pass; portraits and public zones do not.
-	var key := str([obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
+	var key := str([own_seat, obs.get("session_id", ""), obs.get("seat_order", []), obs.get("players", []), model.identity_notes, obs.get("turn", {}), obs.get("round", 0), obs.get("victory", {}), obs.get("main_deck_count", 0), obs.get("discard_pile_count", 0), selected_target, draft.get("targets", []), draft.get("forced_slash_target_seat_id", -1), _is_collateral_selection(), obs.get("pending_request", {}).get("actions", []), model.autoplay, size, _public_anchor()])
 	if key == _table_visual_key and table_root.get_child_count() > 0: return
 	_table_visual_key = key
 	seat_centers.clear()
 	if obs.is_empty(): return
-	var seat_names: Array = []
-	for player in obs.players: seat_names.append("Seat%d" % int(player.seat_id))
+	var other_seat_names: Array = []
+	for player in obs.players:
+		var s := int(player.seat_id)
+		if s != own_seat: other_seat_names.append("Seat%d" % s)
 	for child in table_root.get_children():
-		if str(child.name).begins_with("Seat") and not seat_names.has(str(child.name)):
+		if str(child.name).begins_with("Seat") and not other_seat_names.has(str(child.name)):
 			table_root.remove_child(child)
+			child.queue_free()
+	var own_seat_name := "Seat%d" % own_seat
+	for child in own_root.get_children():
+		if str(child.name).begins_with("Seat") and str(child.name) != own_seat_name:
+			own_root.remove_child(child)
 			child.queue_free()
 	var seats: int = obs.players.size()
 	var dimensions := _seat_dimensions()
@@ -919,7 +1052,6 @@ func _render_table() -> void:
 		centers = [Vector2(0.93, 0.60), Vector2(0.79, 0.39), Vector2(0.65, 0.22), Vector2(0.50, 0.22), Vector2(0.35, 0.22), Vector2(0.21, 0.39), Vector2(0.07, 0.60)]
 	_place_center_regions()
 	if _public_anchor() != _last_public_anchor: position_recent_cards(false)
-	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	for player in obs.players:
 		var seat := int(player.seat_id)
 		if seat == own_seat:
@@ -956,16 +1088,16 @@ func _render_table() -> void:
 
 func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions: Vector2) -> void:
 	var seat := int(player.seat_id)
+	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	var selected: bool = selected_target == seat or draft.get("targets", []).has(seat) or (_is_collateral_selection() and int(draft.get("forced_slash_target_seat_id", -1)) == seat)
 	var active: bool = int(obs.get("turn", {}).get("turn_seat_id", -1)) == seat
 	var card: Button = parent.get_node_or_null(NodePath("Seat%d" % seat))
-	var key := str([player, model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target, model.fangfei_skin])
+	var key := str([obs.get("session_id", ""), player, own_seat, _seat_number(seat), model.identity_notes.get(seat, ""), pos, dimensions, selected, active, _is_collateral_selection(), selected_target, model.fangfei_skin])
 	if card != null and card.get_meta("visual_key", "") == key: return
 	if card == null:
 		card = _button(parent, "", func(): _seat_pressed(seat), dimensions)
 		card.name = "Seat%d" % seat
 	card.set_meta("visual_key", key)
-	var own_seat: int = int(obs.get("observer_seat_id", 1))
 	var edge: Color = VisualTheme.SEAT_SELECTED_BORDER if selected else (GOLD if active else (JADE if seat == own_seat else BORDER))
 	var fill: Color = VisualTheme.SEAT_SELECTED_SURFACE if selected else (VisualTheme.SURFACE if player.alive else VisualTheme.DISABLED)
 	card.position = pos
@@ -989,7 +1121,9 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var body_width: float = dimensions.x - body_x - 8
 	var rows := _public_card_rows(player)
 	var runtime: Dictionary = player.get("hero_runtime", {})
-	var body_height: float = dimensions.y - 65
+	var show_chunqiu_fortune: bool = player.alive and runtime.get("contract_skill_id") == "chunqiu" and runtime.has("fortune")
+	var fortune_row_height := 24.0 if show_chunqiu_fortune else 0.0
+	var body_height: float = dimensions.y - 65 - fortune_row_height
 	var portrait_height: float = clampf(body_height - maxf(24, rows.size() * 25) - 8, 0, 96)
 	if runtime.has("shang_count"): portrait_height = maxf(76, portrait_height)
 	if player.get("flags", []).has("CHAINED"): portrait_height = maxf(26, portrait_height)
@@ -1081,7 +1215,7 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	for flag in player.flags:
 		if states.has(str(flag)): flags.append(states[str(flag)])
 	var state_text := "阵亡" if not player.alive else " · ".join(flags) if not flags.is_empty() else "已选目标" if selected else "当前回合" if active else "无技能测试将"
-	if runtime.has("fortune") and player.alive:
+	if runtime.has("fortune") and player.alive and not show_chunqiu_fortune:
 		state_text = "气运 %d · 岛 %d%s" % [int(runtime.fortune), int(player.get("island_count", 0)), " · 命枷" if runtime.get("mingjia_locked", false) else ""]
 	if runtime.has("boqing_slash_count") and player.alive:
 		state_text = "拳剑 · 本回合用杀%d／5" % (int(runtime.boqing_slash_count) if int(runtime.boqing_slash_turn) == int(obs.get("turn", {}).get("turn_number", -2)) else 0)
@@ -1117,18 +1251,32 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		marker.position = Vector2(14, 0)
 		marker.size = Vector2(dimensions.x - 28, 3)
 		marker.visible = active
-	if use_skin: _refine_skinned_seat(card, player, dimensions, rows, selected, identity_colors)
+	if use_skin: _refine_skinned_seat(card, player, dimensions, rows, selected, identity_colors, fortune_row_height)
+	var fortune: Label = card.get_node_or_null("ChunqiuFortune")
+	if show_chunqiu_fortune:
+		fortune = _fixed_label(card, "ChunqiuFortune", "气运 %d" % int(runtime.fortune), Rect2(body_x, dimensions.y - 28 - fortune_row_height, 62, fortune_row_height), 13, JADE)
+		if not fortune.has_theme_stylebox_override("normal"):
+			var badge := VisualTheme.surface(VisualTheme.RECESSED, Color(JADE, 0.35), 4)
+			badge.content_margin_left = 4
+			badge.content_margin_right = 4
+			badge.content_margin_top = 1
+			badge.content_margin_bottom = 1
+			fortune.add_theme_stylebox_override("normal", badge)
+		fortune.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fortune.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	elif fortune != null:
+		fortune.hide()
 	for child in card.get_children():
 		if child is Control and child.name not in ["Equipment", "IdentityNote"]: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2, rows: Array, selected: bool, identity_colors: Dictionary) -> void:
+func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2, rows: Array, selected: bool, identity_colors: Dictionary, fortune_row_height: float) -> void:
 	# Keep the original full-card art size, using slim edge labels and a low
 	# equipment dock so the face and torso remain unobstructed.
 	var rail := 36.0
 	var header := 28.0
 	var footer := 28.0
 	var dock_height := mini(rows.size(), 2) * 22.0 + (4 if not rows.is_empty() else 0)
-	var picture_rect := Rect2(rail + 4, header, dimensions.x - rail - 12, dimensions.y - header - footer - dock_height - 8)
+	var picture_rect := Rect2(rail + 4, header, dimensions.x - rail - 12, dimensions.y - header - footer - dock_height - fortune_row_height - 8)
 	var skin: Control = card.get_node("HeroSkin")
 	skin.position = Vector2(4, 4)
 	skin.configure(model.fangfei_skin, dimensions - Vector2(8, 8))
@@ -1398,14 +1546,18 @@ func _render_honglian_strip(strip: VBoxContainer, player: Dictionary, request: D
 	_label(strip, "气运 %d · 岛 %d" % [int(runtime.fortune), int(player.get("island_count", 0))], 13, JADE)
 	var record: Dictionary = runtime.get("huiwu_record", {})
 	_label(strip, "未记录" if record.is_empty() else "记录 %d牌 / %d体力" % [int(record.hand), int(record.health)], 12, MUTED)
+	var actions: Array = request.get("actions", []) if request.get("candidates_visible", false) and not model.autoplay else []
+	var contract_id: String = runtime.get("contract_skill_id", "")
+	var contract_actions := actions.filter(func(action: Dictionary): return action.get("skill_id", "") == contract_id) if contract_id != "" else []
+	var compact_skills := contract_actions.size() > 1 or (mobile_layout and not contract_actions.is_empty())
 	var reason := str(request.get("context", {}).get("reason", ""))
 	for id in ["huiwu", "shilian", "zhouli", "guangyin"]:
 		var title: String = {"huiwu": "悔悟", "shilian": "石莲", "zhouli": "宙离", "guangyin": "光阴"}[id]
 		var legal: Dictionary = {}
-		if request.get("candidates_visible", false) and not model.autoplay:
-			for action in request.get("actions", []):
-				if action.get("name", "") == id: legal = action.duplicate(true)
+		for action in actions:
+			if action.get("name", "") == id: legal = action
 		var stone_choice: bool = id == "shilian" and reason in ["honglian_shilian", "honglian_islands"] and _choices_visible()
+		if compact_skills and legal.is_empty() and not stone_choice: continue
 		if id == "shilian": title += " · 已失效" if runtime.shilian_awakened else " · 扣岛" if reason == "honglian_islands" else " · 判定"
 		elif not runtime.get("skills", []).has(id): title += " · 未觉醒"
 		elif id == "zhouli": title += " · 弃岛"
@@ -1422,6 +1574,15 @@ func _render_honglian_strip(strip: VBoxContainer, player: Dictionary, request: D
 		button.disabled = (legal.is_empty() and not stone_choice) or not player.alive
 		if stone_choice and reason == "honglian_islands": button.disabled = draft.get("card_ids", []).is_empty()
 		button.tooltip_text = {"huiwu": "觉醒后，仅自己的出牌阶段可记录或恢复手牌数量与体力。", "shilian": "前九轮准备阶段可连续判定，获得每张判定牌，第三张红色牌（红桃或方块）后立即停止。出牌阶段结束可扣红色手牌为岛。", "zhouli": "觉醒后弃置任意张岛，摸两倍牌，再可指定一个角色并声明牌名，影响其同阵营角色。", "guangyin": "前有古人与后有来者每段各限一次。按主公起算的固定座次判断前后。额外回合结束后返回你的出牌阶段。"}[id]
+	for action in contract_actions:
+		var value: Dictionary = action.duplicate(true)
+		var title := str(value.get("skill_label", contract_id))
+		var button := _button(strip, title.get_slice("\n", 0), func(): _choose_action(value), Vector2(142, 38))
+		button.name = "Skill_" + str(value.name)
+		button.add_theme_font_size_override("font_size", 13)
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var hint := _qihai_skill_hint(contract_id)
+		button.tooltip_text = hint if not hint.is_empty() else title
 
 func _qihai_skill_hint(id: String) -> String:
 	return {
@@ -1593,7 +1754,8 @@ func _render_side() -> void:
 	var content_width: float = side_root.size.x - 24
 	choices_root.size = Vector2(content_width, 164)
 	side_root.add_child(choices_root)
-	var waiting: bool = _choices_visible() and not _is_target_pick(request) and not _is_baguazhen(request) and not _result_holding()
+	var choosing_zhouli_name: bool = request.get("context", {}).get("reason", "") == "honglian_zhouli_name"
+	var waiting: bool = _choices_visible() and not choosing_zhouli_name and not _is_target_pick(request) and not _is_baguazhen(request) and not _result_holding()
 	var nullifying := _is_nullify(request)
 	var choosing_action: bool = request.get("kind_token", "") == "CHOOSE_ACTION"
 	side_root.visible = waiting and not nullifying and not choosing_action and request.get("context", {}).get("private_faces", []).is_empty() and not request.get("context", {}).has("private_view")
@@ -1848,14 +2010,23 @@ func _open_match_hero(seat: int) -> void:
 	if hero.has("faction_label"): _detail_text(body, "势力：" + str(hero.faction_label), 17, MUTED)
 	_detail_text(body, "技能", 23, GOLD)
 	var skills: Array = hero.get("skills", [])
-	var current: Array = player.get("hero_runtime", {}).get("skills", [])
-	if skills.is_empty(): _detail_text(body, "暂无技能。", 17, MUTED)
+	var runtime: Dictionary = player.get("hero_runtime", {})
+	var current: Array = runtime.get("skills", [])
+	var contract_id: String = runtime.get("contract_skill_id", "")
+	if skills.is_empty() and contract_id == "": _detail_text(body, "暂无技能。", 17, MUTED)
 	for skill in skills:
 		var note := " · 尚未获得" if not current.is_empty() and not current.has(str(skill.skill_id)) else ""
 		_detail_text(body, str(skill.label) + " · " + str(skill.type) + note, 20, JADE)
 		_detail_text(body, str(skill.description), 17, INK)
 	var catalog := HeroCatalog.new()
 	catalog.load_default()
+	if contract_id != "":
+		for skill in ContractSkills.available(catalog):
+			if skill.skill_id != contract_id: continue
+			var status := "" if current.has(contract_id) else " · 已失去"
+			_detail_text(body, "契约技能 · " + str(skill.label) + status, 20, GOLD)
+			_detail_text(body, str(skill.description), 17, INK)
+			break
 	for zone in ["equipment", "treasure"]:
 		_detail_text(body, "当前装备" if zone == "equipment" else "当前宝物", 23, GOLD)
 		var faces_in_zone: Array = player.get(zone, [])
@@ -2092,7 +2263,7 @@ func _request_hint(request: Dictionary) -> String:
 	if fairy_reason == "qihai_huang_cost": return "乎昂：弃置%d张手牌，使用无距离限制、无视防具且强制命中的杀。乎不消耗。" % int(request.get("min_count", 0))
 	if fairy_reason == "qihai_huang_boost": return "乎昂：可再弃%d张手牌，使此杀伤害+%d；放弃仍正常结算此杀。" % [int(request.get("min_count", 0)), int(request.get("min_count", 0))]
 	if fairy_reason == "qihai_clear": return "气海：%d号位未因本次杀受到伤害。可弃置其全部手牌和装备。" % _seat_number(int(request.context.get("target_seat_id", -1)))
-	if fairy_reason == "qihai_jueji": return "绝计：弃置全部%d张乎，对所有其他角色造成⌈y/(z+1)⌉点伤害，随后自己强制阵亡，不能救援。" % int(request.context.get("hu_count", 0))
+	if fairy_reason == "qihai_jueji": return "绝计：弃置全部%d张乎，对所有其他角色造成⌈y/(z+1)⌉点伤害。若对局仍未结束，你强制阵亡且不能被救援。" % int(request.context.get("hu_count", 0))
 	if fairy_reason in ["slash_target_response", "duel_response"] and int(request.context.get("required_responses", 1)) == 2: return "无双：需连续打出两张%s，当前第%d／2张；放弃则受到伤害。" % ["闪" if fairy_reason == "slash_target_response" else "杀", int(request.context.get("completed_responses", 0)) + 1]
 	if fairy_reason == "discard_phase":
 		return "弃牌：已选 %d／应弃 %d 张，选齐后确认。" % [draft.get("card_ids", []).size(), int(request.get("min_count", 0))]
@@ -2105,14 +2276,103 @@ func _request_hint(request: Dictionary) -> String:
 	return super._request_hint(request)
 
 func _option_text(value: Variant) -> String:
+	if value == "发动绝计并阵亡": return "发动绝计"
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("boqing_") and str(value) != "pass": return str(value)
-	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")) == "honglian_zhouli_name": return _card_name({"definition_id": str(value)})
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("honglian_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("qihai_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("wuyong_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("jiantian_") and str(value) != "pass": return str(value)
 	if str(obs.get("pending_request", {}).get("context", {}).get("reason", "")).begins_with("longgong_") and str(value) != "pass": return str(value)
 	return super._option_text(value)
+
+func _render_zhouli_name_picker() -> void:
+	var request: Dictionary = obs.get("pending_request", {})
+	if request.get("context", {}).get("reason", "") != "honglian_zhouli_name" or not _choices_visible() or _result_holding():
+		if is_instance_valid(zhouli_name_picker): zhouli_name_picker.hide()
+		_zhouli_name_key = ""
+		return
+	var request_id := str(request.get("request_id", ""))
+	var options: Array = request.get("options", [])
+	var key := str([obs.get("session_id", ""), request_id, options, size])
+	if not is_instance_valid(zhouli_name_picker):
+		zhouli_name_picker = ColorRect.new()
+		zhouli_name_picker.name = "ZhouliNamePicker"
+		zhouli_name_picker.color = Color(0.08, 0.11, 0.09, 0.56)
+		zhouli_name_picker.mouse_filter = Control.MOUSE_FILTER_STOP
+		zhouli_name_picker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(zhouli_name_picker)
+		move_child(modal_root, get_child_count() - 1)
+	zhouli_name_picker.show()
+	if _zhouli_name_key == key: return
+	_zhouli_name_key = key
+	_close_seat_menu()
+	_clear(zhouli_name_picker)
+
+	var panel := Panel.new()
+	panel.name = "Dialog"
+	panel.size = Vector2(minf(1000, size.x - 48), minf(700, size.y - 48))
+	panel.position = (size - panel.size) * 0.5
+	panel.add_theme_stylebox_override("panel", _style(PANEL, GOLD, 14))
+	zhouli_name_picker.add_child(panel)
+	var content := VBoxContainer.new()
+	content.position = Vector2(24, 18)
+	content.size = panel.size - Vector2(48, 36)
+	content.add_theme_constant_override("separation", 10)
+	panel.add_child(content)
+	_label(content, "宙离 · 声明牌名", 25, GOLD)
+	var hint := _label(content, "目标阵营弃置同名手牌。每名角色下次获得同名牌时，也会弃置该次获得的同名牌。", 15, MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var scroll := ScrollContainer.new()
+	scroll.name = "CardNames"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	content.add_child(footer)
+	var confirm := _button(footer, "确认声明", func():
+		var current: Dictionary = obs.get("pending_request", {})
+		if str(current.get("request_id", "")) == request_id and options.has(draft.get("option")):
+			_submit_ui({"option": draft["option"]}), Vector2(146, 44))
+	confirm.name = "ConfirmName"
+	confirm.disabled = not options.has(draft.get("option"))
+	confirm.add_theme_stylebox_override("normal", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD))
+
+	var groups := {"basic": "基本牌", "trick": "锦囊牌", "equipment": "装备牌", "treasure": "宝物牌", "other": "其他牌"}
+	var grouped := {}
+	for definition_id: String in options:
+		var kind: String = card_rules.get(definition_id, {}).get("card_class", "other")
+		if not groups.has(kind): kind = "other"
+		if not grouped.has(kind): grouped[kind] = []
+		grouped[kind].append(definition_id)
+	var group := ButtonGroup.new()
+	var columns := clampi(floori((content.size.x - 20) / 114), 1, 7)
+	for kind in groups:
+		if not grouped.has(kind): continue
+		_label(list, groups[kind], 15, JADE)
+		var grid := GridContainer.new()
+		grid.columns = columns
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		list.add_child(grid)
+		for definition_id: String in grouped[kind]:
+			var caption := _card_name({"definition_id": definition_id})
+			var button := _button(grid, caption, func():
+				draft["option"] = definition_id
+				confirm.disabled = false, Vector2(106, 44))
+			button.name = "Name_" + definition_id
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.toggle_mode = true
+			button.button_group = group
+			button.set_pressed_no_signal(draft.get("option") == definition_id)
+			if button.button_pressed: button.text = "✓ " + caption
+			button.toggled.connect(func(pressed: bool): button.text = "✓ " + caption if pressed else caption)
+			button.add_theme_stylebox_override("pressed", _hero_surface(VisualTheme.GOLD_SURFACE, GOLD))
 
 func _render_fairy_choice() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
@@ -3264,6 +3524,18 @@ func _reset_plays() -> void:
 		_clear(judgment_root)
 		judgment_root.hide()
 	if recent_root != null: _clear(recent_root)
+	_table_visual_key = ""
+	seat_centers.clear()
+	if table_root != null:
+		for child in table_root.get_children():
+			if str(child.name).begins_with("Seat"):
+				table_root.remove_child(child)
+				child.queue_free()
+	if own_root != null:
+		for child in own_root.get_children():
+			if str(child.name).begins_with("Seat"):
+				own_root.remove_child(child)
+				child.queue_free()
 
 func _open_modal(kind: String) -> void:
 	_close_seat_menu()

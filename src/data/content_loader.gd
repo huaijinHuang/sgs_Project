@@ -25,6 +25,14 @@ const TREASURE_TEST_PATH := "res://tests/fixtures/treasure_test_cards.json"
 ## 期望值路径（牌表校验用；来源为 A 的表格，不是实际数据）。
 const EXPECTATION_PATH := "res://tests/fixtures/deck_expectation_from_a.json"
 
+## 契约场最多四人持有司命。额外的监天塔作为场外牌登记。
+static func contract_tower_instances() -> Array:
+	var instances: Array = []
+	for id in range(10008, 10011):
+		var tower := CardInstanceScript.new()
+		tower.load_from_dict({"instance_id": id, "definition_id": "jiantian_ta", "source_set": "gusha"})
+		instances.append(tower)
+	return instances
 
 ## 读取 JSON 对象；失败时把原因写入 errors 并返回空字典。
 static func read_json_object(path: String, errors: Array) -> Dictionary:

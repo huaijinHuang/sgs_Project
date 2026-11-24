@@ -57,7 +57,7 @@ func make_request(
 
 
 ## 统一区域移动接口：全部校验通过后一次性提交。
-func move_cards(request: RefCounted) -> RefCounted:
+func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	var result: RefCounted = ZoneMoveResultScript.new()
 	result.setup_zones(request.source_zone_id, request.target_zone_id)
 	var revision := int(_store.state.revision)
@@ -204,7 +204,7 @@ func move_cards(request: RefCounted) -> RefCounted:
 	_notify_equipment_left(effect_host, target, displaced)
 	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
 	if effect_host != null: effect_host.wuyong.after_move(effect_host)
-	if effect_host != null: effect_host.honglian.after_move(effect_host, request, order)
+	if effect_host != null and not defer_zhouli: effect_host.honglian.after_gain(effect_host, target, order)
 	return result
 
 
@@ -346,8 +346,7 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 				result.ok = false
 				result.error_code = reshuffle.error_code
 				result.message = reshuffle.message
-				result.revision_after = int(_store.state.revision)
-				return result
+				break
 			if reshuffle.moved_card_ids.size() > 0:
 				result.reshuffle_count += 1
 		if deck.size() == 0:
@@ -364,18 +363,22 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 		var batch: Array[int] = deck.peek_top(take)
 		var request := make_request(ZoneIds.MAIN_DECK, player.hand_zone_id, batch, reason)
 		request.actor_seat_id = seat_id
-		var move := move_cards(request)
+		var move := move_cards(request, true)
 		if not move.ok:
 			result.ok = false
 			result.error_code = move.error_code
 			result.message = move.message
-			result.revision_after = int(_store.state.revision)
-			return result
+			break
 		for card_id in move.moved_card_ids:
 			result.drawn_card_ids.append(card_id)
 		remaining -= take
 
+	# 跨洗牌的多次移动仍是同一次摸牌。摸完再弃置，避免提前消耗宙离或把刚弃的牌洗回。
+	var effect_host: RefCounted = _effect_host_ref.get_ref() if _effect_host_ref != null else null
+	if effect_host != null:
+		effect_host.honglian.after_gain(effect_host, _store.zone(player.hand_zone_id), result.drawn_card_ids)
 	result.revision_after = int(_store.state.revision)
+	if not result.ok: return result
 	_journal.append(EventJournalScript.EVENT_CARDS_DRAWN, {
 		"seat_id": seat_id,
 		"requested": count,

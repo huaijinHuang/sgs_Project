@@ -1,5 +1,5 @@
 {
-  "head": "fd85bee50da58064d38b8e33ce41e89c0b0e54c7",
+  "head": "9c80a2c2b1a1dced56c7d098ad82baebed757924",
   "branch": "codex/project-development4",
   "dirty_source": false,
   "files": {
@@ -40,7 +40,7 @@
     "src/presentation/ui/card_ornament.gd": "567d01663b767e48b17bc55361cba6d0dcdc8d29b062cea6ce04503a724092eb",
     "src/presentation/ui/chain_overlay.gd": "ec89cbb5aceac1ee6ad58d6956143cb4eefd26fef0f09f9107dd5a7352ff6e54",
     "src/presentation/ui/equipment_help.gd": "e9f513e4d47534b50296036b20fdf50d139ce1748e041475e8f37767612362e1",
-    "src/presentation/ui/game_ui.gd": "8e40d7d1acb59a74f0c7cee605cb932366892beb8139eda1faf9628fa6e8f2a5",
+    "src/presentation/ui/game_ui.gd": "94e434514c7e3ec815f604bf56d50025cd62ada267883375fbcafc09336d208d",
     "src/presentation/ui/hero_art.gd": "774ba0794d92bd6654ad915f8a6c28dcc42875d69d38fd9e7f3f1bc5325f7cf1",
     "src/presentation/ui/hero_dynamic_effect.gd": "e2f7be4570686b12cabc73d52ea7094f7f43e74ebf9761702ba639251929befc",
     "src/presentation/ui/hero_library.gd": "e66100b2ff66b21e299d5bc4407be90028f3936766c868185a60f4ec641f5692",
@@ -236,7 +236,7 @@
     "tests/unit/test_invariants.gd": "7718c1b4008baaa94ac3dbbe9289e5131b0a703d55af9699c024ffcadba96220",
     "tests/unit/test_official_heroes_ai.gd": "e365440c67d1238bd09d36ceca09dd2f0fb86eb93c9347cff6e34fdc1d4596e4",
     "tests/unit/test_rng_shuffle.gd": "5136b4304ad0370eb0609255b7f8c93e3bfcd75b69d1efaddc68edeb1f56aaf4",
-    "tests/unit/test_seat_numbering.gd": "d3a77288e497b02b58876609d692ee30a09a75ea8f1ac6533a1b7c59523977e4",
+    "tests/unit/test_seat_numbering.gd": "d59a7c38368c94282e61bf97cd5222e2855c8bd334d19d0fcdb527f2ab8b9237",
     "tests/unit/test_session_lifecycle.gd": "e7244721acf20924506cccff6e4813ad1c067401f1aadf46931dd9d89b8cb29d",
     "tests/unit/test_team_2v2_ai.gd": "f16c73e54a36534130f3c780024c714f0d2cfe10d0bc57e40c11b17dc42856d2",
     "tests/unit/test_team_2v2_mode.gd": "cdbaff57c3c557fb16ef7105ff20104d05967382d917a485db47b04d42e48fa9",
@@ -370,6 +370,8 @@
     "tools/headless/run_wuyong_tests.gd": "fa1ac4b02c2491752afbf3fdb41e4ed1ef4462d26bf95c14acedf75b56e89b59",
     "tools/headless/run_wuyong_ui_tests.gd": "d09f416eedbc30d9769fcb93ae09a6b35f986c776a36f5a77fe831d789aa48f0",
     "tools/headless/run_zunya_self_effect_tests.gd": "51c4bfeb614787699bbb6bbf0b4f13ad36b9797d72d02b8d22591ef7956f3b57",
+    "tools/headless/test_2v2_consecutive_ui.gd": "e5b327c392c705ce4dac3f3705f19f3934b9846fa34159ce1ca66a0853e8964e",
+    "tools/headless/test_mobile_v12_ui_empirical.gd": "14a3d3a22c39d0e10b1f9f08e3cc4225e40d8c167b69cd264d84598e8ea121f0",
     "tools/headless/ui_audio_test_cleanup.gd": "0127bbacf218ab751f546522d5d3552851a3a1a5b67ca6316ffdfee710b52a11",
     "芳菲仙子原画/夜灯下的静谧书房少女.png": "175b00d75267a8b877b78a9368d3dd13bc21de1c4b38bc4f1acb8f471296665c",
     "芳菲仙子原画/月下紫藤仙姝阅卷图.png": "961fb7172ae893fd279372518bdadbb2f05039a91db1a805b8413518ca2a2673"

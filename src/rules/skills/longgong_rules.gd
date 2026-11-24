@@ -23,15 +23,15 @@ static func same_faction_others(host: RefCounted, seat: int) -> Array:
 	return host.state.alive_seat_id_list().filter(func(other: int): return other != seat and host.wuyong.factions(host, other).any(func(id): return host.wuyong.factions(host, seat).has(id)))
 
 static func hand_limit(host: RefCounted, seat: int) -> int:
-	if has_skill(host, seat, "chunqiu"):
-		var fortune := int(host.store.player(seat).hero_runtime.get("fortune", 0))
-		return maxi(0, host.store.player(seat).health) + fortune
 	if host.wuyong.active(host, seat): return 5
-	if has_skill(host, seat, "wuliang"): return maxi(0, host.store.player(seat).health) + host.qihai.population(host)
-	if has_skill(host, seat, "xiongxin"): return maxi(0, host.store.player(seat).health) + host.wuyong.faction_count(host)
+	var limit := maxi(0, host.store.player(seat).health)
 	if has_skill(host, seat, "sangong") and host.store.player(seat).is_lord:
-		return 3 * same_faction_others(host, seat).size() + 2
-	return maxi(0, host.store.player(seat).health)
+		limit = 3 * same_faction_others(host, seat).size() + 2
+	if has_skill(host, seat, "chunqiu"):
+		limit += int(host.store.player(seat).hero_runtime.get("fortune", 0))
+	if has_skill(host, seat, "wuliang"): limit += host.qihai.population(host)
+	if has_skill(host, seat, "xiongxin"): limit += host.wuyong.faction_count(host)
+	return limit
 
 static func distance_bonus(host: RefCounted, target: int) -> int:
 	if host.store.player(target).faction_id != &"tianting": return 0
