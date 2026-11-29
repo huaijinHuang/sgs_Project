@@ -21,7 +21,7 @@ var rank: int = CardEnums.RANK_NONE
 ## 当前所在区域 ID；空表示尚未置入任何区域。
 var current_zone_id: StringName = &""
 ## 来源集合标记（ex / base）。A v1.6 附录 C.5 要求实现时标注 EX 来源；
-## 其余牌 A 只说明「来自标准版或军争篇」，故记为 base，不改写规范。
+## 附录 C.5 以外的牌标记为 base。
 var source_set: StringName = &""
 ## 运行期专属池标签（F4-A / B v1.3.2 15.5 DEF-02）：本实体当前所属的 transient_pool_id；
 ## 0 表示不属于任何亮出池。它不是内容数据，只用于「成员属于本池、区域为 processing、

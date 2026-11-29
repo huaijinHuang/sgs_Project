@@ -1,9 +1,9 @@
 {
   "deck_id": "base_deck_160",
   "deck_name": "基础牌堆（160 张）",
-  "spec_reference": "A v1.6 3.0.5 / 3.2 / 3.3 / 3.4 / 3.5 / 3.7 / 附录 C；需求方原始《三国杀军争160张牌堆完整花色点数表》",
+  "spec_reference": "规则与需求设定集 A v1.6 第 3 章及附录 C",
   "note": "逐张录入自 A v1.6 3.7「完整花色点数一览」。录入顺序固定为：花色（黑桃→红桃→梅花→方块）× 点数（A→K），同一格内按 3.7 列出的先后顺序；instance_id 沿该顺序取 1..160，仅作唯一标识，不参与规则。",
-  "source_set_note": "source_set 只区分 ex 与 base。ex 的 4 张按 A v1.6 附录 C.5 标注；其余按 3.7 注「来自标准版或军争篇」，A 未逐张给出归属，故记为 base，详见 F1 规格缺口清单。",
+  "source_set_note": "source_set 区分 ex 与 base。附录 C.5 指定的 4 张标记为 ex，其余标记为 base。",
   "rank_tokens": ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"],
   "cards": [
     {"instance_id": 1, "definition_id": "shandian", "suit": "黑桃", "rank": "A", "source_set": "base"},

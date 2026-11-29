@@ -32,7 +32,7 @@ func _run() -> void:
 	ctx.end_test()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
 	if file == null: ctx.record_harness_failure("evidence", "cannot write report")
-	else: file.store_string(ctx.to_markdown("云庭兵锋：真实出牌、公开结算与美术预览", "UI art and event-driven effects", "run_battle_effects_ui_tests.gd"))
+	else: file.store_string(ctx.to_markdown("云源杀兵锋特效与牌桌结算", "UI art and event-driven effects", "run_battle_effects_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
 	quit(0 if ctx.all_passed() else 1)

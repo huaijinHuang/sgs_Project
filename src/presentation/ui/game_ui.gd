@@ -582,7 +582,7 @@ func _show_page(next: String) -> void:
 		_table_visual_key = ""
 		_refresh(true)
 		return
-	_label(page_root, "三国杀 · 云庭", 24, GOLD).position = Vector2(40, 28)
+	_label(page_root, str(ProjectSettings.get_setting("application/config/name")), 24, GOLD).position = Vector2(40, 28)
 	_label(page_root, UI.text("test_note"), 13, MUTED).position = Vector2(40, size.y - 44)
 	if next == "lobby": _build_lobby()
 	elif next == "landlord_modes": _build_landlord_modes()
@@ -1088,7 +1088,7 @@ func _build_hero_detail() -> void:
 		_detail_text(body, hero.get("subtitle", "基础规则测试角色"), 22, GOLD)
 		_detail_text(body, hero.get("story", "用于验证选将、将框和牌桌流程。"), 18, INK)
 		if formal:
-			_detail_text(body, ("开局自带清贵光环、净魂仙气与琉璃白玉屐。" if hero.hero_id == "fangfei_xianzi" else "") + "主公体力加成沿用当前身份模式。", 16, MUTED)
+			_detail_text(body, "主公体力加成沿用当前身份模式。", 16, MUTED)
 			if not hero.playable: _detail_text(body, "技能与专属牌正在接入规则结算，完成验证后开放选将。", 16, JADE)
 	elif detail_tab == "skills":
 		for skill in hero.skills:
@@ -3918,7 +3918,7 @@ func _settings_content() -> void:
 		preview_button.name = "SoundPreview"
 		_dialog_text("按钮、选牌与选目标即时反馈；悬停静音，战斗音效单独限频。")
 	elif modal_tab == "effects":
-		_label(modal_content, "云庭 · 兵锋", 22, GOLD)
+		_label(modal_content, "云源杀 · 兵锋", 22, GOLD)
 		var toggle := CheckButton.new()
 		toggle.name = "BattleEffectsToggle"
 		toggle.text = "出牌与结算特效"

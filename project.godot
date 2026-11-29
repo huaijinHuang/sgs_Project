@@ -1,4 +1,4 @@
-﻿; 《三国杀游戏创新与复刻》测试角色可玩原型 · Godot 工程配置
+﻿; 云源杀 · Godot 工程配置
 ; 规则 A v1.10 / B v1.3.5 / G v1.26 保持，AI随机增量 B v1.3.8。
 ; 需求方授权 C-PROTOTYPE v1.0 / B v1.3.9 真人围桌；现默认 A/B/C/D-UI v1.0。
 ; 规则层保持纯数据，无界面测试入口仍可使用。
@@ -7,10 +7,13 @@ config_version=5
 
 [application]
 
-config/name="三国杀 · 试玩桌"
+config/name="云源杀"
+; Keep the existing desktop data path for saved table backgrounds.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/三国杀 · 试玩桌"
 config/icon="res://assets/icon.svg"
 run/main_scene="res://scenes/game_ui.tscn"
-config/description="三国杀游戏创新与复刻 · 多世界观武将录、身份与随机五选一、五人／八人牌桌。原创武将与测试角色开发试玩，其余席位由AI控制。"
+config/description="以多世界观角色为主题的单机策略卡牌游戏，支持身份场、龙争虎斗、斗地主和契约场。"
 config/features=PackedStringArray("4.2", "GDScript")
 
 [display]
