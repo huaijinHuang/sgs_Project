@@ -1,5 +1,0 @@
-Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-Formatted snatch log line: 1号位（薄青）通过【顺手牵羊】获得4号位（秦百胜）的1张牌：【牌·♣梅花A】。
-套件数：1，用例数：7，断言数：35
-通过用例：7，失败用例：0，失败断言：0
-运行期错误：0

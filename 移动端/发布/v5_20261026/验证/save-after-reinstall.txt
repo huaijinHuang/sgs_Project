@@ -1,1 +1,0 @@
-b3085552a8a6e55644909cd9fd25a249ea72e65bfcb67e179c070c83c6e5a5cc  files/saves/slot1.json

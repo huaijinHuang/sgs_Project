@@ -1,7 +1,0 @@
-Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-
-套件数：1，用例数：16，断言数：701
-通过用例：14，失败用例：2，失败断言：2
-运行期错误：0
-[baguazhen_judgment_ui / 5 seats treasure bagua judgment and load] suit controls do not overlap judgment
-[baguazhen_judgment_ui / 8 seats treasure bagua judgment and load] suit controls do not overlap judgment

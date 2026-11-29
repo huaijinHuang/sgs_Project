@@ -5,7 +5,7 @@ if (-not [IO.Path]::IsPathRooted($ReleaseManifest)) { $ReleaseManifest = Join-Pa
 $release = Get-Content -LiteralPath $ReleaseManifest -Raw -Encoding UTF8 | ConvertFrom-Json
 $archive = Join-Path (Split-Path $ReleaseManifest) $release.source_archive
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $release.source_sha256) { throw 'Mobile source archive hash mismatch.' }
-# Fresh staging avoids stale files and keeps both the PC source and archived v4 untouched.
+# Use a fresh staging directory for each source extraction.
 $stage = Join-Path $projectRoot ('.local/android/prepared/mobile-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem

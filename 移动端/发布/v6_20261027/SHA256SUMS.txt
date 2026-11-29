@@ -1,4 +1,0 @@
-e888ea3a925c4b5e09e0fefa169ec1dde9e6ac8dd6e0bb9c64dab76133d24a1f  sgs-android-mobile-v6.apk
-bbeb72aa6c4ca30ed2c7ce4c9bb365a6a435a36f20890eeb82755d269ca7d8c5  source-mobile-v6.zip
-02cac103d2010a937db64f79bf19f974eb93446b3c80dbdaa4a346cce29842b6  桌面输入指纹.json
-a02a276e5f8f18595e0bce69bab71e5423e068f014f04bb9823d982377769d48  移动布局相对桌面补丁.patch
