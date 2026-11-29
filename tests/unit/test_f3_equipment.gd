@@ -51,6 +51,7 @@ func run(ctx: RefCounted) -> void:
 	_test_guanshifu_force_damage(ctx)
 	_test_cixiongshuanggujian_choice(ctx)
 	_test_hanbingjian_and_qilingong_alternatives(ctx)
+	_test_hanbingjian_discard_count(ctx)
 	_test_qinggangjian_ignores_armor(ctx)
 	_test_fangtian_last_hand_card_extra_targets(ctx)
 	_test_fangtian_slash_class_and_limits(ctx)
@@ -583,6 +584,59 @@ func _test_hanbingjian_and_qilingong_alternatives(ctx: RefCounted) -> void:
 		"目标装备区的坐骑应被弃置")
 	ctx.eq(int(bow.store.player(2).health), 3, "麒麟弓只弃置坐骑，伤害仍应结算")
 	ctx.end_test()
+
+
+func _test_hanbingjian_discard_count(ctx: RefCounted) -> void:
+	var cases := [
+		{"label": "无牌", "hand": [], "equipment": [], "expected": [], "can_activate": false},
+		{"label": "仅一张手牌", "hand": [Fixture.C_TAO_HEART], "equipment": [],
+			"expected": [Fixture.C_TAO_HEART]},
+		{"label": "仅一张装备", "hand": [], "equipment": [Fixture.C_EQ_QINGGANG],
+			"expected": [Fixture.C_EQ_QINGGANG]},
+		{"label": "一张手牌与一张装备", "hand": [Fixture.C_TAO_HEART],
+			"equipment": [Fixture.C_EQ_QINGGANG], "expected": [Fixture.C_EQ_QINGGANG, Fixture.C_TAO_HEART]},
+		{"label": "三张牌", "hand": [Fixture.C_TAO_HEART],
+			"equipment": [Fixture.C_EQ_QINGGANG, Fixture.C_EQ_CHITU],
+			"expected": [Fixture.C_EQ_QINGGANG, Fixture.C_TAO_HEART]},
+		{"label": "放弃发动", "hand": [Fixture.C_TAO_HEART], "equipment": [],
+			"expected": [], "option": "accept_damage"},
+	]
+	for index in range(cases.size()):
+		var scenario: Dictionary = cases[index]
+		ctx.begin_test("寒冰剑弃牌数量：%s" % scenario["label"])
+		var session: RefCounted = Fixture.new_session(7630 + index)
+		if not Fixture.require_ready(session, ctx, "寒冰剑弃牌数量"):
+			ctx.end_test()
+			continue
+		ctx.expect_ok(Fixture.place_equipment(session, 1, Fixture.C_EQ_HANBING), "席位 1 装备寒冰剑")
+		ctx.check(Fixture.give(session, 1, [Fixture.C_SHA_BLACK]), "席位 1 持杀")
+		if not scenario["hand"].is_empty():
+			ctx.check(Fixture.give(session, 2, scenario["hand"]), "放置目标手牌")
+		for card_id in scenario["equipment"]:
+			ctx.expect_ok(Fixture.place_equipment(session, 2, card_id), "放置目标装备")
+		ctx.check(Fixture.advance_to_play(session), "推进到出牌阶段")
+		ctx.check(Fixture.use_card(session, 1, Fixture.C_SHA_BLACK, [2]).accepted, "对席位 2 使用杀")
+		var option := str(scenario.get("option", "hanbingjian_discard_two"))
+		var result: Dictionary = Fixture.auto(session, {
+			"option_plan": [{"seat": 1, "option": option}],
+			"stop_at_turn": 2,
+		})
+		ctx.eq(result["stop_reason"], "stop_at_turn", "寒冰剑选项应正常结算")
+		var can_activate := bool(scenario.get("can_activate", true))
+		var expected_ask := [1] if can_activate else []
+		ctx.eq_int_array(Fixture.ask_seats(result["asks"], "weapon_damage_alternative"), expected_ask,
+			"目标有可弃置的牌时才询问是否发动")
+		var damage := 0 if can_activate and option == "hanbingjian_discard_two" else 1
+		ctx.eq(int(session.store.player(2).health), 4 - damage, "未发动时正常扣血")
+		ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), damage,
+			"伤害事件应与发动选择一致")
+		var discarded: Array = []
+		for card_id in scenario["hand"] + scenario["equipment"]:
+			if Fixture.zone_of(session, card_id) == ZoneIds.DISCARD_PILE:
+				discarded.append(card_id)
+		discarded.sort()
+		ctx.eq_int_array(discarded, scenario["expected"], "弃置对应的手牌和装备")
+		ctx.end_test()
 
 
 ## 规范：方天画戟在「该杀为使用者最后一张手牌」时由使用者**主动声明** 1～3 个合法目标并全部结算

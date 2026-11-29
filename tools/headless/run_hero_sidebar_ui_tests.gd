@@ -1,6 +1,7 @@
 extends "res://tools/headless/run_chain_harvest_ui_tests.gd"
 const Enums = preload("res://src/data/f2_enums.gd")
 const Codec = preload("res://src/presentation/controllers/decision_codec.gd")
+const AudioCleanup = preload("res://tools/headless/ui_audio_test_cleanup.gd")
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -15,6 +16,7 @@ func _run() -> void:
 	root.add_child(screen)
 	screen.qa_pause = true
 	screen.set_process(false)
+	screen.ui_audio.configure(false, 0)
 	ctx.begin_suite("hero_sidebar_and_direct_actions")
 	for seats in [5, 8]:
 		await _full_equipment(seats)
@@ -25,7 +27,7 @@ func _run() -> void:
 	file.close()
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
-	screen.model.close()
+	await AudioCleanup.dispose_screen(self, screen)
 	quit(0 if ctx.all_passed() else 1)
 
 func _full_equipment(seats: int) -> void:
@@ -125,25 +127,69 @@ func _vision_slash(seats: int) -> void:
 	ctx.check(not button.get_global_rect().intersects(Rect2(screen._public_anchor(), Vector2(226, 170))), "spear button clear of reserved public-card area")
 	ctx.check(not button.get_global_rect().intersects(screen.hand_root.get_global_rect()), "spear button clear of hand viewport")
 	button.pressed.emit()
-	ctx.check(screen.action_root.get_node("Confirm").disabled, "spear cannot confirm without cards and target")
+	var confirm: Button = screen.action_root.get_node("Confirm")
+	ctx.eq(confirm.text, "确定出杀", "spear uses a single explicit confirmation")
+	ctx.check(confirm.disabled, "spear cannot confirm without cards and target")
 	ctx.check(not screen.side_root.visible, "spear has no popup")
-	screen._card_clicked(Fixture.C_JIU_A)
-	screen._card_clicked(Fixture.C_JIU_B)
-	screen._card_clicked(Fixture.C_SHAN_HEART)
-	ctx.eq(screen.draft.card_ids, [Fixture.C_JIU_A, Fixture.C_JIU_B], "third material does not silently replace a card")
 	var target := -1
 	for action in screen.obs.pending_request.actions:
 		if action.get("name", "") == "use_vision_slash":
 			target = int(action.targets[0])
 			break
 	ctx.check(target >= 0, "authoritative spear target exists")
-	screen._seat_clicked(target)
-	ctx.check(not screen.action_root.get_node("Confirm").disabled, "two cards plus target enables confirmation")
+	var portrait: Button = screen.table_root.get_node("Seat%d" % target)
+	var materials: Dictionary = {}
+	for card in screen.hand_scroll.get_child(0).get_children():
+		materials[card.get_meta("card_id")] = card
+	var first: Button = materials[Fixture.C_JIU_A]
+	var second: Button = materials[Fixture.C_JIU_B]
+	var third: Button = materials[Fixture.C_SHAN_HEART]
+	var seq: int = session.state.input_seq
+	await _click_portrait(portrait)
+	ctx.eq(screen.draft.targets, [], "cannot target before choosing materials")
+	first.pressed.emit()
+	await _click_portrait(portrait)
+	ctx.eq(screen.draft.targets, [], "one material cannot select a target")
+	second.pressed.emit()
+	ctx.check(confirm.disabled and third.disabled, "two materials open target choice and close further material selection")
+	await _click_portrait(screen.own_root.get_node("Seat1"))
+	ctx.eq(screen.draft.targets, [], "self remains an illegal spear target")
+	await _click_portrait(portrait)
+	ctx.check(not confirm.disabled and not screen.seat_menu.visible, "two cards plus target enables confirmation directly")
+	second.pressed.emit()
+	ctx.eq(screen.draft.targets, [], "changing materials clears the target")
+	ctx.check(confirm.disabled and not third.disabled, "can now choose a replacement material")
+	third.pressed.emit()
+	ctx.check(confirm.disabled, "replacement requires choosing the target again")
+	screen.action_root.get_node("Cancel").pressed.emit()
+	ctx.check(screen.draft.is_empty() and confirm.disabled, "cancel discards the spear draft")
+	screen.own_root.get_node("SkillStrip/VisionSlash").pressed.emit()
+	first.pressed.emit()
+	third.pressed.emit()
+	await _click_portrait(portrait)
+	ctx.eq(session.state.input_seq, seq, "material and target clicks submit nothing before confirmation")
 	var request: Dictionary = screen.obs.pending_request
 	ctx.check(session.preview_decision(str(request.request_id), Codec.encode(request, screen._payload())).ok, "spear draft passes actual preview")
-	var seq: int = session.state.input_seq
-	screen.action_root.get_node("Confirm").pressed.emit()
+	confirm.pressed.emit()
 	ctx.eq(session.state.input_seq, seq + 1, "spear confirmation accepted once")
+	var boundary: RefCounted = session.advance()
+	ctx.eq(str(boundary.status), "NEED_INPUT", "spear enters normal slash settlement")
+	var response: RefCounted = session.pending_request()
+	ctx.eq(response.context.get("reason"), "slash_target_response", "goes straight to the target's dodge response")
+	ctx.eq(int(response.seat_id), target, "response belongs to the designated target")
+	var uses := Fixture.events(session, &"CARD_USED")
+	ctx.eq(uses.size(), 1, "one slash declaration after confirmation")
+	if not uses.is_empty():
+		ctx.eq(uses[0].get("definition_id"), "sha", "declares an actual slash")
+		ctx.eq(uses[0].get("targets"), [target], "slash uses the selected target")
+		var chosen_cards := [Fixture.C_JIU_A, Fixture.C_SHAN_HEART]
+		chosen_cards.sort()
+		ctx.eq(uses[0].get("source_card_ids"), chosen_cards, "slash consumes the chosen materials")
+	ctx.check(Fixture.cards_request(session, target, []).accepted, "target declines to dodge")
+	_settle_to_play(session)
+	var discarded: Array = session.zones.cards_in(session.kernel.zone_discard_pile())
+	ctx.check(discarded.has(Fixture.C_JIU_A) and discarded.has(Fixture.C_SHAN_HEART), "both materials are discarded after settlement")
+	ctx.check(session.zones.cards_in(session.store.player(1).hand_zone_id).has(Fixture.C_JIU_B), "replaced material remains in hand")
 	ctx.end_test()
 
 func _halberd(seats: int) -> void:

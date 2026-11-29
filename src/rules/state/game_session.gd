@@ -197,7 +197,7 @@ func _build_f2(
 	options: Dictionary,
 	is_test_session: bool
 ) -> bool:
-	_contract_content_enabled = StringName(options.get("mode_id", "")) == Modes.MODE_ID_CONTRACT
+	_contract_content_enabled = Modes.is_contract_mode(StringName(options.get("mode_id", "")))
 	_outside_content_enabled = not options.get("original_heroes", []).is_empty() or _contract_content_enabled
 	var errors: Array = []
 	var content := ContentLoaderScript.load_f1_content(is_test_session, errors)

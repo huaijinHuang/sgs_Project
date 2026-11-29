@@ -184,6 +184,7 @@ func _step_rewards() -> RefCounted:
 	var deeds: Array = host.apply_death_rewards(dead_seat_id(), killer_seat_id())
 	local["reward_deeds"] = deeds
 	step_cursor = STEP_DISCARD_CARDS
+	host.landlord.after_farmer_death(host, dead_seat_id())
 	return StepResultScript.make_ok()
 
 

@@ -525,8 +525,7 @@ func _chain_disqualification_reason(applied: int, attribute: int, chained: bool)
 	return "unspecified"
 
 
-## 武器在伤害时是否有可选替代效果：寒冰剑（防止伤害改为弃置目标两张牌）、
-## 麒麟弓（弃置目标装备区的一匹坐骑）。宝物牌与装备牌类型区域双重隔离，不参与（TR-03）。
+## 寒冰剑要求目标有可弃置的牌，麒麟弓要求目标装备区有坐骑。
 func _weapon_alternative_available() -> bool:
 	if int(local.get("card_id", -1)) < 0:
 		return false
@@ -537,10 +536,17 @@ func _weapon_alternative_available() -> bool:
 		return false
 	var weapon: StringName = host.rules_query().weapon_definition_id(source_seat_id)
 	if weapon == &"hanbingjian":
-		return host.zones.all_character_cards(target_seat_id()).size() > 0
+		return not _hanbingjian_discard_candidates().is_empty()
 	if weapon == &"qilingong":
 		return _target_mount_cards().size() > 0
 	return false
+
+
+func _hanbingjian_discard_candidates() -> Array:
+	var card_ids: Array = []
+	for entry in host.zones.all_character_cards(target_seat_id()):
+		card_ids.append(int(entry["card_id"]))
+	return host.jiantian.discard_candidates(host, card_ids)
 
 
 func _weapon_choice_options() -> Array:
@@ -576,29 +582,26 @@ func _step_weapon_choice() -> RefCounted:
 		decision = _weapon_choice_frame.decision()
 	var option := str(decision.get("option", "accept_damage"))
 	if option == "hanbingjian_discard_two":
-		# 寒冰剑：可防止此伤害，改为弃置目标两张牌（A 3.5.1）。
-		var pool: Array = []
-		for entry in host.zones.all_character_cards(target_seat_id()):
-			pool.append(int(entry["card_id"]))
-		pool = host.jiantian.discard_candidates(host, pool)
-		if pool.size() >= 2:
-			var picked: Array = [int(pool[0]), int(pool[1])]
-			host.send_to_discard(picked, &"hanbingjian_discard", {
-				"seat_id": source_seat_id, "target_seat_id": target_seat_id(),
-			})
-			local["prevented"] = true
-			local["prevent_reason"] = "hanbingjian_damage_prevented"
-			host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
-				"source_seat_id": source_seat_id,
-				"target_seat_id": target_seat_id(),
-				"weapon": "hanbingjian",
-				"action": "damage_prevented_discard_two",
-				"discarded_card_ids": picked,
-				"timing": "BEFORE_CAUSE_DAMAGE",
-			})
-			# F4-A（B v1.3.2 15.3 / T47）：初始伤害被完全防止则不启动传导、也不重置横置角色。
-			step_cursor = STEP_DONE
+		var picked := _hanbingjian_discard_candidates().slice(0, 2)
+		if picked.is_empty():
+			step_cursor = STEP_APPLY
 			return StepResultScript.make_ok()
+		host.send_to_discard(picked, &"hanbingjian_discard", {
+			"seat_id": source_seat_id, "target_seat_id": target_seat_id(),
+		})
+		local["prevented"] = true
+		local["prevent_reason"] = "hanbingjian_damage_prevented"
+		host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
+			"source_seat_id": source_seat_id,
+			"target_seat_id": target_seat_id(),
+			"weapon": "hanbingjian",
+			"action": "damage_prevented_discard_two",
+			"discarded_card_ids": picked,
+			"timing": "BEFORE_CAUSE_DAMAGE",
+		})
+		# F4-A（B v1.3.2 15.3 / T47）：初始伤害被完全防止则不启动传导、也不重置横置角色。
+		step_cursor = STEP_DONE
+		return StepResultScript.make_ok()
 	elif option == "qilingong_discard_mount":
 		# 麒麟弓：可弃置目标装备区的一匹坐骑（A 3.5.1）。
 		var mounts := _target_mount_cards()

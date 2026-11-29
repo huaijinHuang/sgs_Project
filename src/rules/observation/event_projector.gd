@@ -6,7 +6,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const LOG_ACTION_FIELDS := {
 	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
 	"honglian_mingjia": ["targets"], "honglian_chunqiu": ["fortune", "health"],
-	"honglian_huiwu_awakened": [], "honglian_shilian_awakened": [],
+	"honglian_huiwu_awakened": [], "honglian_shilian_awakened": [], "honglian_duzun_awakened": [],
 	"honglian_huiwu_record": ["hand_count", "health"], "honglian_huiwu_restored": ["hand_count", "health"],
 	"honglian_shilian_judged": ["hearts", "card_id"], "honglian_zhouli": ["definition_id"],
 	"honglian_zhouli_next": ["definition_id", "count"], "honglian_guangyin": ["temporary"],
@@ -29,6 +29,7 @@ const LOG_ACTION_FIELDS := {
 	"indulgence_judgment": ["passed"], "supply_shortage_judgment": ["passed"],
 	"delayed_trick_skipped_phase": ["phase"], "phase_skipped": ["phase", "reason"],
 	"turn_skipped": ["reason"],
+	"landlord_bahu": ["card_id"], "landlord_qiangyi": [],
 }
 
 static func project(kernel: RefCounted, events: Array, seat: int, kind: String = "auto") -> Dictionary:

@@ -178,10 +178,10 @@ func run(ctx: RefCounted) -> void:
 
 	ctx.begin_test("delayed trick suppression: lebusishu prefers immediately next-acting enemy")
 	var obs_le := _observation_2v2(1)
+	obs_le.seat_order = [1, 4, 3, 2]
 	obs_le.own_hand.append({"card_id": 105, "definition_id": "lebusishu"})
 	obs_le.own_hand_card_ids.append(105)
-	# Turn order from seat 1 is: 1 -> 2 -> 3 -> 4 -> 1.
-	# Next acting enemy is seat 2!
+	# The next seat is an ally; seat 3 is the next enemy in this projection.
 	var req_le := _request("CHOOSE_ACTION")
 	req_le.actions = [
 		{"name": "use_card", "card_id": 105, "definition_id": "lebusishu", "targets": [2]},
@@ -191,7 +191,7 @@ func run(ctx: RefCounted) -> void:
 	var ai_le := AI.new()
 	ai_le.configure("hard")
 	var choice_le := ai_le.choose(obs_le, req_le)
-	ctx.eq(choice_le.payload.targets, [2], "lebusishu suppresses immediate next enemy (seat 2)")
+	ctx.eq(choice_le.payload.targets, [3], "lebusishu suppresses the next enemy in actual turn order")
 	ctx.end_test()
 
 	ctx.begin_test("2v2 bot 4-player full session simulation")
@@ -271,7 +271,7 @@ func run(ctx: RefCounted) -> void:
 	var p_ctrl: RefCounted = tiger_model.runner.registry.controllers.get(3)
 	var ai_ctrl: RefCounted = tiger_model.runner.registry.controllers.get(1)
 	ctx.check(p_ctrl is Player, "seat 3 controller is Player")
-	ctx.check(ai_ctrl is AI, "seat 1 controller is AI")
+	ctx.eq(ai_ctrl.snapshot().get("policy_version"), "12-v10", "seat 1 uses the revised team AI")
 	tiger_model.close()
 
 	# Test explicit player seat 2 (seat_id 2 is 4号位, Dragon team)

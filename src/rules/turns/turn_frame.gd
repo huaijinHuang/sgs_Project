@@ -253,10 +253,8 @@ func _step_end(player: RefCounted) -> RefCounted:
 		if not host.top_frame_is(self): return StepResultScript.make_ok()
 	if not local.get("wuyong_turn_end_done", false):
 		local["wuyong_turn_end_done"] = true
-		if String(local.get("turn_skip_reason", "")) != "flipped":
-			if host.fairy.has_skill(host, turn_seat_id(), "yinren") or not host.zones.cards_in(host.wuyong.wind_zone(turn_seat_id())).is_empty():
-				host.wuyong.turn_end(host, turn_seat_id())
-				return StepResultScript.make_ok()
+		host.wuyong.turn_end(host, turn_seat_id(), String(local.get("turn_skip_reason", "")) == "flipped")
+		if not host.top_frame_is(self): return StepResultScript.make_ok()
 	if not local.get("longgong_turn_end_done", false):
 		local["longgong_turn_end_done"] = true
 		host.state.turn.enter_phase(-1, -1)

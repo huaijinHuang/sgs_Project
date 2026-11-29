@@ -1,0 +1,24 @@
+{
+  "release_id": "sgs-mobile-v1.4-20261124",
+  "release_date": "2026-11-24",
+  "release_tier": "official_release",
+  "parent_baseline_id": "sgs-mobile-v1.3-20261122",
+  "parent_apk_sha256": "f9c946be99f45126dc80b011b25a37419d9f76a7925b219596899ead06485aed",
+  "source_origin": "v1.3 mobile source with desktop Landlord mode and updated mobile lobby layout; Feiyang Slash allowance and restored play requests",
+  "source_archive": "source-mobile-v1.4.zip",
+  "source_sha256": "4c9cc68101286bc0656bf397260c2a7186fc7fdc0ba62ec2b9a21a5540b313cb",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "version_code": 11,
+  "version_name": "1.4",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "apk": "sgs-android-mobile-v1.4.apk",
+  "apk_sha256": "2181414281a820e575e110a3aa843beb110aa1f1bc694620a31a0f3374302fd4",
+  "apk_bytes": 73075847
+}

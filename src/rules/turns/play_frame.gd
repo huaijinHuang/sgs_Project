@@ -125,6 +125,7 @@ func _step_ask_action() -> RefCounted:
 	actions.append_array(host.wuyong.play_actions(host, seat_id))
 	actions.append_array(host.qihai.play_actions(host, seat_id))
 	actions.append_array(host.honglian.play_actions(host, seat_id))
+	actions.append_array(host.landlord.play_actions(host, seat_id))
 	var request: RefCounted = host.stack.top()
 	var choice: RefCounted = host.make_choice_for_frame(request)
 	choice.kind = F2Enums.ChoiceKind.CHOOSE_ACTION
@@ -188,13 +189,19 @@ func _apply_decision() -> RefCounted:
 		host.longgong.push(host, "longzu", play_seat_id())
 		step_cursor = 1
 		return StepResultScript.make_ok()
+	if action_name == "qiangyi":
+		host.landlord.push(host, play_seat_id(), "qiangyi")
+		step_cursor = 1
+		return StepResultScript.make_ok()
 	if action_name == "use_vision_slash":
-		# 视为技（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1）：由视为技帧完成选牌与结算。
+		# 已随目标提交的材料可直接进入杀的结算。
 		var vision_targets: Array = decision.get("targets", [])
 		var vision_frame: RefCounted = VisionFrameScript.new()
 		vision_frame.source_seat_id = play_seat_id()
 		vision_frame.target_seat_ids = Array(vision_targets)
 		vision_frame.local["targets"] = Array(vision_targets)
+		if decision.get("option") == F2Enums.VISION_SLASH_CONFIRM_CARDS:
+			vision_frame.local["decision"] = {"card_ids": Array(decision["card_ids"])}
 		host.push_frame(vision_frame)
 		host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
 			"frame_id": vision_frame.frame_id,

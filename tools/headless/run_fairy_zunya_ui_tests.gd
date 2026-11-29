@@ -21,14 +21,15 @@ func _run() -> void:
 		await _tap(screen.hero_buttons.fangfei_xianzi)
 		await _tap(screen.confirm_hero_button)
 		await _zunya_controls()
+		await _qi_option_controls()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
-	file.store_string(ctx.to_markdown("尊雅自身技能回归", "实际鼠标点击发动尊雅、芳华确认、莲步选牌、仙灵发动及存读档", "run_fairy_zunya_ui_tests.gd"))
+	file.store_string(ctx.to_markdown("芳菲仙子技能与选项回归", "点击尊雅、芳华、莲步、仙灵及净魂仙气的真实控件，并检查存读档", "run_fairy_zunya_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
 	screen.model.close()
 	quit(0 if ctx.all_passed() else 1)
 
-func _choose_option(value: String) -> void:
+func _choose_option(value: String, expected_caption: String = "") -> void:
 	await process_frame
 	var index: int = screen.obs.get("pending_request", {}).get("options", []).find(value)
 	var buttons: Array = screen.choices_root.find_children("*", "Button", true, false)
@@ -36,7 +37,7 @@ func _choose_option(value: String) -> void:
 	if index < 0 or index >= buttons.size(): return
 	var button: Button = buttons[index]
 	ctx.check(button.is_visible_in_tree(), "option visible " + value)
-	ctx.eq(button.text.trim_prefix("✓ "), screen._option_text(value), "option has current rendered label")
+	ctx.eq(button.text.trim_prefix("✓ "), expected_caption if not expected_caption.is_empty() else screen._option_text(value), "option has current rendered label")
 	var ancestor: Node = button.get_parent()
 	while ancestor != null:
 		if ancestor is ScrollContainer: ancestor.ensure_control_visible(button)
@@ -60,7 +61,7 @@ func _zunya_controls() -> void:
 	session.kernel.fairy.push(session.kernel, "zunya", 1, [1])
 	session.advance()
 	screen._refresh(true)
-	await _choose_option("发动尊雅")
+	await _choose_option("发动尊雅", "发动尊雅")
 	session.advance()
 	ctx.check(session.store.player(1).hero_runtime.zunya_used, "actual click activates limited skill")
 	ctx.eq(session.store.player(1).hero_runtime.zunya_round, 2, "this round protected")
@@ -73,7 +74,7 @@ func _zunya_controls() -> void:
 	session.kernel.fairy.push(session.kernel, "fanghua", 1, [1])
 	session.advance()
 	screen._refresh(true)
-	await _choose_option("发动芳华")
+	await _choose_option("发动芳华", "发动芳华")
 	session.advance()
 	screen._refresh(true)
 	ctx.eq(session.state.pending_request.context.reason, "fairy_fanghua_reveal", "own preparation skill remains reachable")
@@ -99,7 +100,7 @@ func _zunya_controls() -> void:
 	session.kernel.fairy.push(session.kernel, "lianbu", 1, [1])
 	session.advance()
 	screen._refresh(true)
-	await _choose_option("获得无懈可击")
+	await _choose_option("获得无懈可击", "获得一张无懈可击")
 	session.advance()
 	ctx.eq(session.kernel.hand_count(1), 11, "own lotus skill acquisition works")
 	_clear_animations()
@@ -123,4 +124,37 @@ func _zunya_controls() -> void:
 		ctx.eq(session.store.player(1).hero_runtime.energy, 3, "actual own skill executes and pays energy")
 		ctx.eq(session.kernel.hand_count(1), 13, "own virtual draw resolves through zunya")
 		await _capture("zunya_own_skills_resolved_%dx%d" % [root.size.x, root.size.y])
+	ctx.end_test()
+
+func _qi_option_controls() -> void:
+	ctx.begin_test("qi prompts identify each zone and state %dx%d" % [root.size.x, root.size.y])
+	var session: RefCounted = screen.model.runner.session
+	session.state.frames.clear()
+	session.state.pending_request = null
+	if session.store.card(10001).current_zone_id != session.store.player(1).hand_zone_id:
+		ctx.check(session.kernel.fairy.move_to_hand(session.kernel, 1, [10001], &"qi_ui_fixture"), "give qi to the observer")
+	session.kernel.set_chained(1, true)
+	session.kernel.set_flipped(1, true)
+	session.kernel.fairy.push(session.kernel, "qi_offer", 1, [1])
+	session.advance()
+	_clear_animations()
+	screen._refresh(true)
+	await _choose_option("使用净魂仙气", "使用净魂仙气")
+	var clear_captions := {"手牌区": "弃置所有手牌", "装备区": "弃置所有装备牌", "宝物区": "弃置所有宝物牌", "判定区": "弃置所有判定牌"}
+	for zone: String in clear_captions:
+		session.advance()
+		_clear_animations()
+		screen._refresh(true)
+		var buttons: Array = screen.choices_root.find_children("*", "Button", true, false)
+		ctx.eq(buttons.size(), 2, "two rendered choices for " + zone)
+		if buttons.size() == 2:
+			ctx.eq(buttons[0].text, clear_captions[zone], "clear choice explains which cards are discarded")
+		await _choose_option("保留" + zone, "保留" + zone)
+	session.advance()
+	_clear_animations()
+	screen._refresh(true)
+	await _choose_option("消除横置与翻面", "解除横置并翻回正面")
+	session.advance()
+	ctx.check(not session.store.player(1).has_flag(Enums.StateFlag.CHAINED), "selected option removes chained state")
+	ctx.check(not session.store.player(1).has_flag(Enums.StateFlag.FLIPPED), "selected option flips the player face up")
 	ctx.end_test()

@@ -8,8 +8,8 @@
 ##
 ## 步骤：
 ##   step 0：校验（装备丈八蛇矛 + 至少两张手牌 + 目标合法）
-##   step 1：发布选两张手牌的请求（CHOOSE_CARDS，min=max=2）
-##   step 2：消费答复：两张牌经处理区作为「视为的杀」的来源，压入标准杀结算帧
+##   step 1：尚未提交材料时，发布选两张手牌的请求（CHOOSE_CARDS，min=max=2）
+##   step 2：使用已确认的两张手牌作为「视为的杀」的来源，压入标准杀结算帧
 ##   step 3：收尾：被使用／打出的两张牌进入弃牌堆（A 2.4）
 ##   step 4：完成
 ##
@@ -104,9 +104,8 @@ func _step_verify() -> RefCounted:
 	var player: RefCounted = host.store.player(source_seat_id)
 	if player == null or not player.alive:
 		return StepResultScript.make_error(&"NO_ACTOR", "视为技的使用者不存在或已阵亡")
-	var problem: String = host.action_validator().validate_vision_slash(
-		source_seat_id, target_seat_ids
-	)
+	var materials: Variant = local.get("decision", {}).get("card_ids")
+	var problem: String = host.action_validator().validate_vision_slash(source_seat_id, target_seat_ids, materials)
 	if problem != "":
 		return StepResultScript.make_error(&"ILLEGAL_VISION_SLASH", problem)
 	host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
@@ -115,7 +114,7 @@ func _step_verify() -> RefCounted:
 		"targets": Array(target_seat_ids),
 		"weapon": "zhangbashemao",
 	})
-	step_cursor = STEP_ASK
+	step_cursor = STEP_ASK if materials == null else STEP_RESOLVE
 	return StepResultScript.make_ok()
 
 

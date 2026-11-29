@@ -20,6 +20,7 @@ func _run() -> void:
 		await _library_wu()
 		await _selection_wu()
 		await _wind_controls()
+		await _yinren_controls()
 		await _ren_controls()
 		await _forced_controls()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
@@ -79,6 +80,8 @@ func _wind_controls() -> void:
 	ctx.begin_test("Wind real skill button, forced discard, save/load and private count " + str(root.size))
 	var session := _isolate()
 	ctx.check(session.kernel.send_to_discard(session.zones.cards_in(session.store.player(1).hand_zone_id), &"ui_empty_hand").ok, "empty hand activation fixture")
+	session.store.player(1).max_health = 4
+	session.store.player(1).health = 4
 	session.state.turn.begin_turn(1, 1)
 	session.state.turn.enter_phase(Enums.Phase.PLAY, 3)
 	_ren_fixture(session, 3)
@@ -99,13 +102,14 @@ func _wind_controls() -> void:
 	await _tap(screen.action_root.get_node("Confirm"))
 	session.advance()
 	screen._refresh(true)
-	ctx.eq(session.kernel.hand_count(1), 5, "real activation makes5")
+	ctx.eq(session.kernel.hand_count(1), 4, "real activation fills to four max HP")
 	ctx.eq(session.store.player(1).hero_runtime.wuxianfeng_remaining, 10, "ten own turns")
 	session.zones.draw_cards(1, 3, &"ui_surplus_fixture")
 	session.advance()
 	screen._refresh(true)
 	await process_frame
 	ctx.eq(session.state.pending_request.context.reason, "wuyong_wuxianfeng_discard", "interrupt play request for immediate discard")
+	ctx.eq(screen.obs.pending_request.context.hand_limit, 4, "discard hint receives the dynamic hand limit")
 	ctx.check(screen.action_root.get_node("Pass").disabled, "no cancel/pass")
 	ctx.check(screen.action_root.get_node("Confirm").disabled, "cannot confirm empty")
 	ctx.check(screen.model.save().ok, "save mandatory Wind discard")
@@ -117,18 +121,42 @@ func _wind_controls() -> void:
 	await _capture("wuyong_wind_discard_%dx%d" % [root.size.x, root.size.y])
 	await _tap(screen.action_root.get_node("Confirm"))
 	session.advance()
-	ctx.eq(session.kernel.hand_count(1), 5, "actual discard finishes5")
+	ctx.eq(session.kernel.hand_count(1), 4, "actual discard returns to max HP")
 	ctx.eq(session.state.pending_request.kind_token(), "CHOOSE_ACTION", "suspended play request refreshed")
 	screen._refresh(true)
 	await _capture("wuyong_wind_active_%dx%d" % [root.size.x, root.size.y])
 	ctx.end_test()
 
+func _yinren_controls() -> void:
+	ctx.begin_test("Yinren hand card controls only select Slashes " + str(root.size))
+	var session := _isolate()
+	session.store.player(1).hero_runtime.wuxianfeng_remaining = 0
+	var slash := _give_qin(session, &"sha")
+	var dodge := _give_qin(session, &"shan")
+	session.kernel.wuyong.push(session.kernel, "turn_end", 1)
+	session.advance()
+	screen._refresh(true)
+	await process_frame
+	ctx.eq(screen.obs.pending_request.context.reason, "wuyong_yinren_cards", "Yinren shows hand choice")
+	ctx.check(not screen.obs.pending_request.card_candidates.has(dodge), "Dodge stays outside the candidates")
+	await _click_hand_qin(slash)
+	ctx.eq(screen.draft.get("card_ids", []), [slash], "clicked Slash selected")
+	await _tap(screen.action_root.get_node("Confirm"))
+	for _i in range(4):
+		if session.state.frames.is_empty(): break
+		session.kernel.step_once()
+	ctx.check(session.zones.cards_in(session.kernel.wuyong.ren_zone(1)).has(slash), "selected Slash is stored")
+	ctx.check(session.zones.cards_in(session.store.player(1).hand_zone_id).has(dodge), "Dodge kept in hand")
+	ctx.end_test()
+
 func _ren_controls() -> void:
-	ctx.begin_test("Songyoufeng actual target and private Ren card controls " + str(root.size))
+	ctx.begin_test("Songyoufeng actual target and exact private Xiao card controls " + str(root.size))
 	var session := _isolate()
 	session.store.player(1).hero_runtime.wuxianfeng_remaining = 0
 	var ren := _ren_fixture(session, 6)
 	session.state.turn.turn_seat_id = 1
+	for player in session.state.players.values():
+		if player.seat_id != 1: player.health = 2
 	session.kernel.wuyong.push(session.kernel, "songyoufeng", 1)
 	session.advance()
 	screen._refresh(true)
@@ -139,21 +167,24 @@ func _ren_controls() -> void:
 	session.advance()
 	screen._refresh(true)
 	await process_frame
-	ctx.check(screen.fairy_choice_panel.visible, "private Ren panel visible")
+	ctx.check(screen.fairy_choice_panel.visible, "private Xiao panel visible")
 	ctx.check(screen.fairy_choice_panel.get_node("Title").text.contains("送友风"), "correct panel title")
-	for id in ren.slice(0, 2):
+	ctx.eq(screen.obs.pending_request.min_count, 4, "four Xiao required")
+	for id in ren.slice(0, 4):
 		var scroll: ScrollContainer = screen.fairy_choice_panel.get_node("PrivateScroll")
 		var button: Button = scroll.get_node("PrivateCards/PrivateCard%d" % id)
 		scroll.ensure_control_visible(button)
 		await _tap(button)
-	ctx.eq(screen.draft.get("card_ids", []).size(), 2, "two Ren cards clicked")
+		if screen.draft.get("card_ids", []).size() < 4:
+			ctx.check(screen.action_root.get_node("Confirm").disabled, "cannot submit partial payment")
+	ctx.eq(screen.draft.get("card_ids", []).size(), 4, "exactly four Xiao clicked")
 	await _capture("wuyong_songyoufeng_%dx%d" % [root.size.x, root.size.y])
 	await _tap(screen.action_root.get_node("Confirm"))
 	# The isolated root skill completes without starting an unrelated new turn.
 	for _i in range(4):
 		if session.state.frames.is_empty(): break
 		session.kernel.step_once()
-	ctx.eq(session.zones.cards_in(session.kernel.wuyong.wind_zone(target)).size(), 2, "real selected Ren moved")
+	ctx.eq(session.zones.cards_in(session.kernel.wuyong.wind_zone(target)).size(), 4, "four selected Xiao moved")
 	ctx.end_test()
 
 func _forced_controls() -> void:

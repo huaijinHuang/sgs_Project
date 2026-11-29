@@ -97,6 +97,8 @@ func step() -> RefCounted:
 				"phase": phase(),
 			})
 			step_cursor = 3
+			if phase() == F2Enums.Phase.PREPARE:
+				host.landlord.offer_feiyang(host, phase_seat_id())
 			return StepResultScript.make_ok()
 		_:
 			done = true
@@ -109,6 +111,7 @@ func _step_default_action() -> RefCounted:
 	match phase():
 		F2Enums.Phase.PREPARE:
 			step_cursor = 2
+			host.landlord.prepare_bahu(host, seat_id)
 			if host.fairy.has_skill(host, seat_id, "shilian") and int(host.state.story_runtime.get("round", 0)) < 10: host.honglian.push(host, "shilian", seat_id)
 			host.wuyong.prepare(host, seat_id)
 			if host.fairy.has_skill(host, seat_id, "fanghua"): host.fairy.push(host, "fanghua", seat_id, [seat_id])

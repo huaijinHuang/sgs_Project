@@ -18,6 +18,7 @@ const ModeRepositoryScript = preload("res://src/data/mode_repository.gd")
 const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
 const ClassicVictoryScript = preload("res://src/rules/victory/classic_identity_victory.gd")
 const Team2v2VictoryScript = preload("res://src/rules/victory/team_2v2_victory.gd")
+const LandlordVictoryScript = preload("res://src/rules/victory/landlord_victory.gd")
 const SessionKernelScript = preload("res://src/rules/state/session_kernel.gd")
 const BootstrapResultScript = preload("res://src/rules/state/session_bootstrap_result.gd")
 const DecisionResultScript = preload("res://src/rules/settlement/decision_result.gd")
@@ -103,7 +104,7 @@ static func bootstrap(
 	if not original_catalog.load_default():
 		result.fail("原创武将目录无效")
 		return result
-	var contract := mode_id == ModeRepositoryScript.MODE_ID_CONTRACT
+	var contract := ModeRepositoryScript.is_contract_mode(mode_id)
 	var skill_choices: Variant = options.get("contract_skills", {})
 	if not skill_choices is Dictionary or skill_choices.size() != (player_count if contract else 0):
 		result.fail("契约技能配置与模式或席位数不符")
@@ -212,6 +213,8 @@ static func create_victory_strategy(strategy_id: StringName) -> RefCounted:
 	match strategy_id:
 		&"team_2v2", &"team_battle":
 			return Team2v2VictoryScript.new()
+		&"landlord":
+			return LandlordVictoryScript.new()
 		_:
 			return ClassicVictoryScript.new()
 
@@ -260,7 +263,7 @@ static func _assign_identities(
 				player.identity_reveal = F2Enums.IdentityReveal.PUBLIC
 				lord_seat_id = seat_id
 			else:
-				player.identity_reveal = F2Enums.IdentityReveal.PUBLIC if mode.lord_identity_id == &"" else F2Enums.IdentityReveal.HIDDEN
+				player.identity_reveal = F2Enums.IdentityReveal.PUBLIC if mode.is_public_identity(identity_id) else F2Enums.IdentityReveal.HIDDEN
 			result.identity_of_seat[seat_id] = identity_id
 		if options.has("lord_seat_id"):
 			lord_seat_id = int(options["lord_seat_id"])
@@ -300,17 +303,25 @@ static func _assign_identities(
 		result.ok = true
 		return result
 
-	# 经典身份局：随机分配身份
+	# 由模式身份组成装配。有固定首席时，将对应身份留给该席位。
 	var counts: Dictionary = mode.identity_count(seats.size())
 	var keys: Array = counts.keys()
 	keys.sort()
 	for identity_id in keys:
 		for _index in range(int(counts[identity_id])):
 			pool.append(StringName(str(identity_id)))
-	pool = rng.shuffled(pool)
 	if pool.size() != seats.size():
 		result.fail("身份数量 %d 与席位数量 %d 不一致" % [pool.size(), seats.size()])
 		return result
+	var fixed_seat := int(mode.fixed_lord_seat_id)
+	if fixed_seat > 0:
+		if not seats.has(fixed_seat) or not pool.has(mode.lord_identity_id):
+			result.fail("固定首席身份与席位配置不符")
+			return result
+		pool.erase(mode.lord_identity_id)
+		pool.insert(seats.find(fixed_seat), mode.lord_identity_id)
+	else:
+		pool = rng.shuffled(pool)
 	var lord_seat_id := -1
 	for index in range(seats.size()):
 		var seat_id := int(seats[index])
@@ -331,9 +342,9 @@ static func _assign_identities(
 			player.identity_reveal = F2Enums.IdentityReveal.PUBLIC
 			lord_seat_id = seat_id
 		else:
-			player.identity_reveal = F2Enums.IdentityReveal.HIDDEN
+			player.identity_reveal = F2Enums.IdentityReveal.PUBLIC if mode.is_public_identity(identity_id) else F2Enums.IdentityReveal.HIDDEN
 		result.identity_of_seat[seat_id] = identity_id
-	if options.has("lord_seat_id"):
+	if fixed_seat <= 0 and options.has("lord_seat_id"):
 		lord_seat_id = int(options["lord_seat_id"])
 	if lord_seat_id < 0:
 		result.fail("身份分配未产生主公位（模式 %s）" % String(mode.mode_id))

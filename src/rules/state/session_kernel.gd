@@ -40,6 +40,8 @@ const FairyRulesScript = preload("res://src/rules/skills/fairy_rules.gd")
 var fairy: RefCounted = FairyRulesScript.new()
 const LonggongRulesScript = preload("res://src/rules/skills/longgong_rules.gd")
 var longgong: RefCounted = LonggongRulesScript.new()
+const LandlordRulesScript = preload("res://src/rules/skills/landlord_rules.gd")
+var landlord: RefCounted = LandlordRulesScript.new()
 const JiantianRulesScript = preload("res://src/rules/skills/jiantian_rules.gd")
 var jiantian: RefCounted = JiantianRulesScript.new()
 const QinbaishengRulesScript = preload("res://src/rules/skills/qinbaisheng_rules.gd")
@@ -357,6 +359,7 @@ func slash_used_this_turn() -> int:
 func note_slash_used(source_seat_id: int) -> void:
 	if state.turn != null and int(state.turn.turn_seat_id) == source_seat_id:
 		state.turn.slash_used_this_turn = int(state.turn.slash_used_this_turn) + 1
+		wuyong.used_slash(self, source_seat_id)
 
 
 ## 动作校验服务（ActionValidator；延迟构造，避免 preload 环）。
@@ -2140,6 +2143,7 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 	if chosen.begins_with("xianling_"):
 		return fairy.action_problem(self, request.seat_id, decision)
 	if chosen == "longzu": return longgong.action_problem(self, request.seat_id, decision)
+	if chosen == "qiangyi": return landlord.action_problem(self, request.seat_id, decision)
 	if chosen == "quanjian": return qinbaisheng.action_problem(self, request.seat_id, decision)
 	if chosen in ["huiwu", "zhouli", "guangyin"]: return honglian.action_problem(self, request.seat_id, decision)
 	if chosen in ["qihai", "huang", "jueji"]: return qihai.action_problem(self, request.seat_id, decision)
@@ -2159,8 +2163,9 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 			return "视为杀必须恰指定 1 个目标（A 3.5.1）：收到 %d 个" % vision_targets.size()
 		if not request.target_candidates.has(int(vision_targets[0])):
 			return "视为杀的目标 %d 不在合法候选内" % int(vision_targets[0])
-		# The request pool is a union of all actions; use the vision rule for this action.
-		return action_validator().validate_vision_slash(request.seat_id, vision_targets)
+		# 旧记录的动作也可能带有 card_ids，只有显式确认了材料的答复才直接使用它们。
+		var materials: Variant = decision["card_ids"] if decision["option"] == F2Enums.VISION_SLASH_CONFIRM_CARDS else null
+		return action_validator().validate_vision_slash(request.seat_id, vision_targets, materials)
 	if chosen != "use_card":
 		return ""
 	var card_id := int(decision["card_id"])

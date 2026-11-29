@@ -39,7 +39,7 @@ const MUTED = ThemeTokens.MUTED
 const JADE = ThemeTokens.JADE
 const GOLD = ThemeTokens.GOLD
 const WARN = ThemeTokens.DANGER
-var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004"), "team_a": "龙", "team_b": "虎"}
+var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004"), "team_a": "龙", "team_b": "虎", "landlord": "地主", "farmer": "农民"}
 
 func _ready() -> void:
 	var font := SystemFont.new()
@@ -410,7 +410,15 @@ func _wrapped(parent: Node, value: String) -> Label:
 	return label
 
 func _request_hint(request: Dictionary) -> String:
-	var reason := str(request.get("context", {}).get("reason", ""))
+	var context: Dictionary = request.get("context", {})
+	var reason := str(context.get("reason", ""))
+	if reason == "weapon_damage_alternative":
+		if request.get("options", []).has("hanbingjian_discard_two"):
+			return Words.text("prototype.request.hanbingjian")
+		return Words.text("prototype.request.qilingong")
+	var hint_key := "prototype.request." + reason
+	var specific_hint := Words.text(hint_key)
+	if specific_hint != hint_key: return specific_hint
 	var hints := {"nullify_window": Words.text("prototype.068"), "slash_response": Words.text("prototype.069"), "slash_target_response": Words.text("prototype.069"), "duel_response": Words.text("prototype.070"), "rescue_dying": Words.text("prototype.071"), "discard_phase": Words.text("prototype.072"), "harvest_choose": Words.text("prototype.073"), "huogong_show": Words.text("prototype.074"), "huogong_discard": Words.text("prototype.075"), "pin_dian_submit": Words.text("prototype.076"), "jiedaosharen_command": Words.text("prototype.077")}
 	var prefix: String = str(hints.get(reason, ""))
 	if prefix != "": return prefix
@@ -418,7 +426,8 @@ func _request_hint(request: Dictionary) -> String:
 		"CHOOSE_ACTION": return Words.text("prototype.078")
 		"CHOOSE_CARDS": return Words.text("prototype.079") % [request.min_count, request.max_count if int(request.max_count) >= 0 else request.card_candidates.size()]
 		"CHOOSE_TARGETS": return Words.text("prototype.080") % [request.min_targets, request.max_targets]
-		"JUDGMENT_CHOICE": return Words.text("prototype.081")
+		"JUDGMENT_CHOICE":
+			return Words.text("prototype.request.judgment_suit_rank" if context.get("need_rank", false) else "prototype.request.judgment_suit")
 	return Words.text("prototype.082")
 
 func _build_choices(parent: Node, request: Dictionary) -> void:
@@ -488,6 +497,12 @@ func _action_text(action: Dictionary) -> String:
 	return "%s %s%s" % [label, card, suffix]
 
 func _option_text(value: Variant) -> String:
+	var reason: String = obs.get("pending_request", {}).get("context", {}).get("reason", "")
+	var key := str(value)
+	if reason in ["effect_dismantle_pick", "effect_snatch_pick"] and key.begins_with("card:"):
+		return _card_text(int(key.substr(5)))
+	if reason == "honglian_zhouli_name":
+		return _card_name({"definition_id": key})
 	return Words.option(value)
 
 func _payload() -> Dictionary:

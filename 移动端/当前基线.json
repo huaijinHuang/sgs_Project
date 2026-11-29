@@ -1,17 +1,17 @@
 {
-  "baseline_id": "sgs-mobile-v1.3-20261122",
-  "received_date": "2026-11-22",
+  "baseline_id": "sgs-mobile-v1.6-20261128",
+  "received_date": "2026-11-28",
   "release_tier": "official_release",
-  "apk_path": "移动端/发布/v1.3_20261122/sgs-android-mobile-v1.3.apk",
-  "sha256": "f9c946be99f45126dc80b011b25a37419d9f76a7925b219596899ead06485aed",
+  "apk_path": "移动端/发布/v1.6_20261128/sgs-android-mobile-v1.6.apk",
+  "sha256": "8186e8a513e6e24347c7a9d409ec86482d36072526dda56fc7ee787de57c3343",
   "package_name": "org.sgsproject.yunting.mobile",
-  "version_code": 10,
-  "version_name": "1.3",
+  "version_code": 13,
+  "version_name": "1.6",
   "handoff_path": "移动端/移动版更新交接.md",
   "source_status": "reproducible_mobile_source_archive",
-  "source_archive": "移动端/发布/v1.3_20261122/source-mobile-v1.3.zip",
-  "source_sha256": "44ab084c6eaf0b83cfaa66a0f60286f79688a5577d6d9f764e21d85c6b6bbc23",
+  "source_archive": "移动端/发布/v1.6_20261128/source-mobile-v1.6.zip",
+  "source_sha256": "1f3638ec122ad522efab3fdd69ce17d12d4b853afd5385d560b8996697eb92b2",
   "current_checkout_is_v4_source": false,
-  "parent_baseline_id": "sgs-mobile-v1.2-20261104",
-  "parent_apk_sha256": "b2c38890b9f71d53f51aeb6d52b3645baad1202e58318c90333a53d2f0b5ddde"
+  "parent_baseline_id": "sgs-mobile-v1.5-20261125",
+  "parent_apk_sha256": "fb0b0e6ea6f23a9612193d0f52bc52d223b1252dd5525fea445e8eacedbfe46a"
 }

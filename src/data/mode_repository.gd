@@ -21,6 +21,8 @@ const MODE_ID_8 := &"classic_identity_8"
 ## 2v2 对抗模式 ID。
 const MODE_ID_2V2 := &"team_2v2"
 const MODE_ID_CONTRACT := &"contract_2v2"
+const MODE_ID_LANDLORD := &"landlord_3"
+const MODE_ID_LANDLORD_CONTRACT := &"landlord_contract_3"
 ## 经典身份局的胜负策略 ID（A v1.6 5.3.4 / 5.4）。
 const VICTORY_STRATEGY_ID := &"classic_identity"
 ## 2v2 对抗胜负策略 ID。
@@ -51,6 +53,11 @@ const CAMP_SPY := &"camp_spy"
 const CAMP_TEAM_A := &"camp_team_a"
 ## 2v2 阵营 ID：队伍二阵营。
 const CAMP_TEAM_B := &"camp_team_b"
+
+const IDENTITY_LANDLORD := &"landlord"
+const IDENTITY_FARMER := &"farmer"
+const CAMP_LANDLORD := &"camp_landlord"
+const CAMP_FARMER := &"camp_farmer"
 
 
 ## 经典身份局 5 人局（A v1.6 5.2.1 / 2.2 表）。
@@ -133,8 +140,64 @@ static func contract_2v2() -> RefCounted:
 	return mode
 
 
+static func landlord_3() -> RefCounted:
+	var mode := ModeConfigScript.new()
+	mode.mode_id = MODE_ID_LANDLORD
+	mode.display_name = "斗地主场"
+	mode.min_players = 3
+	mode.max_players = 3
+	mode.lord_max_health_bonus = 1
+	mode.lord_identity_id = IDENTITY_LANDLORD
+	mode.fixed_lord_seat_id = 1
+	mode.identities = [
+		{"identity_id": IDENTITY_LANDLORD, "label": "地主", "camp_id": CAMP_LANDLORD, "is_lord": true, "is_public": true},
+		{"identity_id": IDENTITY_FARMER, "label": "农民", "camp_id": CAMP_FARMER, "is_lord": false, "is_public": true},
+	]
+	mode.camps = [
+		{"camp_id": CAMP_LANDLORD, "label": "地主", "identity_ids": [IDENTITY_LANDLORD]},
+		{"camp_id": CAMP_FARMER, "label": "农民", "identity_ids": [IDENTITY_FARMER]},
+	]
+	mode.identity_to_camp = {IDENTITY_LANDLORD: CAMP_LANDLORD, IDENTITY_FARMER: CAMP_FARMER}
+	mode.identity_counts_by_players = {3: {IDENTITY_LANDLORD: 1, IDENTITY_FARMER: 2}}
+	mode.victory_strategy_id = &"landlord"
+	return mode
+
+
+static func landlord_contract_3() -> RefCounted:
+	var mode := landlord_3()
+	mode.mode_id = MODE_ID_LANDLORD_CONTRACT
+	mode.display_name = "斗地主·契约场"
+	return mode
+
+
+static func default_mode_id(seats: int, contract: bool = false) -> StringName:
+	if contract:
+		match seats:
+			3: return MODE_ID_LANDLORD_CONTRACT
+			4: return MODE_ID_CONTRACT
+		return &""
+	match seats:
+		3: return MODE_ID_LANDLORD
+		4: return MODE_ID_2V2
+		5: return MODE_ID_5
+		8: return MODE_ID_8
+	return &""
+
+
 static func is_team_mode(mode_id: StringName) -> bool:
 	return mode_id in [MODE_ID_2V2, MODE_ID_CONTRACT]
+
+
+static func is_landlord_mode(mode_id: StringName) -> bool:
+	return mode_id in [MODE_ID_LANDLORD, MODE_ID_LANDLORD_CONTRACT]
+
+
+static func is_contract_mode(mode_id: StringName) -> bool:
+	return mode_id in [MODE_ID_CONTRACT, MODE_ID_LANDLORD_CONTRACT]
+
+
+static func has_public_camps(mode_id: StringName) -> bool:
+	return is_team_mode(mode_id) or is_landlord_mode(mode_id)
 
 
 ## 按模式 ID 取模式；未知 ID 返回 null。
@@ -148,12 +211,16 @@ static func by_id(mode_id: StringName) -> RefCounted:
 			return team_2v2()
 		MODE_ID_CONTRACT:
 			return contract_2v2()
+		MODE_ID_LANDLORD:
+			return landlord_3()
+		MODE_ID_LANDLORD_CONTRACT:
+			return landlord_contract_3()
 	return null
 
 
 ## 全部内置模式 ID（升序，供界面与校验枚举）。
 static func mode_ids() -> Array:
-	return [MODE_ID_2V2, MODE_ID_5, MODE_ID_8, MODE_ID_CONTRACT]
+	return [MODE_ID_2V2, MODE_ID_5, MODE_ID_8, MODE_ID_CONTRACT, MODE_ID_LANDLORD, MODE_ID_LANDLORD_CONTRACT]
 
 
 ## 身份定义（A v1.6 2.2 开局流程第 2 条：仅主公身份明置 is_public=true，其余暗置）。

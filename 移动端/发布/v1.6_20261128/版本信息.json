@@ -1,0 +1,26 @@
+{
+  "release_id": "sgs-mobile-v1.6-20261128",
+  "release_date": "2026-11-28",
+  "release_tier": "official_release",
+  "parent_baseline_id": "sgs-mobile-v1.5-20261125",
+  "parent_apk_sha256": "fb0b0e6ea6f23a9612193d0f52bc52d223b1252dd5525fea445e8eacedbfe46a",
+  "source_origin": "v1.5 mobile source synchronized with the codex/project-development4 desktop working tree",
+  "desktop_git_base": "ab38c1038bb1220d4a8a8094029e1732a494a3cc",
+  "source_archive": "source-mobile-v1.6.zip",
+  "source_sha256": "1f3638ec122ad522efab3fdd69ce17d12d4b853afd5385d560b8996697eb92b2",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "version_code": 13,
+  "version_name": "1.6",
+  "apk": "sgs-android-mobile-v1.6.apk",
+  "apk_sha256": "8186e8a513e6e24347c7a9d409ec86482d36072526dda56fc7ee787de57c3343",
+  "apk_bytes": 73452237,
+  "last_updated_date": "2026-11-29"
+}

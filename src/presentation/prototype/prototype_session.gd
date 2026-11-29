@@ -5,6 +5,11 @@ const Session = preload("res://src/rules/state/game_session.gd")
 const Runner = preload("res://src/ai/sessions/session_runner.gd")
 const Player = preload("res://src/presentation/controllers/player_controller.gd")
 const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
+const PublicAI = preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
+const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
+const LegacyAI9 = preload("res://src/ai/controllers/legacy/difficulty_ai_v9.gd")
+const LegacyAI10 = preload("res://src/ai/controllers/legacy/difficulty_ai_v10.gd")
+const LegacyAI11 = preload("res://src/ai/controllers/legacy/difficulty_ai_v11.gd")
 const Selection = preload("res://src/presentation/controllers/selection_model.gd")
 const Compact = preload("res://src/rules/records/compact_record_writer.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
@@ -22,7 +27,8 @@ var message: String = Words.text("prototype.117")
 var player_seat: int = 1
 
 func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows: Array = [], p_player_seat: int = 1, contract_skills: Dictionary = {}) -> bool:
-	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES: return false
+	var mode_name := Modes.default_mode_id(seats, not contract_skills.is_empty())
+	if mode_name == &"" or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	player_seat = p_player_seat if p_player_seat in range(1, seats + 1) else 1
 	var value := Session.new()
 	var heroes: Array = hero_rows.duplicate(true)
@@ -37,10 +43,8 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	for row in heroes:
 		if catalog.find(str(row.hero_id)).is_empty(): tests.append(row)
 		else: originals.append({"seat_id": row.seat_id, "hero_id": row.hero_id})
-	var mode_name := Modes.MODE_ID_2V2 if seats == 4 else StringName("classic_identity_%d" % seats)
 	var options := {"test_heroes": tests, "original_heroes": originals}
 	if not contract_skills.is_empty():
-		mode_name = Modes.MODE_ID_CONTRACT
 		options["contract_skills"] = contract_skills
 	if not value.create_default_test_f2_session(seed_value, seats, mode_name, options):
 		message = value.setup_error
@@ -54,7 +58,7 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	level = difficulty
 	autoplay = false
 	for seat in range(1, seats + 1):
-		var controller: RefCounted = Player.new() if seat == player_seat else _ai()
+		var controller: RefCounted = Player.new() if seat == player_seat else _ai(mode_name)
 		runner.registry.register(seat, controller)
 	runner.attach(value)
 	_cursor = 0
@@ -64,8 +68,11 @@ func start(seed_value: int, seats: int, difficulty: String = "normal", hero_rows
 	step()
 	return true
 
-func _ai() -> RefCounted:
-	var result := AI.new()
+func _ai(mode_id: StringName) -> RefCounted:
+	# New games adopt a challenger per mode after paired competition; restores
+	# select the exact recorded version independently in ControllerRegistry.
+	var use_v11_tactics := mode_id in Tactics.V11_TACTIC_MODES
+	var result: RefCounted = AI.new() if use_v11_tactics else PublicAI.new()
 	result.configure(level, delay_ms)
 	return result
 
@@ -115,7 +122,7 @@ func toggle_autoplay() -> void:
 	if runner == null: return
 	autoplay = not autoplay
 	runner.controller_epoch += 1
-	runner.registry.register(player_seat, _ai() if autoplay else Player.new())
+	runner.registry.register(player_seat, _ai(runner.session.state.mode_id) if autoplay else Player.new())
 	selection.expire()
 	message = (Words.text("prototype.127") if autoplay else Words.text("prototype.128")) % runner.session.kernel.seat_number(player_seat)
 	view()
@@ -144,7 +151,7 @@ func load_saved() -> Dictionary:
 	var controller: RefCounted = runner.registry.controllers.get(player_seat)
 	autoplay = not controller is Player
 	for item in runner.registry.controllers.values():
-		if item is AI:
+		if item is AI or item is LegacyAI9 or item is LegacyAI10 or item is LegacyAI11:
 			level = item.difficulty
 			item.think_delay_ms = delay_ms
 	selection.expire()

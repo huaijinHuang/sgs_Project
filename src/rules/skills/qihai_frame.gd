@@ -92,7 +92,6 @@ func step() -> RefCounted:
 
 func _use_slash(skill: String, bonus: int = 0) -> void:
 	host.note_slash_used(source_seat_id)
-	host.wuyong.used_slash(host, source_seat_id, &"sha")
 	var wine: int = 1 if host.consume_jiu_boost(source_seat_id) else 0
 	host.log_event(&"CARD_USED", {"seat_id": source_seat_id, "source_seat_id": source_seat_id, "card_id": -1, "definition_id": "sha", "virtual": true, "skill_id": skill, "targets": target_seat_ids.duplicate(), "cause": skill})
 	host.new_slash_frame(source_seat_id, target_seat_ids, -1, {"definition_id": "sha", "cause": skill, "qihai_frame_id": frame_id, "qihai_ignore_armor": true, "unrespondable": skill == "huang", "qihai_bonus": bonus, "wine_boost": wine})

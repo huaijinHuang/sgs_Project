@@ -68,7 +68,7 @@ func _ask(reason: String, options: Array = [], cards: Array = [], minimum: int =
 		request.card_candidates = cards
 		request.min_count = minimum
 		request.max_count = maximum
-		request.can_pass = minimum == 0
+		request.can_pass = minimum == 0 or options.has("pass")
 		if reason == "songyoufeng_cards":
 			request.context["private_faces"] = cards.map(func(id: int):
 				var card: RefCounted = host.store.card(id)
@@ -162,22 +162,27 @@ func _response() -> RefCounted:
 
 func _songyoufeng() -> RefCounted:
 	if not host.wuyong.acquired(host, source_seat_id, "songyoufeng"): return _finish()
-	var ids: Array = host.zones.cards_in(host.wuyong.ren_zone(source_seat_id))
-	if ids.is_empty(): return _finish()
+	var targets: Array = host.wuyong.song_targets(host, source_seat_id)
+	if targets.is_empty(): return _finish()
 	if step_cursor == 0:
-		var targets: Array = host.wuyong.song_targets(host, source_seat_id)
-		if targets.is_empty(): return _finish()
 		if not local.has("decision"): return _ask("songyoufeng_target", ["pass"], [], 1, 1, -1, targets)
 		var chosen: Array = _answer().get("targets", [])
 		if chosen.is_empty(): return _finish()
 		local["recipient"] = int(chosen[0])
 		step_cursor = 1
-	if not local.has("decision"): return _ask("songyoufeng_cards", [], ids, 0, ids.size())
+	var recipient := int(local.recipient)
+	if not targets.has(recipient): return _finish()
+	var ids: Array = host.zones.cards_in(host.wuyong.ren_zone(source_seat_id))
+	var cost: int = host.wuyong.song_cost(host, recipient)
+	if not local.has("decision"): return _ask("songyoufeng_cards", ["pass"], ids, cost, cost)
 	var selected: Array = _answer().get("card_ids", [])
-	if selected.is_empty() or host.fairy.prevent(host, int(local.recipient), source_seat_id, "skill", "songyoufeng"): return _finish()
-	var move: RefCounted = host.zones.move_cards(host.make_masked_move_request(host.wuyong.ren_zone(source_seat_id), host.wuyong.wind_zone(int(local.recipient)), selected, &"songyoufeng", {"seat_id": source_seat_id, "target_seat_id": int(local.recipient)}))
+	if selected.is_empty(): return _finish()
+	if selected.size() != cost or not selected.all(func(id: int): return ids.has(id)):
+		return _ask("songyoufeng_cards", ["pass"], ids, cost, cost)
+	if host.fairy.prevent(host, recipient, source_seat_id, "skill", "songyoufeng"): return _finish()
+	var move: RefCounted = host.zones.move_cards(host.make_masked_move_request(host.wuyong.ren_zone(source_seat_id), host.wuyong.wind_zone(recipient), selected, &"songyoufeng", {"seat_id": source_seat_id, "target_seat_id": recipient}))
 	if not move.ok: return Result.make_error(move.error_code, move.message)
-	host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "target_seat_id": int(local.recipient), "action": "songyoufeng_sent", "count": selected.size()})
+	host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "target_seat_id": recipient, "action": "songyoufeng_sent", "count": selected.size()})
 	return _finish()
 
 func _wuxianfeng() -> RefCounted:
@@ -195,13 +200,15 @@ func _wuxianfeng() -> RefCounted:
 
 func _balance() -> RefCounted:
 	if not host.wuyong.active(host, source_seat_id): return _finish()
-	var surplus: int = host.hand_count(source_seat_id) - 5
+	var limit: int = host.store.player(source_seat_id).max_health
+	var surplus: int = host.hand_count(source_seat_id) - limit
 	if surplus <= 0: return _finish()
 	var ids: Array = host.jiantian.discard_candidates(host, host.zones.cards_in(Zones.hand(source_seat_id)))
 	var required: int = mini(surplus, ids.size())
 	if required == 0: return Result.make_error(&"WUXIANFENG_NO_DISCARD", "无限风没有足够可弃置的手牌")
-	if not local.has("decision"): return _ask("wuxianfeng_discard", [], ids, required, required)
 	var chosen: Array = _answer().get("card_ids", [])
+	if chosen.size() != required or not chosen.all(func(id: int): return ids.has(id)):
+		return _ask("wuxianfeng_discard", [], ids, required, required, -1, [], {"hand_limit": limit})
 	var move: RefCounted = host.zones.move_cards(host.make_move_request(Zones.hand(source_seat_id), Zones.DISCARD_PILE, chosen, &"wuxianfeng_discard", {"seat_id": source_seat_id}))
 	if not move.ok: return Result.make_error(move.error_code, move.message)
 	return _finish()
@@ -210,14 +217,18 @@ func _turn_end() -> RefCounted:
 	var player: RefCounted = host.store.player(source_seat_id)
 	if player == null or not player.alive: return _finish()
 	if step_cursor == 0:
-		if host.fairy.has_skill(host, source_seat_id, "yinren") and int(player.hero_runtime.yinren_slash_turn) != host.state.turn.turn_number:
-			if not local.has("decision"): return _ask("yinren", ["发动隐忍", "pass"])
-			if _answer().get("option", "pass") != "pass" and not host.fairy.prevent(host, source_seat_id, source_seat_id, "skill", "yinren"):
-				if host.zones.cards_in(Zones.MAIN_DECK).is_empty(): host.zones.reshuffle_discard_into_main_deck(&"yinren_reshuffle")
-				var ids: Array = host.zones.cards_in(Zones.MAIN_DECK).slice(0, 1)
-				if not ids.is_empty():
-					host.zones.move_cards(host.make_masked_move_request(Zones.MAIN_DECK, host.wuyong.ren_zone(source_seat_id), ids, &"yinren", {"seat_id": source_seat_id}))
-					host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "action": "yinren_added"})
+		var decision := _answer()
+		if not local.get("skipped", false) and host.fairy.has_skill(host, source_seat_id, "yinren") and int(player.hero_runtime.yinren_slash_turn) != host.state.turn.turn_number:
+			var candidates: Array = host.wuyong.hand_slashes(host, source_seat_id)
+			if not candidates.is_empty():
+				# Older saves may still have the original optional trigger pending.
+				if decision.is_empty() or decision.get("option", "") == "发动隐忍":
+					return _ask("yinren_cards", [], candidates, 0, candidates.size())
+				var selected: Array = decision.get("card_ids", [])
+				if not selected.is_empty() and not host.fairy.prevent(host, source_seat_id, source_seat_id, "skill", "yinren"):
+					var move: RefCounted = host.zones.move_cards(host.make_masked_move_request(player.hand_zone_id, host.wuyong.ren_zone(source_seat_id), selected, &"yinren", {"seat_id": source_seat_id}))
+					if not move.ok: return Result.make_error(move.error_code, move.message)
+					host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "action": "yinren_added", "count": selected.size()})
 		step_cursor = 1
 	if step_cursor == 1:
 		var borrowers: Array = player.hero_runtime.get("tiewan_borrowers", [])
@@ -233,11 +244,17 @@ func _turn_end() -> RefCounted:
 		if host.fairy.has_skill(host, source_seat_id, "tiewan"): player.hero_runtime.tiewan_borrowers = []
 		step_cursor = 2
 	if step_cursor == 2:
-		step_cursor = 3
-		var ids: Array = host.zones.cards_in(host.wuyong.wind_zone(source_seat_id))
+		var wind_zone: StringName = host.wuyong.wind_zone(source_seat_id)
+		var ids: Array = host.zones.cards_in(wind_zone)
 		if not ids.is_empty():
-			host.zones.move_cards(host.make_move_request(host.wuyong.wind_zone(source_seat_id), Zones.DISCARD_PILE, ids.slice(0, 1), &"songyoufeng_decay", {"seat_id": source_seat_id}))
-			host.longgong.push(host, "lose_hp", source_seat_id, [source_seat_id], {"amount": 1, "cause": "songyoufeng"})
+			# Each transfer adds an even number of cards, so discarding one alternates the next effect.
+			var move: RefCounted = host.zones.move_cards(host.make_move_request(wind_zone, Zones.DISCARD_PILE, ids.slice(0, 1), &"songyoufeng_decay", {"seat_id": source_seat_id}))
+			if not move.ok: return Result.make_error(move.error_code, move.message)
+			step_cursor = 3
+			if ids.size() % 2 == 0:
+				host.longgong.push(host, "lose_hp", source_seat_id, [source_seat_id], {"amount": 1, "cause": "songyoufeng"})
+			else:
+				host.reduce_max_health(source_seat_id, 1, &"songyoufeng")
 			return Result.make_ok()
 	if host.wuyong.active(host, source_seat_id):
 		player.hero_runtime.wuxianfeng_remaining -= 1

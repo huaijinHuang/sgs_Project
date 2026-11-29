@@ -8,7 +8,7 @@ static func island_zone(seat: int) -> StringName:
 	return Zones.out_of_game(StringName("honglian_island_%d" % seat))
 
 static func initial_runtime(skills: Array) -> Dictionary:
-	return {"skills": skills.filter(func(id): return id not in ["huiwu", "zhouli", "guangyin"]), "bonus": [], "fortune": 9, "mingjia_done": false, "mingjia_locked": false, "huiwu_awakened": false, "shilian_awakened": false, "huiwu_record": {}, "mingjie_weights": [40, 35, 25], "mingjie_round_end": 0, "guangyin_turn": -1, "guangyin_used": [], "zhouli_pending": [], "before_dying_hp": 3}
+	return {"skills": skills.filter(func(id): return id not in ["duzun", "huiwu", "zhouli", "guangyin"]), "bonus": [], "fortune": 9, "mingjia_done": false, "mingjia_locked": false, "huiwu_awakened": false, "shilian_awakened": false, "huiwu_record": {}, "mingjie_weights": [40, 35, 25], "mingjie_round_end": 0, "guangyin_turn": -1, "guangyin_used": [], "zhouli_pending": [], "before_dying_hp": 3}
 
 static func push(host: RefCounted, operation: String, seat: int, extra: Dictionary = {}) -> RefCounted:
 	var frame := Frame.new()
@@ -23,6 +23,19 @@ static func same_camp(host: RefCounted, a: int, b: int) -> bool:
 	return a == b or (first.camp_id == second.camp_id and first.identity_id != &"spy" and second.identity_id != &"spy")
 
 static func round_start(host: RefCounted, number: int) -> void:
+	if number == 10:
+		for seat in host.state.seat_id_list():
+			var player: RefCounted = host.store.player(seat)
+			var runtime: Dictionary = player.hero_runtime
+			var native: bool = player.hero_id == &"honglian_mozun"
+			if not native and runtime.get("contract_skill_id") != "duzun": continue
+			if runtime.skills.has("duzun"): continue
+			if native:
+				runtime.skills.insert(runtime.skills.find("chunqiu"), "duzun")
+			else:
+				runtime.skills.append("duzun")
+			if player.alive:
+				host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "honglian_duzun_awakened"})
 	if number != 9: return
 	for seat in host.state.alive_seat_id_list():
 		if host.fairy.has_skill(host, seat, "mingjia") and not host.store.player(seat).hero_runtime.mingjia_done:
@@ -93,7 +106,7 @@ static func on_death(host: RefCounted, victim: int, cause: String) -> void:
 	var runtime: Dictionary = host.store.player(owner).hero_runtime
 	if runtime.huiwu_awakened: return
 	runtime.huiwu_awakened = true
-	runtime.skills.insert(4, "huiwu")
+	runtime.skills.insert(runtime.skills.find("chunqiu") + 1, "huiwu")
 	host.log_event(&"PHASE_ACTION", {"seat_id": owner, "target_seat_id": victim, "action": "honglian_huiwu_awakened"})
 
 static func mark_card(host: RefCounted, card: int, delayed: bool, forced: bool) -> void:

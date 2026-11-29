@@ -30,7 +30,7 @@ static func faction_count(host: RefCounted) -> int:
 
 static func active(host: RefCounted, seat: int) -> bool:
 	var player: RefCounted = host.store.player(seat)
-	return player != null and player.alive and int(player.hero_runtime.get("wuxianfeng_remaining", 0)) > 0
+	return player != null and player.alive and player.max_health > 0 and int(player.hero_runtime.get("wuxianfeng_remaining", 0)) > 0
 
 static func acquired(host: RefCounted, seat: int, skill: String) -> bool:
 	return host.fairy.has_skill(host, seat, skill) and host.store.player(seat).hero_runtime.get("qibing_awakened", false)
@@ -42,7 +42,17 @@ static func lord_skill(host: RefCounted, seat: int) -> bool:
 	return host.fairy.has_skill(host, seat, "tiewan") and host.store.player(seat).is_lord
 
 static func song_targets(host: RefCounted, seat: int) -> Array:
-	return host.state.alive_seat_id_list().filter(func(other: int): return other != seat and host.rules_query().distance_between(seat, other) == 1)
+	var count: int = host.zones.cards_in(ren_zone(seat)).size()
+	return host.state.alive_seat_id_list().filter(func(other: int):
+		return other != seat and host.store.player(other).health > 0 \
+				and count >= song_cost(host, other) and host.rules_query().distance_between(seat, other) == 1)
+
+static func song_cost(host: RefCounted, target: int) -> int:
+	return 2 * host.store.player(target).health
+
+static func hand_slashes(host: RefCounted, seat: int) -> Array:
+	return host.zones.cards_in(Zones.hand(seat)).filter(func(id: int):
+		return host.action_validator().is_slash_definition(host.instance_definition_id(id)))
 
 static func play_actions(host: RefCounted, seat: int) -> Array:
 	var result: Array = []
@@ -50,8 +60,8 @@ static func play_actions(host: RefCounted, seat: int) -> Array:
 	if lord_skill(host, seat) and wu_others(host, seat).any(func(other: int): return host.hand_count(other) > 0):
 		result.append({"name": "tiewan", "label": "铁腕", "skill_id": "tiewan", "skill_label": "铁腕 · 收取武家手牌", "targets": [], "card_id": -1})
 	var count: int = host.zones.cards_in(ren_zone(seat)).size()
-	if acquired(host, seat, "songyoufeng") and count > 0 and not song_targets(host, seat).is_empty():
-		result.append({"name": "songyoufeng", "label": "送友风", "skill_id": "songyoufeng", "skill_label": "送友风 · 移出忍", "targets": [], "card_id": -1})
+	if acquired(host, seat, "songyoufeng") and not song_targets(host, seat).is_empty():
+		result.append({"name": "songyoufeng", "label": "送友风", "skill_id": "songyoufeng", "skill_label": "送友风 · 转移枭", "targets": [], "card_id": -1})
 	if acquired(host, seat, "wuxianfeng") and count >= 3 and not player.hero_runtime.get("wuxianfeng_used", false):
 		result.append({"name": "wuxianfeng", "label": "无限风", "skill_id": "wuxianfeng", "skill_label": "无限风 · 限定", "targets": [], "card_id": -1})
 	return result
@@ -63,6 +73,9 @@ static func action_problem(host: RefCounted, seat: int, decision: Dictionary) ->
 	return "武庸技能尚未觉醒、已使用或不满足条件"
 
 static func prepare(host: RefCounted, seat: int) -> void:
+	if host.fairy.has_skill(host, seat, "yinren"):
+		var count: int = host.hand_count(seat)
+		if count > 0 and hand_slashes(host, seat).is_empty(): host.zones.draw_cards(seat, count, &"yinren_draw")
 	if host.fairy.has_skill(host, seat, "qibing") and not host.store.player(seat).hero_runtime.get("qibing_awakened", false) and host.zones.cards_in(ren_zone(seat)).size() >= 5:
 		if not host.fairy.prevent(host, seat, seat, "skill", "qibing"):
 			host.store.player(seat).hero_runtime.qibing_awakened = true
@@ -70,21 +83,26 @@ static func prepare(host: RefCounted, seat: int) -> void:
 			host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "qibing_awakened"})
 	if lord_skill(host, seat) and wu_others(host, seat).any(func(other: int): return host.hand_count(other) > 0): push(host, "tiewan_offer", seat)
 
-static func turn_end(host: RefCounted, seat: int) -> void:
-	push(host, "turn_end", seat)
+static func turn_end(host: RefCounted, seat: int, skipped: bool) -> void:
+	var player: RefCounted = host.store.player(seat)
+	if player == null or not player.alive: return
+	var runtime: Dictionary = player.hero_runtime
+	var can_store_slashes: bool = not skipped and host.fairy.has_skill(host, seat, "yinren")
+	var has_songyoufeng: bool = not host.zones.cards_in(wind_zone(seat)).is_empty()
+	if can_store_slashes or has_songyoufeng or active(host, seat) or not runtime.get("tiewan_borrowers", []).is_empty():
+		push(host, "turn_end", seat, {"skipped": skipped})
 
-static func used_slash(host: RefCounted, seat: int, definition: StringName) -> void:
-	if host.fairy.has_skill(host, seat, "yinren") and host.action_validator().is_slash_definition(definition):
+static func used_slash(host: RefCounted, seat: int) -> void:
+	if host.fairy.has_skill(host, seat, "yinren"):
 		host.store.player(seat).hero_runtime["yinren_slash_turn"] = host.state.turn.turn_number
 
-# Restore the five-card invariant immediately on hand loss. Surplus requires an
-# actual mandatory choice, inserted before the next settlement step or input.
+# Refill on hand loss. Surplus requires a mandatory choice before settlement resumes.
 func after_move(host: RefCounted) -> void:
 	if _drawing or host.is_closed() or host.is_finished_session() or host.is_lord_dead(): return
 	_drawing = true
 	for seat in host.state.alive_seat_id_list():
 		if not active(host, seat): continue
-		var missing: int = 5 - host.hand_count(seat)
+		var missing: int = host.store.player(seat).max_health - host.hand_count(seat)
 		if missing > 0: host.zones.draw_cards(seat, missing, &"wuxianfeng_draw")
 	_drawing = false
 
@@ -94,7 +112,7 @@ func enforce(host: RefCounted) -> bool:
 	for frame in host.state.frames:
 		if frame.kind_token() == "WUYONG" and frame.local.get("operation", "") == "balance" and not frame.done: return false
 	for seat in host.state.alive_seat_id_list():
-		if active(host, seat) and host.hand_count(seat) > 5:
+		if active(host, seat) and host.hand_count(seat) > host.store.player(seat).max_health:
 			host.consume_pending_request()
 			push(host, "balance", seat)
 			return true

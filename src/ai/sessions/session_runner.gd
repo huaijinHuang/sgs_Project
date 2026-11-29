@@ -3,6 +3,7 @@ const Registry = preload("res://src/ai/sessions/controller_registry.gd")
 const Observation = preload("res://src/rules/observation/observation_builder.gd")
 const Events = preload("res://src/rules/observation/event_projector.gd")
 const Decision = preload("res://src/presentation/controllers/decision_codec.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 const Full = preload("res://src/rules/records/full_session_snapshot.gd")
 const Rules = preload("res://src/rules/state/session_snapshot.gd")
 const Canonical = preload("res://src/rules/records/canonical_codec.gd")
@@ -106,14 +107,23 @@ func tick(budget: int = -1) -> Dictionary:
 	_profile_end("choose_observation", observation_start)
 	if controller.has_method("public_event_cursor"):
 		var events_start := _profile_start()
-		var projected := Events.project(session.kernel, session.journal.events.slice(maxi(0, controller.public_event_cursor())), request.seat_id, "ai")
+		var cursor := maxi(0, int(controller.public_event_cursor()))
+		if (controller is Registry.DifficultyAI or controller is Registry.DifficultyPublicAI) and Modes.has_public_camps(session.state.mode_id):
+			# Public-camp v12 controllers only advance their cursor. The projector
+			# emits an envelope for every journal entry, including masked entries.
+			var end_seq: int = session.journal.size()
+			observation["public_events"] = [{"seq": end_seq}] if end_seq > cursor else []
+		else:
+			var projected := Events.project(session.kernel, session.journal.events.slice(cursor), request.seat_id, "ai")
+			if not projected.ok: return projected
+			observation["public_events"] = projected.events
 		_profile_end("event_projection", events_start)
-		if not projected.ok: return projected
-		observation["public_events"] = projected.events
 	var started_us := Time.get_ticks_usec()
 	var random_before: Dictionary = session.rng.snapshot() if controller is Registry.UniformAI else {}
 	var policy_before: Dictionary = controller.snapshot() if controller is Registry.UniformAI else {}
-	var choice: Dictionary = _random_choice(controller, observation, request) if controller is Registry.UniformAI else controller.choose(observation.duplicate(true), observation.pending_request.duplicate(true))
+	# The projection already owns its data. Keep the separate request argument
+	# detached so a controller cannot mutate it through its copy of the view.
+	var choice: Dictionary = _random_choice(controller, observation, request) if controller is Registry.UniformAI else controller.choose(observation, observation.pending_request.duplicate(true))
 	decision_times_us.append(Time.get_ticks_usec() - started_us)
 	if not choice.get("ok", false):
 		if not random_before.is_empty():
@@ -157,10 +167,10 @@ func submit(seat: int, payload: Dictionary, epoch: int, random_operations: Array
 	var request: RefCounted = session.pending_request()
 	if request == null or request.seat_id != seat: return {"ok": false, "error": "NOT_OWN_REQUEST"}
 	var observation_start := _profile_start()
-	var observation := observe(seat)
+	var projected_request := Observation.project_request(request, seat)
 	_profile_end("submit_observation", observation_start)
 	var encoding_start := _profile_start()
-	var raw := Decision.encode(observation.pending_request, payload)
+	var raw := Decision.encode(projected_request, payload)
 	_profile_end("decision_encoding", encoding_start)
 	var before := Full.summaries(session) if writer.requires_input_summaries else {}
 	var digest_start := _profile_start()

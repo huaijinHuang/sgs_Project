@@ -259,7 +259,6 @@ func _step_pay_cost() -> RefCounted:
 		return StepResultScript.make_error(&"NO_DEFINITION", "牌定义不存在")
 	if host.action_validator().is_slash_definition(definition.definition_id):
 		host.note_slash_used(source_seat_id)
-		host.wuyong.used_slash(host, source_seat_id, definition.definition_id)
 		# 酒增伤：本回合已设置的增伤标记在该席位使用杀时消耗（A v1.8 3.2）。
 		if host.consume_jiu_boost(source_seat_id):
 			local["wine_boost_consumed"] = true

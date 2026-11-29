@@ -1,6 +1,7 @@
 extends RefCounted
 const AI = preload("res://src/ai/controllers/baseline_ai_controller.gd")
 const DifficultyAI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
+const DifficultyPublicAI = preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
 const UniformAI = preload("res://src/ai/controllers/uniform_ai_controller.gd")
 const Scripted = preload("res://src/ai/controllers/scripted_controller.gd")
 const Player = preload("res://src/presentation/controllers/player_controller.gd")
@@ -13,6 +14,9 @@ const R7_FROZEN6_DIFFICULTY_PATH := "res://DeepSeek交付/DeepSeek第一轮策�
 ## v7 snapshot, frozen after the first 30-seed validation found a spy-plan regression.
 const R8_FROZEN7_DIFFICULTY_PATH := "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd"
 const FROZEN8_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v8.gd"
+const FROZEN9_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v9.gd"
+const FROZEN10_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v10.gd"
+const FROZEN11_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v11.gd"
 var controllers: Dictionary = {}
 
 func register(seat: int, controller: RefCounted) -> bool:
@@ -43,6 +47,14 @@ static func from_snapshot(data: Dictionary, seats: Array) -> Dictionary:
 				elif pid in [DifficultyAI.POLICY_ID, "hash-visible"]:
 					if ver == DifficultyAI.POLICY_VERSION:
 						controller = DifficultyAI.new()
+					elif ver == DifficultyPublicAI.REVISED_POLICY_VERSION:
+						controller = DifficultyPublicAI.new()
+					elif ver == "11":
+						controller = load(FROZEN11_DIFFICULTY_PATH).new()
+					elif ver == "10":
+						controller = load(FROZEN10_DIFFICULTY_PATH).new()
+					elif ver == "9":
+						controller = load(FROZEN9_DIFFICULTY_PATH).new()
 					elif ver == "8":
 						controller = load(FROZEN8_DIFFICULTY_PATH).new()
 					elif ver == "7":

@@ -8,6 +8,7 @@ const Writer = preload("res://src/rules/records/record_writer.gd")
 const Replay = preload("res://src/ai/controllers/compact_replay_controller.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
 const Journal = preload("res://src/rules/records/event_journal.gd")
+const F2Enums = preload("res://src/data/f2_enums.gd")
 
 func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_f5_integration_fixes")
@@ -70,7 +71,18 @@ func run(ctx: RefCounted) -> void:
 	var invalid: RefCounted = session.submit_decision(1, Fixture.answer(session, {"kind": "CHOOSE_ACTION", "action_kind": "use_vision_slash", "targets": [1]}))
 	ctx.check(not invalid.accepted, "self cannot bypass vision target rule through fire attack union")
 	ctx.eq(Full.summaries(session), before, "invalid vision no side effects")
-	ctx.check(session.submit_decision(1, Fixture.answer(session, {"kind": "CHOOSE_ACTION", "action_kind": "use_vision_slash", "targets": [target]})).accepted, "legal vision candidate accepted")
+	var vision := {"kind": "CHOOSE_ACTION", "action_kind": "use_vision_slash", "targets": [target]}
+	for materials in [[], [Fixture.C_SHA_BLACK], [Fixture.C_SHA_BLACK, Fixture.C_SHA_BLACK], [Fixture.C_SHA_BLACK, Fixture.C_EQ_ZHANGBA]]:
+		var direct := vision.duplicate()
+		direct["option"] = F2Enums.VISION_SLASH_CONFIRM_CARDS
+		direct["card_ids"] = materials
+		var answer: Dictionary = Fixture.answer(session, direct)
+		ctx.check(not session.preview_decision(str(request.request_id), answer).ok, "preview rejects invalid materials: %s" % str(materials))
+		ctx.check(not session.submit_decision(1, answer).accepted, "submit rejects invalid materials: %s" % str(materials))
+	ctx.eq(Full.summaries(session), before, "invalid materials have no side effects")
+	# Older UI records included material IDs in the declaration before answering the card request.
+	vision["card_ids"] = [Fixture.C_HUOGONG, Fixture.C_TIESUO]
+	ctx.check(session.submit_decision(1, Fixture.answer(session, vision)).accepted, "legacy vision declaration still accepted")
 	session.advance()
 	ctx.eq(session.pending_request().context.get("reason"), "vision_slash_cards", "cost requested through normal protocol")
 	session.close()

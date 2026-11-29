@@ -9,6 +9,8 @@ const Catalog = preload("res://src/data/hero_catalog.gd")
 const Skills = preload("res://src/data/contract_skill_pool.gd")
 const Observe = preload("res://src/rules/observation/observation_builder.gd")
 const Codec = preload("res://src/presentation/controllers/decision_codec.gd")
+const Enums = preload("res://src/data/f2_enums.gd")
+const Play = preload("res://src/rules/turns/play_frame.gd")
 
 var ctx := Context.new()
 
@@ -20,6 +22,9 @@ func _run() -> void:
 	await _selection_ui()
 	await _honglian_qihai_ui()
 	await _chunqiu_fortune_ui()
+	await _fairy_chunqiu_ui()
+	await _longgong_contract_marks_ui()
+	_duzun_awakening()
 	_match_round_trips()
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
@@ -207,6 +212,122 @@ func _chunqiu_fortune_ui() -> void:
 	await Cleanup.dispose_screen(self, screen)
 	ctx.end_test()
 
+func _fairy_chunqiu_ui() -> void:
+	ctx.begin_test("玩家用芳菲仙子借春秋时仍可发动仙灵")
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(1440, 900)
+	var screen := Screen.new()
+	root.add_child(screen)
+	screen.qa_pause = true
+	screen.set_process(false)
+	screen.ui_audio.configure(false, 0)
+	screen.model.effects_enabled = false
+	screen.model.dev_heroes_enabled = false
+	screen.model.slot = "res://.local/ContractModeTests/fairy_chunqiu_slot.json"
+	var started := false
+	for seed_value in range(1, 100):
+		if not screen.model.prepare(seed_value, 4, "normal", 0, true): continue
+		if not screen.model.choose_hero("fangfei_xianzi"): continue
+		if not screen.model.choose_skill("chunqiu"): continue
+		started = screen.model.confirm_hero()
+		break
+	ctx.check(started, "从真实候选中选中芳菲仙子和春秋")
+	if started:
+		screen._show_page("table")
+		var seat: int = screen.model.player_seat
+		var session: RefCounted = screen.model.runner.session
+		session.state.frames.clear()
+		session.state.pending_request = null
+		session.state.turn.begin_turn(seat, 1)
+		session.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
+		var play := Play.new()
+		play.local = {"seat_id": seat}
+		session.kernel.push_frame(play)
+		session.advance()
+		screen._refresh(true)
+		ctx.check(screen.model.save().ok, "保存带有春秋的芳菲仙子出牌阶段")
+		for mobile in [false, true]:
+			screen.mobile_layout = mobile
+			if mobile: Screen.MobileLayout.configure(root)
+			screen._load_game()
+			await process_frame
+			var request: Dictionary = screen.obs.get("pending_request", {})
+			ctx.eq(request.get("kind_token"), "CHOOSE_ACTION", "读档恢复自己的出牌阶段")
+			var card: Button = screen.own_root.get_node("Seat%d" % seat)
+			var fortune: Label = card.get_node_or_null("ChunqiuFortune")
+			ctx.eq(fortune.text if fortune != null else "", "气运 9", "保留春秋气运")
+			var strip: VBoxContainer = screen.own_root.get_node("SkillStrip")
+			for id in ["huiwu", "shilian", "zhouli", "guangyin"]:
+				ctx.check(not strip.has_node("Skill_" + id), "技能栏没有未获得的红莲技能 " + id)
+			var fairy_buttons := strip.get_children().filter(func(child: Node): return child is Button and child.text.contains("仙灵"))
+			ctx.eq(fairy_buttons.size(), 3, "桌面及移动布局均显示三个仙灵按钮")
+			if not fairy_buttons.is_empty():
+				await _tap(fairy_buttons[0])
+				ctx.eq(screen.draft.get("action_kind"), "xianling_1", "点击无中生有对应的仙灵按钮")
+				await _tap(screen.action_root.get_node("Confirm"))
+				_advance_to_human_request(screen)
+				ctx.eq(screen.model.runner.session.store.player(seat).hero_runtime.energy, 2, "仙灵结算并消耗一点仙气")
+	await Cleanup.dispose_screen(self, screen)
+	ctx.end_test()
+
+func _longgong_contract_marks_ui() -> void:
+	ctx.begin_test("芳菲仙子借龙祖时不显示殇，气宗仍显示殇")
+	var catalog := Catalog.new()
+	catalog.load_default()
+	var pool := Skills.available(catalog)
+	var heroes := ["fangfei_xianzi", "qinbaisheng", "longgong", "qihai_laozu"]
+	var rows := []
+	for index in range(heroes.size()):
+		rows.append({"seat_id": index + 1, "hero_id": heroes[index]})
+	var screen := Screen.new()
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(1440, 900)
+	root.add_child(screen)
+	screen.qa_pause = true
+	screen.set_process(false)
+	screen.ui_audio.configure(false, 0)
+	screen.model.effects_enabled = false
+	screen.model.slot = "res://.local/ContractModeTests/longgong_contract_marks_slot.json"
+	var started := false
+	for seed_value in range(1, 1000):
+		if not Skills.offer(pool, catalog.find(heroes[0]), seed_value, 1).any(func(skill): return skill.skill_id == "longzu"): continue
+		if not Skills.offer(pool, catalog.find(heroes[1]), seed_value, 2).any(func(skill): return skill.skill_id == "qizong"): continue
+		var skills := {1: "longzu", 2: "qizong", 3: Skills.offer(pool, catalog.find(heroes[2]), seed_value, 3)[0].skill_id, 4: Skills.offer(pool, catalog.find(heroes[3]), seed_value, 4)[0].skill_id}
+		started = screen.model.start(seed_value, 4, "normal", rows, 1, skills)
+		break
+	ctx.check(started, "用真实候选开始包含龙祖和气宗的契约场")
+	if started:
+		var session: RefCounted = screen.model.runner.session
+		var actions: Array = session.kernel.longgong.play_actions(session.kernel, 1)
+		ctx.check(actions.any(func(action): return action.skill_id == "longzu"), "芳菲仙子仍可发动龙祖")
+		session.kernel.longgong.add_shang(session.kernel, 2, 1)
+		screen._show_page("table")
+		ctx.check(screen.model.save().ok, "保存带有龙祖和气宗的对局")
+		for mobile in [false, true]:
+			screen.mobile_layout = mobile
+			screen.model.set_fangfei_skin("real" if mobile else "", false)
+			if mobile:
+				Screen.MobileLayout.configure(root)
+				screen._return_lobby()
+				screen._load_game()
+				ctx.eq(screen.page, "table", "从大厅继续该契约场存档")
+				if screen.page != "table": break
+			await process_frame
+			screen._layout()
+			await process_frame
+			var fairy_card: Button = screen.own_root.get_node("Seat1")
+			var fairy_mark: Label = fairy_card.get_node_or_null("ShangMark")
+			ctx.check(fairy_mark == null or not fairy_mark.is_visible_in_tree(), "芳菲仙子借龙祖时武将牌没有殇标记")
+			var strip: VBoxContainer = screen.own_root.get_node("SkillStrip")
+			ctx.check(not strip.get_children().any(func(child): return child is Label and (child.text.contains("殇") or child.text.contains("三气归来"))), "技能栏没有气宗状态")
+			for seat in [2, 3]:
+				var mark: Label = screen.table_root.get_node_or_null("Seat%d/ShangMark" % seat)
+				ctx.eq(mark.text if mark != null and mark.is_visible_in_tree() else "", "殇 %d" % (1 if seat == 2 else 0), "借用或原生气宗均显示正确的殇数")
+			var qizong_state: Label = screen.table_root.get_node("Seat2/SeatState")
+			ctx.eq(qizong_state.text, "殇1/13", "只借气宗的角色没有龙祖状态")
+	await Cleanup.dispose_screen(self, screen)
+	ctx.end_test()
+
 func _advance_to_human_request(screen: Control) -> Dictionary:
 	for _step in range(30):
 		var request: Dictionary = screen.obs.get("pending_request", {})
@@ -239,6 +360,36 @@ func _tap(button: Button) -> void:
 		root.push_input(event)
 		await process_frame
 
+func _duzun_awakening() -> void:
+	ctx.begin_test("借用的独尊在第十轮开始时觉醒")
+	var catalog := Catalog.new()
+	catalog.load_default()
+	var pool := Skills.available(catalog)
+	var heroes := ["qinbaisheng", "fangfei_xianzi", "qihai_laozu", "honglian_mozun"]
+	var seed_value := 1
+	while not Skills.offer(pool, catalog.find(heroes[1]), seed_value, 2).any(func(skill): return skill.skill_id == "duzun") and seed_value < 100:
+		seed_value += 1
+	var rows := []
+	var skills := {}
+	for index in range(heroes.size()):
+		var seat := index + 1
+		rows.append({"seat_id": seat, "hero_id": heroes[index]})
+		skills[seat] = "duzun" if seat == 2 else Skills.offer(pool, catalog.find(heroes[index]), seed_value, seat)[0].skill_id
+	var model := Model.new()
+	var started: bool = model.start(seed_value, 4, "normal", rows, 1, skills)
+	ctx.check(started, "进入指定独尊组合的契约场")
+	if started:
+		var session: RefCounted = model.runner.session
+		ctx.check(not session.kernel.fairy.has_skill(session.kernel, 2, "duzun"), "借用者开局尚未获得独尊")
+		ctx.check(not session.kernel.fairy.has_skill(session.kernel, 4, "duzun"), "红莲魔尊开局尚未获得独尊")
+		session.state.story_runtime = {"round": 9, "remaining": []}
+		session.kernel.fairy.before_turn(session.kernel, 1)
+		ctx.eq(session.state.story_runtime.round, 10, "首个回合进入第十轮")
+		ctx.check(session.kernel.fairy.has_skill(session.kernel, 2, "duzun"), "借用者在轮首获得独尊")
+		ctx.check(session.kernel.fairy.has_skill(session.kernel, 4, "duzun"), "红莲魔尊同时获得独尊")
+	model.close()
+	ctx.end_test()
+
 func _match_round_trips() -> void:
 	ctx.begin_test("不同种子混合原生技能与契约技能，并验证 AI 和快照")
 	var catalog := Catalog.new()
@@ -263,10 +414,11 @@ func _match_round_trips() -> void:
 		if not model.confirm_hero():
 			ctx.check(false, "无法开始契约场 %d：%s" % [seed_value, model.message])
 			continue
-		for player in model.view().players:
+		var opening: Dictionary = model.view()
+		for player in opening.players:
 			var id: String = player.hero_runtime.contract_skill_id
 			seen[id] = true
-			ctx.check(player.hero_runtime.skills.has(id), "人类和 AI 均获得所选技能")
+			ctx.eq(player.hero_runtime.skills.has(id), id != "duzun" or int(opening.round) >= 10, "所选技能按规则生效")
 		ctx.eq(model.runner.session.kernel.victory_strategy.strategy_id, Modes.VICTORY_STRATEGY_2V2, "复用传统 2v2 的胜负判定")
 		model.toggle_autoplay()
 		var play_to_end := seed_value in [120, 127, 133]

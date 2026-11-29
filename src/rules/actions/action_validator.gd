@@ -368,7 +368,7 @@ func _use_limit_problem(seat_id: int, card_id: int, definition: RefCounted) -> S
 	return ""
 
 
-## 杀的每回合使用次数上限（A 2.6：默认 1 次；诸葛连弩锁定技不受限）。
+## 杀的每回合使用次数上限（A 2.6：默认 1 次，斗地主地主的跋扈额外增加 1 次）。
 func slash_limit_per_turn(seat_id: int) -> int:
 	if _host.fairy.has_skill(_host, seat_id, "boqing_quanjian"): return 5
 	var weapon_id: int = _query.weapon_card_id(seat_id)
@@ -377,7 +377,7 @@ func slash_limit_per_turn(seat_id: int) -> int:
 		if instance != null and instance.definition_id == &"zhugeliannu":
 			# 诸葛连弩：锁定技，你于出牌阶段内使用杀无次数限制（A 3.5.1）。
 			return 1 << 30
-	return 1
+	return 1 + int(_host.landlord.bahu_slash_bonus(_host, seat_id))
 
 
 ## 方天画戟条件（A 3.5.1）：使用杀 + 装备方天画戟 + 该杀是使用者的最后一张手牌。
@@ -515,7 +515,7 @@ func _fangtian_extra_targets_legal(parsed: Dictionary, seat_id: int, targets: Ar
 
 ## 校验「视为杀」（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1）。
 ## 目标合法性仍由杀的数据化 target_rule 与距离服务判定，不由视为技放宽。
-func validate_vision_slash(seat_id: int, targets: Array) -> String:
+func validate_vision_slash(seat_id: int, targets: Array, materials: Variant = null) -> String:
 	var player: RefCounted = _host.store.player(seat_id)
 	if player == null or not player.alive:
 		return "席位不存在或已阵亡（A 2.9）：%d" % seat_id
@@ -523,10 +523,15 @@ func validate_vision_slash(seat_id: int, targets: Array) -> String:
 		return "只有自己的出牌阶段可以使用视为技（A 2.5 / 4.4）"
 	if _query.weapon_definition_id(seat_id) != &"zhangbashemao":
 		return "未装备丈八蛇矛（A 3.5.1）：席位 %d" % seat_id
-	if _host.zones.cards_in(player.hand_zone_id).size() < 2:
-		return "丈八蛇矛需要两张手牌（A 3.5.1）：当前手牌 %d 张" % _host.zones.cards_in(
-			player.hand_zone_id
-		).size()
+	var hand: Array = _host.zones.cards_in(player.hand_zone_id)
+	if hand.size() < 2:
+		return "丈八蛇矛需要两张手牌（A 3.5.1）：当前手牌 %d 张" % hand.size()
+	if materials != null:
+		if materials.size() != 2 or materials[0] == materials[1]:
+			return "丈八蛇矛须选择两张不同的手牌"
+		for card_id in materials:
+			if not hand.has(card_id):
+				return "牌 %d 不在使用者手牌区" % card_id
 	if slash_limit_per_turn(seat_id) <= _host.slash_used_this_turn():
 		return "本回合已使用 %d 次杀，超出上限（A 2.6 次数限制）" % _host.slash_used_this_turn()
 	var legal: Array = _target_rule.legal_targets(_target_rule.parse(

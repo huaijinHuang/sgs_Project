@@ -1,0 +1,2 @@
+fb0b0e6ea6f23a9612193d0f52bc52d223b1252dd5525fea445e8eacedbfe46a  sgs-android-mobile-v1.5.apk
+d6075f44412506f7a26b00a0b1985c4b5c1b73ab612e3883adcf52da0cddc8a3  source-mobile-v1.5.zip

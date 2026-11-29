@@ -52,6 +52,250 @@ func run(ctx: RefCounted) -> void:
 	_test_hero_countermeasures_fangfei_and_boqing(ctx)
 	_test_hero_countermeasures_qinbaisheng_tongfeng(ctx)
 	_test_hero_countermeasures_longgong_and_honglian(ctx)
+	_test_v10_skill_costs(ctx)
+	_test_v10_team_plays(ctx)
+	_test_v10_finishes(ctx)
+	_test_round_two_engagements(ctx)
+	_test_round_two_resources(ctx)
+	_test_mingjie_and_team_peach(ctx)
+	_test_live_policy_selection(ctx)
+	_test_revised_combat_policies(ctx)
+
+func _test_revised_combat_policies(ctx: RefCounted) -> void:
+	ctx.begin_test("revised policies protect borrowed-sword targets and price actual rescue")
+	var tactics := preload("res://src/ai/controllers/policy_tactics.gd")
+	var public_ai := preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
+	var obs := _observation()
+	obs.mode_id = "team_2v2"
+	obs.players = obs.players.slice(0, 4)
+	for i in range(4):
+		obs.players[i].camp_id = "camp_team_a" if i < 2 else "camp_team_b"
+	var victim: Dictionary = obs.players[3]
+	var helper: Dictionary = obs.players[2]
+	var slash := {"name": "use_card", "card_id": 11, "definition_id": "sha", "targets": [4]}
+	var borrow := {"name": "use_card", "card_id": 115, "definition_id": "jiedaosharen", "targets": [3], "forced_slash_target_seat_id": 2}
+	var action := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [borrow, {"name": "pass"}]}
+	var response := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "min_count": 1, "max_count": 1, "can_pass": true, "card_candidates": [11]}
+	var option := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["发动命败", "pass"]}
+	for script in [AI, public_ai]:
+		for level in ["normal", "hard"]:
+			var ai: RefCounted = script.new()
+			ai.configure(level)
+			borrow.forced_slash_target_seat_id = 2
+			ctx.eq(ai.choose(obs, action).payload.action_kind, "pass", "do not make the weapon holder Slash an ally")
+			borrow.forced_slash_target_seat_id = 4
+			ctx.eq(ai.choose(obs, action).payload.forced_slash_target_seat_id, 4, "the legal hostile borrowed Slash gets a score")
+			response.context = {"reason": "jiedaosharen_command", "forced_slash_target_seat_id": 2}
+			ctx.check(ai.choose(obs, response).payload.get("pass", false), "concede the weapon rather than Slash a teammate")
+			response.context.forced_slash_target_seat_id = 4
+			ctx.eq(ai.choose(obs, response).payload.card_ids, [11], "hostile command target may still be attacked")
+			obs.players[0].hero_runtime = {"skills": ["tiewan"]}
+			response.context = {"reason": "duel_response", "required_responses": 2, "completed_responses": 0}
+			ctx.check(ai.choose(obs, response).payload.get("pass", false), "non-lord Tiewan cannot supply another Slash")
+			response.context.completed_responses = 1
+			ctx.eq(ai.choose(obs, response).payload.card_ids, [11], "pay the remaining Slash")
+			helper.hand_count = 0
+			var no_rescue: float = ai._action_score(slash, obs, action)
+			helper.hand_count = 8
+			ctx.check(ai._action_score(slash, obs, action) < no_rescue, "a known enemy helper reduces the finishing bonus")
+			helper.hand_count = 0
+			obs.players[1].hand_count = 0
+			victim.hand_count = 1
+			option.context = {"reason": "jiantian_mingbai", "damage_card_definition_id": "huogong", "target_seat_id": 2, "damage_targets": [4]}
+			ctx.eq(ai.choose(obs, option).payload.option, "pass", "Fire Attack source has no matching discard with an empty hand")
+			obs.players[1].hand_count = 1
+			ctx.eq(ai.choose(obs, option).payload.option, "发动命败", "a Fire Attack with both hands available may benefit")
+			victim.hand_count = 0
+	helper.hand_count = 1
+	ctx.check(is_equal_approx(tactics.teammate_rescue_chance(obs, victim, 1), 13.0 / 160.0), "one unknown helper card uses the 13-Peach prior")
+	ctx.eq(tactics.teammate_rescue_chance(obs, victim, 2), 0.0, "one hand card cannot cover two missing HP")
+	helper.hand_count = 2
+	ctx.check(is_equal_approx(tactics.teammate_rescue_chance(obs, victim, 2), (13.0 * 12.0) / (160.0 * 159.0)), "two Peaches are drawn without replacement")
+	helper.camp_id = ""
+	ctx.eq(tactics.teammate_rescue_chance(obs, victim, 1), 0.0, "unknown camps are not assumed to rescue")
+	ctx.end_test()
+
+func _test_live_policy_selection(ctx: RefCounted) -> void:
+	ctx.begin_test("new matches and human autoplay select the evaluated mode policy")
+	var model_script := preload("res://src/presentation/prototype/prototype_session.gd")
+	for seats in [3, 4, 5, 8]:
+		var model := model_script.new()
+		ctx.check(model.start(28101, seats, "normal"), "start real lobby session")
+		var version := "12-v10" if seats == 4 else "12"
+		ctx.eq(model.runner.registry.controllers[2].snapshot().policy_version, version, "opponent version for %d seats" % seats)
+		model.toggle_autoplay()
+		ctx.eq(model.runner.registry.controllers[1].snapshot().policy_version, version, "autoplay version for %d seats" % seats)
+		model.close()
+	var model := model_script.new()
+	for mode in [&"contract_2v2", &"landlord_contract_3"]:
+		ctx.eq(model._ai(mode).snapshot().policy_version, "12-v10", "revised policy for %s" % mode)
+	ctx.end_test()
+
+func _test_mingjie_and_team_peach(ctx: RefCounted) -> void:
+	ctx.begin_test("Red Lotus prepares a profitable lightning chain and reserves a teammate's rescue")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := _observation()
+	var own: Dictionary = obs.players[0]
+	own.health = 1
+	own.hero_runtime = {"skills": ["mingjie", "chunqiu"], "fortune": 8}
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [{"name": "pass"}, {"name": "use_card", "card_id": 90, "definition_id": "tiesuolianhuan", "targets": [1, 4]}]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "connect durable owner and enemy before next Mingjie")
+	obs.players[1].flags = ["CHAINED"]
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "preserve wounded lord when that same chain would include it")
+	obs.players[1].flags = []
+	obs.round = 9
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "do not plan for a tenth-round Mingjie")
+	req.actions[1] = {"name": "use_card", "card_id": 12, "definition_id": "tao", "targets": [1]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "save peach for wounded ally with plenty of fortune")
+	own.hero_runtime.fortune = 0
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "heal normally after exhausting fortune")
+	ctx.end_test()
+
+func _test_round_two_engagements(ctx: RefCounted) -> void:
+	ctx.begin_test("duel exchange, removal before the last defense, and multi-response windows")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := _observation()
+	var own: Dictionary = obs.players[0]
+	var enemy: Dictionary = obs.players[3]
+	enemy.hand_count = 4
+	enemy.health = 3
+	own.health = 1
+	obs.own_hand = [{"definition_id": "juedou", "card_id": 10}]
+	obs.own_hand_card_ids = [10]
+	ctx.check(absf(ai._duel_hit_chance(own, enemy, obs) - 0.272311) < 0.00001, "four random cards, no slashes for a counter")
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [{"name": "use_card", "card_id": 10, "definition_id": "juedou", "targets": [4]}, {"name": "pass"}]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "decline a likely losing duel at one HP")
+	own.hero_runtime = {"skills": ["hunya"], "hunya_remaining": 1}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "unrespondable duel removes the counterattack")
+	own.hero_runtime = {}
+	enemy.hand_count = 1
+	enemy.health = 1
+	obs.own_hand = [{"definition_id": "sha", "card_id": 10}, {"definition_id": "guohechaiqiao", "card_id": 11}]
+	obs.own_hand_card_ids = [10, 11]
+	req.actions = [{"name": "use_card", "card_id": 10, "definition_id": "sha", "targets": [4]}, {"name": "use_card", "card_id": 11, "definition_id": "guohechaiqiao", "targets": [4]}, {"name": "pass"}]
+	ctx.eq(ai.choose(obs, req).payload.card_id, 11, "remove last hidden card before committing kill attempt")
+	var response := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "min_count": 1, "max_count": 1, "card_candidates": [10], "can_pass": true, "context": {"reason": "duel_response", "required_responses": 2, "completed_responses": 0}}
+	ctx.check(ai.choose(obs, response).payload.get("pass", false), "save single slash against two-slash demand")
+	response.context.completed_responses = 1
+	ctx.eq(ai.choose(obs, response).payload.card_ids, [10], "pay the final response")
+	response.context = {"reason": "slash_target_response", "required_responses": 2, "completed_responses": 0, "armor_ignored": false}
+	obs.own_hand[0].definition_id = "shan"
+	own.equipment = [{"card_id": 50, "definition_id": "baguazhen"}]
+	ctx.eq(ai.choose(obs, response).payload.card_ids, [10], "a second Bagua judgment may supply the other dodge")
+	response.context.armor_ignored = true
+	ctx.check(ai.choose(obs, response).payload.get("pass", false), "pierced armor cannot supply the missing dodge")
+	ctx.end_test()
+
+func _test_round_two_resources(ctx: RefCounted) -> void:
+	ctx.begin_test("AOE pressure, Chunqiu recovery and Hunya burst")
+	var ai := AI.new()
+	ai.configure("normal")
+	var obs := _observation()
+	obs.players.resize(4)
+	obs.mode_id = "team_2v2"
+	for i in range(4): obs.players[i].camp_id = "camp_team_a" if i < 2 else "camp_team_b"
+	obs.players[1].health = 4
+	obs.players[3].health = 1
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [{"name": "use_card", "card_id": 30, "definition_id": "nanmanruqin"}, {"name": "pass"}]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "pressure empty one-HP enemy while ally can absorb damage")
+	obs.players[1].health = 2
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "protect endangered ally")
+	var own: Dictionary = obs.players[0]
+	own.health = 1
+	own.hero_runtime = {"skills": ["chunqiu"], "fortune": 8}
+	own.equipment = []
+	obs.main_deck_count = 60
+	var response := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "can_pass": true, "min_count": 1, "max_count": 1, "card_candidates": [12], "context": {"reason": "slash_target_response"}}
+	ctx.check(ai.choose(obs, response).payload.get("pass", false), "healthy fortune and empty reserves justify taking a hit")
+	own.flags = ["CHAINED"]
+	ctx.eq(ai.choose(obs, response).payload.card_ids, [12], "avoid uncertain chained damage")
+	own.hero_runtime = {"skills": ["hunya", "quanjian"]}
+	obs.players[2].hand_count = 3
+	obs.players[3].alive = false
+	response.context = {"reason": "qinbaisheng_hunya"}
+	response.max_count = 4
+	response.card_candidates = obs.own_hand_card_ids
+	ctx.eq(ai.choose(obs, response).payload.card_ids.size(), 2, "two affordable charges cover a three-HP target")
+	ctx.end_test()
+
+func _test_v10_skill_costs(ctx: RefCounted) -> void:
+	ctx.begin_test("draft, Fanghua and Bahu compare the resources being exchanged")
+	var draft := preload("res://src/ai/contract_draft.gd")
+	var offer := [{"skill_id": "benghuai"}, {"skill_id": "qihai"}, {"skill_id": "hunya"}]
+	ctx.eq(draft.choose(offer, {}, &"landlord_contract_3", 1), "qihai", "landlord can hit two opponents")
+	ctx.eq(draft.choose(offer, {}, &"landlord_contract_3", 2), "hunya", "farmer accounts for hitting the other farmer")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := _observation()
+	var req := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "min_count": 1, "max_count": 1, "card_candidates": [20, 21], "context": {"reason": "fairy_fanghua_pick"}}
+	obs.pending_request = {"context": {"private_faces": [{"card_id": 20, "definition_id": "guohechaiqiao"}, {"card_id": 21, "definition_id": "tao"}]}}
+	ctx.eq(ai.choose(obs, req).payload.card_ids, [21], "take the more valuable privately offered card")
+	obs.mode_id = "landlord_3"
+	obs.players[0].judgment = [{"card_id": 30, "definition_id": "bingliangcunduan"}, {"card_id": 31, "definition_id": "lebusishu"}]
+	req.merge({"min_count": 2, "max_count": 2, "can_pass": true, "card_candidates": [10, 12], "context": {"reason": "landlord_bahu_cost"}}, true)
+	ctx.check(ai.choose(obs, req).payload.get("pass", false), "keep peach and nullify in hand")
+	req.card_candidates = [11, 13]
+	ctx.eq(ai.choose(obs, req).payload.card_ids.size(), 2, "pay two cheaper cards to retain play phase")
+	req.merge({"min_count": 1, "max_count": 1, "can_pass": false, "card_candidates": [30, 31], "context": {"reason": "landlord_bahu_judgment"}}, true)
+	ctx.eq(ai.choose(obs, req).payload.card_ids, [31], "clear the same higher-value judgment that justified payment")
+	req.merge({"min_count": 2, "max_count": 2, "can_pass": true, "card_candidates": [11, 13], "context": {"reason": "qihai_huang_boost", "target_seat_id": 4}}, true)
+	obs.players[0].hu_count = 2
+	ctx.check(ai.choose(obs, req).payload.get("pass", false), "keep the optional Hu payment when base damage already reaches target HP")
+	obs.players[3].health = 3
+	ctx.eq(ai.choose(obs, req).payload.card_ids.size(), 2, "pay the same cards for two useful extra damage")
+	ctx.end_test()
+
+func _test_v10_team_plays(ctx: RefCounted) -> void:
+	ctx.begin_test("heal self, clear ally judgment and preserve the friendly effect")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := _observation()
+	for player in obs.players: player.health = player.max_health
+	obs.players[0].health = 2
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [{"name": "use_card", "card_id": 90, "definition_id": "taoyuanjieyi"}, {"name": "pass"}]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "the user also receives global healing")
+	obs.players[1].judgment = [{"card_id": 77, "definition_id": "lebusishu"}]
+	req.actions[0] = {"name": "use_card", "card_id": 90, "definition_id": "guohechaiqiao", "targets": [2]}
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "dismantle control from ally")
+	req = {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["random_hand", "card:77"], "context": {"reason": "effect_dismantle_pick", "target_seat_id": 2}}
+	ctx.eq(ai.choose(obs, req).payload.option, "card:77", "second window removes exactly the ally's delayed trick")
+	obs.nullify_window = {"trick_face": {"definition_id": "guohechaiqiao"}, "trick_source_seat_id": 1, "target_seat_id": 2, "expected_effective": true}
+	req = {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "min_count": 1, "max_count": 1, "can_pass": true, "card_candidates": [10], "context": {"reason": "nullify_window"}}
+	ctx.check(ai.choose(obs, req).payload.get("pass", false), "let the ally's rescue trick resolve")
+	ctx.end_test()
+
+func _test_v10_finishes(ctx: RefCounted) -> void:
+	ctx.begin_test("pressure Chunqiu, Quanjian armor, Wuyong awakening and spy terminal condition")
+	var ai := AI.new()
+	ai.configure("hard")
+	var obs := _observation()
+	obs.players[2].camp_id = "camp_rebel"
+	obs.players[3].hero_runtime = {"skills": ["chunqiu"], "fortune": 9}
+	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [
+		{"name": "use_card", "card_id": 11, "definition_id": "sha", "targets": [3]},
+		{"name": "use_card", "card_id": 11, "definition_id": "sha", "targets": [4]}, {"name": "pass"}]}
+	ctx.eq(ai.choose(obs, req).payload.targets, [3], "avoid funding a full-fortune enemy with eight new cards")
+	obs.players[3].hero_runtime.fortune = 0
+	ctx.eq(ai.choose(obs, req).payload.targets, [4], "finish the same enemy when their fortune runs out")
+	obs.players[0].equipment = [{"card_id": 40, "definition_id": "qinggangjian"}]
+	obs.players[3].equipment = [{"card_id": 41, "definition_id": "tengjia"}]
+	var skill := {"kind_token": "CHOOSE_TARGETS", "candidates_visible": true, "min_targets": 1, "target_candidates": [3, 4], "context": {"reason": "qinbaisheng_quanjian"}}
+	ctx.eq(ai.choose(obs, skill).payload.targets, [3], "Five played slashes cannot use the equipped Qinggang Sword")
+	obs.players[0].hero_runtime = {"skills": ["yinren", "qibing"], "qibing_awakened": false}
+	obs.players[0].ren_count = 4
+	req.actions.remove_at(1)
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "pass", "bank the fifth mark over an ordinary nonlethal attack")
+	obs.players[2].health = 1
+	ctx.eq(ai.choose(obs, req).payload.action_kind, "use_card", "take an immediate finish before banking")
+	obs.players[0].identity_id = "spy"
+	obs.players[0].camp_id = "camp_spy"
+	var rescue := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "min_count": 1, "max_count": 1, "can_pass": true, "card_candidates": [12], "context": {"reason": "rescue_dying", "dying_seat_id": 2}}
+	ctx.eq(ai.choose(obs, rescue).payload.card_ids, [12], "spy preserves the lord before the duel")
+	for p in obs.players.slice(2): p.alive = false
+	ctx.check(ai.choose(obs, rescue).payload.get("pass", false), "spy lets the lord fall in the final duel")
+	ctx.end_test()
 
 func _test_information_isolation(ctx: RefCounted) -> void:
 	ctx.begin_test("strict information isolation: actual hidden mutations do not affect visible decisions (5p and 8p)")
@@ -697,7 +941,27 @@ func _test_snapshot_policy_version_and_restore(ctx: RefCounted) -> void:
 	var new_ai: RefCounted = AI.new()
 	new_ai.configure("hard")
 	var new_snap: Dictionary = new_ai.snapshot()
-	ctx.eq(new_snap.get("policy_version"), "9", "new AI policy has version 9")
+	ctx.eq(new_snap.get("policy_version"), "12", "new AI policy has version 12")
+	var v11_snap := new_snap.duplicate(true)
+	v11_snap.policy_version = "11"
+	var v11_restored := Registry.from_snapshot({1: v11_snap}, [1])
+	ctx.check(v11_restored.ok and v11_restored.registry.controllers[1].get_script().resource_path == Registry.FROZEN11_DIFFICULTY_PATH, "v11 restores its original controller")
+	var public_ai := Registry.DifficultyPublicAI.new()
+	public_ai.configure("hard", 42)
+	var public_save := public_ai.snapshot()
+	var public_restore := Registry.from_snapshot({1: public_save}, [1])
+	ctx.check(public_restore.ok, "revised public policy can be restored")
+	if public_restore.ok:
+		ctx.eq(public_restore.registry.controllers[1].snapshot(), public_save, "public policy preserves its version and settings")
+	var v10_snap := new_snap.duplicate(true)
+	v10_snap.policy_version = "10"
+	var v10_restored := Registry.from_snapshot({1: v10_snap}, [1])
+	ctx.check(v10_restored.ok and v10_restored.registry.controllers[1].get_script().resource_path == Registry.FROZEN10_DIFFICULTY_PATH, "v10 save uses original strategy")
+	var v9_snap := new_snap.duplicate(true)
+	v9_snap["policy_version"] = "9"
+	var v9_restored := Registry.from_snapshot({1: v9_snap}, [1])
+	ctx.check(v9_restored.ok, "v9 save remains readable")
+	ctx.eq(v9_restored.registry.controllers[1].get_script().resource_path, Registry.FROZEN9_DIFFICULTY_PATH, "v9 restores the frozen policy")
 	var v8_snap := new_snap.duplicate(true)
 	v8_snap["policy_version"] = "8"
 	var v8_restored := Registry.from_snapshot({1: v8_snap}, [1])
@@ -885,7 +1149,7 @@ func _test_hero_countermeasures_qinbaisheng_tongfeng(ctx: RefCounted) -> void:
 	ctx.end_test()
 
 func _test_hero_countermeasures_longgong_and_honglian(ctx: RefCounted) -> void:
-	ctx.begin_test("hero countermeasures: red card preference against longgong and honglian tiesuolianhuan synergy")
+	ctx.begin_test("Dragon Armor uses the judgment colour independently of the attack")
 	var ai := AI.new()
 	ai.configure("hard")
 	var obs := {
@@ -905,5 +1169,5 @@ func _test_hero_countermeasures_longgong_and_honglian(ctx: RefCounted) -> void:
 	var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [act_black, act_red, {"name": "pass"}], "context": {}}
 	var score_b := ai._action_score(act_black, obs, req)
 	var score_r := ai._action_score(act_red, obs, req)
-	ctx.check(score_r > score_b, "red slash scores higher against longjia than black slash")
+	ctx.eq(score_r, score_b, "otherwise identical red and black slashes have equal value against longjia")
 	ctx.end_test()

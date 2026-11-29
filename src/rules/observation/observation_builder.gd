@@ -67,6 +67,15 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 	var own: RefCounted = kernel.store.player(seat)
 	var own_ids: Array = kernel.zones.cards_in(own.hand_zone_id) if own != null else []
 	var request := project_request(kernel.state.pending_request, seat)
+	var reason := str(request.get("context", {}).get("reason", ""))
+	if reason == "jiantian_mingbai":
+		request.context["damage_card_definition_id"] = String(kernel.instance_definition_id(int(kernel.state.pending_request.context.get("card_id", -1))))
+	elif reason in ["wuyong_tiewan_response", "longgong_sangong"]:
+		var frame: RefCounted = kernel.stack.find(kernel.state.pending_request.frame_id)
+		if frame != null:
+			var original: Dictionary = frame.local.get("original_request", {}).get("context", {})
+			if original.get("reason") == "jiedaosharen_command" and original.has("forced_slash_target_seat_id"):
+				request.context["forced_slash_target_seat_id"] = int(original.forced_slash_target_seat_id)
 	var turn: Dictionary = kernel.state.turn.to_dict() if kernel.state.turn != null else {}
 	turn["turn_seat_number"] = seat_order.find(int(turn.get("turn_seat_id", -1))) + 1
 	var sanqi := longgong_judgment_result(kernel)
@@ -106,6 +115,7 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
 		if request.context.has(key): result.context[key] = request.context[key]
 	if request.context.has("hu_count"): result.context["hu_count"] = int(request.context.hu_count)
+	if request.context.has("hand_limit"): result.context["hand_limit"] = int(request.context.hand_limit)
 	# This branch is reached only by the request owner; spectators receive counts.
 	if request.context.has("private_faces"): result.context["private_faces"] = request.context.private_faces.duplicate(true)
 	if request.context.has("private_view"): result.context["private_view"] = request.context.private_view

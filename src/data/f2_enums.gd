@@ -31,6 +31,9 @@ enum ActionKind {
 	VISION_SLASH, ## 视为杀（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1 视为技）
 }
 
+## CHOOSE_ACTION 选项：丈八蛇矛的两张材料牌已随目标一起确认。
+const VISION_SLASH_CONFIRM_CARDS := "confirm_vision_cards"
+
 ## 统一询问的请求种类（B v1.0 第 5 章「请求种类」）。
 ## F2 实现 CHOOSE_ACTION / CHOOSE_CARDS / CHOOSE_TARGETS / CHOOSE_OPTION；
 ## F3 增加 CONFIRM_SKILL（技能确认）与 JUDGMENT_CHOICE（判定：改判 / 宝物自由选择花色与点数）。
@@ -93,6 +96,7 @@ const FRAME_KINDS_BY_TOKEN := {
 	"BOQING": 12,
 	"QIHAI": 12,
 	"HONGLIAN": 12,
+	"LANDLORD": 12,
 }
 
 ## 帧持久化 schema 版本（B v1.3.2 16.8：持久化同时保存 frame_type 稳定字符串与
@@ -129,6 +133,7 @@ const FRAME_SCHEMAS := {
 	"BOQING": "BOQING.v1",
 	"QIHAI": "QIHAI.v1",
 	"HONGLIAN": "HONGLIAN.v1",
+	"LANDLORD": "LANDLORD.v1",
 }
 
 

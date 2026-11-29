@@ -5,6 +5,7 @@ const AudioPalette = preload("res://src/presentation/ui/audio_palette.gd")
 const SnapshotFiles = preload("res://src/rules/records/snapshot_codec.gd")
 const RngService = preload("res://src/rules/randomness/rng_service.gd")
 const ContractSkills = preload("res://src/data/contract_skill_pool.gd")
+const ContractDraft = preload("res://src/ai/contract_draft.gd")
 const IDENTITY_NOTES := ["", "loyalist", "rebel", "spy"]
 var identity_notes: Dictionary = {}
 # Personal auto-pass choices belong to one use, including its nested counters.
@@ -43,7 +44,8 @@ func _init() -> void:
 
 func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int = 0, contract: bool = false) -> bool:
 	cancel_opening()
-	if seats not in [4, 5, 8] or difficulty not in NEW_GAME_DIFFICULTIES or (contract and seats != 4): return false
+	var mode_id := Modes.default_mode_id(seats, contract)
+	if mode_id == &"" or difficulty not in NEW_GAME_DIFFICULTIES: return false
 	if contract:
 		var catalog := Pool.Catalog.new()
 		if not catalog.load_default(): return false
@@ -51,13 +53,13 @@ func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int
 	var rows := Pool.shuffled(seed_value, true, dev_heroes_enabled)
 	if rows.size() < maxi(5, seats): return false
 	var probe := Session.new()
-	var mode_name := StringName("team_2v2") if seats == 4 else StringName("classic_identity_%d" % seats)
-	if not probe.create_default_test_f2_session(seed_value, seats, mode_name):
+	# Contract variants share their base mode's identities, before any skills are chosen.
+	if not probe.create_default_test_f2_session(seed_value, seats, Modes.default_mode_id(seats)):
 		probe.close()
 		return false
 	var target_seat: int = p_player_seat
 	if target_seat < 1 or target_seat > seats:
-		if seats == 4:
+		if seats in [3, 4]:
 			var seat_rng := RngService.new()
 			seat_rng.initialize(seed_value)
 			target_seat = seat_rng.next_int_in_range(1, seats)
@@ -75,7 +77,7 @@ func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int
 	for player in projection.players:
 		if player.get("is_lord", false): lord = {"seat_id": player.seat_id, "seat_number": player.seat_number, "hero": rows[int(player.seat_id) - 1]}
 	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
-		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord, "rows": rows, "contract": contract}
+		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord, "rows": rows, "mode_id": mode_id, "contract": contract}
 	# Draw five distinct candidates before the selection page is shown.
 	candidates = rows.slice(0, 5)
 	if contract:
@@ -118,7 +120,7 @@ func confirm_hero() -> bool:
 		if opening.contract:
 			var offer := ContractSkills.offer(_contract_pool, hero, int(opening.seed), seat)
 			if offer.size() != ContractSkills.OFFER_COUNT: return false
-			contract_skills[seat] = selected_skill if seat == target_seat else offer[0].skill_id
+			contract_skills[seat] = selected_skill if seat == target_seat else ContractDraft.choose(offer, hero, opening.mode_id, seat)
 	# Reconstruct via the existing factory, with the SAME seed and no RNG consumed by UI selection.
 	var result := start(int(opening.seed), int(opening.seats), str(opening.difficulty), heroes, target_seat, contract_skills)
 	if result: cancel_opening()

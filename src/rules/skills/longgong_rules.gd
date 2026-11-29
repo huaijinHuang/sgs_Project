@@ -23,7 +23,7 @@ static func same_faction_others(host: RefCounted, seat: int) -> Array:
 	return host.state.alive_seat_id_list().filter(func(other: int): return other != seat and host.wuyong.factions(host, other).any(func(id): return host.wuyong.factions(host, seat).has(id)))
 
 static func hand_limit(host: RefCounted, seat: int) -> int:
-	if host.wuyong.active(host, seat): return 5
+	if host.wuyong.active(host, seat): return host.store.player(seat).max_health
 	var limit := maxi(0, host.store.player(seat).health)
 	if has_skill(host, seat, "sangong") and host.store.player(seat).is_lord:
 		limit = 3 * same_faction_others(host, seat).size() + 2

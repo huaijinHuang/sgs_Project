@@ -45,7 +45,7 @@ static func setup(host: RefCounted) -> bool:
 			var runtime: Dictionary = player.hero_runtime
 			if hero.is_empty(): runtime = {"skills": [], "bonus": []}
 			runtime["contract_skill_id"] = contract_id
-			runtime.skills.append(contract_id)
+			if contract_id != "duzun": runtime.skills.append(contract_id)
 			match contract_id:
 				"xianling", "fanghua":
 					runtime.merge({"zunya_used": false, "zunya_round": 0})
@@ -179,7 +179,7 @@ static func state_problem(host: RefCounted) -> String:
 	var tower_problem: String = host.jiantian.state_problem(host)
 	if tower_problem != "": return tower_problem
 	var seen_heroes := {}
-	var contract: bool = host.state.mode_id == Modes.MODE_ID_CONTRACT
+	var contract: bool = Modes.is_contract_mode(host.state.mode_id)
 	var contract_pool := ContractSkills.available(catalog) if contract else []
 	for player in host.state.players.values():
 		var honglian_problem: String = host.honglian.public_state_problem(host, player)
@@ -200,6 +200,7 @@ static func state_problem(host: RefCounted) -> String:
 			for skill in hero.get("skills", []): skills.append(skill.skill_id)
 			var native_skills := skills.duplicate()
 			if contract: skills.append(contract_id)
+			if round_number < 10: skills.erase("duzun")
 			if skills.has("qibing") and not runtime.get("qibing_awakened", false): skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
 			if not runtime.get("huiwu_awakened", false): skills.erase("huiwu")
 			if skills.has("shilian"):

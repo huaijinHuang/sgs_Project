@@ -1,0 +1,87 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Invalid access to property or key 'forced_slash_target_seat_id' on a base object of type 'Dictionary'.
+   at: _check_collateral_roles (res://tools/headless/run_settlement_windows_ui_tests.gd:119)
+   GDScript backtrace (most recent call first):
+       [0] _check_collateral_roles (res://tools/headless/run_settlement_windows_ui_tests.gd:119)
+       [1] _collateral_window (res://tools/headless/run_settlement_windows_ui_tests.gd:142)
+       [2] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+SCRIPT ERROR: Invalid type in function '_exercise_drag' in base 'SceneTree (run_settlement_windows_ui_tests.gd)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+   at: _collateral_window (res://tools/headless/run_settlement_windows_ui_tests.gd:144)
+   GDScript backtrace (most recent call first):
+       [0] _collateral_window (res://tools/headless/run_settlement_windows_ui_tests.gd:144)
+       [1] _click (res://tools/headless/run_fire_collateral_ui_tests.gd:235)
+套件数：1，用例数：15，断言数：1309
+通过用例：0，失败用例：15，失败断言：71
+运行期错误：0
+警告：套件 settlement_windows_text_and_drag 有 1 个用例未正常结束
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (368.0, 316.0)，实际 (364.0, 318.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (368.0, 316.0)，实际 (364.0, 318.0)）
+[settlement_windows_text_and_drag / 5 seats delayed judgment drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats delayed judgment drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (292.0, 316.0)，实际 (288.0, 318.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (292.0, 316.0)，实际 (288.0, 318.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (292.0, 316.0)，实际 (288.0, 318.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (368.0, 414.0)，实际 (364.0, 416.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats collateral text and drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (368.0, 414.0)，实际 (364.0, 416.0)）
+[settlement_windows_text_and_drag / 5 seats delayed judgment drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats delayed judgment drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (292.0, 414.0)，实际 (288.0, 416.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (292.0, 414.0)，实际 (288.0, 416.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 5 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (292.0, 414.0)，实际 (288.0, 416.0)）
+[settlement_windows_text_and_drag / 8 seats delayed judgment drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats delayed judgment drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (428.0, 320.0)，实际 (424.0, 322.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (80.0, 316.0)，实际 (76.0, 318.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (80.0, 316.0)，实际 (76.0, 318.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1440, 900)] bottom-right clamp keeps entire window visible（期望 (80.0, 316.0)，实际 (76.0, 318.0)）
+[settlement_windows_text_and_drag / 8 seats collateral text and drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats collateral text and drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (368.0, 414.0)，实际 (364.0, 416.0)）
+[settlement_windows_text_and_drag / 8 seats collateral text and drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats collateral text and drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (368.0, 414.0)，实际 (364.0, 416.0)）
+[settlement_windows_text_and_drag / 8 seats delayed judgment drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats delayed judgment drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats bagua activation/result drag at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (428.0, 418.0)，实际 (424.0, 420.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (80.0, 414.0)，实际 (76.0, 416.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (80.0, 414.0)，实际 (76.0, 416.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] physical pointer moves window without jumping
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] top-left clamp keeps bar accessible（期望 (12.0, 12.0)，实际 (16.0, 10.0)）
+[settlement_windows_text_and_drag / 8 seats harvest drag/select/handoff at (1100, 800)] bottom-right clamp keeps entire window visible（期望 (80.0, 414.0)，实际 (76.0, 416.0)）

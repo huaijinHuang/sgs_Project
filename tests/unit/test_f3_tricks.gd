@@ -517,6 +517,8 @@ func _test_borrowed_sword_attacker_skills(ctx: RefCounted) -> void:
 			continue
 		if hero == "longgong":
 			session.kernel.longgong.add_shang(session.kernel, 2, 1)
+		if hero == "honglian_mozun":
+			session.state.story_runtime = {"round": 9, "remaining": []}
 		ctx.check(Fixture.give(session, 1, [Fixture.C_JIEDAO]), "席位 1 持借刀")
 		ctx.check(Fixture.give(session, 2, [Fixture.C_SHA_BLACK]), "席位 2 持杀")
 		ctx.check(Fixture.give(session, 3, [Fixture.C_SHAN_HEART]), "席位 3 持闪")

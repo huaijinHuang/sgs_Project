@@ -55,7 +55,7 @@ func _test_wuyong_skill_protocols(ctx: RefCounted) -> void:
 		"turn": {"turn_number": 5, "phase_index": 3, "turn_seat_id": 1},
 		"own_hand": [{"card_id": 10, "definition_id": "sha", "suit": 0, "rank": 7}],
 		"players": [
-			{"seat_id": 1, "identity_id": "loyalist", "camp_id": "camp_lord", "alive": true, "health": 4, "max_health": 4, "hand_count": 2, "ren_count": 2, "equipment": []},
+			{"seat_id": 1, "identity_id": "loyalist", "camp_id": "camp_lord", "alive": true, "health": 4, "max_health": 4, "hand_count": 2, "ren_count": 2, "equipment": [], "hero_runtime": {"qibing_awakened": false}},
 			{"seat_id": 2, "identity_id": "lord", "camp_id": "camp_lord", "is_lord": true, "alive": true, "health": 4, "max_health": 5, "hand_count": 3, "equipment": []},
 			{"seat_id": 3, "identity_id": "rebel", "camp_id": "camp_rebel", "alive": true, "health": 3, "max_health": 4, "hand_count": 1, "equipment": []}
 		]
@@ -66,11 +66,11 @@ func _test_wuyong_skill_protocols(ctx: RefCounted) -> void:
 	ctx.check(res_tw.ok, "tiewan response ok")
 	ctx.eq(res_tw.payload.option, "发动铁腕", "chooses activate tiewan")
 	
-	# 2. Option: yinren
-	var req_yr := {"kind_token": "CHOOSE_OPTION", "candidates_visible": true, "options": ["发动隐忍", "放弃"], "context": {"reason": "wuyong_yinren"}}
+	# 2. Yinren Slash selection
+	var req_yr := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "can_pass": true, "card_candidates": [10, 11], "min_count": 0, "max_count": 2, "context": {"reason": "wuyong_yinren_cards"}}
 	var res_yr := ai.choose(obs, req_yr)
-	ctx.check(res_yr.ok, "yinren option ok")
-	ctx.eq(res_yr.payload.option, "发动隐忍", "chooses activate yinren")
+	ctx.check(res_yr.ok, "yinren choice ok")
+	ctx.eq(res_yr.payload.card_ids, [10, 11], "stores the available Slashes as Xiao")
 	
 	# 3. Target: songyoufeng target selection
 	var req_syf_tgt := {"kind_token": "CHOOSE_TARGETS", "candidates_visible": true, "target_candidates": [2, 3], "min_targets": 1, "max_targets": 1, "context": {"reason": "wuyong_songyoufeng_target"}}
@@ -78,11 +78,11 @@ func _test_wuyong_skill_protocols(ctx: RefCounted) -> void:
 	ctx.check(res_syf_tgt.ok, "songyoufeng target ok")
 	ctx.eq(res_syf_tgt.payload.targets, [3], "filters out lord ally 2, targets enemy rebel 3")
 	
-	# 4. Cards: songyoufeng ren card selection
-	var req_syf_c := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "card_candidates": [90, 91], "min_count": 0, "max_count": 2, "context": {"reason": "wuyong_songyoufeng_cards"}}
+	# 4. Songyoufeng exact Xiao selection
+	var req_syf_c := {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "card_candidates": [90, 91, 92], "min_count": 2, "max_count": 2, "context": {"reason": "wuyong_songyoufeng_cards"}}
 	var res_syf_c := ai.choose(obs, req_syf_c)
 	ctx.check(res_syf_c.ok, "songyoufeng cards ok")
-	ctx.eq(res_syf_c.payload.card_ids, [90], "chooses 1 ren card to send")
+	ctx.eq(res_syf_c.payload.card_ids, [90, 91], "chooses exactly the number of Xiao required")
 	ctx.end_test()
 
 func _test_jiantian_skill_protocols(ctx: RefCounted) -> void:

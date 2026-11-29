@@ -94,7 +94,7 @@ func _run() -> void:
 		slider.value = 5
 		ctx.eq(table.model.delay_ms, 350, "slider applies fast")
 		for controller in table.model.runner.registry.controllers.values():
-			if controller is AI: ctx.eq(controller.think_delay_ms, 350, "every AI updated")
+			if controller.has_method("public_event_cursor"): ctx.eq(controller.think_delay_ms, 350, "every AI updated")
 		table._process(1.0)
 		ctx.eq(Full.summaries(table.model.runner.session), before, "modal blocks progression")
 		ctx.check(_press(table.modal_content, UI.text("match")), "extensible match tab")
@@ -275,6 +275,10 @@ func _stage(table: Control, payload: Dictionary, request: Dictionary) -> bool:
 				if not matched: continue
 				if action.name == "use_vision_slash":
 					if not _press(table.own_root, "丈八蛇矛"): return false
+					var materials: Array = table.obs.get("own_hand_card_ids", []).slice(0, 2)
+					for card in table.hand_scroll.get_child(0).get_children():
+						if materials.has(card.get_meta("card_id")) and not card.disabled:
+							card.pressed.emit()
 					for seat in action.get("targets", []):
 						if not _press_seat(table, int(seat)): return false
 				elif action.has("skill_id"):

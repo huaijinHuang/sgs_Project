@@ -146,7 +146,7 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 						var rb := int(_face(b, observation).get("rank", 0))
 						return ra > rb if ra != rb else a < b)
 				elif reason == "wuyong_songyoufeng_cards":
-					payload["card_ids"] = cards.slice(0, 1)
+					payload["card_ids"] = cards.slice(0, maxi(minimum, 1))
 				else:
 					_sort_cards(cards, observation, reason == "harvest_choose")
 				if not payload.has("card_ids"):

@@ -45,12 +45,13 @@ func _h(seat: int = 2, extra: Array = []) -> RefCounted:
 
 func _h_awaken(session: RefCounted, seat: int = 2) -> void:
 	session.state.story_runtime.round = 10
+	session.kernel.honglian.round_start(session.kernel, 10)
 	session.kernel.honglian.turn_start(session.kernel, seat)
 
 func _h_huiwu_awaken(session: RefCounted, seat: int = 2) -> void:
 	var runtime: Dictionary = session.store.player(seat).hero_runtime
 	runtime.huiwu_awakened = true
-	runtime.skills.insert(4, "huiwu")
+	runtime.skills.insert(runtime.skills.find("chunqiu") + 1, "huiwu")
 
 func _h_islands(session: RefCounted, count: int, seat: int = 2) -> Array:
 	var ids: Array = session.zones.cards_in(Zones.MAIN_DECK).filter(func(id): return session.store.card(int(id)).suit in [Cards.Suit.HEART, Cards.Suit.DIAMOND]).slice(0, count)
@@ -63,6 +64,9 @@ func _h_catalog() -> void:
 	ctx.check(catalog.load_default(), "catalog valid " + str(catalog.errors))
 	var hero := catalog.find("honglian_mozun")
 	ctx.eq(hero.skills.size(), 8, "all eight skills catalogued")
+	var duzun: Dictionary = hero.skills.filter(func(skill): return skill.skill_id == "duzun")[0]
+	ctx.eq(duzun.type, "觉醒技", "Duzun is an awakening skill")
+	ctx.eq(duzun.description, "第十轮开始时，你获得此技能", "Duzun uses the requested description")
 	ctx.eq(catalog.heroes("gusha", "gusha_demon_venerables").size(), 1, "demon chapter")
 	for seats in [5, 8]:
 		var session := Session.new()
@@ -342,26 +346,44 @@ func _h_zhouli() -> void:
 	ctx.end_test()
 
 func _h_duzun() -> void:
-	ctx.begin_test("Duzun all distances, unrespondable, no armor/immunity penetration, Chunqiu fortune hand limit")
-	var session := _h(2, [{"seat_id": 4, "hero_id": "fangfei_xianzi"}])
-	session.state.story_runtime.round = 1
-	var before: int = session.store.player(4).health
-	_use(session, 2, &"sha", [4])
+	ctx.begin_test("Duzun gains distance and response effects at the global tenth-round opening")
+	var session := _h()
+	session.state.story_runtime = {"round": 9, "remaining": []}
+	var snatch := _give(session, 2, &"shunshouqianyang")
+	_give(session, 4, &"shan")
+	ctx.check(not session.kernel.fairy.has_skill(session.kernel, 2, "duzun"), "Duzun is locked in round 9")
+	ctx.check(session.kernel.action_validator().validate_use(2, snatch, [4]) != "", "distance 2 still blocks Snatch")
+	_give(session, 3, &"shan")
+	_use(session, 2, &"sha", [3])
+	if _until(session, "slash_target_response"):
+		ctx.eq(session.state.pending_request.seat_id, 3, "target can respond before awakening")
 	_drain(session)
-	ctx.eq(session.store.player(4).health, before, "Qinggui Guanghuan prevents Duzun normal slash in round 1")
-	ctx.eq(session.journal.events.filter(func(e): return e.type == "SLASH_DODGED").size(), 0, "no dodge response allowed")
+	_snapshot(session)
+	session.kernel.start_turn(1)
+	session.kernel.step_once()
+	ctx.eq(session.state.story_runtime.round, 10, "first seat opened global round 10")
+	ctx.check(session.kernel.fairy.has_skill(session.kernel, 2, "duzun"), "Duzun gained before the owner's turn")
+	ctx.check(session.store.player(2).hero_runtime.skills.has("shilian"), "Shilian still waits for the owner's turn")
+	ctx.check(session.kernel.action_validator().validate_use(2, snatch, [4]) == "", "distance 2 no longer blocks Snatch")
+	session.kernel.honglian.round_start(session.kernel, 10)
+	var events: Array = session.journal.events.filter(func(e): return e.get("action") == "honglian_duzun_awakened")
+	ctx.eq(events.size(), 1, "awakening is recorded once")
+	ctx.eq(session.journal.events.filter(func(e): return e.type == "TURN_STARTED").size(), 0, "awakening precedes the first turn")
+	_snapshot(session)
 	session.close()
+	ctx.end_test()
+	ctx.begin_test("Awakened Duzun is unrespondable and respects armor; Chunqiu fortune sets hand limit")
 	session = _h(2, [{"seat_id": 4, "hero_id": "fangfei_xianzi"}])
-	session.state.story_runtime.round = 2
+	_h_awaken(session)
 	var tengjia_card := _give(session, 4, &"tengjia")
 	ctx.check(session.zones.move_cards(session.kernel.make_move_request(Zones.hand(4), Zones.equipment(4), [tengjia_card], &"fixture")).ok, "equip tengjia")
-	before = session.store.player(4).health
+	var before: int = session.store.player(4).health
 	_use(session, 2, &"sha", [4])
 	_drain(session)
 	ctx.eq(session.store.player(4).health, before, "Tengjia prevents normal slash without penetration")
 	session.close()
 	session = _h(2)
-	session.state.story_runtime.round = 2
+	_h_awaken(session)
 	_give(session, 4, &"shan")
 	before = session.store.player(4).health
 	_use(session, 2, &"sha", [4])
@@ -465,6 +487,24 @@ func _h_legacy() -> void:
 		ctx.check(restored.ok, "prior Qihai content save restored " + str(restored.get("error", "")))
 		if restored.ok: restored.session.close()
 	session.close()
+	session = _h()
+	var snatch := _give(session, 2, &"shunshouqianyang")
+	_give(session, 4, &"shan")
+	session.store.player(2).hero_runtime.skills.insert(2, "duzun")
+	var play := PlayH.new()
+	play.local = {"seat_id": 2}
+	session.kernel.push_frame(play)
+	session.advance()
+	ctx.check(session.state.pending_request.actions.any(func(a): return a.get("card_id") == snatch and a.get("targets", []).has(4)), "legacy play request lists the distant target")
+	saved = Full.export_session(session)
+	saved.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_DUZUN_AWAKENING_CATALOG_SHAS[0]
+	var restored := Full.restore(saved)
+	ctx.check(restored.ok, "prior Duzun content save restored " + str(restored.get("error", "")))
+	if restored.ok:
+		ctx.check(not restored.session.kernel.fairy.has_skill(restored.session.kernel, 2, "duzun"), "legacy save removes Duzun before round 10")
+		ctx.check(not restored.session.state.pending_request.actions.any(func(a): return a.get("card_id") == snatch and a.get("targets", []).has(4)), "legacy play request drops the distant target")
+		restored.session.close()
+	session.close()
 	ctx.end_test()
 
 func _h_matches() -> void:
@@ -496,6 +536,7 @@ func _h_matches() -> void:
 func _h_duzun_tricks() -> void:
 	ctx.begin_test("Duzun unrespondable tricks, no penetration of Siming or Huijian")
 	var session := _h(2, [{"seat_id": 4, "hero_id": "jiantian_tazhu"}])
+	_h_awaken(session)
 	var before: int = session.store.player(4).max_health
 	_use(session, 2, &"shunshouqianyang", [4])
 	if _until(session, "effect_snatch_pick"):
@@ -506,6 +547,7 @@ func _h_duzun_tricks() -> void:
 	ctx.eq(session.store.player(4).max_health, before - 1, "Siming reduces max health by 1 to protect tower")
 	session.close()
 	session = _h(2, [{"seat_id": 4, "hero_id": "boqing"}])
+	_h_awaken(session)
 	var delayed := _give(session, 2, &"lebusishu")
 	var legal: Array = session.kernel.action_validator().legal_targets(2, delayed, Enums.ActionKind.USE_CARD)
 	ctx.check(not legal.has(4), "Duzun does not pierce Huijian target immunity")
@@ -518,6 +560,7 @@ func _h_duzun_tricks() -> void:
 func _h_duzun_wugufengdeng() -> void:
 	ctx.begin_test("Duzun wugufengdeng correctly reveals cards and all players draw")
 	var session := _h(2)
+	_h_awaken(session)
 	var hands_before: Dictionary = {}
 	for seat in session.state.alive_seat_id_list():
 		hands_before[seat] = session.kernel.hand_count(seat)

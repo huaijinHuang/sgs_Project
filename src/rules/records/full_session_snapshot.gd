@@ -16,6 +16,7 @@ const MOBILE_V5_CATALOG_SHA := "b8a08e6279e92798bc408e098d3007e01619ccf8e9df5d59
 const OPTIONAL_HU_CATALOG_SHAS := ["ac39ab9df30611e399f1615b947e45ea947767b829d07453701cdc60b3df3833", "1ec1818c592138269cf358b9fa5d59ae720a21c38e89d0e240a70a13c01777a6"]
 const PRE_WUSHUANG_DUEL_CATALOG_SHAS := ["8a53365940d7516974e5e6b6dcf7712606656a08922753466c3c1ec25edfbf69", "f29c96a57265d554743c0efc462ce7ff1fa018215593e18ea7b283d44fafe656"]
 const PRE_JUEJI_VICTORY_CATALOG_SHAS := ["0b87f8ccfd885fe7ab38970f890931f22b75c8314f3689f18d7842f3e77ee469", "3bd81573a6134cdb5bdfd5c07ebd4c975ac115368a9248b6264176c59fd4e63c"]
+const PRE_DUZUN_AWAKENING_CATALOG_SHAS := ["0452cbbeacfdf03d30a1eabef4abaf835902e143470031499c69d2e6c1840905", "780836268cbc1fc8c9c279b71e6bde77f6c3fd233bdfa4d94368fa88506db903"]
 
 static func content_fingerprint() -> Dictionary:
 	var result := {}
@@ -47,6 +48,16 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not snapshot.victory.is_empty() and not _typed_fields(snapshot.victory, Victory.new().to_dict()): return _fail("Invalid victory values")
 	var original_rule: Dictionary = snapshot.rule
 	var rule: Dictionary = original_rule.duplicate(true)
+	var refresh_duzun_actions := false
+	var saved_round: Variant = rule.get("story_runtime", {}).get("round", 0)
+	var catalog_path := "res://data/heroes/original_catalog.json"
+	if saved_round is int and saved_round < 10 and snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path):
+		for player in rule.players.values():
+			var hero_runtime: Dictionary = player.get("hero_runtime", {})
+			if player.get("hero_id") != "honglian_mozun" and hero_runtime.get("contract_skill_id") != "duzun": continue
+			if hero_runtime.get("skills") is Array and hero_runtime.skills.has("duzun"):
+				hero_runtime.skills.erase("duzun")
+				refresh_duzun_actions = true
 	if not rule.get("frames") is Array: return _fail("Invalid frame records")
 	for frame in rule.frames:
 		if not frame is Dictionary: return _fail("Invalid frame record")
@@ -55,7 +66,7 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not outcome.ok: return _fail("Rule snapshot rejected: " + str(outcome.problems))
 	var session: RefCounted = outcome.session
 	# Card identity is immutable content; a matching file fingerprint does not justify altered entities.
-	var immutable := _immutable_cards(session.state.is_test_session, session.state.cards.has(10001), session.state.mode_id == Modes.MODE_ID_CONTRACT)
+	var immutable := _immutable_cards(session.state.is_test_session, session.state.cards.has(10001), Modes.is_contract_mode(session.state.mode_id))
 	for key in original_rule.cards:
 		var row: Dictionary = original_rule.cards[key]
 		if not immutable.has(int(key)):
@@ -101,9 +112,17 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not problems.is_empty():
 		session.close()
 		return _fail(str(problems))
-	# A previous save may be paused at the now-removed optional Hu prompt.
 	var pending: RefCounted = session.state.pending_request
 	var top: RefCounted = session.kernel.stack.top()
+	# 旧存档的出牌候选可能包含未觉醒的独尊距离效果，或仍使用地主旧的出杀上限。
+	if pending != null and pending.kind_token() == "CHOOSE_ACTION" and top != null and top.frame_type() == "PLAY" and top.step_cursor == 2:
+		var refresh_landlord_actions: bool = session.kernel.landlord.owns_skills(session.kernel, pending.seat_id) \
+				and int(pending.context.get("slash_limit", 0)) == 1 and session.kernel.action_validator().slash_limit_per_turn(pending.seat_id) == 2
+		if refresh_duzun_actions or refresh_landlord_actions:
+			session.kernel.consume_pending_request()
+			session.advance(1)
+			pending = session.state.pending_request
+	# A previous save may be paused at the now-removed optional Hu prompt.
 	if pending != null and pending.context.get("reason", "") == "qihai_gain_hu" and top != null and top.kind_token() == "QIHAI" and top.local.get("operation", "") == "qihai" and top.step_cursor == 3:
 		session.kernel.consume_pending_request()
 	# Older saves can be waiting for a single Slash against a Duel initiated by Boqing.
@@ -259,9 +278,9 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	var actual: Variant = snapshot.get("content_fingerprint")
 	var current := content_fingerprint()
 	if Canonical.digest(actual) == Canonical.digest(current): return true
-	# These previous catalogs use earlier skill descriptions with the same hero IDs and state.
+	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

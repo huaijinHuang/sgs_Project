@@ -6,7 +6,7 @@ const REASONS := {
 	"qihai_cost": "气海", "qihai_clear": "气海清空", "qihai_hu": "乎昂扣置", "huang_cost": "乎昂", "huang_boost": "乎昂增伤", "jueji_cost": "绝计", "jueji": "绝计",
 	"boqing_quanjian_draw": "拳剑", "boqing_quanjian_end": "拳剑回合结束", "jiandun": "剑遁",
 	"honglian_zhouli_clear": "【宙离】",
-	"yinren": "隐忍", "songyoufeng": "送友风", "songyoufeng_decay": "送友风", "wuxianfeng_draw": "无限风", "wuxianfeng_discard": "无限风", "wuxianfeng_cost": "无限风", "tiewan_borrow": "铁腕", "tiewan_return": "铁腕",
+	"yinren": "隐忍", "yinren_draw": "隐忍", "songyoufeng": "送友风", "songyoufeng_decay": "送友风", "wuxianfeng_draw": "无限风", "wuxianfeng_discard": "无限风", "wuxianfeng_cost": "无限风", "tiewan_borrow": "铁腕", "tiewan_return": "铁腕",
 	"initial_hand": "开局发牌", "opening_hand": "开局发牌", "draw_phase": "摸牌阶段",
 	"trick_draw_two": "无中生有", "trick_wuzhongshengyou": "无中生有", "recast_draw": "重铸",
 	"cixiongshuangguijian": "雌雄双股剑", "fanghua_extra_draw": "芳华", "xianling_finish_draw": "仙灵追加效果",
@@ -20,6 +20,7 @@ const REASONS := {
 	"qinbaisheng_hunya": "魂压", "huogong_discard_finished": "火攻",
 	"hunya": "魂压", "benghuai": "崩坏", "quanjian": "拳剑",
 	"cixiongshuangguijian_draw": "雌雄双股剑",
+	"landlord_feiyang": "跋扈", "landlord_bahu_cost": "飞扬", "landlord_farmer_death_reward": "农民队友阵亡",
 }
 var observation: Dictionary
 var names: Dictionary
@@ -100,7 +101,7 @@ func line(event: Dictionary) -> String:
 		"DYING_RESCUED": return "%s脱离濒死。" % who
 		"ON_DEATH": return "%s阵亡。" % who
 		"IDENTITY_REVEALED": return "%s亮出身份：%s。" % [who, {"lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸"}.get(str(p.get("identity_id", "")), "未知")]
-		"GAME_FINISHED": return "对局结束，%s获胜。" % {"camp_lord": "主公方", "camp_rebel": "反贼方", "camp_spy": "内奸"}.get(str(p.get("winning_camp", "")), "胜利阵营")
+		"GAME_FINISHED": return "对局结束，%s获胜。" % {"camp_lord": "主公方", "camp_rebel": "反贼方", "camp_spy": "内奸", "camp_landlord": "地主", "camp_farmer": "农民"}.get(str(p.get("winning_camp", "")), "胜利阵营")
 		"ZONE_MOVE": return _move(p)
 		"PHASE_ACTION": return _effect(p, who, target)
 	return ""
@@ -138,13 +139,14 @@ func _move(p: Dictionary) -> String:
 	var tk := int(p.get("target_kind", -1))
 	var count := int(p.get("count", 0))
 	var why := str(p.get("reason", ""))
+	if why in ["landlord_feiyang", "landlord_bahu_judgment", "landlord_qiangyi_take", "landlord_qiangyi_return"]: return ""
 	# Uses, draws, responses and end-of-use cleanup have their own semantic events.
 	if why in ["card_use", "card_play", "card_played_finished", "rescue_card_finished", "rescue_play", "discard_phase", "harvest_gain", "recast", "jinghun_use", "jinghun_finished", "judgment_reveal", "judgment_discard"] or why.ends_with("finished") and why != "huogong_discard_finished": return ""
 	var context := reason(why)
 	var detail := card_list(p.get("public_card_faces", []))
 	var suffix := "：" + detail if detail != "" else ""
 	if tk == Cards.ZoneKind.HAND:
-		if why in ["draw_phase", "initial_hand", "opening_hand", "trick_draw_two", "recast_draw", "cixiongshuangguijian", "fanghua_extra_draw", "xianling_finish_draw", "sanqi_draw", "sanqi", "death_reward", "kill_rebel_reward", "starting_hand", "phase_draw", "rebel_reward"]: return ""
+		if why in ["draw_phase", "initial_hand", "opening_hand", "trick_draw_two", "recast_draw", "cixiongshuangguijian", "fanghua_extra_draw", "xianling_finish_draw", "sanqi_draw", "sanqi", "death_reward", "kill_rebel_reward", "starting_hand", "phase_draw", "rebel_reward", "yinren_draw"]: return ""
 		# All ordinary deck draws have a CARDS_DRAWN event; only skill gains are logged here.
 		if sk == Cards.ZoneKind.MAIN_DECK and context == "": return ""
 		return "%s%s获得%s%d张牌%s。" % [actor(target), "通过【%s】" % context if context != "" else "", actor(source) + "的" if source > 0 and source != target else "", count, suffix]
@@ -161,6 +163,8 @@ func _move(p: Dictionary) -> String:
 
 func _effect(p: Dictionary, who: String, target: String) -> String:
 	match str(p.get("action", "")):
+		"landlord_bahu": return "%s发动【飞扬】，弃置判定区的%s。" % [who, card(p.get("card_face", {}))]
+		"landlord_qiangyi": return "%s发动【强易】，与%s暗换一张手牌。" % [who, target]
 		"huijian_immune": return "%s的【慧剑】免疫乐不思蜀。" % who
 		"jiandun_prevented": return "%s发动【剑遁】，弃置两张杀，防止本次%d点伤害。" % [who, int(p.get("damage_amount", 0))]
 		"hunya_activated": return "%s发动【魂压】，弃置%d张手牌，接下来%d张使用的牌不可响应。" % [who, int(p.get("count", 0)), int(p.get("count", 0))]
@@ -173,6 +177,7 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"honglian_chunqiu": return "%s发动【春秋】，恢复至%d体力；气运剩%d。" % [who, int(p.get("health", 0)), int(p.get("fortune", 0))]
 		"honglian_huiwu_awakened": return "%s因同阵营角色死于命劫而觉醒【悔悟】。" % who
 		"honglian_shilian_awakened": return "%s觉醒【石莲】，失去石莲并获得宙离、光阴。" % who
+		"honglian_duzun_awakened": return "%s在第十轮开始时觉醒，获得【独尊】。" % who
 		"honglian_huiwu_record": return "%s发动【悔悟】，记录%d手牌、%d体力。" % [who, int(p.get("hand_count", 0)), int(p.get("health", 0))]
 		"honglian_huiwu_restored": return "%s发动【悔悟】，恢复至%d手牌、%d体力。" % [who, int(p.get("hand_count", 0)), int(p.get("health", 0))]
 		"honglian_shilian_judged": return "%s【石莲】获得判定牌，本次已判出%d张红色牌。" % [who, int(p.get("hearts", 0))]
@@ -191,10 +196,14 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"sangong_response_supplied": return "%s通过【三公】替%s打出响应牌。" % [who, target]
 		"tiewan_response_supplied": return "%s受【铁腕】强制，为%s打出响应牌。" % [who, target]
 		"tiewan_collected": return "%s发动【铁腕】，收取%d名武家角色的手牌。" % [who, int(p.get("count", 0))]
-		"yinren_added": return "%s发动【隐忍】，扣置一张牌作为忍。" % who
+		"yinren_added": return "%s发动【隐忍】，扣置%d张牌作为枭。" % [who, int(p.get("count", 1))]
 		"qibing_awakened": return "%s触发【起兵】觉醒，获得送友风和无限风。" % who
-		"songyoufeng_sent": return "%s发动【送友风】，将%d张忍移至%s武将牌上。" % [who, int(p.get("count", 0)), target]
-		"wuxianfeng_activated": return "%s发动【无限风】，手牌恒为5张，持续自己10个回合。" % who
+		"songyoufeng_sent": return "%s发动【送友风】，将%d张枭移至%s武将牌上。" % [who, int(p.get("count", 0)), target]
+		"max_health_reduced":
+			if p.get("reason", "") == "songyoufeng":
+				return "%s因【送友风】体力上限减至%d。" % [who, int(p.get("max_health", 0))]
+			return ""
+		"wuxianfeng_activated": return "%s发动【无限风】，手牌数维持在当前体力上限，持续自己10个回合。" % who
 		"wuxianfeng_tick": return "%s的【无限风】剩余%d个自己的回合。" % [who, int(p.get("remaining", 0))]
 		"sanqi_resolved":
 			var count := int(p.get("suit_count", 0))

@@ -28,6 +28,8 @@ var starting_hand_size: int = 4
 var lord_max_health_bonus: int = 1
 ## 占据主公位的身份 ID（A v1.6 5.5-M2：用主公位字段而非身份名判断）。
 var lord_identity_id: StringName = &""
+## 需要固定引擎席位时指定。0 表示由身份洗牌决定。
+var fixed_lord_seat_id: int = 0
 ## 身份定义列表，元素为身份定义 Dictionary（A v1.6 2.2「每个身份包含：身份 ID、显示名、
 ## 所属阵营、是否占据主公位」）：
 ## {"identity_id": StringName, "label": String, "camp_id": StringName,
@@ -75,6 +77,13 @@ func is_lord_identity(identity_id: StringName) -> bool:
 	if identity_id == &"" or lord_identity_id == &"":
 		return false
 	return identity_id == lord_identity_id
+
+
+func is_public_identity(identity_id: StringName) -> bool:
+	for definition in identities:
+		if definition.identity_id == identity_id:
+			return bool(definition.is_public)
+	return false
 
 
 ## 身份显示名（A v1.6 2.2「显示名」）；未定义时给出可读的兜底文案。
@@ -145,6 +154,7 @@ func to_dict() -> Dictionary:
 		"starting_hand_size": starting_hand_size,
 		"lord_max_health_bonus": lord_max_health_bonus,
 		"lord_identity_id": String(lord_identity_id),
+		"fixed_lord_seat_id": fixed_lord_seat_id,
 		"identities": identities.duplicate(true),
 		"camps": camps.duplicate(true),
 		"identity_counts_by_players": counts,
