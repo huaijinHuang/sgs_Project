@@ -13,14 +13,14 @@ if (-not (Test-Path -LiteralPath $adbPath)) {
     $adbPath = Join-Path $SdkPath 'platform-tools/adb.exe'
 }
 if ([string]::IsNullOrWhiteSpace($ApkPath)) {
-    $baseline = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectPath '移动端/当前基线.json') | ConvertFrom-Json
+    $baseline = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectPath 'releases/android/当前基线.json') | ConvertFrom-Json
     $ApkPath = Join-Path $projectPath $baseline.apk_path
     if ((Get-FileHash -LiteralPath $ApkPath -Algorithm SHA256).Hash -ne $baseline.sha256) { throw 'Current mobile baseline APK hash mismatch.' }
     Write-Output ("Current mobile baseline: {0}" -f $baseline.baseline_id)
     if (-not $PackageName) { $PackageName = $baseline.package_name }
 }
 if (-not [IO.Path]::IsPathRooted($ApkPath)) { $ApkPath = Join-Path $projectPath $ApkPath }
-if (-not (Test-Path -LiteralPath $ApkPath)) { throw 'APK not found. Read 移动端/移动版更新交接.md for the current archived release.' }
+if (-not (Test-Path -LiteralPath $ApkPath)) { throw 'APK not found. Read releases/android/移动版更新交接.md for the current archived release.' }
 if ($ValidateOnly) {
     Get-Item -LiteralPath $ApkPath | Select-Object FullName, Length
     return

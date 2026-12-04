@@ -1,20 +1,23 @@
 extends RefCounted
 
+const Modes = preload("res://src/data/mode_repository.gd")
+enum Revision { ORIGINAL, ARMOR_AND_REACH, TONGFENG_TRIAL, TONGFENG }
+
 ## Relative draft priorities for a short, public-camp match. Only the offered
 ## skills, the owner's hero and the public mode/seat enter the comparison.
-static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int) -> String:
+static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, revision := Revision.TONGFENG) -> String:
 	var native: Array = hero.get("skills", []).map(func(skill: Dictionary): return skill.skill_id)
 	var chosen := ""
 	var best := -INF
 	for skill in offer:
 		var id := str(skill.skill_id)
-		var value := _priority(id, native, mode, seat)
+		var value := _priority(id, native, mode, seat, revision)
 		if value > best:
 			chosen = id
 			best = value
 	return chosen
 
-static func _priority(id: String, native: Array, mode: StringName, seat: int) -> float:
+static func _priority(id: String, native: Array, mode: StringName, seat: int, revision: Revision) -> float:
 	var landlord := mode == &"landlord_contract_3" and seat == 1
 	match id:
 		"chunqiu": return 100.0
@@ -28,9 +31,31 @@ static func _priority(id: String, native: Array, mode: StringName, seat: int) ->
 		"huang": return 78.0 if native.has("fanghua") or native.has("shilian") else 53.0
 		"qinggui_guanghuan", "zunya", "longjia": return 69.0 if landlord else 60.0
 		"quanjian": return 77.0 if native.has("chunqiu") or native.has("qizong") else 52.0
-		"longya", "jianmei": return 62.0 if native.has("wushuang") else 42.0
-		"yinren", "xiongxin", "jiandun", "huijian", "tongfeng", "hunya": return 35.0
+		"longya", "jianmei":
+			if revision == Revision.ORIGINAL: return 62.0 if native.has("wushuang") else 42.0
+			return _slash_upgrade(id, native, mode)
+		"tongfeng":
+			if revision < Revision.TONGFENG_TRIAL or not Modes.is_contract_mode(mode): return 35.0
+			if landlord: return 0.0 # The lord's death bypasses death skills.
+			# Chunqiu averts death; Jueji's forced death has no killer to punish.
+			if native.has("chunqiu") or native.has("jueji"): return 20.0
+			# In landlord pairs, trading an active skill for retaliation often
+			# left the second farmer no time to finish. Keep the usual priority.
+			if mode == Modes.MODE_ID_LANDLORD_CONTRACT:
+				return 55.0 if revision == Revision.TONGFENG_TRIAL else 35.0
+			return 46.0
+		"yinren", "xiongxin", "jiandun", "huijian", "hunya": return 35.0
 		"qihai": return 65.0 if landlord else 25.0
 		"duzun": return 15.0
 		"mingjie", "benghuai": return -40.0
 	return 10.0
+
+static func _slash_upgrade(id: String, native: Array, mode: StringName) -> float:
+	# Qin's five played Slashes inherit skill piercing, including against Vine.
+	var piercing := 64.0 if native.has("quanjian") else 42.0
+	if native.has("longya") or native.has("jianmei"): piercing = 0.0
+	if id == "jianmei": return piercing
+	# At base range the opposite enemy is out of reach in 2v2. With three
+	# players all enemies are adjacent, but horses and skills can add distance.
+	if piercing == 0.0: return 48.0 if mode == Modes.MODE_ID_CONTRACT else 18.0
+	return piercing + (12.0 if mode == Modes.MODE_ID_CONTRACT else 1.0)

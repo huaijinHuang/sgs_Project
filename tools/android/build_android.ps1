@@ -17,7 +17,7 @@ if (-not [IO.Path]::IsPathRooted($OutputPath)) {
     $OutputPath = Join-Path $projectPath $OutputPath
 }
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
-$archiveRoot = [IO.Path]::GetFullPath((Join-Path $projectPath '移动端')) + [IO.Path]::DirectorySeparatorChar
+$archiveRoot = [IO.Path]::GetFullPath((Join-Path $projectPath 'releases/android')) + [IO.Path]::DirectorySeparatorChar
 if ($OutputPath.StartsWith($archiveRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Historical builds cannot overwrite archived mobile releases.' }
 Write-Warning 'Building the historical Codex prototype. This is not the current mobile release.'
 New-Item -ItemType Directory -Force -Path (Split-Path $OutputPath) | Out-Null

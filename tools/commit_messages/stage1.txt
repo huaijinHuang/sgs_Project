@@ -13,10 +13,10 @@ C/D：需求方批准暂缓，不适用于当前无界面功能阶段（A 第 9 
 
 验证状态（如实记录）
 - 已实际运行：python tools/checks/verify_deck_data.py → 23 项全部通过，0 差异（含 X1/X2 与原始 Excel 的双向核对）。
-  证据：DeepSeek交付/F1_证据_牌表数据交叉校验.md
+  证据：archive/阶段实施与测试证据/F1_证据_牌表数据交叉校验.md
 - 已实际运行：python tools/checks/lint_gdscript_structure.py → 33 个 .gd 文件、0 个结构性问题。
 - 已实际运行：python tools/checks/check_gdscript_api.py → 33 个文件、75 处 preload、0 个接口错配。
 - 未运行：GDScript 运行测试。本机未安装 Godot 可执行文件且无网络可用，因此
   tools/headless/run_f1_tests.gd 与 run_deck_check.gd 本批次未执行，不能声称运行通过。
 
-关联缺口：DeepSeek交付/F1_规格缺口清单.md（3 条 MINOR，均已使用显式默认行为）
+关联缺口：archive/阶段实施与测试证据/F1_规格缺口清单.md（3 条 MINOR，均已使用显式默认行为）

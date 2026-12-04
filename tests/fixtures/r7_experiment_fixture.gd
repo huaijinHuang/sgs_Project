@@ -14,9 +14,9 @@ const RandomWriter = preload("res://src/rules/records/random_record_writer.gd")
 const V7AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const V8AI = preload("res://src/ai/controllers/legacy/difficulty_ai_v8.gd")
 # v6 = frozen copy handed over from the previous round.
-const V6AI = preload("res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd")
+const V6AI = preload("res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd")
 # v2 = frozen copy of the original v2 baseline.
-const V2AI = preload("res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/v2_baseline_difficulty_ai_controller.gd")
+const V2AI = preload("res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/v2_baseline_difficulty_ai_controller.gd")
 const UniformAI = preload("res://src/ai/controllers/uniform_ai_controller.gd")
 
 const SUPPORTED_POLICIES := ["v9_hard", "v9_normal", "v8_hard", "v8_normal", "v7_hard", "v7_normal", "v7_easy", "v6_hard", "v6_normal", "v6_easy", "v2_hard", "v2_normal", "v2_easy", "uniform"]

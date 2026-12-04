@@ -1,7 +1,7 @@
 extends Control
 ## Local appearance only; it never reads a session or consumes match randomness.
-const REAL := "res://芳菲仙子原画/夜灯下的静谧书房少女.png"
-const DIVINE := "res://芳菲仙子原画/月下紫藤仙姝阅卷图.png"
+const REAL := "res://assets/芳菲仙子原画/夜灯下的静谧书房少女.png"
+const DIVINE := "res://assets/芳菲仙子原画/月下紫藤仙姝阅卷图.png"
 const VIDEO := "res://assets/effects/fangfei/portrait.ogv"
 const ROTATE_SECONDS := 4.0
 const MODES := ["real", "divine", "dynamic"]

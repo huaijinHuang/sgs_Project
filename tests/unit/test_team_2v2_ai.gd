@@ -271,7 +271,7 @@ func run(ctx: RefCounted) -> void:
 	var p_ctrl: RefCounted = tiger_model.runner.registry.controllers.get(3)
 	var ai_ctrl: RefCounted = tiger_model.runner.registry.controllers.get(1)
 	ctx.check(p_ctrl is Player, "seat 3 controller is Player")
-	ctx.eq(ai_ctrl.snapshot().get("policy_version"), "12-v10", "seat 1 uses the revised team AI")
+	ctx.eq(ai_ctrl.snapshot().get("policy_version"), "14-team", "normal team seat uses the revised chain policy")
 	tiger_model.close()
 
 	# Test explicit player seat 2 (seat_id 2 is 4号位, Dragon team)

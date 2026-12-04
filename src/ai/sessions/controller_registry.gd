@@ -2,17 +2,19 @@ extends RefCounted
 const AI = preload("res://src/ai/controllers/baseline_ai_controller.gd")
 const DifficultyAI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const DifficultyPublicAI = preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
+const TeamAI = preload("res://src/ai/controllers/difficulty_ai_team_v13.gd")
+const ChainAI = preload("res://src/ai/controllers/difficulty_ai_team_v14.gd")
 const UniformAI = preload("res://src/ai/controllers/uniform_ai_controller.gd")
 const Scripted = preload("res://src/ai/controllers/scripted_controller.gd")
 const Player = preload("res://src/presentation/controllers/player_controller.gd")
-const BASELINE_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
-const REWORK1_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
-const REWORK2_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
-const REWORK3_DIFFICULTY_PATH := "res://Gemini交付/F6_Bot策略第三轮返修交付_20261019/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
+const BASELINE_DIFFICULTY_PATH := "res://archive/独立审计与策略返修/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
+const REWORK1_DIFFICULTY_PATH := "res://archive/独立审计与策略返修/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
+const REWORK2_DIFFICULTY_PATH := "res://archive/独立审计与策略返修/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
+const REWORK3_DIFFICULTY_PATH := "res://archive/独立审计与策略返修/F6_Bot策略第三轮返修交付_20261019/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd"
 ## v6 handover snapshot, frozen before the DeepSeek round 1 strategy change.
-const R7_FROZEN6_DIFFICULTY_PATH := "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
+const R7_FROZEN6_DIFFICULTY_PATH := "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
 ## v7 snapshot, frozen after the first 30-seed validation found a spy-plan regression.
-const R8_FROZEN7_DIFFICULTY_PATH := "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd"
+const R8_FROZEN7_DIFFICULTY_PATH := "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd"
 const FROZEN8_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v8.gd"
 const FROZEN9_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v9.gd"
 const FROZEN10_DIFFICULTY_PATH := "res://src/ai/controllers/legacy/difficulty_ai_v10.gd"
@@ -49,6 +51,10 @@ static func from_snapshot(data: Dictionary, seats: Array) -> Dictionary:
 						controller = DifficultyAI.new()
 					elif ver == DifficultyPublicAI.REVISED_POLICY_VERSION:
 						controller = DifficultyPublicAI.new()
+					elif ver == TeamAI.TEAM_POLICY_VERSION:
+						controller = TeamAI.new()
+					elif ver == ChainAI.CHAIN_POLICY_VERSION:
+						controller = ChainAI.new()
 					elif ver == "11":
 						controller = load(FROZEN11_DIFFICULTY_PATH).new()
 					elif ver == "10":

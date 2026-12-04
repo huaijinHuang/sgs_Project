@@ -53,7 +53,7 @@ const F4A_SUITES := [
 	preload("res://tests/unit/test_f4a_frame_codec.gd"),
 ]
 
-const EVIDENCE_PATH := "res://DeepSeek交付/F4-A_证据_测试结果.md"
+const EVIDENCE_PATH := "res://archive/阶段实施与测试证据/F4-A_证据_测试结果.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_f4a_tests.gd"
 const SPEC_REFERENCE := "A v1.10（2.6/2.10/2.11/3.3/3.5.1/附录 E T43～T57）/ B v1.3.3（第 15/16 章）/ G v1.16 / P-009 v1.0（继承 P-008 v1.0）/ F-ARCH-003 v1.0"
 

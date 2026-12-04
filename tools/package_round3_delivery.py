@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Package Round 3 rework artifacts into Gemini交付/F6_Bot策略第三轮返修交付_20261019.
+Package Round 3 rework artifacts into archive/独立审计与策略返修/F6_Bot策略第三轮返修交付_20261019.
 Copies all code, test scripts, baseline archives, test logs, and experiment data,
 and generates manifest.json with SHA-256 digests.
 """
@@ -13,7 +13,7 @@ import shutil
 import sys
 
 PROJECT_ROOT = Path("C:/Users/junxu/.codex/worktrees/2b68/sgs_Project").resolve()
-DELIVERY_DIR = PROJECT_ROOT / "Gemini交付" / "F6_Bot策略第三轮返修交付_20261019"
+DELIVERY_DIR = PROJECT_ROOT / "archive/独立审计与策略返修" / "F6_Bot策略第三轮返修交付_20261019"
 LOCAL_DIR = PROJECT_ROOT / ".local/GeminiF6Round3_20261019"
 
 def hash_file(path: Path) -> str:
@@ -47,9 +47,9 @@ def main():
 
     # 2. Baseline materials
     baseline_files = [
-        (PROJECT_ROOT / "Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/baseline_difficulty_ai_controller_v2.gd"),
-        (PROJECT_ROOT / "Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/difficulty_ai_controller_v3.gd"),
-        (PROJECT_ROOT / "Gemini交付/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/difficulty_ai_controller_v4.gd"),
+        (PROJECT_ROOT / "archive/独立审计与策略返修/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/baseline_difficulty_ai_controller_v2.gd"),
+        (PROJECT_ROOT / "archive/独立审计与策略返修/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/difficulty_ai_controller_v3.gd"),
+        (PROJECT_ROOT / "archive/独立审计与策略返修/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", DELIVERY_DIR / "baseline_materials/difficulty_ai_controller_v4.gd"),
     ]
     for src, dst in baseline_files:
         copy_file(src, dst)

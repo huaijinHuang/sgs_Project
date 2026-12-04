@@ -1,6 +1,6 @@
 ﻿## Diagnostic inventory controller: records every decision of the current strategy.
 ## Subclasses the live strategy so behaviour is byte-identical; only adds logging.
-extends "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
+extends "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
 
 const ATTACK_DEFS := ["sha", "huosha", "leisha", "juedou", "huogong", "shunshouqianyang", "guohechaiqiao", "lebusishu", "bingliangcunduan", "jiedao"]
 const EXPLICIT_OPTION_REASONS := ["wuyong_tiewan_offer", "wuyong_tiewan_response", "wuyong_yinren", "boqing_draw_offer", "jiantian_mingbai", "longgong_sanqi_suit", "longgong_longjia", "longgong_sanqi", "longgong_longzu", "longgong_sanqi_rescue", "fairy_fanghua", "fairy_liuli_gain", "fairy_lianbu", "fairy_zunya", "fairy_qi_offer", "fairy_qi_region", "fairy_qi_states", "baguazhen_confirm", "cixiongshuangguijian_confirm", "cixiongshuangguijian_choice"]

@@ -16,7 +16,7 @@ def hash_file(path: Path) -> str:
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    delivery_dir = root / "Gemini交付" / "F6_Bot策略返修交付_20261018"
+    delivery_dir = root / "archive/独立审计与策略返修" / "F6_Bot策略返修交付_20261018"
     
     files_map = {}
     sha_lines = []

@@ -22,7 +22,7 @@ const SUITES := [
 	preload("res://tests/unit/test_determinism.gd"),
 ]
 
-const EVIDENCE_PATH := "res://DeepSeek交付/F1_证据_测试结果.md"
+const EVIDENCE_PATH := "res://archive/阶段实施与测试证据/F1_证据_测试结果.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_f1_tests.gd"
 const SPEC_REFERENCE := "A v1.6 / B v1.0（第 11 章 F1）/ G v1.3 / F-ARCH-001"
 

@@ -6,6 +6,8 @@ const Runner = preload("res://src/ai/sessions/session_runner.gd")
 const Player = preload("res://src/presentation/controllers/player_controller.gd")
 const AI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
 const PublicAI = preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
+const TeamAI = preload("res://src/ai/controllers/difficulty_ai_team_v13.gd")
+const ChainAI = preload("res://src/ai/controllers/difficulty_ai_team_v14.gd")
 const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
 const LegacyAI9 = preload("res://src/ai/controllers/legacy/difficulty_ai_v9.gd")
 const LegacyAI10 = preload("res://src/ai/controllers/legacy/difficulty_ai_v10.gd")
@@ -72,7 +74,11 @@ func _ai(mode_id: StringName) -> RefCounted:
 	# New games adopt a challenger per mode after paired competition; restores
 	# select the exact recorded version independently in ControllerRegistry.
 	var use_v11_tactics := mode_id in Tactics.V11_TACTIC_MODES
-	var result: RefCounted = AI.new() if use_v11_tactics else PublicAI.new()
+	var result: RefCounted
+	if mode_id == Modes.MODE_ID_2V2:
+		result = ChainAI.new() if level == "normal" else TeamAI.new()
+	elif use_v11_tactics: result = AI.new()
+	else: result = PublicAI.new()
 	result.configure(level, delay_ms)
 	return result
 
