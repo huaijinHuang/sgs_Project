@@ -3,7 +3,7 @@
 ## editing src/ai/controllers/difficulty_ai_controller.gd into v7, and analysis of the
 ## frozen validation rows must stay on the byte-identical v6 behaviour.
 ## Subclasses the frozen controller so game behaviour is byte-identical; logging only.
-extends "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
+extends "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd"
 
 const KEEP_EVENT_KEYS := [
 	"seat_id", "source_seat_id", "target_seat_id", "health_before", "health_after", "amount",

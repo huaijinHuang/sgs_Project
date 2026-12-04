@@ -42,7 +42,7 @@ def collect_files(root: Path) -> dict:
 def main():
     root = Path(__file__).resolve().parent.parent
     mode = sys.argv[1] if len(sys.argv) > 1 else "baseline"
-    out_dir = root / "Gemini交付" / "F6_Bot策略优化交付_20261018"
+    out_dir = root / "archive/独立审计与策略返修" / "F6_Bot策略优化交付_20261018"
     out_dir.mkdir(parents=True, exist_ok=True)
     
     files = collect_files(root)

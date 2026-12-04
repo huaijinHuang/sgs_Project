@@ -21,7 +21,7 @@ import sys
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = PROJECT_ROOT / "tests/data/f6_bot_round2_experiment_plan.json"
 MERGE_TOOL = PROJECT_ROOT / "tools/run_parallel_experiment.py"
-RAW_RESULTS = PROJECT_ROOT / "Gemini交付/F6_Bot策略第二轮返修交付_20261018/experiment_data/results.json"
+RAW_RESULTS = PROJECT_ROOT / "archive/独立审计与策略返修/F6_Bot策略第二轮返修交付_20261018/experiment_data/results.json"
 TEST_DIR = PROJECT_ROOT / ".local/GeminiF6Round3_20261019/merge_tests"
 
 # Load driver module directly

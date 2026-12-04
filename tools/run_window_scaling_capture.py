@@ -8,7 +8,7 @@ from godot_runtime import resolve_godot
 
 sys.stdout.reconfigure(encoding="utf-8")
 root = Path(__file__).resolve().parents[1]
-output = root / "UI与交互/05_验证证据/window_scaling_20261008" / sys.argv[1]
+output = root / "docs/UI与交互/05_验证证据/window_scaling_20261008" / sys.argv[1]
 output.mkdir(parents=True, exist_ok=False)
 command = [str(resolve_godot()), "--path", str(root), "--rendering-method", "gl_compatibility",
            "--log-file", str(output / "godot.log"), "--script",

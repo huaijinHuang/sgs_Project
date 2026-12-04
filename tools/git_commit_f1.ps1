@@ -43,7 +43,7 @@ Invoke-Stage -Title '阶段一：工程与数据层' -Paths @(
     'tools/checks/verify_deck_data.py',
     'tools/checks/lint_gdscript_structure.py',
     'tools/checks/check_gdscript_api.py',
-    'DeepSeek交付/F1_证据_牌表数据交叉校验.md'
+    'archive/阶段实施与测试证据/F1_证据_牌表数据交叉校验.md'
 ) -MessageFile 'tools/commit_messages/stage1.txt'
 
 # 阶段二：规则层状态、区域与随机
@@ -61,8 +61,8 @@ Invoke-Stage -Title '阶段三：测试与无界面入口' -Paths @(
 
 # 阶段四：交付文档、缺口清单与入口索引
 Invoke-Stage -Title '阶段四：交付文档与索引' -Paths @(
-    'DeepSeek交付',
-    '项目入口与版本索引.md',
+    'archive/阶段实施与测试证据',
+    'docs/项目入口与版本索引.md',
     'tools/git_commit_f1.ps1',
     'tools/commit_messages'
 ) -MessageFile 'tools/commit_messages/stage4.txt'

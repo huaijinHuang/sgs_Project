@@ -11,12 +11,12 @@
 ----------------------------
 本工具**不是** GDScript 工程的运行测试，也不能代替 tools/headless/run_f1_tests.gd。
 它不执行任何规则逻辑，不验证区域移动、随机与摸牌行为。工程侧的运行验证状态以
-DeepSeek交付/F1_交付报告_v1.0.md 与 F1_实施记录.md 的记录为准。
+archive/阶段实施与测试证据/F1_交付报告_v1.0.md 与 F1_实施记录.md 的记录为准。
 
 用法
 ----
 python tools/checks/verify_deck_data.py [--out <证据文件路径>]
-默认证据路径：DeepSeek交付/F1_证据_牌表数据交叉校验.md
+默认证据路径：archive/阶段实施与测试证据/F1_证据_牌表数据交叉校验.md
 退出码：0 表示全部通过，1 表示存在失败。
 """
 
@@ -29,7 +29,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_EVIDENCE_PATH = ROOT / "DeepSeek交付" / "F1_证据_牌表数据交叉校验.md"
+DEFAULT_EVIDENCE_PATH = ROOT / "archive/阶段实施与测试证据" / "F1_证据_牌表数据交叉校验.md"
 EVIDENCE_PATH = DEFAULT_EVIDENCE_PATH
 SOURCE_XLSX = Path(r"D:\三国杀军争160张牌堆完整花色点数表.xlsx")
 

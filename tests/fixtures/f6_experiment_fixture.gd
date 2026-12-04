@@ -8,7 +8,7 @@ const Compact = preload("res://src/rules/records/compact_record_writer.gd")
 const RandomWriter = preload("res://src/rules/records/random_record_writer.gd")
 
 const NewAI = preload("res://src/ai/controllers/difficulty_ai_controller.gd")
-const BaselineAI = preload("res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd")
+const BaselineAI = preload("res://archive/独立审计与策略返修/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd")
 const UniformAI = preload("res://src/ai/controllers/uniform_ai_controller.gd")
 
 static func create_controller(policy_name: String) -> RefCounted:

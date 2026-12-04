@@ -5,7 +5,7 @@
 ##
 ## 输出：
 ##   1. 控制台逐项校验结果（C1–C16 / D1–D8 / T1–T5）与 160 张牌逐张清单；
-##   2. Markdown 证据文件 res://DeepSeek交付/F1_证据_牌表校验.md。
+##   2. Markdown 证据文件 res://archive/阶段实施与测试证据/F1_证据_牌表校验.md。
 ## 退出码：0 表示全部通过，1 表示存在失败。
 extends SceneTree
 
@@ -14,7 +14,7 @@ const ContentLoaderScript = preload("res://src/data/content_loader.gd")
 const ContentValidatorScript = preload("res://src/data/content_validator.gd")
 const VersionDeclaration = preload("res://src/version_declaration.gd")
 
-const EVIDENCE_PATH := "res://DeepSeek交付/F1_证据_牌表校验.md"
+const EVIDENCE_PATH := "res://archive/阶段实施与测试证据/F1_证据_牌表校验.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_deck_check.gd"
 const SPEC_REFERENCE := "A v1.6 3.2–3.7 / 3.8 C1–C12 / 附录 C.5；B v1.0 第 11 章 F1"
 

@@ -1,6 +1,6 @@
 ## R7 failure-analysis recorder for the FROZEN v2 baseline strategy.
 ## Subclasses the v2 controller so game behaviour is byte-identical; logging only.
-extends "res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
+extends "res://archive/独立审计与策略返修/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd"
 
 const KEEP_EVENT_KEYS := [
 	"seat_id", "source_seat_id", "target_seat_id", "health_before", "health_after", "amount",

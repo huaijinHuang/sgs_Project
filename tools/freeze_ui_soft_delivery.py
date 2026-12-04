@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 root = Path(__file__).resolve().parents[1]
-area = root / "UI与交互"
+area = root / "docs/UI与交互"
 baseline_path = area / "05_验证证据/soft_fix_baseline_20261004.json"
 verification = area / "05_验证证据/soft_fix_baseline_verification.json"
 target = area / "03_GPT实施/UI-01_软性建议修复工程与交付指纹_2026-10-04.json"
@@ -14,7 +14,7 @@ if target.exists() or verification.exists():
     raise SystemExit("Do not overwrite frozen repair evidence")
 baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
 expected = {"src/presentation/ui/game_ui.gd", "src/version_declaration.gd", "tools/run_ui_capture.py",
-            "tools/headless/render_ui_layout_fix.gd", "项目入口与版本索引.md", "UI与交互/README.md", "UI与交互/试玩说明.md"}
+            "tools/headless/render_ui_layout_fix.gd", "docs/项目入口与版本索引.md", "docs/UI与交互/界面与交互工作区索引.md", "docs/UI与交互/试玩说明.md"}
 changed, missing = [], []
 for entry in baseline["entries"]:
     path = root / entry["path"]
@@ -33,7 +33,7 @@ verification.write_text(json.dumps({"date": "2026-10-04", "executor": "GPT/Codex
     "unexpected": unexpected, "independent_review_files": entries(review_files)}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 sources = [p for folder in ["src", "scenes", "data", "tests", "tools"] for p in (root / folder).rglob("*")
            if p.is_file() and p.suffix.lower() in {".gd", ".tscn", ".json", ".py", ".ps1", ".cmd"}]
-sources += [root / "project.godot", root / "开始试玩.cmd", root / "试玩说明.md", root / "项目入口与版本索引.md"]
+sources += [root / "project.godot", root / "开始试玩.cmd", root / "docs/试玩说明.md", root / "docs/项目入口与版本索引.md"]
 references = [p for p in (root / "ui参考图").rglob("*") if p.is_file() and p.suffix.lower() in {".jpg", ".png"}]
 deliverables = [p for p in area.rglob("*") if p.is_file() and p != target]
 value = {"batch": "UI-01-SOFT-FIX", "date": "2026-10-04", "executor": "GPT/Codex",

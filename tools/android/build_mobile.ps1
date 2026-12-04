@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$ReleaseManifest = '移动端/发布/v1.7_20261129/版本信息.json',
+    [string]$ReleaseManifest = 'releases/android/发布/v1.7_20261129/版本信息.json',
     [string]$OutputPath = 'builds/android/yunyuansha-android-v1.7.apk'
 )
 $ErrorActionPreference = 'Stop'
@@ -8,7 +8,7 @@ $stage = & (Join-Path $PSScriptRoot 'prepare_mobile.ps1') -ReleaseManifest $Rele
 $engine = & (Join-Path $projectRoot 'tools/resolve_godot.ps1')
 if (-not [IO.Path]::IsPathRooted($OutputPath)) { $OutputPath = Join-Path $projectRoot $OutputPath }
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
-$archiveRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot '移动端')) + [IO.Path]::DirectorySeparatorChar
+$archiveRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot 'releases/android')) + [IO.Path]::DirectorySeparatorChar
 if ($OutputPath.StartsWith($archiveRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Rebuilds must not overwrite archived mobile releases.' }
 $logRoot = Join-Path (Split-Path $stage) ((Split-Path $stage -Leaf) + '-logs')
 New-Item -ItemType Directory -Force -Path $logRoot, (Split-Path $OutputPath) | Out-Null

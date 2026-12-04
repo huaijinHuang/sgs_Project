@@ -56,7 +56,7 @@ const F4A_SUITES := [
 const F4B_SUITES := [preload("res://tests/unit/test_f4b_control_records.gd"), preload("res://tests/unit/test_f4b_snapshot.gd")]
 
 ## Current Windows engine cannot write this project's Chinese delivery path.
-## Produce evidence in ASCII staging; the handoff archives identical bytes in DeepSeek交付.
+## Produce evidence in ASCII staging; the handoff archives identical bytes in 阶段实施与测试证据.
 const EVIDENCE_PATH := "res://.local/F4-B/final_tests.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_f4b_tests.gd"
 const SPEC_REFERENCE := "A v1.10（2.6/2.10/2.11/3.3/3.5.1/附录 E T43～T57）/ B v1.3.3 + B v1.3.4（F4-B 增量）/ G v1.24 / P-009 v1.0（继承 P-008 v1.0）/ F-ARCH-003 v1.0"

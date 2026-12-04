@@ -2269,7 +2269,7 @@
     "reason": "GAP-F5-006: restore declared lexical String(zone_id) ordering; StringName internal order is not a rule",
     "original_sha256": "801637bc140f7cf9ba2f6ae9fd65c72aff8e886e1cae9765540befdaa6a0d3a2",
     "evidence": {
-      "path": "DeepSeek交付/F5_证据_三局基线迁移独立对照.log",
+      "path": "archive/阶段实施与测试证据/F5_证据_三局基线迁移独立对照.log",
       "sha256": "b37f5d579be5a64b841184656b9590a8e5d227b669896d5c46c5d283df31a84c"
     },
     "unchanged_games": 37,

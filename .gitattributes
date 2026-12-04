@@ -22,19 +22,19 @@
 *.docx binary
 
 # Preserve captured evidence bytes, including log whitespace and saved patches.
-"GPT交付/Godot写入修复证据_2026-10-05/**" -text -whitespace
-"GPT交付/Godot写入诊断证据_2026-10-05/**" -text -whitespace
-"GPT交付/工作树入口复验证据_2026-10-05/**" -text -whitespace
-"GPT交付/调试基线_2026-10-05/**" -text -whitespace
-"GPT交付/调试基线_2026-10-05_首次冷启动/**" -text -whitespace
-"GPT交付/已知失败修复_2026-10-05/**" -text -whitespace
-"UI与交互/05_验证证据/*_20261007/**" -text -whitespace
-"UI与交互/05_验证证据/*_20261008/**" -text -whitespace
-"UI与交互/05_验证证据/gemini_nullify_review_20261008_01/**" -text -whitespace
-"UI与交互/05_验证证据/harvest_picker_20261009/**" -text -whitespace
-"UI与交互/06_交接与验收/*.txt" -text -whitespace
-"UI与交互/05_验证证据/*_20261011/**" -text -whitespace
-"UI与交互/05_验证证据/*_20261012/**" -text -whitespace
-"UI与交互/05_验证证据/*_20261013/**" -text -whitespace
-"UI与交互/05_验证证据/*_20261014/**" -text -whitespace
-"UI与交互/04_Gemini审查/independent_review_20261011/**" -text -whitespace
+"docs/技术架构与阶段交接/Godot写入修复证据_2026-10-05/**" -text -whitespace
+"docs/技术架构与阶段交接/Godot写入诊断证据_2026-10-05/**" -text -whitespace
+"docs/技术架构与阶段交接/工作树入口复验证据_2026-10-05/**" -text -whitespace
+"docs/技术架构与阶段交接/调试基线_2026-10-05/**" -text -whitespace
+"docs/技术架构与阶段交接/调试基线_2026-10-05_首次冷启动/**" -text -whitespace
+"docs/技术架构与阶段交接/已知失败修复_2026-10-05/**" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261007/**" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261008/**" -text -whitespace
+"docs/UI与交互/05_验证证据/gemini_nullify_review_20261008_01/**" -text -whitespace
+"docs/UI与交互/05_验证证据/harvest_picker_20261009/**" -text -whitespace
+"docs/UI与交互/06_交接与验收/*.txt" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261011/**" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261012/**" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261013/**" -text -whitespace
+"docs/UI与交互/05_验证证据/*_20261014/**" -text -whitespace
+"docs/UI与交互/04_Gemini审查/independent_review_20261011/**" -text -whitespace

@@ -44,7 +44,7 @@ const F3_SUITES := [
 	preload("res://tests/unit/test_f3_resolution.gd"),
 ]
 
-const EVIDENCE_PATH := "res://DeepSeek交付/F3_证据_测试结果.md"
+const EVIDENCE_PATH := "res://archive/阶段实施与测试证据/F3_证据_测试结果.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_f3_tests.gd"
 const SPEC_REFERENCE := "F3 用例原依据：A v1.8（2.6/2.8～2.12/3.2～3.6/附录 E T31～T42）/ B v1.2（第 11/14 章）/ G v1.7 / P-007 v1.1 / F-SPEC-001 S-01、S-02、S-04、S-05；本次回归在现行规范下运行（A v1.10 / B v1.3.3 / G v1.16 / P-009 v1.0 / F-ARCH-003 v1.0）"
 

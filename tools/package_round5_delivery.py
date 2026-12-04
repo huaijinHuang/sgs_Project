@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Package Round 5 rework artifacts into Gemini交付/F6_Bot策略第五轮返修交付_20261019.
+Package Round 5 rework artifacts into archive/独立审计与策略返修/F6_Bot策略第五轮返修交付_20261019.
 Copies all code, test scripts, test logs, execution metadata, and test summaries,
 and generates manifest.json with SHA-256 digests.
 """
@@ -13,7 +13,7 @@ import shutil
 import sys
 
 PROJECT_ROOT = Path("C:/Users/junxu/.codex/worktrees/2b68/sgs_Project").resolve()
-DELIVERY_DIR = PROJECT_ROOT / "Gemini交付" / "F6_Bot策略第五轮返修交付_20261019"
+DELIVERY_DIR = PROJECT_ROOT / "archive/独立审计与策略返修" / "F6_Bot策略第五轮返修交付_20261019"
 LOCAL_TESTS_DIR = PROJECT_ROOT / ".local/GeminiF6Round5_20261019"
 
 

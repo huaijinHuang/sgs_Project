@@ -33,7 +33,7 @@ const F2_SUITES := [
 	preload("res://tests/unit/test_f2_resolution.gd"),
 ]
 
-const EVIDENCE_PATH := "res://DeepSeek交付/F2_证据_测试结果.md"
+const EVIDENCE_PATH := "res://archive/阶段实施与测试证据/F2_证据_测试结果.md"
 const COMMAND := "godot --headless --path <项目根目录> --script res://tools/headless/run_f2_tests.gd"
 const SPEC_REFERENCE := "A v1.6（2.3/2.5/2.6/2.7/2.8/2.9/2.12/7.3/7.8）/ B v1.0（第 3/4/5/6/9/11 章）/ G v1.3 / F-ARCH-001"
 

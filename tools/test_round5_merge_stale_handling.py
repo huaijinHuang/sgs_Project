@@ -34,7 +34,7 @@ PLAN_VAL_PATH = PROJECT_ROOT / "tests/data/f6_bot_round2_experiment_plan.json"
 PLAN_SINGLE_PATH = PROJECT_ROOT / "tests/data/f6_bot_round4_single_shard_test_plan.json"
 PLAN_TWO_PATH = PROJECT_ROOT / "tests/data/f6_bot_round5_two_shard_test_plan.json"
 
-RAW_1560_PATH = PROJECT_ROOT / "Gemini交付/F6_Bot策略第二轮返修交付_20261018/experiment_data/results.json"
+RAW_1560_PATH = PROJECT_ROOT / "archive/独立审计与策略返修/F6_Bot策略第二轮返修交付_20261018/experiment_data/results.json"
 SINGLE_SHARD_PATH = PROJECT_ROOT / ".local/CodexF6Round4Review_20261018/single_shard/results_shard_0.json"
 TWO_SHARD_0_PATH = PROJECT_ROOT / ".local/CodexF6Round4Review_20261018/two_shards/results_shard_0.json"
 TWO_SHARD_1_PATH = PROJECT_ROOT / ".local/CodexF6Round4Review_20261018/two_shards/results_shard_1.json"

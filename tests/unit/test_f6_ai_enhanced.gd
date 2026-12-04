@@ -53,6 +53,8 @@ func run(ctx: RefCounted) -> void:
 	_test_hero_countermeasures_qinbaisheng_tongfeng(ctx)
 	_test_hero_countermeasures_longgong_and_honglian(ctx)
 	_test_v10_skill_costs(ctx)
+	_test_contract_armor_and_reach(ctx)
+	_test_contract_tongfeng(ctx)
 	_test_v10_team_plays(ctx)
 	_test_v10_finishes(ctx)
 	_test_round_two_engagements(ctx)
@@ -60,6 +62,60 @@ func run(ctx: RefCounted) -> void:
 	_test_mingjie_and_team_peach(ctx)
 	_test_live_policy_selection(ctx)
 	_test_revised_combat_policies(ctx)
+	_test_team_fire_attack(ctx)
+	_test_team_chain_position(ctx)
+
+func _test_team_chain_position(ctx: RefCounted) -> void:
+	ctx.begin_test("2v2 chain and recast compare actual linked seats and legal follow-ups")
+	var new_policy := preload("res://src/ai/controllers/difficulty_ai_team_v14.gd")
+	var old_policy := preload("res://src/ai/controllers/difficulty_ai_team_v13.gd")
+	for tier in ["normal", "hard"]:
+		var bot := new_policy.new()
+		var old := old_policy.new()
+		bot.configure(tier)
+		old.configure(tier)
+		var obs := _observation()
+		obs.mode_id = "team_2v2"
+		obs.players.resize(4)
+		for p in obs.players:
+			p.camp_id = "camp_team_a" if int(p.seat_id) <= 2 else "camp_team_b"
+			p.health = 3
+		obs.own_hand = [{"card_id": 10, "definition_id": "tiesuolianhuan"}, {"card_id": 11, "definition_id": "leisha", "suit": 0}]
+		obs.own_hand_card_ids = [10, 11]
+		var link := {"name": "use_card", "definition_id": "tiesuolianhuan", "card_id": 10, "targets": [3, 4]}
+		var recast := {"name": "recast", "definition_id": "tiesuolianhuan", "card_id": 10}
+		var slash := {"name": "use_card", "definition_id": "leisha", "card_id": 11, "targets": [3]}
+		var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [link, recast]}
+		obs.round = 1
+		obs.players[3].hero_runtime = {"skills": ["qinggui_guanghuan"]}
+		ctx.eq(old.choose(obs, req).payload.action_kind, "use_card", "legacy counts the protected second enemy")
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "recast", "one effective enemy alone cannot conduct")
+		var restored := Registry.from_snapshot({1: bot.snapshot(), 2: old.snapshot()}, [1, 2])
+		ctx.check(restored.ok, "mixed chain policy versions restore")
+		ctx.eq(restored.registry.controllers[1].choose(obs, req).payload.action_kind, "recast", "v14 retains the new decision")
+		ctx.eq(restored.registry.controllers[2].choose(obs, req).payload.action_kind, "use_card", "v13 retains the old decision")
+		obs.round = 2
+		obs.players[2].health = 1
+		req.actions.append(slash)
+		ctx.eq(bot.choose(obs, req).payload.card_id, 10, "link both enemies before an available elemental Slash")
+		var immediate: float = bot._action_score(link, obs, req)
+		req.actions.erase(slash)
+		var future: float = bot._action_score(link, obs, req)
+		ctx.check(immediate > future, "held but unusable Slash gets no immediate bonus")
+		obs.players[2].equipment = [{"card_id": 51, "definition_id": "renwangdun"}]
+		req.actions.append(slash)
+		ctx.eq(bot._action_score(link, obs, req), future, "blocked black Slash adds no setup value")
+		req.actions.erase(slash)
+		obs.players[1].flags = ["CHAINED"]
+		obs.players[1].health = 1
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "recast", "do not expose the sole chained one-HP ally")
+		obs.players[2].flags = ["CHAINED"]
+		link.targets = [2, 4]
+		ctx.eq(bot.choose(obs, req).payload.targets, [2, 4], "unlink ally and add the second enemy in one action")
+		obs.players[1].hero_runtime = {"mingjia_locked": true}
+		link.targets = [2]
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "recast", "a locked ally cannot be unchained")
+	ctx.end_test()
 
 func _test_revised_combat_policies(ctx: RefCounted) -> void:
 	ctx.begin_test("revised policies protect borrowed-sword targets and price actual rescue")
@@ -121,14 +177,90 @@ func _test_live_policy_selection(ctx: RefCounted) -> void:
 	for seats in [3, 4, 5, 8]:
 		var model := model_script.new()
 		ctx.check(model.start(28101, seats, "normal"), "start real lobby session")
-		var version := "12-v10" if seats == 4 else "12"
+		var version := "14-team" if seats == 4 else "12"
 		ctx.eq(model.runner.registry.controllers[2].snapshot().policy_version, version, "opponent version for %d seats" % seats)
 		model.toggle_autoplay()
 		ctx.eq(model.runner.registry.controllers[1].snapshot().policy_version, version, "autoplay version for %d seats" % seats)
 		model.close()
 	var model := model_script.new()
+	ctx.check(model.start(28101, 4, "hard"), "start hard team match")
+	ctx.eq(model.runner.registry.controllers[2].snapshot().policy_version, "13-team", "hard opponents retain v13")
+	model.toggle_autoplay()
+	ctx.eq(model.runner.registry.controllers[1].snapshot().policy_version, "13-team", "hard autoplay retains v13")
+	model.close()
 	for mode in [&"contract_2v2", &"landlord_contract_3"]:
-		ctx.eq(model._ai(mode).snapshot().policy_version, "12-v10", "revised policy for %s" % mode)
+		ctx.eq(model._ai(mode).snapshot().policy_version, "12-v10", "contract mode retains its previous combat policy")
+	ctx.end_test()
+
+func _test_team_fire_attack(ctx: RefCounted) -> void:
+	ctx.begin_test("2v2 Fire Attack prices the same-suit payment at both windows")
+	var team_ai := preload("res://src/ai/controllers/difficulty_ai_team_v13.gd")
+	var old_ai := preload("res://src/ai/controllers/difficulty_ai_public_v12.gd")
+	for tier in ["normal", "hard"]:
+		var bot := team_ai.new()
+		var old := old_ai.new()
+		bot.configure(tier)
+		old.configure(tier)
+		var obs := _observation()
+		obs.mode_id = "team_2v2"
+		obs.players.resize(4)
+		var own: Dictionary = obs.players[0]
+		var target: Dictionary = obs.players[3]
+		target.hand_count = 1
+		var fire := {"name": "use_card", "definition_id": "huogong", "card_id": 10, "targets": [4]}
+		var req := {"kind_token": "CHOOSE_ACTION", "candidates_visible": true, "actions": [fire, {"name": "pass"}]}
+		obs.own_hand = [{"definition_id": "huogong", "card_id": 10, "suit": 1}]
+		obs.own_hand_card_ids = [10]
+		own.hand_count = 1
+		ctx.eq(old.choose(obs, req).payload.action_kind, "use_card", "v12 used its last Fire Attack against a one-HP enemy")
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "pass", "spent Fire Attack cannot pay its own suit")
+		own.hero_runtime = {"wuxianfeng_remaining": 2}
+		obs.main_deck_count = 50
+		target.equipment = [{"definition_id": "tengjia"}]
+		# A possible refill adds value even with no matching card currently held.
+		target.flags = ["CHAINED"]
+		obs.players[2].flags = ["CHAINED"]
+		obs.players[2].camp_id = target.camp_id
+		obs.players[2].health = 1
+		ctx.check(bot._action_score(fire, obs, req) > -10.0, "live refill has positive expected proceeds")
+		own.hero_runtime = {}
+		target.flags = []
+		target.equipment = []
+		target.health = 4
+		for i in range(4):
+			obs.own_hand.append({"definition_id": "sha", "card_id": 20 + i, "suit": 0})
+			obs.own_hand_card_ids.append(20 + i)
+		own.hand_count = 5
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "pass", "four same-suit costs still cover only one suit")
+		for i in range(4): obs.own_hand[i + 1].suit = i
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "use_card", "four cheap suits cover an ordinary reveal")
+		target.flags = ["CHAINED"]
+		obs.players[2].flags = []
+		obs.players[1].flags = ["CHAINED"]
+		obs.players[1].health = 1
+		ctx.eq(bot.choose(obs, req).payload.action_kind, "pass", "avoid conducting the hit to a dying-line teammate")
+		target.flags = []
+		req = {"kind_token": "CHOOSE_CARDS", "candidates_visible": true, "can_pass": true, "min_count": 0, "max_count": 1, "card_candidates": [30], "context": {"reason": "huogong_discard", "target_seat_id": 4}}
+		obs.own_hand = [{"definition_id": "tao", "card_id": 30, "suit": 1}]
+		obs.own_hand_card_ids = [30]
+		own.hand_count = 1
+		ctx.eq(old.choose(obs, req).payload.card_ids, [30], "v12 paid the only Peach for ordinary damage")
+		ctx.check(bot.choose(obs, req).payload.get("pass", false), "save Peach against a healthy enemy")
+		obs.own_hand.append({"definition_id": "shandian", "card_id": 31, "suit": 1})
+		obs.own_hand_card_ids.append(31)
+		own.hand_count = 2
+		req.card_candidates = [30, 31]
+		ctx.eq(bot.choose(obs, req).payload.card_ids, [31], "pay the cheaper legal match")
+		target.health = 2
+		target.equipment = [{"definition_id": "tengjia"}]
+		req.card_candidates = [30]
+		ctx.eq(bot.choose(obs, req).payload.card_ids, [30], "spend even a Peach when fire can finish a two-HP Vine target")
+		var restored := Registry.from_snapshot({1: bot.snapshot(), 2: old.snapshot()}, [1, 2])
+		ctx.check(restored.ok, "mixed versions restore")
+		target.health = 4
+		target.equipment = []
+		ctx.check(restored.registry.controllers[1].choose(obs, req).payload.get("pass", false), "v13 retains new discard decision after load")
+		ctx.eq(restored.registry.controllers[2].choose(obs, req).payload.card_ids, [30], "v12 save retains original discard decision")
 	ctx.end_test()
 
 func _test_mingjie_and_team_peach(ctx: RefCounted) -> void:
@@ -245,6 +377,57 @@ func _test_v10_skill_costs(ctx: RefCounted) -> void:
 	ctx.check(ai.choose(obs, req).payload.get("pass", false), "keep the optional Hu payment when base damage already reaches target HP")
 	obs.players[3].health = 3
 	ctx.eq(ai.choose(obs, req).payload.card_ids.size(), 2, "pay the same cards for two useful extra damage")
+	ctx.end_test()
+
+func _test_contract_tongfeng(ctx: RefCounted) -> void:
+	ctx.begin_test("Tongfeng draft depends on who can exploit the kill")
+	var draft := preload("res://src/ai/contract_draft.gd")
+	var heroes := preload("res://src/presentation/ui/hero_pool.gd")
+	var landlord := &"landlord_contract_3"
+	var team := &"contract_2v2"
+	var boqing := heroes.find("boqing")
+	var offer := [{"skill_id": "hunya"}, {"skill_id": "tongfeng"}, {"skill_id": "benghuai"}]
+	ctx.eq(draft.choose(offer, boqing, landlord, 2, draft.Revision.ARMOR_AND_REACH), "hunya", "frozen draft broke the tie by offer order")
+	for seat in [2, 3]:
+		ctx.eq(draft.choose(offer, boqing, landlord, seat), "hunya", "ordinary farmers keep their prior active alternative")
+		ctx.eq(draft.choose(offer, boqing, landlord, seat, draft.Revision.TONGFENG_TRIAL), "tongfeng", "reproduce the trial farmer premium")
+	offer.reverse()
+	ctx.eq(draft.choose(offer, boqing, landlord, 1), "hunya", "landlord death skips Tongfeng regardless of offer order")
+	ctx.eq(draft.choose(offer, boqing, landlord, 2), "tongfeng", "farmers retain the original tie in either offer order")
+	ctx.eq(draft.choose(offer, boqing, team, 1), "tongfeng", "team seat one can still punish an enemy killer")
+	for hero_id in ["honglian_mozun", "qihai_laozu"]:
+		for mode in [team, landlord]:
+			ctx.eq(draft.choose(offer, heroes.find(hero_id), mode, 3), "hunya", "prefer a living skill with revival or a sourceless finisher")
+	offer = [{"skill_id": "huang"}, {"skill_id": "tongfeng"}, {"skill_id": "mingjie"}]
+	ctx.eq(draft.choose(offer, boqing, landlord, 2), "huang", "retain active pressure against the landlord")
+	ctx.eq(draft.choose(offer, boqing, team, 2), "huang", "one enemy's HP does not cover both enemy seats")
+	offer = [{"skill_id": "mingjie"}, {"skill_id": "benghuai"}, {"skill_id": "tongfeng"}]
+	ctx.eq(draft.choose(offer, boqing, landlord, 1), "tongfeng", "a zero-return pick beats two intrinsic penalties")
+	ctx.end_test()
+
+func _test_contract_armor_and_reach(ctx: RefCounted) -> void:
+	ctx.begin_test("contract picks value additional armor piercing and reachable enemies")
+	var draft := preload("res://src/ai/contract_draft.gd")
+	var heroes := preload("res://src/presentation/ui/hero_pool.gd")
+	var team := &"contract_2v2"
+	var farmers := &"landlord_contract_3"
+	var offer := [{"skill_id": "jianmei"}, {"skill_id": "yinren"}, {"skill_id": "mingjie"}]
+	var dragon := heroes.find("longgong")
+	ctx.eq(draft.choose(offer, dragon, team, 1), "yinren", "Longya already pierces all armor")
+	ctx.eq(draft.choose(offer, dragon, team, 1, draft.Revision.ORIGINAL), "jianmei", "old draft spent a slot duplicating native piercing")
+	offer = [{"skill_id": "longya"}, {"skill_id": "hunya"}, {"skill_id": "benghuai"}]
+	var boqing := heroes.find("boqing")
+	ctx.eq(draft.choose(offer, boqing, team, 2), "longya", "reach opens the opposite enemy for repeated Slashes")
+	for seat in [1, 2, 3]:
+		ctx.eq(draft.choose(offer, boqing, farmers, seat), "hunya", "three-seat ring offers only situational extra reach")
+	offer = [{"skill_id": "huang"}, {"skill_id": "jianmei"}, {"skill_id": "benghuai"}]
+	ctx.eq(draft.choose(offer, heroes.find("qinbaisheng"), team, 3), "jianmei", "piercing applies to Qin's played Slashes")
+	ctx.eq(draft.choose(offer, heroes.find("wuyong"), team, 3), "huang", "ordinary single Slash does not get Qin's premium")
+	offer = [{"skill_id": "jianmei"}, {"skill_id": "longya"}, {"skill_id": "benghuai"}]
+	for mode in [farmers, team]:
+		ctx.eq(draft.choose(offer, heroes.find("qinbaisheng"), mode, 1), "longya", "piercing plus reach beats piercing alone")
+		offer.reverse()
+		ctx.eq(draft.choose(offer, heroes.find("qinbaisheng"), mode, 1), "longya", "dominance survives offer order")
 	ctx.end_test()
 
 func _test_v10_team_plays(ctx: RefCounted) -> void:
@@ -934,7 +1117,7 @@ func _test_snapshot_policy_version_and_restore(ctx: RefCounted) -> void:
 	var copy: RefCounted = Runner.new()
 	var loaded: Dictionary = copy.load_snapshot(snap)
 	ctx.check(loaded.ok, "loaded baseline snapshot successfully")
-	ctx.eq(copy.registry.controllers[1].get_script().resource_path, "res://Gemini交付/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd", "restores exact baseline script without silent replacement")
+	ctx.eq(copy.registry.controllers[1].get_script().resource_path, "res://archive/独立审计与策略返修/F6_Bot策略优化交付_20261018/baseline_materials/baseline_difficulty_ai_controller.gd", "restores exact baseline script without silent replacement")
 	frozen.close()
 	copy.close()
 	
@@ -972,31 +1155,31 @@ func _test_snapshot_policy_version_and_restore(ctx: RefCounted) -> void:
 	var r7_snap := {"policy_id": "difficulty-visible", "policy_version": "7", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
 	var r7_res: Dictionary = Registry.from_snapshot({1: r7_snap}, [1])
 	ctx.check(r7_res.ok, "loaded v7 snapshot successfully")
-	ctx.eq(r7_res.registry.controllers[1].get_script().resource_path, "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd", "restores exact version 7 script without silent replacement")
+	ctx.eq(r7_res.registry.controllers[1].get_script().resource_path, "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v7_difficulty_ai_controller.gd", "restores exact version 7 script without silent replacement")
 
 	# v6 handover snapshot must restore its own frozen script, never v7 silently.
 	var r6_snap := {"policy_id": "difficulty-visible", "policy_version": "6", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
 	var r6_res: Dictionary = Registry.from_snapshot({1: r6_snap}, [1])
 	ctx.check(r6_res.ok, "loaded handover (version 6) snapshot successfully")
-	ctx.eq(r6_res.registry.controllers[1].get_script().resource_path, "res://DeepSeek交付/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd", "restores exact version 6 script without silent replacement")
+	ctx.eq(r6_res.registry.controllers[1].get_script().resource_path, "res://archive/阶段实施与测试证据/DeepSeek第一轮策略优化_20261019/baseline_materials/frozen_v6_difficulty_ai_controller.gd", "restores exact version 6 script without silent replacement")
 	
 	# Verify version 5 archive restores exact version 5 script without silent replacement
 	var r3_snap := {"policy_id": "difficulty-visible", "policy_version": "5", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
 	var r3_res: Dictionary = Registry.from_snapshot({1: r3_snap}, [1])
 	ctx.check(r3_res.ok, "loaded rework 3 (version 5) snapshot successfully")
-	ctx.eq(r3_res.registry.controllers[1].get_script().resource_path, "res://Gemini交付/F6_Bot策略第三轮返修交付_20261019/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 5 script without silent replacement")
+	ctx.eq(r3_res.registry.controllers[1].get_script().resource_path, "res://archive/独立审计与策略返修/F6_Bot策略第三轮返修交付_20261019/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 5 script without silent replacement")
 	
 	# Verify version 4 archive restores exact version 4 script without silent replacement
 	var r2_snap := {"policy_id": "difficulty-visible", "policy_version": "4", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
 	var r2_res: Dictionary = Registry.from_snapshot({1: r2_snap}, [1])
 	ctx.check(r2_res.ok, "loaded rework 2 (version 4) snapshot successfully")
-	ctx.eq(r2_res.registry.controllers[1].get_script().resource_path, "res://Gemini交付/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 4 script without silent replacement")
+	ctx.eq(r2_res.registry.controllers[1].get_script().resource_path, "res://archive/独立审计与策略返修/F6_Bot策略第二轮返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 4 script without silent replacement")
 	
 	# Verify version 3 archive restores exact version 3 script without silent replacement
 	var r1_snap := {"policy_id": "difficulty-visible", "policy_version": "3", "type": "ai", "schema": "f6-ai-1", "difficulty": "hard", "think_delay_ms": 0, "decisions": 0, "event_cursor": 0, "lord_tendency": {}, "cancelled_actions": {}, "last_attempted_action": "", "last_attempted_state_key": ""}
 	var r1_res: Dictionary = Registry.from_snapshot({1: r1_snap}, [1])
 	ctx.check(r1_res.ok, "loaded rework 1 (version 3) snapshot successfully")
-	ctx.eq(r1_res.registry.controllers[1].get_script().resource_path, "res://Gemini交付/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 3 script without silent replacement")
+	ctx.eq(r1_res.registry.controllers[1].get_script().resource_path, "res://archive/独立审计与策略返修/F6_Bot策略返修交付_20261018/code_and_tests/src/ai/controllers/difficulty_ai_controller.gd", "restores exact version 3 script without silent replacement")
 	
 	# Corrupted snapshot field validations & atomic state protection
 	var original_state: Dictionary = new_ai.snapshot()
