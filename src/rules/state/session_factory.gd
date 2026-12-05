@@ -200,6 +200,7 @@ static func bootstrap(
 		"strategy_id": String(strategy.strategy_id),
 		"kernel_ready": kernel != null,
 	})
+	kernel.fengjiuge.setup(kernel)
 	return result
 
 

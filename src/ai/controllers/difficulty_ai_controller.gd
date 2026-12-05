@@ -191,7 +191,13 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 				if last_attempted_action != "":
 					cancelled_actions[last_attempted_action] = last_attempted_state_key
 				return {"ok": false, "error": "NO_LEGAL_TARGETS"}
-			if reason == "honglian_guangyin_target":
+			if reason == "mingge":
+				targets = targets.filter(func(seat: int): return _mingge_target(seat, observation))
+				if targets.is_empty():
+					cancelled_actions["mingge"] = last_attempted_state_key
+					return {"ok": true, "payload": {"kind": kind, "targets": []}}
+				payload["targets"] = targets
+			elif reason == "honglian_guangyin_target":
 				targets.sort_custom(func(a: int, b: int): return _relation(a, observation) < _relation(b, observation))
 			elif reason == "qihai_huang_target":
 				var cards: Array = observation.get("own_hand_card_ids", []).duplicate()
@@ -204,7 +210,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 			elif reason == "honglian_mingjia":
 				targets.sort_custom(func(a: int, b: int): return int(_player(a, observation).get("health", 0)) > int(_player(b, observation).get("health", 0)))
 			else: targets.sort_custom(func(a: int, b: int) -> bool: return _target_score(a, observation) > _target_score(b, observation) if _target_score(a, observation) != _target_score(b, observation) else a < b)
-			payload["targets"] = targets.slice(0, minimum)
+			if not payload.has("targets"):
+				payload["targets"] = targets.slice(0, minimum)
 		"CHOOSE_OPTION", "CONFIRM_SKILL", "JUDGMENT_CHOICE":
 			var options: Array = request.get("options", []).duplicate()
 			options.sort()
@@ -1086,6 +1093,14 @@ func _fist_charges(observation: Dictionary) -> int:
 		charges = mini(hits, int(target.get("hand_count", 0)))
 	return maxi(1, charges)
 
+func _mingge_target(seat: int, observation: Dictionary) -> bool:
+	var target := _player(seat, observation)
+	var runtime: Dictionary = target.get("hero_runtime", {})
+	return target.get("alive", false) and not _known_friend(seat, observation) \
+		and int(runtime.get("tianming", 0)) == 0 \
+		and (int(runtime.get("shang_count", 0)) > 0 or int(runtime.get("fortune", 0)) > 0)
+
+
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
 	var aname := str(action.get("name", ""))
 	if aname == "qiangyi": return 42.0
@@ -1107,6 +1122,8 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 		if can_heal or can_draw: return 90.0
 		if int(own.health) >= int(record.health) and int(own.hand_count) > int(record.hand): return 35.0
 		return -100.0
+	if aname == "mingge":
+		return 48.0 if observation.players.any(func(player: Dictionary): return _mingge_target(int(player.seat_id), observation)) else -100.0
 	if aname == "wuxianfeng": return 90.0
 	if aname == "tiewan": return 45.0
 	if aname == "songyoufeng":
@@ -1565,6 +1582,8 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 		return "回复1点体力" if int(own.get("health", 4)) <= 2 else "摸两张牌"
 	if reason in ["wuyong_tiewan_response", "longgong_sangong"] and context.has("forced_slash_target_seat_id"):
 		if _known_friend(int(context.forced_slash_target_seat_id), observation): return "自行响应"
+	if reason == "hudao": return "转移给凤九歌"
+	if reason == "mingge_prepare": return "发动命歌"
 	if reason == "honglian_shilian": return "开始石莲判定"
 	if reason == "honglian_chunqiu": return "气运-1，恢复并摸牌"
 	if reason == "honglian_huiwu":

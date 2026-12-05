@@ -4,6 +4,7 @@ const Observation = preload("res://src/rules/observation/observation_builder.gd"
 const CardEnums = preload("res://src/data/card_enums.gd")
 ## Only completed public effects belong in the battle log. Private choices stay private.
 const LOG_ACTION_FIELDS := {
+	"hudao_mark": [], "mingge_level": ["level"],
 	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
 	"honglian_mingjia": ["targets"], "honglian_chunqiu": ["fortune", "health"],
 	"honglian_huiwu_awakened": [], "honglian_shilian_awakened": [], "honglian_duzun_awakened": [],
@@ -44,7 +45,7 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 		for key in ["seat_id", "source_seat_id", "target_seat_id", "health_before", "health_after", "amount", "attribute", "count", "phase", "winning_camp", "reason_code"]:
 			if data.has(key): payload[key] = data[key]
 		if event_type in ["CARDS_DRAWN", "HEALTH_RECOVERED", "HEALTH_LOST", "DAMAGE_APPLIED", "DAMAGE_TIMING", "HAND_DISCARDED", "SLASH_DODGED", "DYING_STARTED", "DYING_RESCUED"]:
-			for key in ["requested", "empty_draw_count", "reason", "cause", "before", "after", "card_id", "timing", "prevented", "prevent_reason", "action", "hand_size_after", "hand_limit", "amount_before", "amount_after"]:
+			for key in ["requested", "empty_draw_count", "reason", "cause", "before", "after", "card_id", "timing", "prevented", "prevent_reason", "action", "hand_size_after", "hand_limit", "amount_before", "amount_after", "original_target_seat_id"]:
 				if data.has(key): payload[key] = data[key]
 		if event_type == "CARDS_DRAWN":
 			# Some handlers append an immediate summary of the same ZoneService draw.

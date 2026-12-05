@@ -23,8 +23,12 @@ static func setup(host: RefCounted) -> bool:
 		if hero.is_empty() and contract_id == "": continue
 		var skills: Array = []
 		for skill in hero.get("skills", []): skills.append(skill.skill_id)
-		var resource: Dictionary = hero.get("initial_resource", {})
-		player.hero_runtime = {"skills": skills, "energy": int(resource.get("value", 0)), "energy_max": int(resource.get("maximum", 0)), "xianling_level": 1, "zunya_used": false, "zunya_round": 0, "bonus": []}
+		player.hero_runtime = {"skills": skills, "bonus": []}
+		if skills.has("xianling") or skills.has("fanghua"):
+			var resource: Dictionary = hero.get("initial_resource", {})
+			player.hero_runtime.merge({"energy": int(resource.get("value", 0)), "energy_max": int(resource.get("maximum", 0)), "xianling_level": 1})
+		if skills.has("zunya"):
+			player.hero_runtime.merge({"zunya_used": false, "zunya_round": 0})
 		if skills.has("qizong"):
 			player.hero_runtime = {"skills": skills, "longzu_used": false, "sanqi_disabled_round": -1, "shang_count": 0, "bonus": []}
 		if skills.has("quanjian"):
@@ -182,6 +186,8 @@ static func state_problem(host: RefCounted) -> String:
 	var contract: bool = Modes.is_contract_mode(host.state.mode_id)
 	var contract_pool := ContractSkills.available(catalog) if contract else []
 	for player in host.state.players.values():
+		var fengjiuge_problem: String = host.fengjiuge.state_problem(host, player)
+		if fengjiuge_problem != "": return fengjiuge_problem
 		var honglian_problem: String = host.honglian.public_state_problem(host, player)
 		if honglian_problem != "": return honglian_problem
 		var runtime: Dictionary = player.hero_runtime
@@ -211,6 +217,9 @@ static func state_problem(host: RefCounted) -> String:
 				else:
 					skills.erase("zhouli")
 					skills.erase("guangyin")
+			if int(runtime.get("mingge_level", 0)) == 3:
+				skills.erase("feng_mingjia")
+				skills.erase("hudao")
 			var current: Variant = runtime.get("skills")
 			if contract:
 				if not current is Array or current.size() != skills.size() or not skills.all(func(id): return current.count(id) == 1): return "原创武将技能状态无效"

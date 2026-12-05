@@ -12,6 +12,7 @@
 extends RefCounted
 
 const F2Enums = preload("res://src/data/f2_enums.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 const CardEnums = preload("res://src/data/card_enums.gd")
 const ZoneIds = preload("res://src/rules/zones/zone_ids.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
@@ -54,6 +55,8 @@ const QihaiRulesScript = preload("res://src/rules/skills/qihai_rules.gd")
 var qihai: RefCounted = QihaiRulesScript.new()
 const HonglianRulesScript = preload("res://src/rules/skills/honglian_rules.gd")
 var honglian: RefCounted = HonglianRulesScript.new()
+const FengjiugeRulesScript = preload("res://src/rules/skills/fengjiuge_rules.gd")
+var fengjiuge: RefCounted = FengjiugeRulesScript.new()
 
 ## 终局技术收尾状态（B v1.2 14.4：RUNNING / CLEANUP / FINISHED）。
 const TERMINATION_RUNNING := 0
@@ -251,14 +254,26 @@ func seat_number(seat_id: int) -> int:
 	return numbered_seat_ids().find(seat_id) + 1
 
 
-## 主公是否已阵亡（有主公模式且主公角色已不存活）。
+## 经典身份局使用主公席位。斗地主可有多名地主，终局守卫使用当前地主阵营。
 func is_lord_dead() -> bool:
-	if mode != null and mode.lord_identity_id != &"":
-		for seat_id in state.seat_id_list():
-			var player: RefCounted = store.player(int(seat_id))
-			if player != null and player.is_lord:
-				return not player.alive
+	if mode == null or mode.lord_identity_id == &"":
+		return false
+	if Modes.is_landlord_mode(state.mode_id):
+		for seat_id in state.alive_seat_id_list():
+			if _belongs_to_lord_role(store.player(seat_id)):
+				return false
+		return true
+	for seat_id in state.seat_id_list():
+		var player: RefCounted = store.player(seat_id)
+		if player != null and player.is_lord:
+			return not player.alive
 	return false
+
+
+func _belongs_to_lord_role(player: RefCounted) -> bool:
+	if Modes.is_landlord_mode(state.mode_id):
+		return player.camp_id == Modes.CAMP_LANDLORD
+	return player.is_lord
 
 
 ## 栈中是否存在正在处理主公阵亡的 DeathFrame。
@@ -266,7 +281,7 @@ func has_active_lord_death_frame() -> bool:
 	for frame in state.frames:
 		if frame.has_method("dead_seat_id"):
 			var p: RefCounted = store.player(frame.dead_seat_id())
-			if p != null and p.is_lord:
+			if p != null and _belongs_to_lord_role(p):
 				return true
 	return false
 
@@ -2145,6 +2160,8 @@ func _validate_choose_action(request: RefCounted, decision: Dictionary) -> Strin
 	if chosen == "longzu": return longgong.action_problem(self, request.seat_id, decision)
 	if chosen == "qiangyi": return landlord.action_problem(self, request.seat_id, decision)
 	if chosen == "quanjian": return qinbaisheng.action_problem(self, request.seat_id, decision)
+	if chosen == "mingge":
+		return "" if not fengjiuge.play_actions(self, request.seat_id).is_empty() else "命歌当前不可用"
 	if chosen in ["huiwu", "zhouli", "guangyin"]: return honglian.action_problem(self, request.seat_id, decision)
 	if chosen in ["qihai", "huang", "jueji"]: return qihai.action_problem(self, request.seat_id, decision)
 	if chosen in ["tiewan", "songyoufeng", "wuxianfeng"]: return wuyong.action_problem(self, request.seat_id, decision)
@@ -2541,20 +2558,31 @@ func reduce_max_health(seat_id: int, amount: int, reason: StringName) -> void:
 	if player == null or not player.alive or amount <= 0: return
 	var before: int = player.max_health
 	if player.health > 0 and player.hero_runtime.has("fortune"): player.hero_runtime.before_dying_hp = player.health
-	player.max_health = maxi(0, player.max_health - amount)
+	player.max_health = maxi(fengjiuge.health_floor(self, seat_id), player.max_health - amount)
 	player.health = mini(player.health, player.max_health)
 	state.revision += 1
 	log_event(&"PHASE_ACTION", {"seat_id": seat_id, "action": "max_health_reduced", "max_health_before": before, "max_health": player.max_health, "reason": String(reason)})
 	if player.max_health == 0: start_death(seat_id, -1, reason)
 	else: start_dying_if_needed(seat_id, -1)
 
-func apply_health_loss(seat_id: int, amount: int) -> bool:
+func apply_health_loss(seat_id: int, amount: int, from_damage: bool = false, remaining_health: int = 0) -> bool:
 	var player: RefCounted = store.player(seat_id)
 	if player == null or not player.alive:
 		return false
-	if player.health > 0 and player.hero_runtime.has("fortune"): player.hero_runtime.before_dying_hp = player.health
-	player.health -= amount
+	var floor: int = fengjiuge.health_floor(self, seat_id)
+	if amount > 0 and not from_damage and fengjiuge.affects_enemy(self, seat_id, 3):
+		_commit_health_loss(player, 1, floor)
+	# Effects that specify remaining HP use the HP after Mingge's pre-loss effect.
+	if remaining_health > 0:
+		amount = maxi(0, player.health - remaining_health)
+	_commit_health_loss(player, amount, floor)
 	return true
+
+
+func _commit_health_loss(player: RefCounted, amount: int, floor: int) -> void:
+	if amount == 0: return
+	if player.health > 0 and player.hero_runtime.has("fortune"): player.hero_runtime.before_dying_hp = player.health
+	player.health = maxi(floor, player.health - amount) if floor > 0 else player.health - amount
 
 
 ## 回复体力（A v1.6 2.8：回复体力不触发伤害类技能，且不可超过体力上限）。
@@ -2567,6 +2595,8 @@ func heal(seat_id: int, amount: int) -> int:
 		return 0
 	var before: int = player.health
 	player.health = mini(player.max_health, player.health + amount)
+	if player.health > before and fengjiuge.ally_turn_bonus(self, seat_id):
+		player.health = mini(player.max_health, player.health + 1)
 	return player.health - before
 
 
@@ -2575,6 +2605,10 @@ func heal(seat_id: int, amount: int) -> int:
 func start_dying_if_needed(target_seat_id: int, source_seat_id: int) -> bool:
 	var player: RefCounted = store.player(target_seat_id)
 	if player == null or not player.alive:
+		return false
+	var floor: int = fengjiuge.health_floor(self, target_seat_id)
+	if floor > 0:
+		player.health = maxi(floor, player.health)
 		return false
 	if player.health > 0:
 		return false
@@ -2591,6 +2625,8 @@ func start_dying_if_needed(target_seat_id: int, source_seat_id: int) -> bool:
 
 ## 压入死亡结算帧（A v1.6 2.9 死亡结算顺序六步）。
 func start_death(seat_id: int, killer_seat_id: int, cause: StringName) -> RefCounted:
+	if fengjiuge.health_floor(self, seat_id) > 0:
+		return null
 	var frame: RefCounted = DeathFrameScript.new()
 	frame.target_seat_ids = [seat_id]
 	frame.source_seat_id = killer_seat_id
@@ -2727,10 +2763,16 @@ func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 	if victory_strategy == null:
 		return null
 	var identity_of_seat := {}
+	var camps := {}
+	var lord_seat_id := -1
 	for seat_id in state.seat_id_list():
 		var player: RefCounted = store.player(int(seat_id))
 		identity_of_seat[int(seat_id)] = player.identity_id if player != null else &""
-	var raw: Dictionary = victory_strategy.evaluate(state.alive_seat_id_list(), identity_of_seat)
+		if player != null:
+			camps[int(seat_id)] = player.camp_id
+			if player.is_lord:
+				lord_seat_id = int(seat_id)
+	var raw: Dictionary = victory_strategy.evaluate(state.alive_seat_id_list(), identity_of_seat, camps, lord_seat_id)
 	if not bool(raw.get("finished", false)):
 		return null
 	var lord_dead := is_lord_dead()

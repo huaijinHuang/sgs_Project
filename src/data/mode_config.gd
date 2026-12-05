@@ -72,6 +72,28 @@ func camp_of_identity(identity_id: StringName) -> StringName:
 	return &""
 
 
+## 经典身份的内奸投向反贼，双阵营玩法直接取另一阵营。
+func opposing_camp(camp: StringName) -> StringName:
+	if victory_strategy_id == &"classic_identity":
+		return &"camp_lord" if camp == &"camp_rebel" else &"camp_rebel"
+	var ids := camp_ids()
+	if ids.size() == 2 and ids.has(String(camp)):
+		return StringName(ids[1] if String(camp) == ids[0] else ids[0])
+	return camp
+
+
+## 转入某阵营时使用该阵营的普通身份；只有一种身份的阵营使用其唯一身份。
+func member_identity_for_camp(camp: StringName) -> StringName:
+	for definition in camps:
+		if definition.camp_id != camp:
+			continue
+		var ids: Array = definition.identity_ids
+		for id in ids:
+			if ids.size() == 1 or not is_lord_identity(id):
+				return StringName(id)
+	return &""
+
+
 ## 是否占据主公位的身份（走 lord_identity_id 字段，不比对身份名；A v1.6 5.5-M2）。
 func is_lord_identity(identity_id: StringName) -> bool:
 	if identity_id == &"" or lord_identity_id == &"":

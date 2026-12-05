@@ -1266,7 +1266,10 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	var show_shang := skills.has("qizong")
 	var show_chunqiu_fortune: bool = player.alive and runtime.get("contract_skill_id") == "chunqiu" and runtime.has("fortune")
 	var fortune_row_height := 24.0 if show_chunqiu_fortune else 0.0
-	var body_height: float = dimensions.y - 65 - fortune_row_height
+	var tianming_count := int(runtime.get("tianming", 0))
+	var tianming_row_height := 26.0 if player.alive and tianming_count > 0 else 0.0
+	var status_row_height := fortune_row_height + tianming_row_height
+	var body_height: float = dimensions.y - 65 - status_row_height
 	var portrait_height: float = clampf(body_height - maxf(24, rows.size() * 25) - 8, 0, 96)
 	if show_shang: portrait_height = maxf(76, portrait_height)
 	if player.get("flags", []).has("CHAINED"): portrait_height = maxf(26, portrait_height)
@@ -1375,8 +1378,12 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		state_text = "枭%d · %s" % [int(player.get("ren_count", 0)), "觉醒" if runtime.qibing_awakened else "隐忍"]
 		if int(runtime.wuxianfeng_remaining) > 0: state_text += " · 风%d" % int(runtime.wuxianfeng_remaining)
 	if int(player.get("wind_count", 0)) > 0 and player.alive: state_text = "送友风 · 枭%d" % int(player.wind_count)
-	if runtime.has("energy") and player.alive:
-		state_text = "仙气%d/%d · 仙灵%d" % [runtime.energy, runtime.energy_max, runtime.xianling_level]
+	if player.alive and runtime.has("energy") and (skills.has("xianling") or skills.has("fanghua")):
+		state_text = "仙气%d/%d" % [runtime.energy, runtime.energy_max]
+		if skills.has("xianling"):
+			state_text += " · 仙灵%d" % int(runtime.xianling_level)
+	if player.alive and runtime.has("mingge_level"):
+		state_text = "命歌 %d级 · %s" % [int(runtime.mingge_level), "命运" if player.faction_id == "mingyun" else "天庭"]
 	if not flags.is_empty() and player.alive:
 		state_text = ("【" + " · ".join(flags) + "】 ") + state_text
 	if _is_collateral_selection() and selected:
@@ -1399,7 +1406,23 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		marker.position = Vector2(14, 0)
 		marker.size = Vector2(dimensions.x - 28, 3)
 		marker.visible = active
-	if use_skin: _refine_skinned_seat(card, player, dimensions, rows, selected, identity_colors, fortune_row_height)
+	if use_skin: _refine_skinned_seat(card, player, dimensions, rows, selected, identity_colors, status_row_height)
+	var tianming: Label = card.get_node_or_null("TianmingMark")
+	if tianming_row_height > 0:
+		var badge_rect := Rect2(body_x, dimensions.y - 28 - status_row_height, 64, tianming_row_height - 2)
+		tianming = _fixed_label(card, "TianmingMark", "天命 ×%d" % tianming_count, badge_rect, 13, Color("f7e5b9"))
+		if not tianming.has_theme_stylebox_override("normal"):
+			var badge := _style(Color("365950"), Color("a8bd91"), 4)
+			badge.content_margin_left = 4
+			badge.content_margin_right = 4
+			badge.content_margin_top = 0
+			badge.content_margin_bottom = 0
+			tianming.add_theme_stylebox_override("normal", badge)
+		tianming.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tianming.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		card.tooltip_text += "\n" + tianming.text
+	elif tianming != null:
+		tianming.hide()
 	var fortune: Label = card.get_node_or_null("ChunqiuFortune")
 	if show_chunqiu_fortune:
 		fortune = _fixed_label(card, "ChunqiuFortune", "气运 %d" % int(runtime.fortune), Rect2(body_x, dimensions.y - 28 - fortune_row_height, 62, fortune_row_height), 13, JADE)
@@ -1417,14 +1440,14 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 	for child in card.get_children():
 		if child is Control and child.name not in ["Equipment", "IdentityNote"]: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2, rows: Array, selected: bool, identity_colors: Dictionary, fortune_row_height: float) -> void:
+func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2, rows: Array, selected: bool, identity_colors: Dictionary, status_row_height: float) -> void:
 	# Keep the original full-card art size, using slim edge labels and a low
 	# equipment dock so the face and torso remain unobstructed.
 	var rail := 36.0
 	var header := 28.0
 	var footer := 28.0
 	var dock_height := mini(rows.size(), 2) * 22.0 + (4 if not rows.is_empty() else 0)
-	var picture_rect := Rect2(rail + 4, header, dimensions.x - rail - 12, dimensions.y - header - footer - dock_height - fortune_row_height - 8)
+	var picture_rect := Rect2(rail + 4, header, dimensions.x - rail - 12, dimensions.y - header - footer - dock_height - status_row_height - 8)
 	var skin: Control = card.get_node("HeroSkin")
 	skin.position = Vector2(4, 4)
 	skin.configure(model.fangfei_skin, dimensions - Vector2(8, 8))
@@ -1630,11 +1653,17 @@ func _render_skill_strip() -> void:
 		_render_honglian_strip(strip, own_player, request)
 		return
 	var xianling_level := 1
+	var own_runtime: Dictionary = own_player.get("hero_runtime", {})
+	if own_runtime.has("mingge_level"):
+		_label(strip, "命歌 %d级" % int(own_runtime.mingge_level), 13, JADE)
+	var own_skills: Array = own_runtime.get("skills", [])
+	if own_runtime.has("energy") and (own_skills.has("xianling") or own_skills.has("fanghua")):
+		xianling_level = int(own_runtime.xianling_level)
+		var resources := "仙气 %d/%d" % [own_runtime.energy, own_runtime.energy_max]
+		if own_skills.has("xianling"):
+			resources += " · 仙灵%s级" % ("二" if xianling_level >= 2 else "一")
+		_label(strip, resources, 13, JADE)
 	for player in obs.get("players", []):
-		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("energy"):
-			var runtime: Dictionary = player.hero_runtime
-			xianling_level = int(runtime.xianling_level)
-			_label(strip, "仙气 %d/%d · 仙灵%s级" % [runtime.energy, runtime.energy_max, "二" if xianling_level >= 2 else "一"], 13, JADE)
 		if int(player.seat_id) == own_seat and player.get("hero_runtime", {}).has("qibing_awakened"):
 			_label(strip, "枭 %d · 起兵%s" % [player.get("ren_count", 0), "已觉醒" if player.hero_runtime.qibing_awakened else "未觉醒"], 13, JADE)
 			_label(strip, "无限风 %s" % ("剩余%d回合" % int(player.hero_runtime.wuxianfeng_remaining) if int(player.hero_runtime.wuxianfeng_remaining) > 0 else "已用" if player.hero_runtime.wuxianfeng_used else "未用"), 13, JADE)
@@ -1684,7 +1713,8 @@ func _render_skill_strip() -> void:
 			found = true
 		for id in ["qihai", "huang", "jueji"]:
 			strip.move_child(strip.get_node("Skill_" + id), strip.get_child_count() - 1)
-	if not found: _label(strip, UI.text("no_skill"), 12, MUTED)
+	if not found and not own_runtime.has("mingge_level"):
+		_label(strip, UI.text("no_skill"), 12, MUTED)
 
 func _add_vision_slash_button(strip: VBoxContainer, request: Dictionary, width: float) -> bool:
 	if not _choices_visible(): return false
@@ -2235,7 +2265,10 @@ func _open_match_hero(seat: int) -> void:
 	scroll.add_child(body)
 	_detail_text(body, str(hero.get("label", player.label)), 28, GOLD)
 	_detail_text(body, "%d号位 · 体力 %d/%d · 手牌 %d · %s" % [_seat_number(seat), int(player.health), int(player.max_health), int(player.hand_count), "存活" if player.alive else "阵亡"], 17, INK)
-	if hero.has("faction_label"): _detail_text(body, "势力：" + str(hero.faction_label), 17, MUTED)
+	if player.get("hero_id") == "fengjiuge":
+		_detail_text(body, "势力：" + ("命运" if player.faction_id == "mingyun" else "天庭"), 17, MUTED)
+	elif hero.has("faction_label"):
+		_detail_text(body, "势力：" + str(hero.faction_label), 17, MUTED)
 	_detail_text(body, "技能", 23, GOLD)
 	var skills: Array = hero.get("skills", [])
 	var runtime: Dictionary = player.get("hero_runtime", {})
@@ -2467,6 +2500,10 @@ func _choose_action(action: Dictionary) -> void:
 func _request_hint(request: Dictionary) -> String:
 	var fairy_reason := str(request.get("context", {}).get("reason", ""))
 	match fairy_reason:
+		"hudao": return "护道：可将即将受到的%d点伤害转移给凤九歌。" % int(request.context.get("damage_amount", 0))
+		"mingge": return "命歌：选择要移除标记的角色，可选多名。"
+		"mingge_prepare": return "命歌：可摸等同于你体力上限的牌。"
+		"weilaishen": return "未来身：弃置九张红色手牌可将命歌升至三级。已选%d／9张。" % draft.get("card_ids", []).size()
 		"landlord_farmer_death_reward": return "队友阵亡，请选择摸两张牌或回复1点体力。"
 		"landlord_bahu_cost": return "飞扬：选择两张手牌，再选择要移除的一张判定区牌。"
 		"landlord_bahu_judgment": return "飞扬：选择一张判定区牌，一并弃置所选的两张手牌。"

@@ -40,8 +40,8 @@ func setup(p_mode: RefCounted) -> void:
 ## p_identity_of_seat：int(席位) -> StringName(身份 ID)，含已阵亡者。
 ## 返回：{"finished": bool, "winning_camp": StringName, "surviving_members": Array[int],
 ##        "revealed_identities": Array, "reason_code": int, "reason_text": String}
-func evaluate(p_alive_seats: Array, p_identity_of_seat: Dictionary) -> Dictionary:
-	var revealed: Array = _revealed_identities(p_identity_of_seat)
+func evaluate(p_alive_seats: Array, p_identity_of_seat: Dictionary, camps: Dictionary = {}, _lord_seat_id: int = -1) -> Dictionary:
+	var revealed: Array = _revealed_identities(p_identity_of_seat, camps)
 	if mode == null:
 		return _not_finished(revealed)
 
@@ -55,7 +55,7 @@ func evaluate(p_alive_seats: Array, p_identity_of_seat: Dictionary) -> Dictionar
 		var identity_id := _identity_of(p_identity_of_seat, seat)
 		if identity_id == &"":
 			continue
-		var camp_id: StringName = mode.camp_of_identity(identity_id)
+		var camp_id := _camp_of(seat, identity_id, camps)
 		if camp_id != &"":
 			alive_camps[camp_id] = true
 
@@ -63,7 +63,7 @@ func evaluate(p_alive_seats: Array, p_identity_of_seat: Dictionary) -> Dictionar
 	if alive_seats.is_empty() or alive_camps.is_empty():
 		return _finished_result(
 			3, &"", alive_seats, p_identity_of_seat, revealed,
-			REASON_TEXT_DRAW
+			REASON_TEXT_DRAW, camps
 		)
 
 	# 两队均有存活成员，游戏继续
@@ -77,7 +77,7 @@ func evaluate(p_alive_seats: Array, p_identity_of_seat: Dictionary) -> Dictionar
 	var reason_text := "%s胜" % winner_label
 	return _finished_result(
 		reason_code, winning_camp, alive_seats, p_identity_of_seat, revealed,
-		reason_text
+		reason_text, camps
 	)
 
 
@@ -110,13 +110,14 @@ func _finished_result(
 	p_alive_seats: Array,
 	p_identity_of_seat: Dictionary,
 	p_revealed: Array,
-	p_reason_text: String
+	p_reason_text: String,
+	camps: Dictionary = {}
 ) -> Dictionary:
 	return {
 		"finished": true,
 		"winning_camp": p_winning_camp,
 		"surviving_members": _surviving_members_of_camp(
-			p_alive_seats, p_identity_of_seat, p_winning_camp
+			p_alive_seats, p_identity_of_seat, p_winning_camp, camps
 		),
 		"revealed_identities": p_revealed,
 		"reason_code": p_reason_code,
@@ -126,7 +127,7 @@ func _finished_result(
 
 ## 获胜阵营的存活成员席位（升序 int 数组）。
 func _surviving_members_of_camp(
-	p_alive_seats: Array, p_identity_of_seat: Dictionary, p_camp_id: StringName
+	p_alive_seats: Array, p_identity_of_seat: Dictionary, p_camp_id: StringName, camps: Dictionary = {}
 ) -> Array[int]:
 	var members: Array[int] = []
 	if p_camp_id == &"":
@@ -135,14 +136,14 @@ func _surviving_members_of_camp(
 		var identity_id := _identity_of(p_identity_of_seat, int(seat))
 		if identity_id == &"":
 			continue
-		if mode.camp_of_identity(identity_id) == p_camp_id:
+		if _camp_of(int(seat), identity_id, camps) == p_camp_id:
 			members.append(int(seat))
 	members.sort()
 	return members
 
 
 ## 全员身份揭示（含已阵亡者），按 seat_id 升序。
-func _revealed_identities(p_identity_of_seat: Dictionary) -> Array:
+func _revealed_identities(p_identity_of_seat: Dictionary, camps: Dictionary = {}) -> Array:
 	var seat_ids: Array = []
 	for key in p_identity_of_seat.keys():
 		seat_ids.append(int(key))
@@ -152,7 +153,7 @@ func _revealed_identities(p_identity_of_seat: Dictionary) -> Array:
 		var identity_id := _identity_of(p_identity_of_seat, int(seat_id))
 		var camp_id: StringName = &""
 		if mode != null:
-			camp_id = mode.camp_of_identity(identity_id)
+			camp_id = _camp_of(int(seat_id), identity_id, camps)
 		revealed.append({
 			"seat_id": int(seat_id),
 			"identity_id": identity_id,
@@ -162,6 +163,10 @@ func _revealed_identities(p_identity_of_seat: Dictionary) -> Array:
 
 
 ## 取席位身份；缺失返回空 StringName。
+func _camp_of(seat: int, identity: StringName, camps: Dictionary) -> StringName:
+	return StringName(camps.get(seat, mode.camp_of_identity(identity)))
+
+
 func _identity_of(p_identity_of_seat: Dictionary, p_seat_id: int) -> StringName:
 	if not p_identity_of_seat.has(p_seat_id):
 		return &""

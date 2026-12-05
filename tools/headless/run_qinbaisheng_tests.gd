@@ -25,6 +25,8 @@ func _run() -> void:
 	_combo_death()
 	_combo_cancel()
 	_tongfeng()
+	_tongfeng_mingge()
+	_quanjian_mingge()
 	_snapshot_continue()
 	_ai_matches()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
@@ -472,6 +474,60 @@ func _tongfeng() -> void:
 	_drain(session)
 	ctx.eq(session.store.player(3).health, 3, "source-aware fairy protection")
 	ctx.check(not session.store.player(3).has_flag(Enums.StateFlag.FLIPPED), "protected not flipped")
+	session.close()
+	ctx.end_test()
+
+func _tongfeng_mingge() -> void:
+	ctx.begin_test("Tongfeng stops at one HP against level-three Mingge in 2v2")
+	for initial_health in [3, 2, 1]:
+		var session := Session.new()
+		ctx.check(session.create_default_test_f2_session(596827985, 4, &"team_2v2", {
+			"deal_starting_hands": false,
+			"original_heroes": [
+				{"seat_id": 1, "hero_id": "qinbaisheng"},
+				{"seat_id": 2, "hero_id": "fangfei_xianzi"},
+				{"seat_id": 3, "hero_id": "fengjiuge"},
+				{"seat_id": 4, "hero_id": "honglian_mozun"},
+			],
+		}), "2v2 setup: " + session.setup_error)
+		session.state.frames.clear()
+		session.state.pending_request = null
+		session.state.story_runtime.round = 4
+		var host: RefCounted = session.kernel
+		host.fengjiuge.advance(host, 3, 3)
+		ctx.check(host.fengjiuge.affects_enemy(host, 4, 3), "Mingge applies to Honglian after Fengjiuge changes teams")
+		var killer: RefCounted = session.store.player(4)
+		killer.health = initial_health
+		session.store.player(1).health = 1
+		_use(session, 4, &"sha", [1])
+		_drain(session)
+		ctx.check(not session.store.player(1).alive, "Honglian's Slash kills Qinbaisheng")
+		ctx.eq([killer.health, killer.alive, killer.dying, killer.hero_runtime.fortune], [1, true, false, 9], "Tongfeng leaves Honglian at one HP without spending fortune")
+		if initial_health == 3:
+			ctx.eq(killer.hero_runtime.before_dying_hp, 2, "Mingge first reduces HP to two before Tongfeng deducts the rest")
+		ctx.check(killer.has_flag(Enums.StateFlag.FLIPPED), "Honglian turns face down")
+		var losses: Array = session.journal.events.filter(func(e: Dictionary): return e.type == "HEALTH_LOST" and e.get("cause") == "tongfeng")
+		ctx.eq(losses.size(), 1, "Tongfeng records one HP-loss event")
+		if losses.size() == 1:
+			ctx.eq([losses[0].amount, losses[0].health_before, losses[0].health_after], [initial_health - 1, initial_health, 1], "log reports the actual loss")
+		_snapshot(session)
+		session.close()
+	ctx.end_test()
+
+func _quanjian_mingge() -> void:
+	ctx.begin_test("Quanjian costs HP down to one against level-three Mingge")
+	var session := _make("qinbaisheng", 2, [{"seat_id": 3, "hero_id": "fengjiuge"}])
+	session.state.story_runtime["fengjiuge_seat"] = 3
+	var host: RefCounted = session.kernel
+	host.fengjiuge.advance(host, 3, 3)
+	ctx.check(host.fengjiuge.affects_enemy(host, 2, 3), "Mingge applies to Qinbaisheng")
+	session.store.player(3).max_health = 20
+	session.store.player(3).health = 20
+	_start_combo(session)
+	_drain(session)
+	ctx.eq(session.store.player(2).health, 1, "Qinbaisheng pays down to one HP")
+	ctx.check(session.store.player(2).alive, "Qinbaisheng survives the skill cost")
+	ctx.eq(session.store.player(3).health, 5, "all five Slashes still resolve")
 	session.close()
 	ctx.end_test()
 

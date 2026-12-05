@@ -18,6 +18,16 @@ const PRE_WUSHUANG_DUEL_CATALOG_SHAS := ["8a53365940d7516974e5e6b6dcf7712606656a
 const PRE_JUEJI_VICTORY_CATALOG_SHAS := ["0b87f8ccfd885fe7ab38970f890931f22b75c8314f3689f18d7842f3e77ee469", "3bd81573a6134cdb5bdfd5c07ebd4c975ac115368a9248b6264176c59fd4e63c"]
 const PRE_DUZUN_AWAKENING_CATALOG_SHAS := ["0452cbbeacfdf03d30a1eabef4abaf835902e143470031499c69d2e6c1840905", "780836268cbc1fc8c9c279b71e6bde77f6c3fd233bdfa4d94368fa88506db903"]
 
+const PRE_FENGJIUGE_CATALOG_SHAS := ["5f641fb932cc2bf41d458c2683d54b8f97f1696297ee8f73680f9b8c74593ca1", "515b046efa9511767e920cb7e9674ffdf488983a1a785392b0847d92cc992748"]
+
+const ZERO_LEVEL_MINGGE_CATALOG_SHAS := ["06f18ebe4c30d8f40e94a302ae651901bc7decc0d78f2dc268536c2f255f0eea", "459503171bb7a7cee6abb81cfdfafe5ce4d8d30afb7265453286b062e070a026"]
+
+const PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS := ["2b3b55399ca9096a53ed6ac197f51a4e8eb36bf0c079728ad385e6035b7d828d", "aa28dc5cc4f71c541f9a3ef0293b2bb666a81a7d51d7ed5ea1d695178d25edc7"]
+
+const PRE_MINGGE_IDENTITY_CATALOG_SHAS := ["91f60e4bc9065b3c6c7e8eaf70fb0a3377fe948b9fe0bc934005f21ee1b248b2", "597f1ed440279d9636ad1230510717bd73c45ddd5d4c4bdedcfa3cd4c01f2ab5"]
+
+const PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS := ["382d1e03f7fe9326e07ac12834e4c3c9cb4394415816f8c00d78ef3f996efea7", "1bf552b54fb2097d315e5dffb64c7236e31dc4bda93e31581452b25ac3ffb5ca"]
+
 static func content_fingerprint() -> Dictionary:
 	var result := {}
 	for path in CONTENT_FILES: result[path] = FileAccess.get_sha256(path)
@@ -51,6 +61,15 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	var refresh_duzun_actions := false
 	var saved_round: Variant = rule.get("story_runtime", {}).get("round", 0)
 	var catalog_path := "res://data/heroes/original_catalog.json"
+	var migrated_mingge_seat := -1
+	var migrated_identity := _upgrade_mingge_identity(rule) if snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path) else {}
+	if snapshot.content_fingerprint.get(catalog_path) in ZERO_LEVEL_MINGGE_CATALOG_SHAS:
+		for player in rule.players.values():
+			var hero_runtime: Dictionary = player.get("hero_runtime", {})
+			var grade: Variant = hero_runtime.get("mingge_level")
+			if player.get("hero_id") == "fengjiuge" and grade is int and grade == 0:
+				hero_runtime["mingge_level"] = 1
+				migrated_mingge_seat = int(player.seat_id)
 	if saved_round is int and saved_round < 10 and snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path):
 		for player in rule.players.values():
 			var hero_runtime: Dictionary = player.get("hero_runtime", {})
@@ -107,6 +126,11 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 				session.close()
 				return _fail("Incomplete victory state")
 			victory.set(key, snapshot.victory[key])
+		if not migrated_identity.is_empty():
+			victory.revealed_identities = victory.revealed_identities.duplicate(true)
+			for row in victory.revealed_identities:
+				if row is Dictionary and row.get("seat_id") == migrated_identity.seat_id:
+					row["identity_id"] = migrated_identity.identity_id
 		session.state.victory = victory
 	var problems := _validate(session)
 	if not problems.is_empty():
@@ -114,11 +138,15 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 		return _fail(str(problems))
 	var pending: RefCounted = session.state.pending_request
 	var top: RefCounted = session.kernel.stack.top()
-	# 旧存档的出牌候选可能包含未觉醒的独尊距离效果，或仍使用地主旧的出杀上限。
+	# 旧存档可能使用旧技能候选或出杀上限。
 	if pending != null and pending.kind_token() == "CHOOSE_ACTION" and top != null and top.frame_type() == "PLAY" and top.step_cursor == 2:
 		var refresh_landlord_actions: bool = session.kernel.landlord.owns_skills(session.kernel, pending.seat_id) \
 				and int(pending.context.get("slash_limit", 0)) == 1 and session.kernel.action_validator().slash_limit_per_turn(pending.seat_id) == 2
-		if refresh_duzun_actions or refresh_landlord_actions:
+		var refresh_mingge_actions: bool = pending.seat_id == migrated_mingge_seat \
+				and not session.kernel.fengjiuge.play_actions(session.kernel, pending.seat_id).is_empty()
+		var refresh_changed_landlord: bool = Modes.is_landlord_mode(session.state.mode_id) \
+				and pending.seat_id == migrated_identity.get("seat_id", -1)
+		if refresh_duzun_actions or refresh_landlord_actions or refresh_mingge_actions or refresh_changed_landlord:
 			session.kernel.consume_pending_request()
 			session.advance(1)
 			pending = session.state.pending_request
@@ -134,6 +162,25 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 			pending.context["required_responses"] = required
 			top.local.context["required_responses"] = required
 	return {"ok": true, "session": session}
+
+static func _upgrade_mingge_identity(rule: Dictionary) -> Dictionary:
+	for player in rule.players.values():
+		if player.get("hero_id") != "fengjiuge" or player.get("hero_runtime", {}).get("mingge_level") != 3:
+			continue
+		var mode: RefCounted = Modes.by_id(StringName(rule.session.get("mode_id", "")))
+		if mode == null:
+			return {}
+		var old_camp: StringName = mode.camp_of_identity(StringName(player.get("identity_id", "")))
+		var camp := StringName(player.get("camp_id", ""))
+		if old_camp == &"" or old_camp == camp or mode.opposing_camp(old_camp) != camp:
+			return {}
+		var identity: StringName = mode.member_identity_for_camp(camp)
+		if identity == &"":
+			return {}
+		player["identity_id"] = String(identity)
+		return {"seat_id": int(player.seat_id), "identity_id": String(identity)}
+	return {}
+
 
 static func _validate(session: RefCounted) -> Array:
 	var problems: Array = []
@@ -280,7 +327,7 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

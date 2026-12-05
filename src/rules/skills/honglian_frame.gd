@@ -140,8 +140,9 @@ func _chunqiu() -> RefCounted:
 	if player.health > 0 or int(player.hero_runtime.fortune) <= 0: return _finish()
 	if not local.has("decision"): return _ask("chunqiu", ["气运-1，恢复并摸牌", "pass"])
 	if _answer().get("option", "pass") == "pass": return _finish()
-	player.hero_runtime.fortune -= 1
-	player.health = clampi(int(player.hero_runtime.before_dying_hp), 1, player.max_health)
+	host.fengjiuge.set_mark(host, source_seat_id, "fortune", int(player.hero_runtime.fortune) - 1)
+	var restored := clampi(int(player.hero_runtime.before_dying_hp), 1, player.max_health)
+	host.heal(source_seat_id, restored - player.health)
 	host.boqing.draw(host, source_seat_id, int(player.hero_runtime.fortune), &"honglian_chunqiu")
 	host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "action": "honglian_chunqiu", "health": player.health, "fortune": player.hero_runtime.fortune})
 	return _finish()
@@ -265,6 +266,8 @@ func _guangyin() -> RefCounted:
 			target.set_flag(Enums.StateFlag.DYING, false)
 			if target.hero_runtime.get("mingjia_locked", false): host.set_chained(target.seat_id, true)
 		local["saved_turn"] = host.state.turn.to_dict()
+		if host.state.story_runtime.has("mingge_gain_turn"):
+			local["saved_mingge_gain"] = [host.state.story_runtime.mingge_gain_turn, host.state.story_runtime.mingge_hand_gained]
 		# Save every turn-scoped Guangyin counter across nested extra turns.
 		local["saved_guangyin_turn"] = runtime.guangyin_turn
 		local["saved_guangyin_used"] = runtime.guangyin_used.duplicate()
@@ -282,6 +285,9 @@ func _guangyin() -> RefCounted:
 		if local.temporary: host.evaluate_victory(target.seat_id)
 	host.state.story_runtime["honglian_turn_serial"] = maxi(int(host.state.turn.turn_number), int(host.state.story_runtime.get("honglian_turn_serial", 0)))
 	for key in local.saved_turn: host.state.turn.set(key, int(local.saved_turn[key]))
+	if local.has("saved_mingge_gain"):
+		host.state.story_runtime["mingge_gain_turn"] = local.saved_mingge_gain[0]
+		host.state.story_runtime["mingge_hand_gained"] = local.saved_mingge_gain[1]
 	runtime.guangyin_turn = int(local.saved_guangyin_turn)
 	runtime.guangyin_used = local.saved_guangyin_used.duplicate()
 	return _finish()

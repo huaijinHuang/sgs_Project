@@ -131,7 +131,8 @@ func _tongfeng() -> RefCounted:
 		# Tongfeng's effect was checked against its actual owner above; do not
 		# reinterpret it as the killer's own skill when applying HP loss.
 		var before: int = player.health
-		host.apply_health_loss(killer, amount)
+		host.apply_health_loss(killer, amount, false, 1)
+		amount = before - player.health
 		host.log_event(&"HEALTH_LOST", {"seat_id": killer, "source_seat_id": -1, "amount": amount, "health_before": before, "health_after": player.health, "cause": "tongfeng"})
 		host.longgong.add_shang(host, killer, amount)
 		return Result.make_ok()

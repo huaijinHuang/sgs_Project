@@ -169,7 +169,7 @@ func _note_child_result_if_chain_child() -> void:
 	local["chain_child_result_noted"] = true
 	host.note_chain_child_result(
 		int(local.get("chain_origin_frame_id", -1)),
-		target_seat_id(),
+		int(local.get("hudao_original_target", target_seat_id())),
 		int(local.get("applied_amount", -1)),
 		bool(local.get("prevented", false)),
 		frame_id
@@ -410,11 +410,28 @@ func _step_apply() -> RefCounted:
 		_weapon_choice_frame = frame
 		step_cursor = STEP_WEAPON_CHOICE
 		return StepResultScript.make_ok()
+	if not local.get("hudao_checked", false):
+		var singer: int = host.fengjiuge.protect_owner(host, target_seat_id(), final_amount())
+		if singer > 0:
+			local["hudao_checked"] = true
+			if final_amount() < target.health:
+				host.fengjiuge.push(host, "hudao", target_seat_id(), {"singer": singer, "damage_frame_id": frame_id})
+				return StepResultScript.make_ok()
+			local["hudao_transfer"] = singer
+	if local.has("hudao_transfer"):
+		local["hudao_original_target"] = target_seat_id()
+		target_seat_ids[0] = int(local.hudao_transfer)
+		target = host.store.player(target_seat_id())
+		host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
+			"source_seat_id": source_seat_id, "target_seat_id": target_seat_id(),
+			"original_target_seat_id": int(local.hudao_original_target),
+			"amount": final_amount(), "timing": "HUDAO_TRANSFERRED",
+		})
 	var before: int = target.health
 	var applied := final_amount()
 	if applied < 0:
 		applied = 0
-	host.apply_health_loss(target_seat_id(), applied)
+	host.apply_health_loss(target_seat_id(), applied, true)
 	local["applied_amount"] = applied
 	host.log_event(EventJournalScript.EVENT_DAMAGE_APPLIED, {
 		"source_seat_id": source_seat_id,
@@ -648,6 +665,10 @@ func _step_dying() -> RefCounted:
 	var target: RefCounted = host.store.player(target_seat_id())
 	if target == null:
 		return StepResultScript.make_error(&"NO_TARGET", "伤害目标席位不存在")
+	if local.has("hudao_original_target") and not local.get("hudao_rewarded", false):
+		local["hudao_rewarded"] = true
+		host.fengjiuge.reward_transfer(host, target_seat_id(), int(local.hudao_original_target))
+		return StepResultScript.make_ok()
 	if target.health <= 0 and target.alive and not target.dying:
 		host.start_dying_if_needed(target_seat_id(), source_seat_id)
 		if host.stack.top() != null and host.stack.top().kind_token() == "DYING":

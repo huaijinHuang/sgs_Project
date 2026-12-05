@@ -630,7 +630,7 @@ static func _collect_chain_frame_problems(
 			problems.append("传导调度帧 %d 的活动子帧 %d 不是伤害帧（实为 %s）" % [
 				frame_id, child_id, FrameCodecRegistryScript.frame_type_of(child),
 			])
-		var child_seat := _frame_target_seat(child)
+		var child_seat := int(child.local.get("hudao_original_target", _frame_target_seat(child)))
 		if child_seat != active_seat:
 			problems.append("传导调度帧 %d 的活动子帧席位 %d 与子帧 %d 的目标席位 %d 不一致" % [
 				frame_id, active_seat, child_id, child_seat,

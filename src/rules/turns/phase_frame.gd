@@ -111,6 +111,8 @@ func _step_default_action() -> RefCounted:
 	match phase():
 		F2Enums.Phase.PREPARE:
 			step_cursor = 2
+			if host.fengjiuge.affects_ally(host, seat_id, 2):
+				host.fengjiuge.push(host, "mingge_prepare", seat_id)
 			host.landlord.prepare_bahu(host, seat_id)
 			if host.fairy.has_skill(host, seat_id, "shilian") and int(host.state.story_runtime.get("round", 0)) < 10: host.honglian.push(host, "shilian", seat_id)
 			host.wuyong.prepare(host, seat_id)

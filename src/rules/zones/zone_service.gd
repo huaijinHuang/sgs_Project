@@ -145,6 +145,11 @@ func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	var order: Array[int] = []
 	for instance in moved:
 		order.append(instance.instance_id)
+	if effect_host != null:
+		effect_host.fengjiuge.before_card_loss(effect_host, source, target, order, displaced, request.reason)
+		if not defer_zhouli and target.kind == CardEnums.ZoneKind.HAND \
+				and effect_host.fengjiuge.bonus_draw_available(effect_host, target.owner_seat_id, request.reason):
+			draw_cards(target.owner_seat_id, order.size(), effect_host.fengjiuge.DOUBLE_GAIN, order)
 	var plan: RefCounted = ZoneMovePlanScript.new()
 	plan.source_zone_id = source.zone_id
 	plan.target_zone_id = target.zone_id
@@ -204,7 +209,10 @@ func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	_notify_equipment_left(effect_host, target, displaced)
 	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
 	if effect_host != null: effect_host.wuyong.after_move(effect_host)
-	if effect_host != null and not defer_zhouli: effect_host.honglian.after_gain(effect_host, target, order)
+	if effect_host != null and not defer_zhouli:
+		if target.kind == CardEnums.ZoneKind.HAND:
+			effect_host.fengjiuge.note_gain(effect_host, target.owner_seat_id, order.size())
+		effect_host.honglian.after_gain(effect_host, target, order)
 	return result
 
 
@@ -261,8 +269,8 @@ func make_empty_success(zone_id: StringName, reason: StringName = &"noop") -> Re
 
 
 ## 弃牌堆重洗入主牌堆（A v1.6 3.0.2 第 3 条）。
-## 只允许在主牌堆为空时调用：规范只在「主牌堆张数为 0 且仍需摸牌」时定义重洗。
-func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefCounted:
+## 只在没有可摸的主牌堆牌时重洗；已指定给当前牌效的牌保持在原区。
+func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle", reserved: Array = []) -> RefCounted:
 	var result: RefCounted = ZoneMoveResultScript.new()
 	result.setup_zones(ZoneIds.DISCARD_PILE, ZoneIds.MAIN_DECK)
 	var revision := int(_store.state.revision)
@@ -271,7 +279,7 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 	if deck == null or discard == null:
 		result.fail(ZoneMoveResultScript.ERROR_INVALID_ARGUMENT, "主牌堆或弃牌堆区域不存在", revision)
 		return result
-	if deck.size() > 0:
+	if deck.size() > 0 and (reserved.is_empty() or not deck.card_ids.all(func(id: int): return reserved.has(id))):
 		result.fail(
 			ZoneMoveResultScript.ERROR_INVALID_ARGUMENT,
 			"主牌堆非空（%d 张）：规范只在主牌堆为空且仍需摸牌时重洗弃牌堆" % deck.size(),
@@ -280,10 +288,13 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 		return result
 
 	var discard_before: int = discard.size()
-	if discard_before == 0:
+	var available: Array[int] = discard.card_ids_copy()
+	if not reserved.is_empty():
+		available.assign(available.filter(func(id: int): return not reserved.has(id)))
+	if available.is_empty():
 		# 两堆皆空：没有可重洗的牌（不报错，照常记录日志）。
 		_journal.append(EventJournalScript.EVENT_SHUFFLE, {
-			"discard_before": 0,
+			"discard_before": discard_before,
 			"deck_after": deck.size(),
 			"moved": 0,
 			"skipped": true,
@@ -292,7 +303,7 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 		result.succeed(revision, revision)
 		return result
 
-	var shuffled: Array[int] = _rng.shuffled_ints(discard.card_ids_copy())
+	var shuffled: Array[int] = _rng.shuffled_ints(available)
 	var plan: RefCounted = ZoneMovePlanScript.new()
 	plan.source_zone_id = ZoneIds.DISCARD_PILE
 	plan.target_zone_id = ZoneIds.MAIN_DECK
@@ -319,7 +330,7 @@ func reshuffle_discard_into_main_deck(reason: StringName = &"reshuffle") -> RefC
 
 ## 摸牌：从主牌堆顶依次取牌进入手牌区。
 ## 主牌堆为空时先用弃牌堆重洗（A 3.0.2 第 3 条）；两堆皆空时不产生牌且不报错（第 4 条 / DK-06）。
-func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCounted:
+func draw_cards(seat_id: int, count: int, reason: StringName = &"draw", reserved: Array = []) -> RefCounted:
 	var result: RefCounted = DrawResultScript.new()
 	result.revision_before = int(_store.state.revision)
 
@@ -337,11 +348,19 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 		result.revision_after = result.revision_before
 		return result
 
+	var effect_host: RefCounted = _effect_host_ref.get_ref() if _effect_host_ref != null else null
+	if count > 0 and effect_host != null and effect_host.fengjiuge.bonus_draw_available(effect_host, seat_id, reason):
+		var stock: int = _store.zone_size(ZoneIds.MAIN_DECK) + _store.zone_size(ZoneIds.DISCARD_PILE)
+		# 命歌在原摸牌前结算。牌不足时优先保留原摸牌数量。
+		var bonus_count := mini(count, maxi(0, stock - count))
+		if bonus_count > 0:
+			draw_cards(seat_id, bonus_count, effect_host.fengjiuge.DOUBLE_GAIN)
 	var remaining := count
+	var deck: RefCounted = _store.zone(ZoneIds.MAIN_DECK)
 	while remaining > 0:
-		var deck: RefCounted = _store.zone(ZoneIds.MAIN_DECK)
-		if deck.size() == 0:
-			var reshuffle := reshuffle_discard_into_main_deck(&"auto_reshuffle_before_draw")
+		var batch := _draw_candidates(deck, remaining, reserved)
+		if batch.is_empty():
+			var reshuffle := reshuffle_discard_into_main_deck(&"auto_reshuffle_before_draw", reserved)
 			if not reshuffle.ok:
 				result.ok = false
 				result.error_code = reshuffle.error_code
@@ -349,7 +368,8 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 				break
 			if reshuffle.moved_card_ids.size() > 0:
 				result.reshuffle_count += 1
-		if deck.size() == 0:
+				batch = _draw_candidates(deck, remaining, reserved)
+		if batch.is_empty():
 			# 主牌堆与弃牌堆同时为空：摸牌不产生牌，不报错（A 3.0.2 第 4 条 / DK-06）。
 			result.empty_draw_count += remaining
 			_journal.append(EventJournalScript.EVENT_DRAW_EMPTY, {
@@ -359,8 +379,6 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 			})
 			break
 
-		var take: int = mini(remaining, deck.size())
-		var batch: Array[int] = deck.peek_top(take)
 		var request := make_request(ZoneIds.MAIN_DECK, player.hand_zone_id, batch, reason)
 		request.actor_seat_id = seat_id
 		var move := move_cards(request, true)
@@ -371,10 +389,9 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 			break
 		for card_id in move.moved_card_ids:
 			result.drawn_card_ids.append(card_id)
-		remaining -= take
+		remaining -= batch.size()
 
 	# 跨洗牌的多次移动仍是同一次摸牌。摸完再弃置，避免提前消耗宙离或把刚弃的牌洗回。
-	var effect_host: RefCounted = _effect_host_ref.get_ref() if _effect_host_ref != null else null
 	if effect_host != null:
 		effect_host.honglian.after_gain(effect_host, _store.zone(player.hand_zone_id), result.drawn_card_ids)
 	result.revision_after = int(_store.state.revision)
@@ -388,7 +405,17 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw") -> RefCo
 		"empty_draw_count": result.empty_draw_count,
 		"reason": String(reason),
 	})
+	if effect_host != null:
+		effect_host.fengjiuge.note_gain(effect_host, seat_id, result.drawn_card_ids.size())
+		result.revision_after = int(_store.state.revision)
 	return result
+
+
+func _draw_candidates(deck: RefCounted, count: int, reserved: Array) -> Array[int]:
+	var cards: Array[int] = deck.peek_top(count + reserved.size())
+	if not reserved.is_empty():
+		cards.assign(cards.filter(func(id: int): return not reserved.has(id)))
+	return cards.slice(0, count)
 
 
 ## 手牌数：按当前区域统计，手牌区的宝物牌同样计入（A v1.6 TR-09 / TR-18）。
