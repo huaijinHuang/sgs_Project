@@ -103,11 +103,13 @@ func _lose_hp() -> RefCounted:
 	if player == null or not player.alive: return _finish()
 	if step_cursor == 0:
 		step_cursor = 1
-		if host.fairy.prevent(host, source_seat_id, source_seat_id, "skill", str(local.get("cause", "lose_hp"))): return _finish()
+		var cause := str(local.get("cause", "lose_hp"))
+		if host.fairy.prevent(host, source_seat_id, source_seat_id, "skill", cause): return _finish()
 		var before: int = player.health
 		var amount := maxi(0, int(local.get("amount", 1)))
-		host.apply_health_loss(source_seat_id, amount)
-		host.log_event(&"HEALTH_LOST", {"seat_id": source_seat_id, "source_seat_id": -1, "amount": amount, "health_before": before, "health_after": player.health, "cause": local.get("cause", "lose_hp")})
+		host.apply_health_loss(source_seat_id, amount, false, 1 if cause == "quanjian" else 0)
+		amount = before - player.health
+		host.log_event(&"HEALTH_LOST", {"seat_id": source_seat_id, "source_seat_id": -1, "amount": amount, "health_before": before, "health_after": player.health, "cause": cause})
 		host.longgong.add_shang(host, source_seat_id, amount)
 		return Result.make_ok()
 	host.start_dying_if_needed(source_seat_id, -1)

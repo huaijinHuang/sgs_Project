@@ -62,7 +62,7 @@ static func add_shang(host: RefCounted, seat: int, count: int) -> void:
 	if not has_skill(host, seat, "qizong") or host.fairy.prevent(host, seat, seat, "skill", "longyu_shangbin"): return
 	for _i in range(maxi(0, count)):
 		if shang_count(host, seat) >= 13: return
-		host.store.player(seat).hero_runtime["shang_count"] = shang_count(host, seat) + 1
+		host.fengjiuge.set_mark(host, seat, "shang_count", shang_count(host, seat) + 1)
 		host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "longgong_shang_added", "count": shang_count(host, seat)})
 		if shang_count(host, seat) == 13:
 			host.start_death(seat, -1, &"longyu_shangbin_13")

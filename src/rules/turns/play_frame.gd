@@ -96,6 +96,10 @@ func step() -> RefCounted:
 				if host.fairy.has_skill(host, play_seat_id(), "shilian") and int(host.state.story_runtime.get("round", 0)) < 10:
 					host.honglian.push(host, "islands", play_seat_id())
 					return StepResultScript.make_ok()
+			if not local.get("weilaishen_checked", false) and host.fengjiuge.future_cost(host, play_seat_id()).size() >= 9:
+				local["weilaishen_checked"] = true
+				host.fengjiuge.push(host, "weilaishen", play_seat_id())
+				return StepResultScript.make_ok()
 			var player: RefCounted = host.store.player(play_seat_id())
 			if player != null and player.hero_runtime.has("hunya_remaining"): player.hero_runtime.hunya_remaining = 0
 			host.log_event(EventJournalScript.EVENT_PHASE_ENDED, {
@@ -126,6 +130,7 @@ func _step_ask_action() -> RefCounted:
 	actions.append_array(host.qihai.play_actions(host, seat_id))
 	actions.append_array(host.honglian.play_actions(host, seat_id))
 	actions.append_array(host.landlord.play_actions(host, seat_id))
+	actions.append_array(host.fengjiuge.play_actions(host, seat_id))
 	var request: RefCounted = host.stack.top()
 	var choice: RefCounted = host.make_choice_for_frame(request)
 	choice.kind = F2Enums.ChoiceKind.CHOOSE_ACTION
@@ -187,6 +192,10 @@ func _apply_decision() -> RefCounted:
 		return StepResultScript.make_ok()
 	if action_name == "longzu":
 		host.longgong.push(host, "longzu", play_seat_id())
+		step_cursor = 1
+		return StepResultScript.make_ok()
+	if action_name == "mingge":
+		host.fengjiuge.push(host, "mingge", play_seat_id())
 		step_cursor = 1
 		return StepResultScript.make_ok()
 	if action_name == "qiangyi":

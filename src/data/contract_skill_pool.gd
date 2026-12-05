@@ -7,6 +7,7 @@ const OFFER_COUNT := 3
 const UNAVAILABLE := [
 	"tiewan", "sangong", "qibing", "songyoufeng", "wuxianfeng", "huiwu",
 	"zhouli", "guangyin", "jueji", "mingbai",
+	"feng_mingjia", "hudao", "xunji", "weilaishen", "mingge",
 ]
 
 

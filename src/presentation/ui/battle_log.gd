@@ -3,6 +3,8 @@ extends RefCounted
 const Cards = preload("res://src/data/card_enums.gd")
 const SKILLS := {"wuliang": "无量", "qihai": "气海", "huang": "乎昂", "jueji": "绝计", "xianling": "仙灵", "quanjian": "拳剑", "fanghua": "芳华", "sanqi": "三气归来", "sanqi_rescue": "三气归来", "tongfeng": "同风", "longgong_longzu": "龙祖", "longjia": "龙甲", "baguazhen": "八卦阵", "longgong_longjia": "龙甲", "longgong_sanqi": "三气归来", "zhangbashemao": "丈八蛇矛"}
 const REASONS := {
+	"hudao": "护道", "mingge": "命歌", "mingge_prepare": "命歌", "mingge_bonus_draw": "命歌",
+	"mingge_extra_discard": "命歌", "weilaishen": "未来身",
 	"qihai_cost": "气海", "qihai_clear": "气海清空", "qihai_hu": "乎昂扣置", "huang_cost": "乎昂", "huang_boost": "乎昂增伤", "jueji_cost": "绝计", "jueji": "绝计",
 	"boqing_quanjian_draw": "拳剑", "boqing_quanjian_end": "拳剑回合结束", "jiandun": "剑遁",
 	"honglian_zhouli_clear": "【宙离】",
@@ -91,6 +93,8 @@ func line(event: Dictionary) -> String:
 		"HAND_DISCARDED": return "%s在弃牌阶段弃置%d张牌：%s；剩余手牌%d张。" % [who, int(p.get("count", 0)), card_list(p.get("public_card_faces", [])), int(p.get("hand_size_after", 0))]
 		"SLASH_DODGED": return "%s的%s被%s的闪抵消。" % [actor(int(p.get("source_seat_id", -1))), card(p.get("card_face", {}), "sha"), who]
 		"DAMAGE_TIMING":
+			if p.get("timing", "") == "HUDAO_TRANSFERRED":
+				return "%s将%d点伤害转移给%s（护道）。" % [actor(int(p.get("original_target_seat_id", -1))), int(p.get("amount", 0)), target]
 			if p.get("timing", "") == "DAMAGE_PREVENTED":
 				var cause: String = {"jiandun": "剑遁", "longjia": "龙甲", "longjia_black": "龙甲", "renwangdun_immune_black_slash": "仁王盾免疫黑色杀", "tengjia_immune_trick": "藤甲免疫锦囊", "tengjia_immune_normal_slash": "藤甲免疫普通杀", "hanbingjian_damage_prevented": "寒冰剑以弃牌替代伤害", "fairy_immunity": "清贵光环或尊雅", "target_dead": "目标已阵亡", "chain_target_no_longer_chained": "目标已解除横置", "weapon_damage_alternative": "武器替代效果"}.get(str(p.get("prevent_reason", "")), "防止效果")
 				return "%s对%s的伤害被防止（%s）。" % [actor(int(p.get("source_seat_id", -1))), target, cause]
@@ -191,6 +195,10 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"siming_loss": return "%s发动【司命】，体力上限减至%d；%s。" % [who, int(p.get("max_health", 0)), "防止监天塔失去" if p.get("prevented", false) else "监天塔耐久归零，自动入堆"]
 		"mingbai_consumed": return "%s发动【命败】，消耗1点耐久，使本次伤害牌强制命中原目标；监天塔剩余耐久%d/5。" % [who, int(p.get("durability", 0))]
 		"jiantian_viewed": return "%s发动【监天】，观看%s（共%d张，仅发动者可见）。" % [who, "牌堆顶的牌" if p.get("view_kind", "") == "before_turn" else target + "的手牌", int(p.get("count", 0))]
+		"hudao_mark": return "%s获得【天命】标记。" % who
+		"mingge_level":
+			if int(p.get("level", 0)) == 3: return "%s的【命歌】升至三级，转为命运势力并转换阵营。" % who
+			return "%s的【命歌】升至%d级。" % [who, int(p.get("level", 0))]
 		"longgong_shang_added": return "%s触发【气宗·龙御上宾】，增加1点殇标记，当前共%d点。" % [who, int(p.get("count", 0))]
 		"longjia_resolved": return "%s发动【龙甲】，%s。" % [who, "黑色判定，防止本次伤害" if p.get("prevented", false) else "判定未满足黑色，未防止伤害"]
 		"sangong_response_supplied": return "%s通过【三公】替%s打出响应牌。" % [who, target]
