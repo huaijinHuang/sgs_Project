@@ -10,6 +10,7 @@ const ModesF = preload("res://src/data/mode_repository.gd")
 func _run() -> void:
 	ctx.begin_suite("fengjiuge")
 	_protection_and_levels()
+	_xunji_chained_prepare_upgrade()
 	_removal()
 	_chain_transfer()
 	_future_and_auras()
@@ -58,14 +59,22 @@ func _hit(session: RefCounted, seat: int, amount: int) -> void:
 	session.kernel.start_damage(5, seat, amount, Cards.DamageAttribute.NORMAL, &"fixture", -1)
 
 
+func _push_prepare(session: RefCounted, seat: int, turn_number: int) -> void:
+	session.state.turn.begin_turn(seat, turn_number)
+	session.state.turn.enter_phase(Enums.Phase.PREPARE, 0)
+	var prepare := PhaseF.new()
+	prepare.local = {"seat_id": seat, "phase": Enums.Phase.PREPARE}
+	session.kernel.push_frame(prepare)
+
+
 func _protection_and_levels() -> void:
-	ctx.begin_test("3/3, lethal and optional transfers, upgrade and protection removal")
+	ctx.begin_test("3/3, lethal and optional transfers, 0/3 charge cap expansion and 3/5 prepare-phase upgrades")
 	var session := _match()
 	var host: RefCounted = session.kernel
 	var feng: RefCounted = session.store.player(2)
 	var ally: RefCounted = session.store.player(3)
 	ctx.eq([feng.health, feng.max_health, feng.faction_id], [3, 3, &"tianting"], "catalogue state")
-	ctx.eq([host.fengjiuge.level(host, 2), int(ally.hero_runtime.tianming)], [1, 1], "starts at level one with only the teammate marked")
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2), int(ally.hero_runtime.tianming)], [1, 0, 3, 1], "starts at level one with 0/3 charges and teammate marked")
 	ctx.eq(host.wuyong.factions(host, 2), ["tianting"], "single current faction")
 	_snapshot(session)
 	_hit(session, 2, 8)
@@ -79,35 +88,114 @@ func _protection_and_levels() -> void:
 		_answer(session, {"pass": true})
 		_drain(session)
 	ctx.eq(ally.health, 3, "optional transfer can be declined")
-	ctx.eq(host.fengjiuge.level(host, 2), 1, "decline does not level")
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [1, 0], "decline does not gain a charge point")
 
+	for expected_charge in [1, 2]:
+		_hit(session, 3, 1)
+		if _until(session, "hudao"):
+			_answer(session, {"option": "转移给凤九歌"})
+			_drain(session)
+		ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [1, expected_charge, 3], "transfer grants one charge point without immediate upgrade")
+	ctx.eq([feng.health, ally.health, host.hand_count(2), host.hand_count(3)], [1, 3, 4, 4], "transfers draw two cards each without recovery")
+
+	_push_prepare(session, 2, 1)
+	_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [1, 2], "2/3 charges do not trigger Xunji in prepare phase")
+
+	# Third transfer is forced at lethal damage, reaches 3/3, and immediately asks whether to expand cap.
+	_hit(session, 3, 3)
+	if _until(session, "xunji_expand"):
+		ctx.eq([int(session.state.pending_request.context.charges), int(session.state.pending_request.context.charge_max), int(session.state.pending_request.context.next_max)], [3, 3, 4], "reaching 3/3 immediately offers cap expansion to 4")
+		_snapshot(session)
+		_answer(session, {"pass": true})
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2), ally.health], [1, 3, 3, 3], "declining cap expansion keeps 3/3 charges")
+
+	# Fourth transfer while already at 3/3 stays capped at 3/3 and still offers expansion to avoid soft-lock.
 	_hit(session, 3, 1)
 	if _until(session, "hudao"):
 		_answer(session, {"option": "转移给凤九歌"})
+		if _until(session, "xunji_expand"):
+			_answer(session, {"pass": true})
+			_drain(session)
+	ctx.eq([host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [3, 3], "charges stay clamped at current cap 3/3")
+
+	# Prepare phase with 3/3 charges: declining keeps level 1 and 3/3.
+	_push_prepare(session, 2, 2)
+	if _until(session, "xunji"):
+		ctx.eq([int(session.state.pending_request.context.cost), int(session.state.pending_request.context.next_level), int(session.state.pending_request.context.charges), int(session.state.pending_request.context.charge_max)], [3, 2, 3, 3], "level 1->2 Xunji prompt shows cost 3 at 3/3")
+		_snapshot(session)
+		_answer(session, {"pass": true})
 		_drain(session)
-	ctx.eq([feng.health, ally.health, host.hand_count(2), host.hand_count(3)], [1, 3, 2, 2], "both draw two cards with no recovery")
-	ctx.eq(host.fengjiuge.level(host, 2), 2, "the first transfer reaches level two")
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [1, 3], "declining Xunji preserves charges and level")
+
+	# Next prepare phase: accepting spends 3 charges (0/3) and immediately offers level 2 prepare draw.
+	var feng_hand_before: int = host.hand_count(2)
+	_push_prepare(session, 2, 3)
+	if _until(session, "xunji"):
+		_answer(session, {"option": "发动寻己"})
+		if _until(session, "mingge_prepare"):
+			_answer(session, {"option": "发动命歌"})
+			_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [2, 0, 3], "level 1->2 spends 3 charges leaving 0/3")
+	ctx.eq(host.hand_count(2), feng_hand_before + 3, "upgrading to level 2 in prepare phase enables level 2 prepare draw immediately")
 
 	ally.health = 2
-	session.state.turn.begin_turn(3, 1)
-	session.state.turn.enter_phase(Enums.Phase.PREPARE, 0)
-	var prepare := PhaseF.new()
-	prepare.local = {"seat_id": 3, "phase": Enums.Phase.PREPARE}
-	host.push_frame(prepare)
+	var ally_hand_before: int = host.hand_count(3)
+	_push_prepare(session, 3, 4)
 	if _until(session, "mingge_prepare"):
 		_answer(session, {"option": "发动命歌"})
 		_drain(session)
-	ctx.eq(host.hand_count(3), 6, "ally can draw their maximum HP")
+	ctx.eq(host.hand_count(3), ally_hand_before + 4, "ally can draw their maximum HP at level two")
 	ctx.eq(host.fengjiuge.hand_limit(host, 3, 2), 6, "ally hand limit bonus")
 
+	# At level 2 (cap 3), expand cap 3 -> 4 -> 5 via full charges (without upgrading Mingge).
+	for _i in range(2):
+		_hit(session, 3, 2)
+		_drain(session)
 	_hit(session, 3, 2)
-	_drain(session)
-	ctx.eq([host.fengjiuge.level(host, 2), feng.faction_id, feng.identity_id, feng.camp_id], [3, &"mingyun", &"loyalist", &"camp_lord"], "the second transfer is forced at lethal damage and changes faction and camp")
-	ctx.eq([feng.health, ally.health, host.hand_count(2), host.hand_count(3)], [1, 2, 4, 8], "forced transfer also draws without recovery")
+	if _until(session, "xunji_expand"):
+		_answer(session, {"option": "消耗蓄力提升上限"})
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [2, 0, 4], "spending 3/3 expands cap to 4 without leveling Mingge")
+
+	for _i in range(3):
+		_hit(session, 3, 2)
+		_drain(session)
+	_hit(session, 3, 2)
+	if _until(session, "xunji_expand"):
+		_answer(session, {"option": "消耗蓄力提升上限"})
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [2, 0, 5], "spending 4/4 expands cap to 5 without leveling Mingge")
+
+	# 4/5 charges at level 2 are still short of 5.
+	for _i in range(4):
+		_hit(session, 3, 2)
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [2, 4, 5], "4/5 charges are not enough for level 2->3")
+	_push_prepare(session, 2, 5)
+	if _until(session, "mingge_prepare"):
+		_answer(session, {"pass": true})
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [2, 4], "prepare phase at 4/5 does not offer level 3 upgrade")
+
+	# Fifth charge hits 5/5: decline cap expansion to keep 5/5 for prepare-phase level 3 upgrade.
+	_hit(session, 3, 2)
+	if _until(session, "xunji_expand"):
+		_answer(session, {"pass": true})
+		_drain(session)
+	ctx.eq([host.fengjiuge.charges(host, 2), host.fengjiuge.charge_max(host, 2)], [5, 5], "5/5 charges retained for upgrade")
+	_push_prepare(session, 2, 6)
+	if _until(session, "xunji"):
+		ctx.eq([int(session.state.pending_request.context.cost), int(session.state.pending_request.context.next_level), int(session.state.pending_request.context.charges), int(session.state.pending_request.context.charge_max)], [5, 3, 5, 5], "level 2->3 Xunji prompt shows cost 5 at 5/5")
+		_snapshot(session)
+		_answer(session, {"option": "发动寻己"})
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), feng.faction_id, feng.identity_id, feng.camp_id], [3, 0, &"mingyun", &"loyalist", &"camp_lord"], "spending 5 charges reaches level three and switches faction, identity and camp")
 	ctx.check(not feng.hero_runtime.skills.has("hudao"), "Hudao lost")
 	ctx.eq(host.fengjiuge.health_floor(host, 2), 0, "Mingjia lost")
 	ctx.eq(host.wuyong.factions(host, 2), ["mingyun"], "previous faction excluded")
-	ctx.eq(host.fengjiuge.hand_limit(host, 3, 10), 6, "enemy cap counts gains across level change")
+	ctx.eq(host.fengjiuge.hand_limit(host, 3, 10), 0, "enemy cap reflects their own turn gains only")
 	_snapshot(session)
 	host.apply_health_loss(2, 1)
 	ctx.check(host.start_dying_if_needed(2, -1), "one more HP loss triggers dying after Mingjia is gone")
@@ -115,9 +203,55 @@ func _protection_and_levels() -> void:
 	ctx.end_test()
 
 
+func _xunji_chained_prepare_upgrade() -> void:
+	ctx.begin_test("expanded cap 8+ in prepare phase can chain 1->2->3 or stop at 2, and logs expand/upgrade")
+	var session := _match()
+	var host: RefCounted = session.kernel
+	session.store.player(2).hero_runtime["xunji_charge_max"] = 8
+	host.fengjiuge.add_charge(host, 2, 8, false)
+	_push_prepare(session, 2, 1)
+	if _until(session, "xunji"):
+		ctx.eq(int(session.state.pending_request.context.cost), 3, "first step costs 3")
+		_answer(session, {"option": "发动寻己"})
+		if _until(session, "xunji"):
+			ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), int(session.state.pending_request.context.cost)], [2, 5, 5], "second step immediately offers 2->3 for 5 charges")
+			_snapshot(session)
+			_answer(session, {"pass": true})
+			if _until(session, "mingge_prepare"):
+				_answer(session, {"option": "发动命歌"})
+				_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.hand_count(2)], [2, 5, 3], "declining second step stays level 2 with 5/8 charges and still draws via level 2 Mingge")
+	session.close()
+
+	session = _match()
+	host = session.kernel
+	host.fengjiuge.add_charge(host, 2, 3, false)
+	ctx.check(host.fengjiuge.expand_charge_max(host, 2), "expand cap 3 -> 4 logs xunji_expand")
+	session.store.player(2).hero_runtime["xunji_charge_max"] = 9
+	host.fengjiuge.add_charge(host, 2, 9, false)
+	_push_prepare(session, 2, 1)
+	if _until(session, "xunji"):
+		_answer(session, {"option": "发动寻己"})
+		if _until(session, "xunji"):
+			_answer(session, {"option": "发动寻己"})
+			_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), host.hand_count(2)], [3, 1, 0], "accepting both steps reaches level 3 with 1 remaining charge and skips level 2 prepare draw")
+	var log_mod: Script = preload("res://src/presentation/ui/battle_log.gd")
+	var event_proj: Script = preload("res://src/rules/observation/event_projector.gd")
+	var projected_events: Array = event_proj.project(host, session.journal.events, 2).events
+	var formatter: RefCounted = log_mod.new(Observe.build(host, 2), {})
+	var lines: Array = projected_events.map(func(event: Dictionary): return formatter.line(event))
+	ctx.check(lines.any(func(text: String): return text.contains("触发【寻己】") and text.contains("蓄力点")), "battle log formats Xunji charge gain")
+	ctx.check(lines.any(func(text: String): return text.contains("蓄力上限提升至4")), "battle log formats Xunji cap expansion")
+	ctx.check(lines.any(func(text: String): return text.contains("发动【寻己】") and text.contains("消耗3个蓄力点")), "battle log formats Xunji level 1->2 upgrade")
+	ctx.check(lines.any(func(text: String): return text.contains("发动【寻己】") and text.contains("消耗5个蓄力点")), "battle log formats Xunji level 2->3 upgrade")
+	session.close()
+	ctx.end_test()
+
+
 func _removal() -> void:
-	ctx.begin_test("normal play-phase entry removes multiple numeric marks")
-	var session := _match(2, &"classic_identity_5", [{"seat_id": 4, "hero_id": "longgong"}])
+	ctx.begin_test("level-1 Mingge excludes Tianming, limits count < HP, supports partial multi-target removal, and is once per play phase")
+	var session := _match(2, &"classic_identity_5", [{"seat_id": 4, "hero_id": "longgong"}, {"seat_id": 5, "hero_id": "honglian_mozun"}])
 	var host: RefCounted = session.kernel
 	host.longgong.add_shang(host, 4, 3)
 	session.state.turn.begin_turn(2, 1)
@@ -126,17 +260,72 @@ func _removal() -> void:
 	play.local = {"seat_id": 2}
 	host.push_frame(play)
 	host.advance_until_boundary()
+	# Cancel before removing any mark does not consume once-per-play-phase use.
 	_answer(session, {"action_kind": "mingge"})
 	if _until(session, "mingge"):
-		ctx.eq(session.state.pending_request.target_candidates, [3, 4], "only marked other characters")
+		ctx.eq(session.state.pending_request.target_candidates, [4, 5], "Tianming-only teammate is excluded from Mingge targets")
+		ctx.eq(int(session.state.pending_request.max_targets), 1, "selects one target at a time")
 		_snapshot(session)
-		_answer(session, {"targets": [3, 4]})
-		host.advance_until_boundary()
-	ctx.eq(host.longgong.shang_count(host, 4), 0, "Shang removed")
-	ctx.eq(int(session.store.player(3).hero_runtime.tianming), 0, "Tianming removed")
-	ctx.eq(session.store.player(2).health, 1, "marker HP loss respects Mingjia")
+		_answer(session, {"targets": [4]})
+		if _until(session, "mingge_count"):
+			ctx.eq(session.state.pending_request.options, ["移除1个殇", "移除2个殇", "pass"], "at 3 HP, at most 2 marks can be removed (< 3)")
+			_snapshot(session)
+			_answer(session, {"pass": true})
+			if _until(session, "mingge"):
+				_answer(session, {"targets": []})
+				host.advance_until_boundary()
+	ctx.check(session.state.pending_request.actions.any(func(action: Dictionary): return action.name == "mingge"), "cancelling before removal keeps Mingge available this turn")
+
+	# Remove 1 Shang from seat 4 and 1 Fortune from seat 5 (total 2 < 3 HP).
+	_answer(session, {"action_kind": "mingge"})
+	if _until(session, "mingge"):
+		_answer(session, {"targets": [4]})
+		if _until(session, "mingge_count"):
+			_answer(session, {"option": "移除1个殇"})
+			if _until(session, "mingge"):
+				ctx.eq([int(session.state.pending_request.context.remaining_budget), int(session.state.pending_request.context.removed_total)], [1, 1], "remaining budget drops to 1 after removing 1 mark")
+				_answer(session, {"targets": [5]})
+				if _until(session, "mingge_count"):
+					ctx.eq(session.state.pending_request.options, ["移除1个气运", "pass"], "only 1 mark remaining in budget")
+					_answer(session, {"option": "移除1个气运"})
+					host.advance_until_boundary()
+	ctx.eq(host.longgong.shang_count(host, 4), 2, "only 1 Shang removed from Longgong")
+	ctx.eq(int(session.store.player(5).hero_runtime.fortune), 8, "only 1 Fortune removed from Honglian")
+	ctx.eq(int(session.store.player(3).hero_runtime.tianming), 1, "Tianming stays intact")
+	ctx.eq(session.store.player(2).health, 1, "Fengjiuge loses 2 HP (3 -> 1)")
+	ctx.check(not session.state.pending_request.actions.any(func(action: Dictionary): return action.name == "mingge"), "open play request no longer offers Mingge")
 	_answer(session, {"action_kind": "pass"})
 	_drain(session)
+	# Even after healing back to 3 HP in the same turn, Mingge cannot be used a second time.
+	host.heal(2, 2)
+	ctx.eq(session.store.player(2).health, 3, "healed back to 3 HP in same turn")
+	ctx.check(host.fengjiuge.play_actions(host, 2).is_empty(), "Mingge level 1 is once per play phase even after healing")
+
+	# Next turn at 2 HP: budget is 1 (< 2); even if a character has both Tianming and Shang, Tianming is untouched.
+	session.store.player(2).health = 2
+	host.fengjiuge.set_mark(host, 4, "tianming", 1)
+	session.state.turn.begin_turn(2, 2)
+	session.state.turn.enter_phase(Enums.Phase.PLAY, 3)
+	var play2 := PlayF.new()
+	play2.local = {"seat_id": 2}
+	host.push_frame(play2)
+	host.advance_until_boundary()
+	_answer(session, {"action_kind": "mingge"})
+	if _until(session, "mingge"):
+		ctx.eq(session.state.pending_request.target_candidates, [4, 5], "seat 3 with only Tianming is still excluded; seat 4 eligible via Shang")
+		_answer(session, {"targets": [4]})
+		if _until(session, "mingge_count"):
+			ctx.eq(session.state.pending_request.options, ["移除1个殇", "pass"], "at 2 HP only 1 Shang offered; Tianming cannot be chosen")
+			_answer(session, {"option": "移除1个殇"})
+			host.advance_until_boundary()
+	ctx.eq([host.longgong.shang_count(host, 4), int(session.store.player(4).hero_runtime.tianming), session.store.player(2).health], [1, 1, 1], "1 Shang removed while Tianming preserved; HP 2 -> 1")
+	_answer(session, {"action_kind": "pass"})
+	_drain(session)
+
+	# Next turn at 1 HP: budget is 0 (< 1 impossible), so Mingge level 1 cannot be activated.
+	session.state.turn.begin_turn(2, 3)
+	session.state.turn.enter_phase(Enums.Phase.PLAY, 3)
+	ctx.check(host.fengjiuge.play_actions(host, 2).is_empty(), "cannot activate Mingge level 1 at 1 HP")
 	host.reduce_max_health(2, 10, &"fixture")
 	ctx.eq(session.store.player(2).max_health, 1, "Mingjia permits the maximum to fall to one")
 	_snapshot(session)
@@ -164,7 +353,7 @@ func _chain_transfer() -> void:
 		_snapshot(session)
 		_drain(session)
 	ctx.eq(session.store.player(3).health, 4, "scheduled teammate took no damage")
-	ctx.eq(host.fengjiuge.level(host, 2), 2, "chain transfer increments once")
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [1, 1], "chain transfer adds one charge point")
 	session.close()
 	ctx.end_test()
 
@@ -359,7 +548,7 @@ func _draft_entry() -> void:
 func _previous_catalog() -> void:
 	ctx.begin_test("existing saves survive the addition of Fengjiuge")
 	var session := _make("longgong", 2)
-	for old_sha in Full.PRE_FENGJIUGE_CATALOG_SHAS + Full.PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + Full.PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS:
+	for old_sha in Full.PRE_FENGJIUGE_CATALOG_SHAS + Full.PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + Full.PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + Full.PRE_XUNJI_CHARGE_CATALOG_SHAS:
 		var snapshot := Full.export_session(session)
 		snapshot.content_fingerprint["res://data/heroes/original_catalog.json"] = old_sha
 		var restored := Full.restore(snapshot)
@@ -368,12 +557,25 @@ func _previous_catalog() -> void:
 			ctx.eq(Full.summaries(restored.session), Full.summaries(session), "existing match is preserved")
 			restored.session.close()
 	session.close()
+	var legacy_feng := _match()
+	var legacy_snapshot := Full.export_session(legacy_feng)
+	legacy_snapshot.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_XUNJI_CHARGE_CATALOG_SHAS[0]
+	legacy_snapshot.rule.players["2"].hero_runtime.erase("xunji_charge")
+	legacy_snapshot.rule.players["2"].hero_runtime.erase("xunji_charge_max")
+	var legacy_restored := Full.restore(legacy_snapshot)
+	ctx.check(legacy_restored.ok, "restore pre-charge Fengjiuge save: " + str(legacy_restored.get("error", "")))
+	if legacy_restored.ok:
+		var lhost: RefCounted = legacy_restored.session.kernel
+		ctx.eq([lhost.fengjiuge.charges(lhost, 2), lhost.fengjiuge.charge_max(lhost, 2)], [0, 3], "legacy Fengjiuge defaults to 0/3 charges")
+		legacy_restored.session.close()
+	legacy_feng.close()
 	ctx.end_test()
 
 
 func _previous_mingge_level() -> void:
 	ctx.begin_test("old level-zero saves gain level one and refresh an open play request")
-	var session := _match()
+	var session := _match(2, &"classic_identity_5", [{"seat_id": 4, "hero_id": "longgong"}])
+	session.kernel.longgong.add_shang(session.kernel, 4, 2)
 	session.store.player(2).hero_runtime.mingge_level = 0
 	session.state.turn.begin_turn(2, 1)
 	session.state.turn.enter_phase(Enums.Phase.PLAY, 3)

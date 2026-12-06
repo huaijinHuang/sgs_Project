@@ -110,6 +110,10 @@ func _step_default_action() -> RefCounted:
 	var seat_id := phase_seat_id()
 	match phase():
 		F2Enums.Phase.PREPARE:
+			if not local.get("xunji_checked", false) and host.fengjiuge.can_upgrade(host, seat_id):
+				local["xunji_checked"] = true
+				host.fengjiuge.push(host, "xunji", seat_id)
+				return StepResultScript.make_ok()
 			step_cursor = 2
 			if host.fengjiuge.affects_ally(host, seat_id, 2):
 				host.fengjiuge.push(host, "mingge_prepare", seat_id)

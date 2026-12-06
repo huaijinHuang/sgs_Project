@@ -3,7 +3,7 @@ extends RefCounted
 const Cards = preload("res://src/data/card_enums.gd")
 const SKILLS := {"wuliang": "无量", "qihai": "气海", "huang": "乎昂", "jueji": "绝计", "xianling": "仙灵", "quanjian": "拳剑", "fanghua": "芳华", "sanqi": "三气归来", "sanqi_rescue": "三气归来", "tongfeng": "同风", "longgong_longzu": "龙祖", "longjia": "龙甲", "baguazhen": "八卦阵", "longgong_longjia": "龙甲", "longgong_sanqi": "三气归来", "zhangbashemao": "丈八蛇矛"}
 const REASONS := {
-	"hudao": "护道", "mingge": "命歌", "mingge_prepare": "命歌", "mingge_bonus_draw": "命歌",
+	"hudao": "护道", "xunji": "寻己", "mingge": "命歌", "mingge_prepare": "命歌", "mingge_bonus_draw": "命歌",
 	"mingge_extra_discard": "命歌", "weilaishen": "未来身",
 	"qihai_cost": "气海", "qihai_clear": "气海清空", "qihai_hu": "乎昂扣置", "huang_cost": "乎昂", "huang_boost": "乎昂增伤", "jueji_cost": "绝计", "jueji": "绝计",
 	"boqing_quanjian_draw": "拳剑", "boqing_quanjian_end": "拳剑回合结束", "jiandun": "剑遁",
@@ -196,6 +196,9 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"mingbai_consumed": return "%s发动【命败】，消耗1点耐久，使本次伤害牌强制命中原目标；监天塔剩余耐久%d/5。" % [who, int(p.get("durability", 0))]
 		"jiantian_viewed": return "%s发动【监天】，观看%s（共%d张，仅发动者可见）。" % [who, "牌堆顶的牌" if p.get("view_kind", "") == "before_turn" else target + "的手牌", int(p.get("count", 0))]
 		"hudao_mark": return "%s获得【天命】标记。" % who
+		"xunji_charge": return "%s触发【寻己】，获得%d个蓄力点（当前%d/%d）。" % [who, int(p.get("amount", 1)), int(p.get("charges", 0)), int(p.get("charge_max", 3))]
+		"xunji_expand": return "%s发动【寻己】，消耗全部%d个蓄力点，蓄力上限提升至%d。" % [who, int(p.get("cost", 0)), int(p.get("charge_max", 4))]
+		"xunji_upgrade": return "%s发动【寻己】，消耗%d个蓄力点（剩余%d/%d）。" % [who, int(p.get("cost", 0)), int(p.get("charges", 0)), int(p.get("charge_max", 3))]
 		"mingge_level":
 			if int(p.get("level", 0)) == 3: return "%s的【命歌】升至三级，转为命运势力并转换阵营。" % who
 			return "%s的【命歌】升至%d级。" % [who, int(p.get("level", 0))]

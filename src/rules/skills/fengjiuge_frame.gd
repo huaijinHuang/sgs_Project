@@ -40,6 +40,32 @@ func step() -> RefCounted:
 				var result: RefCounted = host.send_to_discard(cards, &"weilaishen", {"seat_id": source_seat_id})
 				if result.ok and result.moved_card_ids.size() == 9:
 					rules.advance(host, source_seat_id, 3)
+		"xunji":
+			if not rules.can_upgrade(host, source_seat_id):
+				return _finish()
+			if answer.is_empty():
+				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_OPTION, [rules.XUNJI_UPGRADE, "pass"], [], {
+					"cost": rules.upgrade_cost(host, source_seat_id),
+					"charges": rules.charges(host, source_seat_id),
+					"charge_max": rules.charge_max(host, source_seat_id),
+					"next_level": rules.level(host, source_seat_id) + 1,
+				})
+			if answer.get("option", "") == rules.XUNJI_UPGRADE and rules.spend_upgrade(host, source_seat_id):
+				local.erase("decision")
+				if not host.is_finished_session() and rules.can_upgrade(host, source_seat_id):
+					return StepResultScript.make_ok()
+		"xunji_expand":
+			if not rules.can_expand(host, source_seat_id):
+				return _finish()
+			if answer.is_empty():
+				var maximum: int = rules.charge_max(host, source_seat_id)
+				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_OPTION, [rules.XUNJI_EXPAND, "pass"], [], {
+					"charges": rules.charges(host, source_seat_id),
+					"charge_max": maximum,
+					"next_max": maximum + 1,
+				})
+			if answer.get("option", "") == rules.XUNJI_EXPAND:
+				rules.expand_charge_max(host, source_seat_id)
 		"mingge_prepare":
 			if not rules.affects_ally(host, source_seat_id, 2):
 				return _finish()
@@ -48,13 +74,69 @@ func step() -> RefCounted:
 			if answer.get("option", "") == rules.PREPARE_DRAW:
 				host.zones.draw_cards(source_seat_id, player.max_health, &"mingge_prepare")
 		"mingge":
-			var targets: Array = rules.marked_targets(host, source_seat_id)
-			if rules.level(host, source_seat_id) != 1 or targets.is_empty():
-				return _finish()
-			if answer.is_empty():
-				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_TARGETS, [], targets)
-			rules.remove_marks(host, source_seat_id, answer.get("targets", []))
+			return _step_mingge(rules, answer)
 	return _finish()
+
+
+func _step_mingge(rules: RefCounted, answer: Dictionary) -> RefCounted:
+	var removed_total := int(local.get("removed_total", 0))
+	var used_targets: Array = local.get("targets", [])
+	if not local.has("budget"):
+		if rules.level(host, source_seat_id) != 1 or rules.used_this_turn(host, source_seat_id):
+			return _finish()
+		local["budget"] = rules.removable_budget(host, source_seat_id)
+	var budget := int(local.get("budget", 0))
+	var stage := str(local.get("stage", "target"))
+	if stage == "count":
+		var target_seat := int(local.get("target_seat", -1))
+		var options: Array = rules.removal_options(host, target_seat, budget)
+		if options.is_empty():
+			local["stage"] = "target"
+			local.erase("target_seat")
+			local.erase("decision")
+			return StepResultScript.make_ok()
+		if answer.is_empty():
+			return _ask("mingge_count", F2Enums.ChoiceKind.CHOOSE_OPTION, options + ["pass"], [], {
+				"target_seat_id": target_seat,
+				"remaining_budget": budget,
+				"removed_total": removed_total,
+			})
+		var picked := str(answer.get("option", ""))
+		local.erase("decision")
+		local["stage"] = "target"
+		local.erase("target_seat")
+		var parsed: Dictionary = rules.parse_removal_option(picked)
+		if not parsed.is_empty():
+			var actually_removed: int = rules.remove_mark(host, source_seat_id, target_seat, str(parsed.marker), int(parsed.count))
+			if actually_removed > 0:
+				removed_total += actually_removed
+				budget -= actually_removed
+				local["removed_total"] = removed_total
+				local["budget"] = budget
+				if not used_targets.has(target_seat):
+					used_targets.append(target_seat)
+					local["targets"] = used_targets
+		if budget <= 0 or rules.marked_targets(host, source_seat_id).is_empty():
+			rules.finish_mingge_removal(host, source_seat_id, removed_total, used_targets)
+			return _finish()
+		return StepResultScript.make_ok()
+	var targets: Array = rules.marked_targets(host, source_seat_id)
+	if budget <= 0 or targets.is_empty():
+		rules.finish_mingge_removal(host, source_seat_id, removed_total, used_targets)
+		return _finish()
+	if answer.is_empty():
+		return _ask("mingge", F2Enums.ChoiceKind.CHOOSE_TARGETS, [], targets, {
+			"remaining_budget": budget,
+			"removed_total": removed_total,
+		})
+	var chosen: Array = answer.get("targets", [])
+	local.erase("decision")
+	if chosen.is_empty():
+		rules.finish_mingge_removal(host, source_seat_id, removed_total, used_targets)
+		return _finish()
+	local["target_seat"] = int(chosen[0])
+	local["stage"] = "count"
+	return StepResultScript.make_ok()
 
 
 func _ask(reason: String, choice_kind: int, options: Array, candidates: Array = [],
@@ -73,7 +155,7 @@ func _ask(reason: String, choice_kind: int, options: Array, candidates: Array = 
 	elif choice_kind == F2Enums.ChoiceKind.CHOOSE_TARGETS:
 		request.target_candidates = candidates
 		request.min_targets = 1
-		request.max_targets = candidates.size()
+		request.max_targets = 1 if reason == "mingge" else candidates.size()
 	host.publish_request(self, request)
 	return StepResultScript.make_input(request)
 
