@@ -83,6 +83,31 @@ func _selection_and_marks() -> void:
 	await process_frame
 	var badge: Label = screen.table_root.get_node("Seat%d/TianmingMark" % marked_seat)
 	ctx.check(not badge.is_visible_in_tree(), "removed Tianming hides its badge")
+	session.kernel.fengjiuge.add_charge(session.kernel, owner, 3, false)
+	screen._refresh(true)
+	await process_frame
+	var strip: VBoxContainer = screen.own_root.get_node("SkillStrip")
+	var own_card: Button = screen.own_root.get_node("Seat%d" % owner)
+	ctx.check(strip.get_children().any(func(node: Node): return node is Label and node.text == "蓄力 3/3"), "full 3/3 charge updates in strip")
+	ctx.eq(own_card.get_node("SeatState").text, "命歌1级 · 蓄力3/3", "full 3/3 charge updates on seat card")
+	ctx.check(session.kernel.fengjiuge.expand_charge_max(session.kernel, owner), "expand charge cap to 4")
+	screen._refresh(true)
+	await process_frame
+	ctx.check(strip.get_children().any(func(node: Node): return node is Label and node.text == "蓄力 0/4"), "expanded 0/4 cap updates in strip")
+	ctx.eq(own_card.get_node("SeatState").text, "命歌1级 · 蓄力0/4", "expanded 0/4 cap updates on seat card")
+	session.kernel.fengjiuge.add_charge(session.kernel, owner, 4, false)
+	ctx.check(session.kernel.fengjiuge.spend_upgrade(session.kernel, owner), "spend 3 charges out of 4/4 to reach level 2")
+	screen._refresh(true)
+	await process_frame
+	ctx.check(strip.get_children().any(func(node: Node): return node is Label and node.text == "命歌 2级"), "level 2 displayed in strip")
+	ctx.check(strip.get_children().any(func(node: Node): return node is Label and node.text == "蓄力 1/4"), "level 2 remaining charge and cap 4 displayed")
+	ctx.eq(own_card.get_node("SeatState").text, "命歌2级 · 蓄力1/4", "level 2 charge and cap displayed on seat card")
+	session.kernel.fengjiuge.advance(session.kernel, owner, 3)
+	screen._refresh(true)
+	await process_frame
+	ctx.check(strip.get_children().any(func(node: Node): return node is Label and node.text == "命歌 3级"), "level 3 displayed in strip")
+	ctx.check(not strip.get_children().any(func(node: Node): return node is Label and node.text.contains("蓄力")), "level 3 hides charge counter")
+	ctx.eq(own_card.get_node("SeatState").text, "命歌 3级 · 命运", "level 3 seat state shows Mingyun")
 	ctx.end_test()
 
 
@@ -127,6 +152,7 @@ func _verify_fengjiuge_strip() -> void:
 	var strip: VBoxContainer = screen.own_root.get_node("SkillStrip")
 	var labels: Array = strip.get_children().filter(func(node: Node): return node is Label)
 	ctx.check(labels.any(func(label: Label): return label.text == "命歌 1级"), "initial Mingge level displayed")
+	ctx.check(labels.any(func(label: Label): return label.text == "蓄力 0/3"), "initial Xunji charge count displayed")
 	ctx.check(not labels.any(func(label: Label): return label.text.contains("仙气") or label.text.contains("仙灵")),
 		"Fengjiuge strip has no unrelated Fairy resources")
 

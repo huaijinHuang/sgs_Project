@@ -196,7 +196,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 				if targets.is_empty():
 					cancelled_actions["mingge"] = last_attempted_state_key
 					return {"ok": true, "payload": {"kind": kind, "targets": []}}
-				payload["targets"] = targets
+				targets.sort_custom(func(a: int, b: int): return _target_score(a, observation) > _target_score(b, observation))
+				payload["targets"] = targets.slice(0, mini(targets.size(), int(request.get("max_targets", 1))))
 			elif reason == "honglian_guangyin_target":
 				targets.sort_custom(func(a: int, b: int): return _relation(a, observation) < _relation(b, observation))
 			elif reason == "qihai_huang_target":
@@ -1097,7 +1098,6 @@ func _mingge_target(seat: int, observation: Dictionary) -> bool:
 	var target := _player(seat, observation)
 	var runtime: Dictionary = target.get("hero_runtime", {})
 	return target.get("alive", false) and not _known_friend(seat, observation) \
-		and int(runtime.get("tianming", 0)) == 0 \
 		and (int(runtime.get("shang_count", 0)) > 0 or int(runtime.get("fortune", 0)) > 0)
 
 
@@ -1583,6 +1583,17 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 	if reason in ["wuyong_tiewan_response", "longgong_sangong"] and context.has("forced_slash_target_seat_id"):
 		if _known_friend(int(context.forced_slash_target_seat_id), observation): return "自行响应"
 	if reason == "hudao": return "转移给凤九歌"
+	if reason == "xunji": return "发动寻己"
+	if reason == "xunji_expand":
+		var own := _player(int(observation.observer_seat_id), observation)
+		var runtime: Dictionary = own.get("hero_runtime", {})
+		var mingge_level := int(runtime.get("mingge_level", 1))
+		var cap := int(runtime.get("xunji_charge_max", 3))
+		var need := 3 if mingge_level == 1 else (5 if mingge_level == 2 else 0)
+		return "消耗蓄力提升上限" if need > 0 and cap < need else "pass"
+	if reason == "mingge_count":
+		var non_pass: Array = options.filter(func(opt: Variant): return str(opt) != "pass")
+		return non_pass[-1] if not non_pass.is_empty() else "pass"
 	if reason == "mingge_prepare": return "发动命歌"
 	if reason == "honglian_shilian": return "开始石莲判定"
 	if reason == "honglian_chunqiu": return "气运-1，恢复并摸牌"

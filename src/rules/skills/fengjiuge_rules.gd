@@ -9,9 +9,15 @@ const MINGJIA_MIN_HEALTH := 1
 const MARK := "tianming"
 const TRANSFER := "转移给凤九歌"
 const PREPARE_DRAW := "发动命歌"
+const XUNJI_UPGRADE := "发动寻己"
+const XUNJI_EXPAND := "消耗蓄力提升上限"
+const INITIAL_CHARGE_MAX := 3
+const XUNJI_COSTS := {1: 3, 2: 5}
 const DOUBLE_GAIN := &"mingge_bonus_draw"
 const EXTRA_DISCARD := &"mingge_extra_discard"
 const MARK_LIMITS := {"tianming": 2147483647, "shang_count": 13, "fortune": 9}
+const REMOVABLE_MARKS := ["shang_count", "fortune"]
+const MARK_LABELS := {"shang_count": "殇", "fortune": "气运"}
 
 
 static func setup(host: RefCounted) -> void:
@@ -22,6 +28,8 @@ static func setup(host: RefCounted) -> void:
 		host.state.story_runtime = host.fairy.round_state(host)
 		host.state.story_runtime["fengjiuge_seat"] = seat
 		player.hero_runtime["mingge_level"] = 1
+		player.hero_runtime["xunji_charge"] = 0
+		player.hero_runtime["xunji_charge_max"] = INITIAL_CHARGE_MAX
 		var allies: Array = Array(host.rules_query().alive_seats_by_camp().get(player.camp_id, [])).filter(
 			func(other: int): return other != seat)
 		if not allies.is_empty():
@@ -39,6 +47,77 @@ static func owner(host: RefCounted) -> int:
 static func level(host: RefCounted, seat: int) -> int:
 	var player: RefCounted = host.store.player(seat)
 	return int(player.hero_runtime.get("mingge_level", 0)) if player != null else 0
+
+
+static func charges(host: RefCounted, seat: int) -> int:
+	var player: RefCounted = host.store.player(seat)
+	return int(player.hero_runtime.get("xunji_charge", 0)) if player != null else 0
+
+
+static func charge_max(host: RefCounted, seat: int) -> int:
+	var player: RefCounted = host.store.player(seat)
+	return int(player.hero_runtime.get("xunji_charge_max", INITIAL_CHARGE_MAX)) if player != null else 0
+
+
+static func upgrade_cost(host: RefCounted, seat: int) -> int:
+	return int(XUNJI_COSTS.get(level(host, seat), 0))
+
+
+static func can_upgrade(host: RefCounted, seat: int) -> bool:
+	if not host.fairy.has_skill(host, seat, "xunji") or not host.fairy.has_skill(host, seat, "mingge"):
+		return false
+	var cost := upgrade_cost(host, seat)
+	return cost > 0 and charges(host, seat) >= cost
+
+
+static func can_expand(host: RefCounted, seat: int) -> bool:
+	if not host.fairy.has_skill(host, seat, "xunji") or not host.fairy.has_skill(host, seat, "mingge"):
+		return false
+	var maximum := charge_max(host, seat)
+	return level(host, seat) < 3 and maximum > 0 and charges(host, seat) >= maximum
+
+
+static func add_charge(host: RefCounted, seat: int, amount: int = 1, offer_expand: bool = true) -> void:
+	var player: RefCounted = host.store.player(seat)
+	if player == null or not player.alive or amount <= 0:
+		return
+	var before := charges(host, seat)
+	var maximum := charge_max(host, seat)
+	var total := mini(before + amount, maximum)
+	var gained := total - before
+	if gained > 0:
+		player.hero_runtime["xunji_charge"] = total
+		host.state.revision += 1
+		host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "xunji_charge", "amount": gained, "charges": total, "charge_max": maximum})
+	if offer_expand and can_expand(host, seat):
+		push(host, "xunji_expand", seat)
+
+
+static func expand_charge_max(host: RefCounted, seat: int) -> bool:
+	if not can_expand(host, seat):
+		return false
+	var player: RefCounted = host.store.player(seat)
+	var cost := charges(host, seat)
+	var next_max := charge_max(host, seat) + 1
+	player.hero_runtime["xunji_charge"] = 0
+	player.hero_runtime["xunji_charge_max"] = next_max
+	host.state.revision += 1
+	host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "xunji_expand", "cost": cost, "charge_max": next_max})
+	return true
+
+
+static func spend_upgrade(host: RefCounted, seat: int) -> bool:
+	if not can_upgrade(host, seat):
+		return false
+	var player: RefCounted = host.store.player(seat)
+	var cost := upgrade_cost(host, seat)
+	var remaining := charges(host, seat) - cost
+	var next_level := level(host, seat) + 1
+	player.hero_runtime["xunji_charge"] = remaining
+	host.state.revision += 1
+	host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "xunji_upgrade", "cost": cost, "charges": remaining, "charge_max": charge_max(host, seat), "level": next_level})
+	advance(host, seat, next_level)
+	return true
 
 
 static func health_floor(host: RefCounted, seat: int) -> int:
@@ -62,7 +141,7 @@ static func reward_transfer(host: RefCounted, seat: int, protected_seat: int) ->
 			continue
 		host.zones.draw_cards(beneficiary, 2, &"hudao")
 	if host.fairy.has_skill(host, seat, "xunji"):
-		advance(host, seat, level(host, seat) + 1)
+		add_charge(host, seat, 1)
 
 
 static func advance(host: RefCounted, seat: int, next_level: int) -> void:
@@ -171,9 +250,21 @@ static func set_mark(host: RefCounted, seat: int, marker: String, value: int) ->
 		host.state.revision += 1
 
 
+static func used_this_turn(host: RefCounted, seat: int) -> bool:
+	var player: RefCounted = host.store.player(seat)
+	if player == null or host.state.turn == null:
+		return false
+	return int(player.hero_runtime.get("mingge_used_turn", -1)) == int(host.state.turn.turn_number)
+
+
+static func removable_budget(host: RefCounted, seat: int) -> int:
+	var player: RefCounted = host.store.player(seat)
+	return maxi(0, int(player.health) - 1) if player != null and player.alive else 0
+
+
 static func mark_count(player: RefCounted) -> int:
 	var count := 0
-	for marker in MARK_LIMITS:
+	for marker in REMOVABLE_MARKS:
 		count += int(player.hero_runtime.get(marker, 0))
 	return count
 
@@ -184,26 +275,56 @@ static func marked_targets(host: RefCounted, seat: int) -> Array:
 
 
 static func play_actions(host: RefCounted, seat: int) -> Array:
-	if owner(host) != seat or level(host, seat) != 1 or marked_targets(host, seat).is_empty():
+	if owner(host) != seat or level(host, seat) != 1 or used_this_turn(host, seat) \
+			or removable_budget(host, seat) <= 0 or marked_targets(host, seat).is_empty():
 		return []
 	return [{"name": "mingge", "skill_id": "mingge", "skill_label": "命歌 · 移除标记",
 		"label": "命歌 · 移除标记", "targets": [], "card_id": -1}]
 
 
-static func remove_marks(host: RefCounted, seat: int, targets: Array) -> void:
-	var removed := 0
-	for target in targets:
-		var player: RefCounted = host.store.player(int(target))
-		if not player.alive or int(target) == seat:
-			continue
-		for marker in MARK_LIMITS:
-			var count := int(player.hero_runtime.get(marker, 0))
-			if count > 0:
-				set_mark(host, int(target), marker, 0)
-				removed += count - int(player.hero_runtime[marker])
+static func removal_options(host: RefCounted, target: int, budget: int) -> Array:
+	var player: RefCounted = host.store.player(target)
+	if player == null or not player.alive or budget <= 0:
+		return []
+	var options: Array = []
+	for marker in REMOVABLE_MARKS:
+		var count := int(player.hero_runtime.get(marker, 0))
+		var label: String = str(MARK_LABELS[marker])
+		for n in range(1, mini(count, budget) + 1):
+			options.append("移除%d个%s" % [n, label])
+	return options
+
+
+static func parse_removal_option(option: String) -> Dictionary:
+	for marker in REMOVABLE_MARKS:
+		var label: String = str(MARK_LABELS[marker])
+		if option.begins_with("移除") and option.ends_with("个" + label):
+			var middle := option.trim_prefix("移除").trim_suffix("个" + label)
+			if middle.is_valid_int() and int(middle) > 0:
+				return {"marker": marker, "count": int(middle)}
+	return {}
+
+
+static func remove_mark(host: RefCounted, seat: int, target: int, marker: String, amount: int) -> int:
+	if target == seat or amount <= 0 or marker not in REMOVABLE_MARKS:
+		return 0
+	var player: RefCounted = host.store.player(target)
+	if player == null or not player.alive:
+		return 0
+	var before := int(player.hero_runtime.get(marker, 0))
+	var take := mini(before, amount)
+	if take <= 0:
+		return 0
+	set_mark(host, target, marker, before - take)
+	return maxi(0, before - int(player.hero_runtime.get(marker, 0)))
+
+
+static func finish_mingge_removal(host: RefCounted, seat: int, removed: int, targets: Array) -> void:
 	if removed <= 0:
 		return
 	var player: RefCounted = host.store.player(seat)
+	if host.state.turn != null:
+		player.hero_runtime["mingge_used_turn"] = int(host.state.turn.turn_number)
 	var before: int = player.health
 	host.apply_health_loss(seat, removed)
 	host.log_event(&"HEALTH_LOST", {"seat_id": seat, "source_seat_id": -1,
@@ -232,7 +353,16 @@ static func state_problem(host: RefCounted, player: RefCounted) -> String:
 	if runtime.has(MARK) and (not runtime[MARK] is int or int(runtime[MARK]) < 0):
 		return "天命标记无效"
 	if player.hero_id != HERO:
-		return "非凤九歌角色含命歌等级" if runtime.has("mingge_level") else ""
+		return "非凤九歌角色含命歌等级" if runtime.has("mingge_level") or runtime.has("xunji_charge") or runtime.has("xunji_charge_max") or runtime.has("mingge_used_turn") else ""
+	if runtime.has("mingge_used_turn") and not runtime["mingge_used_turn"] is int:
+		return "命歌回合状态无效"
+	var max_charge: int = INITIAL_CHARGE_MAX
+	if runtime.has("xunji_charge_max"):
+		if not runtime["xunji_charge_max"] is int or int(runtime["xunji_charge_max"]) < INITIAL_CHARGE_MAX:
+			return "寻己蓄力上限无效"
+		max_charge = int(runtime["xunji_charge_max"])
+	if runtime.has("xunji_charge") and (not runtime["xunji_charge"] is int or int(runtime["xunji_charge"]) < 0 or int(runtime["xunji_charge"]) > max_charge):
+		return "寻己蓄力点无效"
 	var grade: Variant = runtime.get("mingge_level")
 	if not grade is int or grade not in range(1, 4) or host.state.story_runtime.get("fengjiuge_seat") != player.seat_id:
 		return "命歌等级或席位无效"

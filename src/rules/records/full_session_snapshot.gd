@@ -28,6 +28,8 @@ const PRE_MINGGE_IDENTITY_CATALOG_SHAS := ["91f60e4bc9065b3c6c7e8eaf70fb0a3377fe
 
 const PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS := ["382d1e03f7fe9326e07ac12834e4c3c9cb4394415816f8c00d78ef3f996efea7", "1bf552b54fb2097d315e5dffb64c7236e31dc4bda93e31581452b25ac3ffb5ca"]
 
+const PRE_XUNJI_CHARGE_CATALOG_SHAS := ["f588e0b4cb5f3471d3c3ad91e4090d327672130042f0d032382740ff464ed77a", "0579d02dee6bd2fa7c0be7e3d370f2c5fb85feac2e89d640a54e6aa51b781e61"]
+
 static func content_fingerprint() -> Dictionary:
 	var result := {}
 	for path in CONTENT_FILES: result[path] = FileAccess.get_sha256(path)
@@ -327,7 +329,7 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

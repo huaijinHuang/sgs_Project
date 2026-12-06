@@ -4,7 +4,7 @@ const Observation = preload("res://src/rules/observation/observation_builder.gd"
 const CardEnums = preload("res://src/data/card_enums.gd")
 ## Only completed public effects belong in the battle log. Private choices stay private.
 const LOG_ACTION_FIELDS := {
-	"hudao_mark": [], "mingge_level": ["level"],
+	"hudao_mark": [], "xunji_charge": ["amount", "charges", "charge_max"], "xunji_expand": ["cost", "charge_max"], "xunji_upgrade": ["cost", "charges", "charge_max", "level"], "mingge_level": ["level"],
 	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
 	"honglian_mingjia": ["targets"], "honglian_chunqiu": ["fortune", "health"],
 	"honglian_huiwu_awakened": [], "honglian_shilian_awakened": [], "honglian_duzun_awakened": [],

@@ -1383,7 +1383,11 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 		if skills.has("xianling"):
 			state_text += " · 仙灵%d" % int(runtime.xianling_level)
 	if player.alive and runtime.has("mingge_level"):
-		state_text = "命歌 %d级 · %s" % [int(runtime.mingge_level), "命运" if player.faction_id == "mingyun" else "天庭"]
+		var mingge_level := int(runtime.mingge_level)
+		if mingge_level < 3:
+			state_text = "命歌%d级 · 蓄力%d/%d" % [mingge_level, int(runtime.get("xunji_charge", 0)), int(runtime.get("xunji_charge_max", 3))]
+		else:
+			state_text = "命歌 3级 · 命运"
 	if not flags.is_empty() and player.alive:
 		state_text = ("【" + " · ".join(flags) + "】 ") + state_text
 	if _is_collateral_selection() and selected:
@@ -1655,7 +1659,10 @@ func _render_skill_strip() -> void:
 	var xianling_level := 1
 	var own_runtime: Dictionary = own_player.get("hero_runtime", {})
 	if own_runtime.has("mingge_level"):
-		_label(strip, "命歌 %d级" % int(own_runtime.mingge_level), 13, JADE)
+		var mingge_level := int(own_runtime.mingge_level)
+		_label(strip, "命歌 %d级" % mingge_level, 13, JADE)
+		if mingge_level < 3:
+			_label(strip, "蓄力 %d/%d" % [int(own_runtime.get("xunji_charge", 0)), int(own_runtime.get("xunji_charge_max", 3))], 13, JADE)
 	var own_skills: Array = own_runtime.get("skills", [])
 	if own_runtime.has("energy") and (own_skills.has("xianling") or own_skills.has("fanghua")):
 		xianling_level = int(own_runtime.xianling_level)
@@ -2501,7 +2508,28 @@ func _request_hint(request: Dictionary) -> String:
 	var fairy_reason := str(request.get("context", {}).get("reason", ""))
 	match fairy_reason:
 		"hudao": return "护道：可将即将受到的%d点伤害转移给凤九歌。" % int(request.context.get("damage_amount", 0))
-		"mingge": return "命歌：选择要移除标记的角色，可选多名。"
+		"xunji": return "寻己：可消耗%d个蓄力点，令命歌升至%d级（当前蓄力：%d/%d）。" % [
+			int(request.context.get("cost", 0)),
+			int(request.context.get("next_level", 0)),
+			int(request.context.get("charges", 0)),
+			int(request.context.get("charge_max", 3)),
+		]
+		"xunji_expand": return "寻己：蓄力点已满（%d/%d），可消耗全部蓄力点令蓄力上限+1（升至%d）。" % [
+			int(request.context.get("charges", 0)),
+			int(request.context.get("charge_max", 3)),
+			int(request.context.get("next_max", 4)),
+		]
+		"mingge":
+			var rem := int(request.context.get("remaining_budget", 0))
+			var done := int(request.context.get("removed_total", 0))
+			if done > 0:
+				return "命歌：已移除%d个标记，还可选择一名角色继续移除至多%d个非天命标记，或放弃并结算体力流失。" % [done, rem]
+			return "命歌：选择一名有非天命标记的其他角色（本次至多移除%d个标记）。" % rem
+		"mingge_count":
+			return "命歌：选择要从 %d 号位移除的标记数量（还可移除至多%d个）。" % [
+				_seat_number(int(request.context.get("target_seat_id", -1))),
+				int(request.context.get("remaining_budget", 0)),
+			]
 		"mingge_prepare": return "命歌：可摸等同于你体力上限的牌。"
 		"weilaishen": return "未来身：弃置九张红色手牌可将命歌升至三级。已选%d／9张。" % draft.get("card_ids", []).size()
 		"landlord_farmer_death_reward": return "队友阵亡，请选择摸两张牌或回复1点体力。"
