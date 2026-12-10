@@ -10,6 +10,8 @@ const Events = preload("res://src/rules/observation/event_projector.gd")
 const Full = preload("res://src/rules/records/full_session_snapshot.gd")
 const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const Replay = preload("res://src/ai/controllers/replay_controller.gd")
+const CompactReplay = preload("res://src/ai/controllers/compact_replay_controller.gd")
+const RandomReplay = preload("res://src/ai/controllers/random_replay_controller.gd")
 
 func run(ctx: RefCounted) -> void:
 	ctx.begin_suite("test_f4b_control_records")
@@ -19,6 +21,7 @@ func run(ctx: RefCounted) -> void:
 	_test_selection(ctx)
 	_test_ai_kinds(ctx)
 	_test_runner_record(ctx)
+	_test_previous_catalog_replay(ctx)
 	_test_rejection(ctx)
 	_test_epoch(ctx)
 	_test_determinism(ctx)
@@ -208,6 +211,32 @@ func _test_runner_record(ctx: RefCounted) -> void:
 		var denied := Replay.replay(changed)
 		ctx.check(not denied.ok, "tampering denied: " + variant)
 		if variant in ["input", "dependency"]: ctx.eq(denied.input_index, 0, "first diverging input localized")
+	runner.close()
+	ctx.end_test()
+
+func _test_previous_catalog_replay(ctx: RefCounted) -> void:
+	ctx.begin_test("replay verifies state with the compatible catalog fingerprint recorded at opening")
+	var runner := _runner(88004)
+	var initial := Full.export_session(runner.session)
+	initial.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_XUNJI_CHARGE_CATALOG_SHAS[0]
+	var boundary: RefCounted = runner.session.advance()
+	ctx.eq(String(boundary.status), "NEED_INPUT", "real request reached during replay")
+	var current := Full.summaries(runner.session)
+	var final_state := Full.export_session(runner.session)
+	final_state.rule.erase("journal_events")
+	final_state.content_fingerprint = initial.content_fingerprint
+	var recorded := {"state": Canonical.digest(final_state), "events": current.events, "inputs": current.inputs}
+	ctx.check(recorded.state != current.state, "previous catalog produces a different state digest")
+	for format in [["f4b-record-1", Replay], ["f5-record-1", CompactReplay], ["f6-random-record-1", RandomReplay]]:
+		var record := {"schema": format[0], "initial": initial, "inputs": [], "final": recorded,
+			"operations": [{"op": "advance", "budget": -1, "status": String(boundary.status), "after": recorded}],
+			"controllers": runner.registry.snapshot(), "final_rng": runner.session.rng.snapshot()}
+		record["digest"] = Canonical.digest(record)
+		var result: Dictionary = format[1].replay(record)
+		ctx.check(result.ok, "%s replays a compatible catalog: %s" % [format[0], result.get("error", "")])
+		if result.ok:
+			ctx.eq(Full.summaries(result.session), current, "restored game uses the installed catalog")
+			result.session.close()
 	runner.close()
 	ctx.end_test()
 

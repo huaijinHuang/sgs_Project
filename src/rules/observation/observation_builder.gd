@@ -42,6 +42,10 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		var public_source: Dictionary = player.to_dict()
 		for key in ["seat_id", "label", "hero_id", "health", "max_health", "alive", "dying", "is_lord", "identity_reveal", "flags", "gender", "faction_id", "hero_runtime"]:
 			row[key] = public_source.get(key)
+		var runtime: Dictionary = row.hero_runtime
+		if not kernel.fengjiuge.can_see_tianming(kernel, seat, int(seat_id)) and runtime.erase(kernel.fengjiuge.MARK):
+			# For a test hero, setting the mark can also initialize an empty bonus list.
+			if not runtime.has("skills") and runtime.get("bonus", []).is_empty(): runtime.erase("bonus")
 		row["faction_ids"] = kernel.wuyong.factions(kernel, int(seat_id))
 		row["ren_count"] = kernel.zones.cards_in(kernel.wuyong.ren_zone(int(seat_id))).size()
 		row["wind_count"] = kernel.zones.cards_in(kernel.wuyong.wind_zone(int(seat_id))).size()
@@ -76,6 +80,15 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 			var original: Dictionary = frame.local.get("original_request", {}).get("context", {})
 			if original.get("reason") == "jiedaosharen_command" and original.has("forced_slash_target_seat_id"):
 				request.context["forced_slash_target_seat_id"] = int(original.forced_slash_target_seat_id)
+	elif reason == "hudao":
+		# The prompt owner can see the already announced hit. Keep its metadata
+		# in the projection so recorded request digests stay compatible.
+		var prompt: RefCounted = kernel.stack.find(kernel.state.pending_request.frame_id)
+		if prompt != null:
+			var damage: RefCounted = kernel.stack.find(int(prompt.local.get("damage_frame_id", -1)))
+			if damage != null:
+				request.context["source_seat_id"] = damage.source_seat_id
+				request.context["attribute"] = int(damage.local.get("attribute", -1))
 	var turn: Dictionary = kernel.state.turn.to_dict() if kernel.state.turn != null else {}
 	turn["turn_seat_number"] = seat_order.find(int(turn.get("turn_seat_id", -1))) + 1
 	var sanqi := longgong_judgment_result(kernel)
@@ -112,8 +125,18 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 	if request.context.get("reason", "") == "zhuqueyushan_convert":
 		for key in ["card_id", "targets"]:
 			if request.context.has(key): result.context[key] = request.context[key]
+	if context.get("reason", "") in ["guanshifu_discard_two", "weapon_damage_alternative"] and request.context.has("card_id"):
+		context["card_id"] = int(request.context.card_id)
 	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
 		if request.context.has(key): result.context[key] = request.context[key]
+	if context.get("reason", "") == "slash_target_response" and request.context.has("source_seat_id"):
+		context["source_seat_id"] = int(request.context.source_seat_id)
+	if context.get("reason", "") in ["mingge", "mingge_count"]:
+		for key in ["remaining_budget", "removed_total"]:
+			if request.context.has(key): context[key] = int(request.context[key])
+	if context.get("reason", "") == "xunji":
+		for key in ["charges", "charge_max", "cost", "next_level", "next_max"]:
+			if request.context.has(key): context[key] = int(request.context[key])
 	if request.context.has("hu_count"): result.context["hu_count"] = int(request.context.hu_count)
 	if request.context.has("hand_limit"): result.context["hand_limit"] = int(request.context.hand_limit)
 	# This branch is reached only by the request owner; spectators receive counts.

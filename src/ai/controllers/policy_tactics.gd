@@ -6,6 +6,10 @@ const V11_TACTIC_MODES := [Modes.MODE_ID_5, Modes.MODE_ID_8, Modes.MODE_ID_LANDL
 const BASE_DECK_SIZE := 160
 const PEACH_COUNT := 13
 
+static func mingge_removal_option(options: Array) -> String:
+	var removals: Array = options.filter(func(option: Variant): return str(option) != "pass")
+	return str(removals[-1]) if not removals.is_empty() else "pass"
+
 static func should_pass_incomplete_response(observation: Dictionary, request: Dictionary, own: Dictionary, reason: String) -> bool:
 	var context: Dictionary = request.get("context", {})
 	var remaining := int(context.get("required_responses", 1)) - int(context.get("completed_responses", 0))

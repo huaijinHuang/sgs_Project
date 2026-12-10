@@ -33,6 +33,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
 	if reason != "huogong_discard" or difficulty not in ["normal", "hard"]:
 		return super._pass_cards(reason, observation, request)
+	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	var gain := _fire_gain(int(request.get("context", {}).get("target_seat_id", -1)), observation)
 	for id in request.get("card_candidates", []):
 		if _card_value(int(id), observation) < gain: return false
@@ -48,11 +49,17 @@ func _fire_gain(seat: int, observation: Dictionary) -> float:
 		if armor.get("definition_id") == "tengjia": damage += 1
 		if armor.get("definition_id") == "baiyinshizi": damage = 1
 	var hp := int(target.get("health", 4))
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.at_health_floor(target):
+		return _chain_collateral_score({"definition_id": "huogong"}, seat, observation, damage)
+	var feng_adjustment := Fengjiuge.damage_adjustment(self, target, observation, damage) if fengjiuge_strategy_enabled else 0.0
+	if feng_adjustment <= -70.0:
+		return 0.0
 	var value := 32.0 * mini(hp, damage)
 	var defense: Dictionary = target.get("hero_runtime", {})
 	if damage >= hp and not (defense.get("skills", []).has("chunqiu") and int(defense.get("fortune", 0)) > 0):
 		value += 40.0 * (1.0 - Tactics.teammate_rescue_chance(observation, target, damage))
 	value *= _relation(seat, observation)
+	value += feng_adjustment
 	value += _chain_collateral_score({"definition_id": "huogong"}, seat, observation, damage)
 	return value * 0.5 if defense.get("skills", []).has("longjia") else value
 

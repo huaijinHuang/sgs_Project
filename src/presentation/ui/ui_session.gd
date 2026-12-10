@@ -79,21 +79,21 @@ func prepare(seed_value: int, seats: int, difficulty: String, p_player_seat: int
 	if own.is_empty() and not projection.players.is_empty():
 		own = projection.players[0]
 	var lord: Dictionary = {}
-	var classic_lord_seat := -1
+	var fengjiuge_excluded_seat := -1
 	for player in projection.players:
 		if player.get("is_lord", false):
 			lord = {"seat_id": player.seat_id, "seat_number": player.seat_number}
-			if StringName(player.identity_id) == Modes.IDENTITY_LORD:
-				classic_lord_seat = int(player.seat_id)
+			if StringName(player.identity_id) in [Modes.IDENTITY_LORD, Modes.IDENTITY_LANDLORD]:
+				fengjiuge_excluded_seat = int(player.seat_id)
 	opening = {"seed": seed_value, "seats": seats, "difficulty": difficulty,
 		"identity": own.identity_id, "seat_number": own.seat_number, "player_seat": target_seat, "lord": lord,
 		"rows": rows, "mode_id": mode_id, "contract": contract, "solo_seats": solo_seats,
-		"classic_lord_seat": classic_lord_seat}
-	# 主公的将框从合资格的武将中取满五张，其他席位仍使用完整武将池。
-	var eligible := rows if target_seat != classic_lord_seat else rows.filter(func(hero: Dictionary):
+		"fengjiuge_excluded_seat": fengjiuge_excluded_seat}
+	# 主公和地主跳过凤九歌，从同一武将池顺序补足五名候选。
+	var eligible := rows if target_seat != fengjiuge_excluded_seat else rows.filter(func(hero: Dictionary):
 		return hero.hero_id != FENGJIUGE)
 	candidates = eligible.slice(0, 5)
-	# 保留手选。独立阵营的凤九歌只能靠未来身升至三级，因此不排在首选。
+	# 独立阵营席位仍可手选凤九歌，首选优先推荐其他武将。
 	if solo_seats.has(target_seat) and candidates[0].hero_id == FENGJIUGE:
 		candidates.append(candidates.pop_front())
 	if contract:
@@ -130,12 +130,12 @@ func confirm_hero() -> bool:
 	var others: Array = opening.rows.duplicate(true)
 	for index in range(others.size() - 1, -1, -1):
 		if others[index].hero_id == selected_hero: others.remove_at(index)
-	var classic_lord_seat := int(opening.classic_lord_seat)
+	var fengjiuge_excluded_seat := int(opening.fengjiuge_excluded_seat)
 	for seat in range(1, int(opening.seats) + 1):
 		if seat != target_seat and others[0].hero_id == FENGJIUGE:
-			if seat == classic_lord_seat and others.size() == 1:
+			if seat == fengjiuge_excluded_seat and others.size() == 1:
 				return false
-			if seat == classic_lord_seat or opening.solo_seats.has(seat):
+			if seat == fengjiuge_excluded_seat or opening.solo_seats.has(seat):
 				others.append(others.pop_front())
 		var hero: Dictionary = chosen if seat == target_seat else others.pop_front()
 		heroes.append({"seat_id": seat, "hero_id": hero.hero_id, "label": hero.label, "max_health": hero.max_health, "faction_id": hero.get("faction_id", ""), "gender": hero.get("gender", 0)})

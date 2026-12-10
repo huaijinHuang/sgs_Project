@@ -6,6 +6,7 @@ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const Victory = preload("res://src/rules/victory/victory_result.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
 const Content = preload("res://src/data/content_loader.gd")
+const Fengjiuge = preload("res://src/rules/skills/fengjiuge_rules.gd")
 const SCHEMA := "f4b-session-1"
 const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
 const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
@@ -30,21 +31,27 @@ const PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS := ["382d1e03f7fe9326e07ac12834e4c3c9c
 
 const PRE_XUNJI_CHARGE_CATALOG_SHAS := ["f588e0b4cb5f3471d3c3ad91e4090d327672130042f0d032382740ff464ed77a", "0579d02dee6bd2fa7c0be7e3d370f2c5fb85feac2e89d640a54e6aa51b781e61"]
 
+const PRE_PRIVATE_TIANMING_CATALOG_SHAS := ["350f6f640cab95bbf602d1fd92bc8f94dc1557cccdc45cd29f91a1b166347399", "98f3d709007d186680e0466e209992e2cf02e460794d88d6a3d591351ce24271"]
+
+const PRE_XUNJI_PREPARE_CATALOG_SHAS := ["6b26a9e21290dd9c907ba2f641de38988780ac86e972c1dfa942ef3faf4bcee7", "b5c5e203f657b8799d0e09ca5e403680412584fc12515ecd836a218b9b57d68c"]
+
 static func content_fingerprint() -> Dictionary:
 	var result := {}
 	for path in CONTENT_FILES: result[path] = FileAccess.get_sha256(path)
 	return result
 
-static func export_session(session: RefCounted) -> Dictionary:
+static func export_session(session: RefCounted, recorded_fingerprint: Dictionary = {}) -> Dictionary:
 	var codec := Graph.new()
-	return {"schema": SCHEMA, "content_fingerprint": content_fingerprint(),
+	var fingerprint := content_fingerprint() if recorded_fingerprint.is_empty() else recorded_fingerprint.duplicate()
+	return {"schema": SCHEMA, "content_fingerprint": fingerprint,
 		"rule": RuleSnapshot.export(session), "runtime": codec.export_graph(session.state.frames),
 		"kernel": {"finished": session.kernel.finished, "pending_next_turn_from_seat": session.kernel.pending_next_turn_from_seat,
 			"active_scope_id": session.kernel.active_scope_id(), "processed_inputs": session.kernel.accepted_inputs()},
 		"victory": session.state.victory.to_dict() if session.state.victory != null else {}}
 
-static func summaries(session: RefCounted) -> Dictionary:
-	var value := export_session(session)
+## Replay uses the record's fingerprint after restore has validated its compatibility.
+static func summaries(session: RefCounted, recorded_fingerprint: Dictionary = {}) -> Dictionary:
+	var value := export_session(session, recorded_fingerprint)
 	var events: Array = value.rule.journal_events
 	value.rule.erase("journal_events")
 	return {"state": Canonical.digest(value), "events": Canonical.digest(events), "inputs": Canonical.digest(session.kernel.accepted_inputs())}
@@ -64,7 +71,10 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	var saved_round: Variant = rule.get("story_runtime", {}).get("round", 0)
 	var catalog_path := "res://data/heroes/original_catalog.json"
 	var migrated_mingge_seat := -1
-	var migrated_identity := _upgrade_mingge_identity(rule) if snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path) else {}
+	var older_catalog: bool = snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path)
+	var migrated_identity := _upgrade_mingge_identity(rule) if older_catalog else {}
+	if older_catalog:
+		_migrate_xunji_capacity(rule)
 	if snapshot.content_fingerprint.get(catalog_path) in ZERO_LEVEL_MINGGE_CATALOG_SHAS:
 		for player in rule.players.values():
 			var hero_runtime: Dictionary = player.get("hero_runtime", {})
@@ -72,7 +82,7 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 			if player.get("hero_id") == "fengjiuge" and grade is int and grade == 0:
 				hero_runtime["mingge_level"] = 1
 				migrated_mingge_seat = int(player.seat_id)
-	if saved_round is int and saved_round < 10 and snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path):
+	if saved_round is int and saved_round < 10 and older_catalog:
 		for player in rule.players.values():
 			var hero_runtime: Dictionary = player.get("hero_runtime", {})
 			if player.get("hero_id") != "honglian_mozun" and hero_runtime.get("contract_skill_id") != "duzun": continue
@@ -155,6 +165,11 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	# A previous save may be paused at the now-removed optional Hu prompt.
 	if pending != null and pending.context.get("reason", "") == "qihai_gain_hu" and top != null and top.kind_token() == "QIHAI" and top.local.get("operation", "") == "qihai" and top.step_cursor == 3:
 		session.kernel.consume_pending_request()
+	if older_catalog and pending != null and top != null and top.kind_token() == "FENGJIUGE":
+		var reason: String = pending.context.get("reason", "")
+		if pending.can_pass and reason in ["xunji", "xunji_expand"] and top.local.get("operation", "") == reason:
+			session.kernel.consume_pending_request()
+			session.advance(1)
 	# Older saves can be waiting for a single Slash against a Duel initiated by Boqing.
 	if pending != null and pending.context.get("reason", "") == "duel_response" and top != null and top.kind_token() == "EFFECT_CHOICE" and top.local.get("context") is Dictionary:
 		var parent: RefCounted = session.kernel.stack.find(top.parent_frame_id)
@@ -164,6 +179,20 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 			pending.context["required_responses"] = required
 			top.local.context["required_responses"] = required
 	return {"ok": true, "session": session}
+
+static func _migrate_xunji_capacity(rule: Dictionary) -> void:
+	for player in rule.players.values():
+		if player.get("hero_id") != "fengjiuge":
+			continue
+		var runtime: Dictionary = player.get("hero_runtime", {})
+		var maximum: Variant = runtime.get("xunji_charge_max")
+		if not maximum is int or maximum <= Fengjiuge.CHARGE_MAX_LIMIT:
+			continue
+		var charge: Variant = runtime.get("xunji_charge", 0)
+		if not charge is int or charge < 0 or charge > maximum:
+			continue
+		runtime["xunji_charge_max"] = Fengjiuge.CHARGE_MAX_LIMIT
+		runtime["xunji_charge"] = mini(charge, Fengjiuge.CHARGE_MAX_LIMIT)
 
 static func _upgrade_mingge_identity(rule: Dictionary) -> Dictionary:
 	for player in rule.players.values():
@@ -329,7 +358,7 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

@@ -2,6 +2,8 @@ extends RefCounted
 
 const Frame = preload("res://src/rules/skills/fengjiuge_frame.gd")
 const Cards = preload("res://src/data/card_enums.gd")
+const Enums = preload("res://src/data/f2_enums.gd")
+const Modes = preload("res://src/data/mode_repository.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
 const HERO := &"fengjiuge"
 const ARMOR := "feng_mingjia"
@@ -12,6 +14,7 @@ const PREPARE_DRAW := "发动命歌"
 const XUNJI_UPGRADE := "发动寻己"
 const XUNJI_EXPAND := "消耗蓄力提升上限"
 const INITIAL_CHARGE_MAX := 3
+const CHARGE_MAX_LIMIT := 5
 const XUNJI_COSTS := {1: 3, 2: 5}
 const DOUBLE_GAIN := &"mingge_bonus_draw"
 const EXTRA_DISCARD := &"mingge_extra_discard"
@@ -30,7 +33,8 @@ static func setup(host: RefCounted) -> void:
 		player.hero_runtime["mingge_level"] = 1
 		player.hero_runtime["xunji_charge"] = 0
 		player.hero_runtime["xunji_charge_max"] = INITIAL_CHARGE_MAX
-		var allies: Array = Array(host.rules_query().alive_seats_by_camp().get(player.camp_id, [])).filter(
+		var hudao_camp: StringName = Modes.CAMP_LORD if player.identity_id == Modes.IDENTITY_SPY else player.camp_id
+		var allies: Array = Array(host.rules_query().alive_seats_by_camp().get(hudao_camp, [])).filter(
 			func(other: int): return other != seat)
 		if not allies.is_empty():
 			var protected_seat: int = host.pick_random_card(allies)
@@ -42,6 +46,11 @@ static func setup(host: RefCounted) -> void:
 static func owner(host: RefCounted) -> int:
 	var seat := int(host.state.story_runtime.get("fengjiuge_seat", -1))
 	return seat if host.fairy.has_skill(host, seat, "mingge") else -1
+
+
+static func can_see_tianming(host: RefCounted, observer: int, holder: int) -> bool:
+	# The original giver can still see the mark after losing the skill or dying.
+	return observer > 0 and (observer == holder or observer == int(host.state.story_runtime.get("fengjiuge_seat", -1)))
 
 
 static func level(host: RefCounted, seat: int) -> int:
@@ -64,22 +73,27 @@ static func upgrade_cost(host: RefCounted, seat: int) -> int:
 
 
 static func can_upgrade(host: RefCounted, seat: int) -> bool:
-	if not host.fairy.has_skill(host, seat, "xunji") or not host.fairy.has_skill(host, seat, "mingge"):
+	if not _can_spend_charge(host, seat):
 		return false
 	var cost := upgrade_cost(host, seat)
 	return cost > 0 and charges(host, seat) >= cost
 
 
 static func can_expand(host: RefCounted, seat: int) -> bool:
-	if not host.fairy.has_skill(host, seat, "xunji") or not host.fairy.has_skill(host, seat, "mingge"):
+	if not _can_spend_charge(host, seat):
 		return false
 	var maximum := charge_max(host, seat)
-	return level(host, seat) < 3 and maximum > 0 and charges(host, seat) >= maximum
+	return maximum < CHARGE_MAX_LIMIT and charges(host, seat) == maximum
 
 
-static func add_charge(host: RefCounted, seat: int, amount: int = 1, offer_expand: bool = true) -> void:
+static func _can_spend_charge(host: RefCounted, seat: int) -> bool:
+	return host.state.turn.phase == Enums.Phase.PREPARE and host.state.turn.turn_seat_id == seat \
+		and level(host, seat) < 3 and host.fairy.has_skill(host, seat, "xunji") and host.fairy.has_skill(host, seat, "mingge")
+
+
+static func add_charge(host: RefCounted, seat: int, amount: int = 1) -> void:
 	var player: RefCounted = host.store.player(seat)
-	if player == null or not player.alive or amount <= 0:
+	if player == null or not player.alive or level(host, seat) >= 3 or amount <= 0:
 		return
 	var before := charges(host, seat)
 	var maximum := charge_max(host, seat)
@@ -89,8 +103,6 @@ static func add_charge(host: RefCounted, seat: int, amount: int = 1, offer_expan
 		player.hero_runtime["xunji_charge"] = total
 		host.state.revision += 1
 		host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "xunji_charge", "amount": gained, "charges": total, "charge_max": maximum})
-	if offer_expand and can_expand(host, seat):
-		push(host, "xunji_expand", seat)
 
 
 static func expand_charge_max(host: RefCounted, seat: int) -> bool:
@@ -358,7 +370,7 @@ static func state_problem(host: RefCounted, player: RefCounted) -> String:
 		return "命歌回合状态无效"
 	var max_charge: int = INITIAL_CHARGE_MAX
 	if runtime.has("xunji_charge_max"):
-		if not runtime["xunji_charge_max"] is int or int(runtime["xunji_charge_max"]) < INITIAL_CHARGE_MAX:
+		if not runtime["xunji_charge_max"] is int or int(runtime["xunji_charge_max"]) not in range(INITIAL_CHARGE_MAX, CHARGE_MAX_LIMIT + 1):
 			return "寻己蓄力上限无效"
 		max_charge = int(runtime["xunji_charge_max"])
 	if runtime.has("xunji_charge") and (not runtime["xunji_charge"] is int or int(runtime["xunji_charge"]) < 0 or int(runtime["xunji_charge"]) > max_charge):

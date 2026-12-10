@@ -24,6 +24,7 @@ static func replay(record: Dictionary) -> Dictionary:
 	var restored := Full.restore(checked.initial)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + str(restored.error), -1)
 	var session: RefCounted = restored.session
+	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint
 	var controllers := Registry.from_snapshot(checked.controllers, session.state.seat_id_list())
 	if not controllers.ok:
 		session.close()
@@ -76,7 +77,7 @@ static func replay(record: Dictionary) -> Dictionary:
 				error = "UNKNOWN_OPERATION"
 				break
 		if error != "": break
-	if error == "" and (random_count != 0 or cursor != checked.inputs.size() or Full.summaries(session) != checked.final or session.rng.snapshot() != checked.final_rng): error = "FINAL_DIVERGED"
+	if error == "" and (random_count != 0 or cursor != checked.inputs.size() or Full.summaries(session, recorded_fingerprint) != checked.final or session.rng.snapshot() != checked.final_rng): error = "FINAL_DIVERGED"
 	if error != "":
 		session.close()
 		return _fail(error, cursor)

@@ -20,6 +20,7 @@ static func replay(record: Dictionary) -> Dictionary:
 	var restored := Full.restore(checked.initial)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + str(restored.error), -1)
 	var session: RefCounted = restored.session
+	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint
 	var cursor := 0
 	var error := ""
 	for operation in checked.operations:
@@ -54,7 +55,7 @@ static func replay(record: Dictionary) -> Dictionary:
 		else:
 			error = "UNKNOWN_OPERATION"
 			break
-	if error == "" and (cursor != checked.inputs.size() or Full.summaries(session) != checked.final): error = "FINAL_DIVERGED"
+	if error == "" and (cursor != checked.inputs.size() or Full.summaries(session, recorded_fingerprint) != checked.final): error = "FINAL_DIVERGED"
 	if error != "":
 		session.close()
 		return _fail(error, cursor)

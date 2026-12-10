@@ -2,7 +2,7 @@
 extends RefCounted
 const Observation = preload("res://src/rules/observation/observation_builder.gd")
 const CardEnums = preload("res://src/data/card_enums.gd")
-## Only completed public effects belong in the battle log. Private choices stay private.
+## Battle log actions. Tianming grants are filtered by viewer before projection.
 const LOG_ACTION_FIELDS := {
 	"hudao_mark": [], "xunji_charge": ["amount", "charges", "charge_max"], "xunji_expand": ["cost", "charge_max"], "xunji_upgrade": ["cost", "charges", "charge_max", "level"], "mingge_level": ["level"],
 	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
@@ -41,12 +41,26 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 	for event in events:
 		var event_type := str(event.get("type", ""))
 		var data: Dictionary = event
+		if event_type == "PHASE_ACTION" and data.get("action", "") == "hudao_mark" \
+				and not kernel.fengjiuge.can_see_tianming(kernel, seat, int(data.get("seat_id", -1))):
+			# Keep the event cursor advancing without exposing the action or recipient.
+			result.append({"seq": event.get("seq", 0), "type": "", "payload": {}})
+			continue
 		var payload := {}
 		for key in ["seat_id", "source_seat_id", "target_seat_id", "health_before", "health_after", "amount", "attribute", "count", "phase", "winning_camp", "reason_code"]:
 			if data.has(key): payload[key] = data[key]
 		if event_type in ["CARDS_DRAWN", "HEALTH_RECOVERED", "HEALTH_LOST", "DAMAGE_APPLIED", "DAMAGE_TIMING", "HAND_DISCARDED", "SLASH_DODGED", "DYING_STARTED", "DYING_RESCUED"]:
 			for key in ["requested", "empty_draw_count", "reason", "cause", "before", "after", "card_id", "timing", "prevented", "prevent_reason", "action", "hand_size_after", "hand_limit", "amount_before", "amount_after", "original_target_seat_id"]:
 				if data.has(key): payload[key] = data[key]
+		if event_type == "DAMAGE_APPLIED":
+			# A Hudao redirect is logged immediately before its applied damage.
+			# Preserve the publicly declared recipient for identity inference.
+			var previous_index := int(event.get("seq", 0)) - 2
+			if previous_index >= 0 and previous_index < kernel.journal.events.size():
+				var previous: Dictionary = kernel.journal.events[previous_index]
+				if previous.get("timing", "") == "HUDAO_TRANSFERRED" and previous.get("source_seat_id") == data.get("source_seat_id") \
+						and previous.get("target_seat_id") == data.get("target_seat_id"):
+					payload["original_target_seat_id"] = int(previous.original_target_seat_id)
 		if event_type == "CARDS_DRAWN":
 			# Some handlers append an immediate summary of the same ZoneService draw.
 			var index := int(event.get("seq", 0)) - 2

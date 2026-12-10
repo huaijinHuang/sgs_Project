@@ -27,9 +27,16 @@ func _run() -> void:
 	for own_seat in range(1, 5):
 		ctx.begin_test("玩家坐 %d 号席时，所有武将牌都能打开快捷菜单" % own_seat)
 		screen._return_lobby()
-		ctx.check(screen.model.prepare(20261122, 4, "normal", own_seat, true), "准备契约场")
 		var hero_id := "fangfei_xianzi" if own_seat % 2 == 0 else "qinbaisheng"
-		ctx.check(screen.model.choose_hero(hero_id), "选择武将")
+		var selected := false
+		for seed_value in range(1, 65):
+			if screen.model.prepare(seed_value, 4, "normal", own_seat, true) and screen.model.choose_hero(hero_id):
+				selected = true
+				break
+		ctx.check(selected, "通过正常选将选到 %s" % hero_id)
+		if not selected:
+			ctx.end_test()
+			continue
 		ctx.check(screen.model.choose_skill(screen.model.skill_candidates[0].skill_id), "选择契约技能")
 		screen._confirm_hero()
 		await process_frame

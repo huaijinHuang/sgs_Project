@@ -108,10 +108,23 @@ func _honglian_qihai_ui() -> void:
 	screen.model.dev_heroes_enabled = false
 	screen.model.delay_ms = 0
 	screen.model.slot = "res://.local/ContractModeTests/qihai_slot.json"
-	screen.setup_seed = 288
+	# 红莲魔尊可选且能借到气海，首个真人请求为石莲。
+	screen.setup_seed = 35
 	await _tap(screen.page_root.find_child("ModeContract", true, false))
-	await _tap(screen.hero_buttons.honglian_mozun)
-	await _tap(screen.contract_panel.find_child("Skill_qihai", true, false))
+	var honglian: Button = screen.hero_buttons.get("honglian_mozun")
+	ctx.check(honglian != null, "固定种子提供红莲魔尊")
+	if honglian == null:
+		await Cleanup.dispose_screen(self, screen)
+		ctx.end_test()
+		return
+	await _tap(honglian)
+	var qihai_offer: Button = screen.contract_panel.find_child("Skill_qihai", true, false)
+	ctx.check(qihai_offer != null, "固定种子提供契约技能气海")
+	if qihai_offer == null:
+		await Cleanup.dispose_screen(self, screen)
+		ctx.end_test()
+		return
+	await _tap(qihai_offer)
 	await _tap(screen.confirm_hero_button)
 	var prepare_request := _advance_to_human_request(screen)
 	ctx.eq(prepare_request.get("context", {}).get("reason"), "honglian_shilian", "进入红莲魔尊的准备阶段")

@@ -3,6 +3,11 @@
 ## "draft" compares armor/reach with original picks. "tongfeng" and "tongfeng-trial"
 ## compare the live and experimental death-skill priorities against armor/reach.
 ## Both keep controllers fixed; append "changed" to run affected pairs only.
+## "fengjiuge" compares both policies on the same hero lineup and starting roles.
+## "fengjiuge-draft" holds the controllers fixed and runs changed draft picks only.
+## "fengjiuge-counter" holds the hero and draft policies fixed and compares the encounter tactics.
+## "fengjiuge-floor" compares avoidance of attacks at the Mingjia health floor.
+## "fengjiuge-transition" compares the choices around mandatory level three.
 extends SceneTree
 const Modes = preload("res://src/data/mode_repository.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
@@ -24,6 +29,8 @@ const Session = preload("res://src/rules/state/game_session.gd")
 const Runner = preload("res://src/ai/sessions/session_runner.gd")
 const Compact = preload("res://src/rules/records/compact_record_writer.gd")
 const Lab = preload("res://src/ai/sessions/self_play_lab.gd")
+const Prototype = preload("res://src/presentation/prototype/prototype_session.gd")
+const Cards = preload("res://src/data/card_enums.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -31,6 +38,9 @@ func _initialize() -> void:
 	var pairs := int(args[1]) if args.size() > 1 else 6
 	var first := int(args[2]) if args.size() > 2 else 0
 	var level := str(args[3]) if args.size() > 3 else "hard"
+	if args.size() == 5 and args[4] in ["fengjiuge", "fengjiuge-draft", "fengjiuge-counter", "fengjiuge-floor", "fengjiuge-transition"]:
+		quit(_fengjiuge_pairs(modes, pairs, first, level, args[4]))
+		return
 	compare_drafts = args.size() > 4 and args[4] in ["draft", "tongfeng", "tongfeng-trial"]
 	if compare_drafts and args[4] != "draft":
 		draft_baseline = Draft.Revision.ARMOR_AND_REACH
@@ -75,6 +85,117 @@ func _initialize() -> void:
 		print("TOTAL ", mode, " ", JSON.stringify(totals))
 		if changed_only: print("PAIRS screened=", pairs, " changed=", played)
 	quit(0)
+
+func _fengjiuge_pairs(modes: Array, pairs: int, first: int, level: String, comparison: String) -> int:
+	var catalog := Pool.Catalog.new()
+	if not catalog.load_default() or pairs < 1 or first < 0 or level not in Prototype.NEW_GAME_DIFFICULTIES:
+		return 1
+	var pool := Contracts.available(catalog)
+	var feng := catalog.find("fengjiuge")
+	var draft_only := comparison == "fengjiuge-draft"
+	var counter_only := comparison == "fengjiuge-counter"
+	var floor_only := comparison == "fengjiuge-floor"
+	var transition_only := comparison == "fengjiuge-transition"
+	for mode in modes:
+		var config: RefCounted = Modes.by_id(mode)
+		if config == null or draft_only and not Modes.is_contract_mode(mode): return 1
+		var totals := {"both": 0, "new_only": 0, "old_only": 0, "neither": 0, "unresolved": 0}
+		for index in range(first, first + pairs):
+			var seed_value := 270000 + index
+			var probe := Session.new()
+			if not probe.create_default_test_f2_session(seed_value, config.max_players, Modes.default_mode_id(config.max_players)):
+				probe.close()
+				return 1
+			var eligible := []
+			for seat in probe.state.seat_id_list():
+				if not probe.store.player(seat).is_lord: eligible.append(seat)
+			probe.close()
+			var feng_seat: int = eligible[index % eligible.size()]
+			var heroes := Pool.shuffled(seed_value, true, false).filter(func(hero: Dictionary): return hero.hero_id != "fengjiuge")
+			heroes = heroes.slice(0, config.max_players - 1)
+			heroes.insert(feng_seat - 1, feng)
+			var original := []
+			var choices := {}
+			var new_draft := ""
+			for i in range(heroes.size()):
+				original.append({"seat_id": i + 1, "hero_id": heroes[i].hero_id})
+				if Modes.is_contract_mode(mode):
+					var offer := Contracts.offer(pool, heroes[i], seed_value, i + 1)
+					var revision := Draft.Revision.FENGJIUGE if counter_only or floor_only or transition_only else Draft.Revision.TONGFENG
+					choices[i + 1] = Draft.choose(offer, heroes[i], mode, i + 1, revision)
+					if draft_only and i + 1 == feng_seat:
+						new_draft = Draft.choose(offer, heroes[i], mode, feng_seat)
+			if draft_only and new_draft == choices.get(feng_seat): continue
+			var wins := []
+			for enabled in [false, true]:
+				if draft_only and enabled: choices[feng_seat] = new_draft
+				var policy := {"hero": draft_only or counter_only or floor_only or transition_only or enabled,
+					"counter": floor_only or transition_only or counter_only and enabled,
+					"floor": transition_only or floor_only and enabled, "transition": transition_only and enabled or draft_only}
+				var row := _fengjiuge_game(mode, seed_value, level, feng_seat, original, choices, policy)
+				row.revised = enabled
+				row["contract_pick"] = choices.get(feng_seat, "")
+				print("FENG_GAME ", JSON.stringify(row))
+				if not row.ok and row.error != "TICK_LIMIT_EXCEEDED": return 1
+				if row.ok: wins.append(row.feng_win)
+			if wins.size() != 2: totals.unresolved += 1
+			elif wins[0] and wins[1]: totals.both += 1
+			elif wins[1]: totals.new_only += 1
+			elif wins[0]: totals.old_only += 1
+			else: totals.neither += 1
+		print("FENG_TOTAL ", mode, " ", level, " ", JSON.stringify(totals))
+	return 0
+
+func _fengjiuge_game(mode: StringName, seed_value: int, level: String, feng_seat: int, heroes: Array, choices: Dictionary, policy: Dictionary) -> Dictionary:
+	var session := Session.new()
+	if not session.create_default_test_f2_session(seed_value, heroes.size(), mode, {"original_heroes": heroes, "contract_skills": choices}):
+		var error := session.setup_error
+		session.close()
+		return {"ok": false, "error": error}
+	var runner := Runner.new()
+	runner.writer = Compact.new()
+	var prototype := Prototype.new()
+	prototype.level = level
+	prototype.delay_ms = 0
+	for seat in session.state.seat_id_list():
+		var bot: RefCounted = prototype._ai(mode)
+		bot.fengjiuge_strategy_enabled = policy.hero
+		bot.fengjiuge_counter_enabled = policy.counter
+		bot.fengjiuge_floor_enabled = policy.floor
+		bot.fengjiuge_transition_enabled = policy.transition
+		runner.registry.register(seat, bot)
+	var feng: RefCounted = session.store.player(feng_seat)
+	var starting_role: StringName = feng.identity_id
+	runner.attach(session)
+	var result := Lab.run(runner, 6000)
+	var winner := StringName(result.get("victory", {}).get("winning_camp", ""))
+	var row := {"ok": result.ok and runner.diagnostics.is_empty(), "error": result.get("error", ""),
+		"mode": mode, "seed": seed_value, "level": level, "feng_seat": feng_seat,
+		"starting_role": starting_role, "final_role": feng.identity_id, "feng_win": winner != &"" and winner == feng.camp_id,
+		"winner": winner, "mingge_level": int(feng.hero_runtime.get("mingge_level", 0)),
+		"turns": int(session.state.turn.turn_number), "diagnostics": runner.diagnostics.size()}
+	row["floor_direct_hits"] = 0
+	row["level_three_path"] = ""
+	var redirected := false
+	for event in session.journal.events:
+		if event.type == "PHASE_ACTION" and int(event.get("seat_id", -1)) == feng_seat:
+			if event.get("action", "") == "xunji_upgrade" and event.get("level", 0) == 3:
+				row.level_three_path = "xunji"
+			elif event.get("action", "") == "mingge_level" and event.get("level", 0) == 3 and row.level_three_path == "":
+				row.level_three_path = "weilaishen"
+		if event.type == "DAMAGE_APPLIED" and not redirected and int(event.target_seat_id) == feng_seat \
+				and event.get("cause", "") in ["slash", "duel", "juedou", "jueji"] and int(event.get("attribute", -1)) == Cards.DamageAttribute.NORMAL \
+				and int(event.health_before) == 1 and int(event.health_after) == 1:
+			row.floor_direct_hits += 1
+		redirected = event.type == "DAMAGE_TIMING" and event.get("timing", "") == "HUDAO_TRANSFERRED"
+	if not result.ok:
+		row["alive"] = []
+		for seat in session.state.alive_seat_id_list():
+			var player: RefCounted = session.store.player(seat)
+			row.alive.append([seat, player.hero_id, player.identity_id, player.health, session.kernel.hand_count(seat)])
+		row["feng_charge"] = [feng.hero_runtime.get("xunji_charge", 0), feng.hero_runtime.get("xunji_charge_max", 0)]
+	runner.close()
+	return row
 
 func _draft_changes(seed_value: int, heroes: Array, pool: Array, mode: StringName) -> bool:
 	for index in range(heroes.size()):

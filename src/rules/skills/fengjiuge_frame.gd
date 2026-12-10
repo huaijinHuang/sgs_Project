@@ -41,30 +41,28 @@ func step() -> RefCounted:
 				if result.ok and result.moved_card_ids.size() == 9:
 					rules.advance(host, source_seat_id, 3)
 		"xunji":
-			if not rules.can_upgrade(host, source_seat_id):
-				return _finish()
-			if answer.is_empty():
-				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_OPTION, [rules.XUNJI_UPGRADE, "pass"], [], {
-					"cost": rules.upgrade_cost(host, source_seat_id),
-					"charges": rules.charges(host, source_seat_id),
-					"charge_max": rules.charge_max(host, source_seat_id),
-					"next_level": rules.level(host, source_seat_id) + 1,
-				})
-			if answer.get("option", "") == rules.XUNJI_UPGRADE and rules.spend_upgrade(host, source_seat_id):
-				local.erase("decision")
-				if not host.is_finished_session() and rules.can_upgrade(host, source_seat_id):
-					return StepResultScript.make_ok()
-		"xunji_expand":
-			if not rules.can_expand(host, source_seat_id):
+			var upgrade: bool = rules.can_upgrade(host, source_seat_id)
+			var expand: bool = rules.can_expand(host, source_seat_id)
+			if not upgrade and not expand:
 				return _finish()
 			if answer.is_empty():
 				var maximum: int = rules.charge_max(host, source_seat_id)
-				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_OPTION, [rules.XUNJI_EXPAND, "pass"], [], {
+				var options := []
+				var context := {
 					"charges": rules.charges(host, source_seat_id),
 					"charge_max": maximum,
-					"next_max": maximum + 1,
-				})
-			if answer.get("option", "") == rules.XUNJI_EXPAND:
+				}
+				if upgrade:
+					options.append(rules.XUNJI_UPGRADE)
+					context["cost"] = rules.upgrade_cost(host, source_seat_id)
+					context["next_level"] = rules.level(host, source_seat_id) + 1
+				if expand:
+					options.append(rules.XUNJI_EXPAND)
+					context["next_max"] = maximum + 1
+				return _ask(operation, F2Enums.ChoiceKind.CHOOSE_OPTION, options, [], context)
+			if answer.get("option") == rules.XUNJI_UPGRADE:
+				rules.spend_upgrade(host, source_seat_id)
+			elif answer.get("option") == rules.XUNJI_EXPAND:
 				rules.expand_charge_max(host, source_seat_id)
 		"mingge_prepare":
 			if not rules.affects_ally(host, source_seat_id, 2):
@@ -144,7 +142,7 @@ func _ask(reason: String, choice_kind: int, options: Array, candidates: Array = 
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.seat_id = source_seat_id
 	request.kind = choice_kind
-	request.can_pass = true
+	request.can_pass = reason != "xunji"
 	request.options = options
 	request.context = context.duplicate()
 	request.context["reason"] = reason

@@ -1964,6 +1964,10 @@ func _wrapped(parent: Node, value: String) -> Label:
 
 func _render_side() -> void:
 	var request: Dictionary = obs.get("pending_request", {})
+	var choosing_xunji: bool = request.get("context", {}).get("reason", "") == "xunji"
+	var single_xunji_option: bool = choosing_xunji and request.get("options", []).size() == 1
+	if single_xunji_option:
+		draft["option"] = request.options[0]
 	var key := str([request, draft, selected_card, selected_target, model.autoplay, _result_holding(), obs.get("victory", {}), size])
 	if key == _side_visual_key and action_root.get_child_count() > 0: return
 	_side_visual_key = key
@@ -2042,13 +2046,13 @@ func _render_side() -> void:
 		pass_button.name = "Pass"
 	pass_button.text = pass_title
 	pass_button.disabled = not waiting or not _can_pass(request)
-	pass_button.visible = wu_reason != "wuyong_tiewan_forced"
+	pass_button.visible = wu_reason != "wuyong_tiewan_forced" and not choosing_xunji
 	var cancel: Button = action_root.get_node_or_null("Cancel")
 	if cancel == null:
 		cancel = _button(action_root, UI.text("cancel"), func(): _clear_draft(); _refresh(true), Vector2(130, 44))
 		cancel.name = "Cancel"
 	cancel.disabled = draft.is_empty() and selected_card < 0 and selected_target < 0
-	cancel.visible = wu_reason != "wuyong_tiewan_forced"
+	cancel.visible = wu_reason != "wuyong_tiewan_forced" and not single_xunji_option
 	var compact: bool = size.x < 1320 or size.y < 860
 	confirm.custom_minimum_size.x = 130 if compact else 170
 	pass_button.custom_minimum_size.x = 140 if compact else 190
@@ -2504,21 +2508,25 @@ func _choose_action(action: Dictionary) -> void:
 		selected_target = -1
 	super._choose_action(action)
 
+func _option_text(value: Variant) -> String:
+	if obs.get("pending_request", {}).get("context", {}).get("reason", "") == "xunji" and value == "发动寻己":
+		return "升级命歌"
+	return super._option_text(value)
+
+
 func _request_hint(request: Dictionary) -> String:
 	var fairy_reason := str(request.get("context", {}).get("reason", ""))
 	match fairy_reason:
 		"hudao": return "护道：可将即将受到的%d点伤害转移给凤九歌。" % int(request.context.get("damage_amount", 0))
-		"xunji": return "寻己：可消耗%d个蓄力点，令命歌升至%d级（当前蓄力：%d/%d）。" % [
-			int(request.context.get("cost", 0)),
-			int(request.context.get("next_level", 0)),
-			int(request.context.get("charges", 0)),
-			int(request.context.get("charge_max", 3)),
-		]
-		"xunji_expand": return "寻己：蓄力点已满（%d/%d），可消耗全部蓄力点令蓄力上限+1（升至%d）。" % [
-			int(request.context.get("charges", 0)),
-			int(request.context.get("charge_max", 3)),
-			int(request.context.get("next_max", 4)),
-		]
+		"xunji":
+			var context: Dictionary = request.context
+			var charge := "寻己 · 蓄力%d/%d" % [context.get("charges", 0), context.get("charge_max", 3)]
+			var effects: Array[String] = []
+			if context.has("next_level"):
+				effects.append("消耗%d点升至命歌%d级" % [context.cost, context.next_level])
+			if context.has("next_max"):
+				effects.append("消耗全部蓄力，上限升至%d" % context.next_max)
+			return "%s。%s。" % [charge, "，或".join(effects)]
 		"mingge":
 			var rem := int(request.context.get("remaining_budget", 0))
 			var done := int(request.context.get("removed_total", 0))

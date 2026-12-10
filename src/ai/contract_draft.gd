@@ -1,11 +1,11 @@
 extends RefCounted
 
 const Modes = preload("res://src/data/mode_repository.gd")
-enum Revision { ORIGINAL, ARMOR_AND_REACH, TONGFENG_TRIAL, TONGFENG }
+enum Revision { ORIGINAL, ARMOR_AND_REACH, TONGFENG_TRIAL, TONGFENG, FENGJIUGE }
 
 ## Relative draft priorities for a short, public-camp match. Only the offered
 ## skills, the owner's hero and the public mode/seat enter the comparison.
-static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, revision := Revision.TONGFENG) -> String:
+static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, revision := Revision.FENGJIUGE) -> String:
 	var native: Array = hero.get("skills", []).map(func(skill: Dictionary): return skill.skill_id)
 	var chosen := ""
 	var best := -INF
@@ -19,6 +19,10 @@ static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, 
 
 static func _priority(id: String, native: Array, mode: StringName, seat: int, revision: Revision) -> float:
 	var landlord := mode == &"landlord_contract_3" and seat == 1
+	if revision >= Revision.FENGJIUGE and native.has("feng_mingjia"):
+		match id:
+			"qizong": return 89.0 if Modes.is_team_mode(mode) else 85.0
+			"chunqiu": return 84.0 # A safety net after level three, behind strong skills that work while armored.
 	match id:
 		"chunqiu": return 100.0
 		"fanghua": return 91.0

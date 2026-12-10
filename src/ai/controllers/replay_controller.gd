@@ -29,9 +29,10 @@ static func replay(record: Dictionary) -> Dictionary:
 		elif operation.get("op") == "input":
 			if not operation.get("index") is int: return _fail("OPERATION_SHAPE", -1)
 		else: return _fail("UNKNOWN_OPERATION", -1)
-	var restored := Full.restore(checked.get("initial", {}))
+	var restored := Full.restore(checked.initial)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + restored.error, -1)
 	var session: RefCounted = restored.session
+	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint
 	var cursor := 0
 	for operation in checked.operations:
 		if not operation is Dictionary:
@@ -39,7 +40,7 @@ static func replay(record: Dictionary) -> Dictionary:
 			return _fail("OPERATION_SHAPE", cursor)
 		if operation.get("op") == "advance":
 			var boundary: RefCounted = session.advance(int(operation.get("budget", -1)))
-			if String(boundary.status) != operation.get("status") or Full.summaries(session) != operation.get("after"):
+			if String(boundary.status) != operation.get("status") or Full.summaries(session, recorded_fingerprint) != operation.get("after"):
 				session.close()
 				return _fail("ADVANCE_DIVERGED", cursor)
 		elif operation.get("op") == "input":
@@ -48,18 +49,18 @@ static func replay(record: Dictionary) -> Dictionary:
 				return _fail("INPUT_ORDER", cursor)
 			var entry: Dictionary = checked.inputs[cursor]
 			var request: RefCounted = session.pending_request()
-			if request == null or entry.get("input_seq") != session.state.input_seq + 1 or Full.summaries(session) != entry.get("before") or Canonical.digest(Rules._request_to_dict(request)) != entry.get("request_digest"):
+			if request == null or entry.get("input_seq") != session.state.input_seq + 1 or Full.summaries(session, recorded_fingerprint) != entry.get("before") or Canonical.digest(Rules._request_to_dict(request)) != entry.get("request_digest"):
 				session.close()
 				return _fail("REQUEST_OR_STATE_DIVERGED", cursor)
 			var result: RefCounted = session.submit_decision(request.seat_id, entry.get("raw", {}))
-			if not result.accepted or Canonical.digest(result.decision) != Canonical.digest(entry.get("normalized")) or Full.summaries(session) != entry.get("after"):
+			if not result.accepted or Canonical.digest(result.decision) != Canonical.digest(entry.get("normalized")) or Full.summaries(session, recorded_fingerprint) != entry.get("after"):
 				session.close()
 				return _fail("INPUT_DIVERGED", cursor)
 			cursor += 1
 		else:
 			session.close()
 			return _fail("UNKNOWN_OPERATION", cursor)
-	if cursor != checked.inputs.size() or Full.summaries(session) != checked.get("final"):
+	if cursor != checked.inputs.size() or Full.summaries(session, recorded_fingerprint) != checked.get("final"):
 		session.close()
 		return _fail("FINAL_DIVERGED", cursor)
 	return {"ok": true, "session": session, "input_count": cursor, "ai_calls": 0}

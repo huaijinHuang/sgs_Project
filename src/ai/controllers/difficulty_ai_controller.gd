@@ -6,6 +6,7 @@ const Canonical = preload("res://src/rules/records/canonical_codec.gd")
 const CardEnums = preload("res://src/data/card_enums.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
 const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
+const Fengjiuge = preload("res://src/ai/controllers/fengjiuge_tactics.gd")
 const POLICY_ID := "difficulty-visible"
 const POLICY_VERSION := "12"
 const DIFFICULTIES := ["easy", "normal", "hard", "hash"]
@@ -27,6 +28,10 @@ var cancelled_actions: Dictionary = {}
 var last_attempted_action: String = ""
 var last_attempted_state_key: String = ""
 var _action_cache: Variant = null
+var fengjiuge_strategy_enabled := true
+var fengjiuge_counter_enabled := true
+var fengjiuge_floor_enabled := true
+var fengjiuge_transition_enabled := true
 
 static func _is_black_suit(suit: int) -> bool:
 	return suit == CardEnums.Suit.SPADE or suit == CardEnums.Suit.CLUB
@@ -89,6 +94,14 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 	var mode_id := StringName(observation.get("mode_id", ""))
 	if not Modes.has_public_camps(mode_id) and mode_id not in [Modes.MODE_ID_5, Modes.MODE_ID_8]: return {"ok": false, "error": "UNSUPPORTED_AI_MODE"}
 	_learn(observation)
+	var reason_token := str(request.get("context", {}).get("reason", ""))
+	if fengjiuge_strategy_enabled and reason_token in Fengjiuge.CHOICES:
+		decisions += 1
+		return Fengjiuge.decision(self, observation, request)
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
+		request = Fengjiuge.filter_floor_candidates(self, request, observation)
+	if fengjiuge_strategy_enabled:
+		request = Fengjiuge.guardian_followup_request(self, request, observation)
 
 	var cur_key := _state_key(observation)
 	if last_attempted_state_key != "" and cur_key != last_attempted_state_key:
@@ -255,6 +268,11 @@ func _learn(observation: Dictionary) -> void:
 		var target := int(data.get("target_seat_id", data.get("seat_id", -1)))
 		var cause := str(data.get("cause", ""))
 		var intentional := cause == "" or cause in INTENTIONAL_DAMAGE_CAUSES
+		if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
+			if etype == "DAMAGE_APPLIED" and intentional:
+				target = int(data.get("original_target_seat_id", target))
+			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
+				lord_tendency.erase(target)
 		if actor > 0 and actor != observer and actor != target:
 			# Direct evidence about the lord's wellbeing is the strongest signal.
 			if target == lord:
@@ -294,6 +312,11 @@ func _learn_legacy(observation: Dictionary, lord: int, observer: int) -> void:
 		var data: Dictionary = event.get("payload", {})
 		var actor := int(data.get("source_seat_id", data.get("seat_id", -1)))
 		var target := int(data.get("target_seat_id", data.get("seat_id", -1)))
+		if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
+			if etype == "DAMAGE_APPLIED" and str(data.get("cause", "")) != "chain_conduction":
+				target = int(data.get("original_target_seat_id", target))
+			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
+				lord_tendency.erase(target)
 		if actor > 0 and actor != target and actor != observer and target == lord:
 			var delta := 2 if etype == "DAMAGE_APPLIED" else -2 if etype in ["HEALTH_RECOVERED", "DYING_RESCUED"] else 0
 			if delta != 0: _adjust(actor, delta)
@@ -378,11 +401,13 @@ func _relation(seat: int, observation: Dictionary) -> float:
 	var other := _player(seat, observation)
 	if seat == int(observation.observer_seat_id): return -1.0
 	var camp := str(own.get("camp_id", ""))
-	var visible_camp := str(other.get("camp_id", ""))
+	var visible_camp := Fengjiuge.inferred_camp(other, observation) if fengjiuge_strategy_enabled else str(other.get("camp_id", ""))
 
 	if _living_count(observation) == 2:
 		# In any active 1v1 duel, the other player is guaranteed to be an enemy.
 		return 1.0
+	if fengjiuge_strategy_enabled and visible_camp == "" and Fengjiuge.protects_marked_seat(own, other):
+		return 0.0 # A lord-side mark alone leaves the protector's identity ambiguous.
 
 	if camp == "camp_spy":
 		# v8: the v7 hard-only spy "shield the lord / clear rebels" plan measured a
@@ -448,10 +473,12 @@ func _known_friend(seat: int, observation: Dictionary) -> bool:
 	if seat == int(observation.observer_seat_id): return true
 	if _living_count(observation) == 2: return false
 	var camp := str(own.get("camp_id", ""))
-	if camp != "" and camp == target.get("camp_id") and camp != "camp_spy": return true
+	var target_camp := Fengjiuge.inferred_camp(target, observation) if fengjiuge_strategy_enabled else str(target.get("camp_id", ""))
+	if camp != "" and camp == target_camp and camp != "camp_spy": return true
 	if camp == "camp_lord" and target.get("is_lord", false): return true
 	# Public identity overrides historical guesses about that seat.
-	if str(target.get("camp_id", "")) != "": return false
+	if target_camp != "": return false
+	if fengjiuge_strategy_enabled and Fengjiuge.protects_marked_seat(own, target): return true
 	if difficulty == "hard":
 		# Inferred allies: neighbours who have been helping our camp.
 		if camp == "camp_lord" and int(lord_tendency.get(seat, 0)) <= -4: return true
@@ -459,6 +486,7 @@ func _known_friend(seat: int, observation: Dictionary) -> bool:
 	return false
 
 func _harms_known_friend(action: Dictionary, observation: Dictionary) -> bool:
+	if fengjiuge_strategy_enabled and Fengjiuge.harms_guardian(self, action, observation): return true
 	var name := str(action.get("definition_id", ""))
 	if name in ["nanmanruqin", "wanjianqifa"]:
 		if difficulty in ["normal", "hard"] and Modes.has_public_camps(StringName(observation.get("mode_id", ""))):
@@ -511,6 +539,7 @@ func _public_aoe_value(definition: String, observation: Dictionary) -> float:
 			if eq.get("definition_id") == "baiyinshizi": damage = mini(1, damage)
 			if eq.get("definition_id") == "baguazhen" and definition == "wanjianqifa": bagua = true
 		if damage == 0: continue
+		if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.at_health_floor(target): continue
 		var friendly := _known_friend(seat, observation)
 		var hp := int(target.get("health", 4))
 		if friendly and hp - damage <= 1: return -100.0
@@ -825,6 +854,9 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 	var rel := _relation(target_seat, observation)
 	var def := str(action.get("definition_id", ""))
 	var name := str(action.get("name", ""))
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and (def in Fengjiuge.SLASHES or name == "use_vision_slash") \
+			and Fengjiuge.at_health_floor(_player(target_seat, observation)):
+		return -_target_score(target_seat, observation)
 	var score := 0.0
 
 	# 1. Complete card protection (Fangfei Xianzi in Round 1 or during active Zunya)
@@ -871,6 +903,8 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 		score += 12.0 * win - risk * (1.0 - win)
 	var is_damaging := def in ["sha", "huosha", "leisha", "juedou", "huogong"] or name == "use_vision_slash"
 	if is_damaging:
+		if fengjiuge_strategy_enabled:
+			score += Fengjiuge.damage_adjustment(self, _player(target_seat, observation), observation, predicted)
 		if predicted != 0: score += _pressure_priority(_player(target_seat, observation), observation)
 		if predicted == 0:
 			score -= 45.0 if difficulty == "hard" else 20.0
@@ -972,68 +1006,10 @@ static func _slash_unanswered(hand_count: int, needs_two: bool) -> float:
 	return zero + one if needs_two else zero
 
 func _qihai_action_score(skill: String, observation: Dictionary) -> float:
-	var own := _player(int(observation.observer_seat_id), observation)
-	var hu := int(own.get("hu_count", 0))
-	var cards: Array = observation.get("own_hand_card_ids", []).duplicate()
-	for face in observation.get("own_hand", []):
-		if face.get("definition_id", "") == "jiantian_ta" and int(face.get("durability", 0)) > 0: cards.erase(int(face.card_id))
-	_sort_cards(cards, observation, false)
-	var alive: Array = observation.get("players", []).filter(func(p: Dictionary): return p.get("alive", false))
-	var cost: int = alive.size() if skill == "qihai" else hu
-	var cost_value := 0.0
-	if skill != "jueji":
-		for id in cards.slice(0, cost): cost_value += _card_value(int(id), observation) * 0.25
-	var best := -100.0
-	var total := 0.0
-	var enemy_lord_killed := false
-	var team_survivor := false
-	var public_camps := Modes.has_public_camps(StringName(observation.get("mode_id", "")))
-	var all_enemies_fall := public_camps
-	for player in alive:
-		var target := int(player.seat_id)
-		if target == int(observation.observer_seat_id): continue
-		var rel := _relation(target, observation)
-		if _is_target_card_protected(target, observation):
-			if rel > 0: all_enemies_fall = false
-			elif _known_friend(target, observation): team_survivor = true
-			continue
-		var amount := 1
-		if skill == "huang":
-			if rel > 0 and not _known_friend(target, observation):
-				best = maxf(best, _huang_value(target, observation, cards.slice(hu)))
-			continue
-		if skill == "jueji":
-			amount = ceili(float(hu) / float(_visible_distance(target, int(observation.observer_seat_id), observation) + 1))
-			if own.get("hero_runtime", {}).get("skills", []).has("qizong"): amount += int(own.hero_runtime.get("shang_count", 0))
-			# Jueji is ordinary damage and retains armor reduction.
-			for equip in player.get("equipment", []):
-				if equip.get("definition_id", "") == "baiyinshizi": amount = mini(amount, 1)
-		var lethal: bool = amount >= int(player.get("health", 4)) and amount > 0
-		if skill == "jueji":
-			var runtime: Dictionary = player.get("hero_runtime", {})
-			var skills: Array = runtime.get("skills", [])
-			if skills.has("chunqiu") and int(runtime.get("fortune", 0)) > 0: lethal = false
-			if skills.has("longjia") or (skills.has("qizong") and int(player.get("hand_count", 0)) > 0): lethal = false
-			if skills.has("jiandun") and int(player.get("hand_count", 0)) >= 2: lethal = false
-			if rel > 0 and (not lethal or int(player.get("hand_count", 0)) > 0): all_enemies_fall = false
-			if _known_friend(target, observation) and not lethal: team_survivor = true
-		if skill == "jueji" and player.get("is_lord", false) and lethal:
-			if rel <= 0: return -100.0
-			enemy_lord_killed = true
-		var value := rel * (18.0 * amount + (40.0 if lethal else 0.0))
-		if skill == "qihai" and rel > 0: value += minf(16.0, float(player.get("hand_count", 0)) * 2.0)
-		total += value
-		if rel > 0 and not _known_friend(target, observation): best = maxf(best, value)
-	if skill == "jueji":
-		if all_enemies_fall: return total + 100.0
-		if own.get("is_lord", false) or own.get("identity_id", "") == "spy": return -100.0
-		if enemy_lord_killed: return total + 100.0
-		if public_camps and not team_survivor: return -100.0
-		return total - 90.0 if int(own.get("health", 5)) <= 2 else -100.0
-	if skill == "huang": return best - cost_value
-	return total - cost_value + 5.0
+	return Fengjiuge.qihai_action_score(self, skill, observation, fengjiuge_strategy_enabled and fengjiuge_floor_enabled)
 
 func _huang_value(target: int, observation: Dictionary, extra_cards: Array) -> float:
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.at_health_floor(_player(target, observation)): return -100.0
 	var own := _player(int(observation.observer_seat_id), observation)
 	var hp := int(_player(target, observation).get("health", 4))
 	var amount := _huang_base_damage(own, _player(target, observation))
@@ -1061,6 +1037,7 @@ func _huang_boost_gain(target: int, observation: Dictionary, extra_cards: Array,
 	return gain
 
 func _quanjian_value(seat: int, observation: Dictionary) -> float:
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.at_health_floor(_player(seat, observation)): return -100.0
 	if _known_friend(seat, observation) or _is_target_card_protected(seat, observation): return -100.0
 	var own := _player(int(observation.observer_seat_id), observation)
 	var target := _player(seat, observation)
@@ -1102,6 +1079,15 @@ func _mingge_target(seat: int, observation: Dictionary) -> bool:
 
 
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
+		var floor_score: Variant = Fengjiuge.floor_attack_score(self, action, observation)
+		if floor_score != null: return float(floor_score)
+	var base := _base_action_score(action, observation, request)
+	if not fengjiuge_strategy_enabled: return base
+	base = Fengjiuge.action_score(self, action, observation, base)
+	return Fengjiuge.counter_action_score(self, action, observation, request, base) if fengjiuge_counter_enabled else base
+
+func _base_action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
 	var aname := str(action.get("name", ""))
 	if aname == "qiangyi": return 42.0
 	if aname in ["qihai", "huang", "jueji"]: return _qihai_action_score(aname, observation)
@@ -1127,23 +1113,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 	if aname == "wuxianfeng": return 90.0
 	if aname == "tiewan": return 45.0
 	if aname == "songyoufeng":
-		var own := _player(int(observation.observer_seat_id), observation)
-		var count := int(own.get("ren_count", 0))
-		if count < 2: return -100.0
-		var best_target_score := -100.0
-		for player in observation.get("players", []):
-			var seat := int(player.get("seat_id", -1))
-			if seat == int(observation.observer_seat_id) or not player.get("alive", false): continue
-			var health := int(player.get("health", 0))
-			if health <= 0 or count < 2 * health: continue
-			if _known_friend(seat, observation): continue
-			if _visible_distance(int(observation.observer_seat_id), seat, observation) != 1: continue
-			if _is_target_card_protected(seat, observation): continue
-			var t_score := _target_score(seat, observation)
-			if t_score > best_target_score:
-				best_target_score = t_score
-		if best_target_score <= -50.0: return -100.0
-		return 20.0 + best_target_score
+		return Fengjiuge.songyoufeng_score(self, observation, fengjiuge_strategy_enabled and fengjiuge_floor_enabled)
 	if aname == "quanjian":
 		var best := -100.0
 		for player in observation.get("players", []):
@@ -1457,6 +1427,10 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 		return (va > vb if highest else va < vb) if va != vb else a < b)
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
+	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.skip_floor_payment(self, reason, observation, request): return true
+	if fengjiuge_strategy_enabled and Fengjiuge.save_defense(self, reason, observation, request): return true
+	if fengjiuge_strategy_enabled and fengjiuge_counter_enabled and Fengjiuge.save_ally_defense(self, reason, observation, request): return true
 	if reason == "jiedaosharen_command":
 		return _known_friend(int(request.get("context", {}).get("forced_slash_target_seat_id", -1)), observation)
 	if reason == "slash_target_response" and difficulty in ["normal", "hard"]:
@@ -1575,6 +1549,9 @@ func _target_cheap_vs_aoe(target: int, trick_def: String, observation: Dictionar
 	return int(tp.get("hand_count", 0)) >= 2
 
 func _option(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
+	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
+		var alternative := Fengjiuge.floor_weapon_option(self, options, request, observation)
+		if alternative != "": return alternative
 	var context: Dictionary = request.get("context", {})
 	var reason := str(context.get("reason", ""))
 	if reason == "landlord_farmer_death_reward" and options.has("回复1点体力"):
@@ -1583,17 +1560,9 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 	if reason in ["wuyong_tiewan_response", "longgong_sangong"] and context.has("forced_slash_target_seat_id"):
 		if _known_friend(int(context.forced_slash_target_seat_id), observation): return "自行响应"
 	if reason == "hudao": return "转移给凤九歌"
-	if reason == "xunji": return "发动寻己"
-	if reason == "xunji_expand":
-		var own := _player(int(observation.observer_seat_id), observation)
-		var runtime: Dictionary = own.get("hero_runtime", {})
-		var mingge_level := int(runtime.get("mingge_level", 1))
-		var cap := int(runtime.get("xunji_charge_max", 3))
-		var need := 3 if mingge_level == 1 else (5 if mingge_level == 2 else 0)
-		return "消耗蓄力提升上限" if need > 0 and cap < need else "pass"
+	if reason == "xunji": return "发动寻己" if options.has("发动寻己") else options[0]
 	if reason == "mingge_count":
-		var non_pass: Array = options.filter(func(opt: Variant): return str(opt) != "pass")
-		return non_pass[-1] if not non_pass.is_empty() else "pass"
+		return Tactics.mingge_removal_option(options)
 	if reason == "mingge_prepare": return "发动命歌"
 	if reason == "honglian_shilian": return "开始石莲判定"
 	if reason == "honglian_chunqiu": return "气运-1，恢复并摸牌"
@@ -1652,6 +1621,9 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 	if reason == "zhuqueyushan_convert":
 		var target := int(request.get("context", {}).get("target_seat_id", -1))
 		var declared: Array = request.get("context", {}).get("targets", [])
+		if fengjiuge_strategy_enabled and options.has("keep_normal") and Fengjiuge.harms_guardian(self,
+			{"definition_id": "huosha", "targets": declared if not declared.is_empty() else [target]}, observation):
+			return "keep_normal"
 		if not declared.is_empty(): target = int(declared[0])
 		var tp := _player(target, observation)
 		if difficulty == "hard":
@@ -1699,6 +1671,9 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 ## Choose which visible/hidden card to dismantle or snatch. Uses only public faces
 ## plus the target's hand count.
 func _pick_one_option(options: Array, request: Dictionary, observation: Dictionary, stealing: bool) -> Variant:
+	if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
+		var priority := Fengjiuge.counter_pick(self, options, request, observation)
+		if priority != "": return priority
 	var target := int(request.get("context", {}).get("target_seat_id", -1))
 	var tp := _player(target, observation)
 	var hand_count := int(tp.get("hand_count", 0))
