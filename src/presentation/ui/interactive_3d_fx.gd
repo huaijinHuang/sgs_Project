@@ -5,7 +5,7 @@ extends Control
 const GlintShader = preload("res://src/presentation/ui/shaders/interactive_3d_glint.gdshader")
 
 var target: Control
-var effects_check: Callable
+var settings: WeakRef
 var rim_color: Color = Color("f2e4c2")
 
 var _glint_rect: ColorRect
@@ -16,7 +16,7 @@ var _sweep_active: bool = false
 var _sweep_speed: float = 3.2
 var _flight_tilt: float = 0.0
 
-static func attach(host: Control, enabled_fn: Callable, accent: Color = Color("f2e4c2")) -> Control:
+static func attach(host: Control, model: RefCounted, accent: Color = Color("f2e4c2")) -> Control:
 	if host == null or host.is_queued_for_deletion():
 		return null
 	var existing: Control = host.get_node_or_null("Interactive3DFX")
@@ -28,7 +28,7 @@ static func attach(host: Control, enabled_fn: Callable, accent: Color = Color("f
 	var fx := preload("res://src/presentation/ui/interactive_3d_fx.gd").new()
 	fx.name = "Interactive3DFX"
 	fx.target = host
-	fx.effects_check = enabled_fn
+	fx.settings = weakref(model)
 	fx.rim_color = accent
 	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.add_child(fx)
@@ -57,9 +57,8 @@ func _sync_rect() -> void:
 func _effects_on() -> bool:
 	if target == null or not is_instance_valid(target):
 		return false
-	if effects_check.is_valid():
-		return bool(effects_check.call())
-	return true
+	var model: RefCounted = settings.get_ref() if settings != null else null
+	return model != null and model.effects_enabled
 
 func trigger_glint_sweep(speed: float = 3.2, peak: float = 0.78) -> void:
 	if not _effects_on(): return

@@ -105,7 +105,9 @@ func line(event: Dictionary) -> String:
 		"DYING_RESCUED": return "%s脱离濒死。" % who
 		"ON_DEATH": return "%s阵亡。" % who
 		"IDENTITY_REVEALED": return "%s亮出身份：%s。" % [who, {"lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸"}.get(str(p.get("identity_id", "")), "未知")]
-		"GAME_FINISHED": return "对局结束，%s获胜。" % {"camp_lord": "主公方", "camp_rebel": "反贼方", "camp_spy": "内奸", "camp_landlord": "地主", "camp_farmer": "农民"}.get(str(p.get("winning_camp", "")), "胜利阵营")
+		"GAME_FINISHED":
+			if str(p.get("winning_camp", "")).begins_with("camp_ambitious_"): return "对局结束，野心家独自存活，获胜。"
+			return "对局结束，%s获胜。" % {"camp_lord": "主公方", "camp_rebel": "反贼方", "camp_spy": "内奸", "camp_landlord": "地主", "camp_farmer": "农民"}.get(str(p.get("winning_camp", "")), "胜利阵营")
 		"ZONE_MOVE": return _move(p)
 		"PHASE_ACTION": return _effect(p, who, target)
 	return ""
@@ -167,6 +169,15 @@ func _move(p: Dictionary) -> String:
 
 func _effect(p: Dictionary, who: String, target: String) -> String:
 	match str(p.get("action", "")):
+		"longming": return "%s的道心增加%d点，当前%d/99。" % [who, p.amount, p.total]
+		"wu_grant": return "%s获得【%s】。" % [who, p.skill]
+		"wu_nu": return "%s获得一个“奴”，现有%d个。" % [who, p.total]
+		"wu_mark": return "%s的一张手牌被【龙庭】标记。" % who
+		"wu_invalid": return "%s使用或打出的牌因【龙庭】失效。" % who
+		"wu_palace": return "%s移除%s的一个“奴”，令此牌失效。" % [who, target]
+		"wu_used": return "%s发动【%s】。" % [who, p.skill]
+		"wu_jimo": return "%s发动【赍殁】，立即执行最后一个回合。" % who
+		"wu_rumeng": return "%s发动【如梦】，%s继承龙宫与【%s】，成为野心家。" % [who, target, p.skill]
 		"landlord_bahu": return "%s发动【飞扬】，弃置判定区的%s。" % [who, card(p.get("card_face", {}))]
 		"landlord_qiangyi": return "%s发动【强易】，与%s暗换一张手牌。" % [who, target]
 		"huijian_immune": return "%s的【慧剑】免疫乐不思蜀。" % who

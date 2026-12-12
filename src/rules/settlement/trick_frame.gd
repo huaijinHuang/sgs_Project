@@ -215,6 +215,10 @@ func _finalize_pool(reason: String) -> void:
 # ============================================================
 
 func _step_target_begin() -> RefCounted:
+	if local.get("wu_invalid", false):
+		_finalize_pool("trick_targets_exhausted")
+		step_cursor = STEP_DONE
+		return StepResultScript.make_ok()
 	# 目标顺序：由 CardUseFrame 按 A 2.6 的目标顺序在声明阶段冻结（local["targets"]）。
 	# 每次推进到目标时重验存活状态（P-007 变更 3 第 3 条）；已阵亡则跳过，不建立作用域。
 	while target_cursor < target_seat_ids.size():
@@ -468,6 +472,7 @@ func _step_response_resolve() -> RefCounted:
 		# 选择响应牌必须落实为打出：先移入处理区，再弃置并发布公共响应事件。
 		# 处理器只负责抵消当前目标的牌效，不能以 responded=true 代替实体牌消耗。
 		var response_id := int(card_ids[0])
+		var response_face: StringName = host.instance_definition_id(response_id)
 		var handler := _ensure_handler()
 		var need: StringName = handler.response_requirement()
 		var context := {
@@ -486,8 +491,11 @@ func _step_response_resolve() -> RefCounted:
 			return StepResultScript.make_error(discarded.error_code, discarded.message)
 		context["seat_id"] = seat_id
 		context["card_id"] = response_id
-		context["definition_id"] = String(host.store.card(response_id).definition_id)
+		context["definition_id"] = String(response_face)
 		host.log_event(EventJournalScript.EVENT_CARD_RESPONDED, context)
+		if host.wushuai.marked(host, seat_id, response_id): card_ids = []
+	else:
+		host.wushuai.missed(host, seat_id, source_seat_id)
 	local["response_made"] = not card_ids.is_empty()
 	local["response_card_ids"] = Array(card_ids)
 	local.erase("decision")

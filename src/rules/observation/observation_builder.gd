@@ -17,6 +17,7 @@ static func card_face(kernel: RefCounted, card_id: int) -> Dictionary:
 	if card == null: return {}
 	var face := {"card_id": card_id, "definition_id": String(card.definition_id), "suit": card.suit, "rank": card.rank}
 	if card.durability >= 0: face["durability"] = card.durability
+	if card.view_as != &"": face["converted"] = true
 	return face
 
 static func faces(kernel: RefCounted, ids: Array) -> Array:
@@ -43,6 +44,7 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		for key in ["seat_id", "label", "hero_id", "health", "max_health", "alive", "dying", "is_lord", "identity_reveal", "flags", "gender", "faction_id", "hero_runtime"]:
 			row[key] = public_source.get(key)
 		var runtime: Dictionary = row.hero_runtime
+		if seat != int(seat_id): runtime.erase("yizhi_ids")
 		if not kernel.fengjiuge.can_see_tianming(kernel, seat, int(seat_id)) and runtime.erase(kernel.fengjiuge.MARK):
 			# For a test hero, setting the mark can also initialize an empty bonus list.
 			if not runtime.has("skills") and runtime.get("bonus", []).is_empty(): runtime.erase("bonus")
@@ -91,13 +93,18 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 				request.context["attribute"] = int(damage.local.get("attribute", -1))
 	var turn: Dictionary = kernel.state.turn.to_dict() if kernel.state.turn != null else {}
 	turn["turn_seat_number"] = seat_order.find(int(turn.get("turn_seat_id", -1))) + 1
+	var own_faces := faces(kernel, own_ids)
+	if kernel.state.story_runtime.has("longting_marks"):
+		for face in own_faces:
+			if kernel.wushuai.has_mark(kernel, seat, face.card_id):
+				face["longting_marked"] = true
 	var sanqi := longgong_judgment_result(kernel)
 	return {"ok": true, "observer_seat_id": seat, "revision": kernel.state.revision,
 		"observer_seat_number": seat_order.find(seat) + 1, "seat_order": seat_order,
 		"session_id": String(kernel.state.session_id), "protocol_version": kernel.state.protocol_version,
 		"mode_id": String(kernel.state.mode_id), "turn": turn,
 		"round": int(kernel.fairy.round_state(kernel).get("round", 0)),
-		"players": players, "own_hand_card_ids": own_ids.duplicate(), "own_hand": faces(kernel, own_ids),
+		"players": players, "own_hand_card_ids": own_ids.duplicate(), "own_hand": own_faces,
 		"main_deck_count": kernel.zones.cards_in(ZoneIds.MAIN_DECK).size(),
 		"discard_pile_count": kernel.zones.cards_in(ZoneIds.DISCARD_PILE).size(),
 		"discard_pile": faces(kernel, kernel.zones.cards_in(ZoneIds.DISCARD_PILE)),

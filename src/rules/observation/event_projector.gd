@@ -4,6 +4,8 @@ const Observation = preload("res://src/rules/observation/observation_builder.gd"
 const CardEnums = preload("res://src/data/card_enums.gd")
 ## Battle log actions. Tianming grants are filtered by viewer before projection.
 const LOG_ACTION_FIELDS := {
+	"longming": ["amount", "total"], "wu_grant": ["skill"], "wu_nu": ["total"], "wu_used": ["skill"],
+	"wu_mark": [], "wu_invalid": [], "wu_palace": [], "wu_jimo": [], "wu_rumeng": ["skill"],
 	"hudao_mark": [], "xunji_charge": ["amount", "charges", "charge_max"], "xunji_expand": ["cost", "charge_max"], "xunji_upgrade": ["cost", "charges", "charge_max", "level"], "mingge_level": ["level"],
 	"honglian_mingjie": ["amount", "weights"], "honglian_mingjie_weights": ["weights", "round"],
 	"honglian_mingjia": ["targets"], "honglian_chunqiu": ["fortune", "health"],
@@ -124,6 +126,8 @@ static func project(kernel: RefCounted, events: Array, seat: int, kind: String =
 					payload["effect_target"] = {"seat_id": int(scope.source_seat_id),
 						"card_id": int(scope.source_card_id), "definition_id": String(against.definition_id) if against != null else ""}
 			payload["card_face"] = _log_face(kernel, int(data.get("card_id", -1)))
+			if not payload.card_face.is_empty() and data.get("definition_id", "") != "":
+				payload.card_face.definition_id = data.definition_id
 			if not payload.has("definition_id") and not payload.card_face.is_empty(): payload["definition_id"] = payload.card_face.definition_id
 			payload["material_faces"] = _log_faces(kernel, data.get("source_card_ids", data.get("card_ids", [])))
 			payload["against_face"] = _log_face(kernel, int(data.get("against_card_id", -1)))
@@ -155,6 +159,8 @@ static func _log_face(kernel: RefCounted, card_id: int) -> Dictionary:
 	var face := Observation.card_face(kernel, card_id)
 	# Durability changes over time; a historical card label uses its immutable face.
 	face.erase("durability")
+	if face.erase("converted"):
+		face.definition_id = String(kernel.store.card(card_id).printed_definition_id)
 	return face
 
 static func _log_faces(kernel: RefCounted, ids: Array) -> Array:

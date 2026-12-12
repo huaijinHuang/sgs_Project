@@ -47,6 +47,7 @@ func visible_candidates(target_seat_id: int) -> Array:
 	var result: Array = []
 	for zone_id in [player.equipment_zone_id, player.treasure_zone_id, player.judgment_zone_id]:
 		for card_id in host.zones.cards_in(zone_id):
+			if card_id == host.wushuai.COURT and zone_id == player.treasure_zone_id: continue
 			result.append(int(card_id))
 	result.sort()
 	return result

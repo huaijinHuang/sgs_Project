@@ -275,6 +275,7 @@ func _xianling() -> RefCounted:
 		if not prepared.get("ok", false): return Result.make_error(&"HARVEST_PREPARE_FAILED", str(prepared.get("error", "五谷准备失败")))
 		trick.local["harvest_pool_id"] = int(prepared.pool_id)
 		trick.local["harvest_source_seat_id"] = source_seat_id
+	if cost >= 2: host.wushuai.on_targets(host, trick, targets, false)
 	host.log_event(&"CARD_USED", {"seat_id": source_seat_id, "definition_id": definition_id, "virtual": true, "skill_id": "xianling", "xianling_level": int(trick.local.xianling_level), "targets": targets, "energy_cost": cost})
 	step_cursor = 1
 	return Result.make_ok()

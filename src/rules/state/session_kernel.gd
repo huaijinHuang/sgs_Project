@@ -57,6 +57,7 @@ const HonglianRulesScript = preload("res://src/rules/skills/honglian_rules.gd")
 var honglian: RefCounted = HonglianRulesScript.new()
 const FengjiugeRulesScript = preload("res://src/rules/skills/fengjiuge_rules.gd")
 var fengjiuge: RefCounted = FengjiugeRulesScript.new()
+var wushuai: RefCounted = preload("res://src/rules/skills/wushuai_rules.gd").new()
 
 ## 终局技术收尾状态（B v1.2 14.4：RUNNING / CLEANUP / FINISHED）。
 const TERMINATION_RUNNING := 0
@@ -256,6 +257,7 @@ func seat_number(seat_id: int) -> int:
 
 ## 经典身份局使用主公席位。斗地主可有多名地主，终局守卫使用当前地主阵营。
 func is_lord_dead() -> bool:
+	if wushuai.has_ambitious(self): return false
 	if mode == null or mode.lord_identity_id == &"":
 		return false
 	if Modes.is_landlord_mode(state.mode_id):
@@ -283,6 +285,7 @@ func has_active_lord_death_frame() -> bool:
 			var p: RefCounted = store.player(frame.dead_seat_id())
 			if p != null and _belongs_to_lord_role(p):
 				return true
+			if p != null and p.identity_id == &"ambitious": return true
 	return false
 
 
@@ -592,12 +595,11 @@ func jiu_boost_used(seat_id: int) -> bool:
 
 ## 记录一次增伤酒使用。
 func note_jiu_boost(seat_id: int) -> void:
-	var used: Dictionary = state.jiu_boost_used
-	used[_jiu_counter_key(seat_id)] = true
-	state.jiu_boost_used = used
 	var player: RefCounted = store.player(seat_id)
 	if player != null:
-		player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, true)
+		if not fairy.has_skill(self, seat_id, "yaowei"):
+			state.jiu_boost_used[_jiu_counter_key(seat_id)] = true
+			player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, true)
 		player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, true)
 
 
@@ -2773,6 +2775,7 @@ func evaluate_victory(trigger_seat_id: int) -> RefCounted:
 			if player.is_lord:
 				lord_seat_id = int(seat_id)
 	var raw: Dictionary = victory_strategy.evaluate(state.alive_seat_id_list(), identity_of_seat, camps, lord_seat_id)
+	raw = wushuai.victory(self, raw)
 	if not bool(raw.get("finished", false)):
 		return null
 	var lord_dead := is_lord_dead()

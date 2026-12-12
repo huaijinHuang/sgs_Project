@@ -355,4 +355,5 @@ func _character_card_count(seat_id: int) -> int:
 	var total := 0
 	for zone_id in player.character_zone_ids():
 		total += _host.zones.cards_in(zone_id).size()
+	if _host.wushuai.equipped(_host, seat_id, _host.wushuai.COURT): total -= 1
 	return total

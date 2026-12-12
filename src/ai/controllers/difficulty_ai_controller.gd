@@ -145,6 +145,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 					payload[key] = action[key].duplicate() if key == "targets" else action[key]
 			if payload.action_kind == "use_vision_slash":
 				var cost: Array = observation.get("own_hand_card_ids", []).duplicate()
+				for face in observation.get("own_hand", []):
+					if face.get("converted", false): cost.erase(face.card_id)
 				_sort_cards(cost, observation, false)
 				if cost.size() < 2: return {"ok": false, "error": "VISION_COST_MISSING"}
 				payload["card_ids"] = cost.slice(0, 2)
@@ -401,6 +403,7 @@ func _relation(seat: int, observation: Dictionary) -> float:
 	var other := _player(seat, observation)
 	if seat == int(observation.observer_seat_id): return -1.0
 	var camp := str(own.get("camp_id", ""))
+	if own.get("identity_id") == "ambitious" or other.get("identity_id") == "ambitious": return 1.0
 	var visible_camp := Fengjiuge.inferred_camp(other, observation) if fengjiuge_strategy_enabled else str(other.get("camp_id", ""))
 
 	if _living_count(observation) == 2:
@@ -472,6 +475,7 @@ func _known_friend(seat: int, observation: Dictionary) -> bool:
 	var target := _player(seat, observation)
 	if seat == int(observation.observer_seat_id): return true
 	if _living_count(observation) == 2: return false
+	if own.get("identity_id") == "ambitious" or target.get("identity_id") == "ambitious": return false
 	var camp := str(own.get("camp_id", ""))
 	var target_camp := Fengjiuge.inferred_camp(target, observation) if fengjiuge_strategy_enabled else str(target.get("camp_id", ""))
 	if camp != "" and camp == target_camp and camp != "camp_spy": return true
@@ -1559,6 +1563,16 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 		return "回复1点体力" if int(own.get("health", 4)) <= 2 else "摸两张牌"
 	if reason in ["wuyong_tiewan_response", "longgong_sangong"] and context.has("forced_slash_target_seat_id"):
 		if _known_friend(int(context.forced_slash_target_seat_id), observation): return "自行响应"
+	if reason in ["wu_yizhi", "wu_anxu", "wu_longting", "wu_yaowei", "wu_palace", "wu_jimo"]:
+		if reason in ["wu_yaowei", "wu_longting"] and _known_friend(int(context.target_seat_id), observation): return "pass"
+		if reason == "wu_jimo":
+			var own := _player(int(observation.observer_seat_id), observation)
+			if not own.get("hero_runtime", {}).get("longren_jimie", false):
+				var rescue := 0
+				for face in observation.get("own_hand", []):
+					if face.definition_id in ["tao", "jiu"]: rescue += 1
+				if rescue > -int(own.health): return "pass"
+		return request.options[0]
 	if reason == "hudao": return "转移给凤九歌"
 	if reason == "xunji": return "发动寻己" if options.has("发动寻己") else options[0]
 	if reason == "mingge_count":

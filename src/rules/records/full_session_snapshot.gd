@@ -19,6 +19,8 @@ const PRE_WUSHUANG_DUEL_CATALOG_SHAS := ["8a53365940d7516974e5e6b6dcf7712606656a
 const PRE_JUEJI_VICTORY_CATALOG_SHAS := ["0b87f8ccfd885fe7ab38970f890931f22b75c8314f3689f18d7842f3e77ee469", "3bd81573a6134cdb5bdfd5c07ebd4c975ac115368a9248b6264176c59fd4e63c"]
 const PRE_DUZUN_AWAKENING_CATALOG_SHAS := ["0452cbbeacfdf03d30a1eabef4abaf835902e143470031499c69d2e6c1840905", "780836268cbc1fc8c9c279b71e6bde77f6c3fd233bdfa4d94368fa88506db903"]
 
+const PRE_WUSHUAI_CATALOG_SHAS := ["225425a6727e6a9c0f80be56150276697d510e1639e867d9b8d0978e7f2cd2c4", "053c4fd382cd45c335254a70ef1680d9398db55e8fd76c3432fdc424731325b6"]
+const PRE_WUSHUAI_CARDS_SHAS := ["68534d0ab2c46b6c13516f625790ae6f01dee7349f62be83586387d122e1455b", "dc873d142a872a2d47ca3765b4fcda3570d16abe1782492b3d5cae63378b3b67"]
 const PRE_FENGJIUGE_CATALOG_SHAS := ["5f641fb932cc2bf41d458c2683d54b8f97f1696297ee8f73680f9b8c74593ca1", "515b046efa9511767e920cb7e9674ffdf488983a1a785392b0847d92cc992748"]
 
 const ZERO_LEVEL_MINGGE_CATALOG_SHAS := ["06f18ebe4c30d8f40e94a302ae651901bc7decc0d78f2dc268536c2f255f0eea", "459503171bb7a7cee6abb81cfdfafe5ce4d8d30afb7265453286b062e070a026"]
@@ -67,6 +69,16 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	if not snapshot.victory.is_empty() and not _typed_fields(snapshot.victory, Victory.new().to_dict()): return _fail("Invalid victory values")
 	var original_rule: Dictionary = snapshot.rule
 	var rule: Dictionary = original_rule.duplicate(true)
+	if snapshot.content_fingerprint.get(Content.FAIRY_CARDS_PATH) in PRE_WUSHUAI_CARDS_SHAS and rule.cards.has("10001"):
+		var supply := "zone:out_of_game:fairy_supply"
+		if not rule.zones.has(supply): return _fail("Missing outside supply")
+		for card in Content.load_card_instances(Content.FAIRY_CARDS_PATH, []):
+			if card.instance_id not in [10011, 10012]: continue
+			var row: Dictionary = card.to_dict()
+			row.erase("instance_id")
+			row.current_zone_id = supply
+			rule.cards[str(card.instance_id)] = row
+			rule.zones[supply].card_ids.append(card.instance_id)
 	var refresh_duzun_actions := false
 	var saved_round: Variant = rule.get("story_runtime", {}).get("round", 0)
 	var catalog_path := "res://data/heroes/original_catalog.json"
@@ -221,7 +233,7 @@ static func _validate(session: RefCounted) -> Array:
 	if story_problem != "": problems.append(story_problem)
 	var index := {}
 	for frame in state.frames:
-		if frame.kind_token() == "HONGLIAN":
+		if frame.kind_token() in ["HONGLIAN", "WUSHUAI"]:
 			var problem: String = frame.state_problem()
 			if problem != "": problems.append(problem)
 		if index.has(frame.frame_id) or frame.frame_id > state.next_frame_id: problems.append("Invalid frame ID counter")
@@ -355,10 +367,13 @@ static func _upgrade_shang_marks(snapshot: Dictionary) -> Dictionary:
 static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	var actual: Variant = snapshot.get("content_fingerprint")
 	var current := content_fingerprint()
+	if actual is Dictionary and actual.get(Content.FAIRY_CARDS_PATH) in PRE_WUSHUAI_CARDS_SHAS:
+		actual = actual.duplicate()
+		actual[Content.FAIRY_CARDS_PATH] = current[Content.FAIRY_CARDS_PATH]
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in PRE_WUSHUAI_CATALOG_SHAS + OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

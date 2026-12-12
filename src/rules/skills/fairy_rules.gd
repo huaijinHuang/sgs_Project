@@ -24,6 +24,8 @@ static func setup(host: RefCounted) -> bool:
 		var skills: Array = []
 		for skill in hero.get("skills", []): skills.append(skill.skill_id)
 		player.hero_runtime = {"skills": skills, "bonus": []}
+		if skills.has("longming"):
+			player.hero_runtime = {"skills": ["longming"], "bonus": [], "daoxin": 10}
 		if skills.has("xianling") or skills.has("fanghua"):
 			var resource: Dictionary = hero.get("initial_resource", {})
 			player.hero_runtime.merge({"energy": int(resource.get("value", 0)), "energy_max": int(resource.get("maximum", 0)), "xianling_level": 1})
@@ -173,6 +175,10 @@ static func state_problem(host: RefCounted) -> String:
 	if not host.state.story_runtime.is_empty():
 		var runtime: Dictionary = host.state.story_runtime
 		if not runtime.get("round") is int or int(runtime.round) < 0 or not runtime.get("remaining") is Array: return "仙女篇轮次状态无效"
+		if not runtime.get("longting_marks", []) is Array: return "龙庭标记记录无效"
+		for mark in runtime.get("longting_marks", []):
+			if not mark is Dictionary or not mark.get("turn") is int or not mark.get("seat") is int or not mark.get("id") is int: return "龙庭标记格式无效"
+			if host.store.player(mark.seat) == null or host.store.card(mark.id) == null: return "龙庭标记对象无效"
 		round_number = int(runtime.round)
 		var seen := {}
 		for seat in runtime.remaining:
@@ -186,6 +192,8 @@ static func state_problem(host: RefCounted) -> String:
 	var contract: bool = Modes.is_contract_mode(host.state.mode_id)
 	var contract_pool := ContractSkills.available(catalog) if contract else []
 	for player in host.state.players.values():
+		var wu_problem: String = host.wushuai.state_problem(host, player)
+		if wu_problem != "": return wu_problem
 		var fengjiuge_problem: String = host.fengjiuge.state_problem(host, player)
 		if fengjiuge_problem != "": return fengjiuge_problem
 		var honglian_problem: String = host.honglian.public_state_problem(host, player)
@@ -201,10 +209,11 @@ static func state_problem(host: RefCounted) -> String:
 		if not hero.is_empty():
 			if seen_heroes.has(player.hero_id): return "同一原创武将重复入席"
 			seen_heroes[player.hero_id] = true
-		if not hero.is_empty() or contract:
+		if not hero.is_empty() or contract or runtime.has("rumeng_skill"):
 			var skills: Array = []
 			for skill in hero.get("skills", []): skills.append(skill.skill_id)
 			var native_skills := skills.duplicate()
+			if player.hero_id == &"wushuai": skills = ["longming"]
 			if contract: skills.append(contract_id)
 			if round_number < 10: skills.erase("duzun")
 			if skills.has("qibing") and not runtime.get("qibing_awakened", false): skills = skills.filter(func(id): return id not in ["songyoufeng", "wuxianfeng"])
@@ -220,6 +229,7 @@ static func state_problem(host: RefCounted) -> String:
 			if int(runtime.get("mingge_level", 0)) == 3:
 				skills.erase("feng_mingjia")
 				skills.erase("hudao")
+			skills = host.wushuai.expected_skills(player, skills)
 			var current: Variant = runtime.get("skills")
 			if contract:
 				if not current is Array or current.size() != skills.size() or not skills.all(func(id): return current.count(id) == 1): return "原创武将技能状态无效"

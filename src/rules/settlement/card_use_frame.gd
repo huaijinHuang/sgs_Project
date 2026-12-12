@@ -258,7 +258,7 @@ func _step_pay_cost() -> RefCounted:
 	if definition == null:
 		return StepResultScript.make_error(&"NO_DEFINITION", "牌定义不存在")
 	if host.action_validator().is_slash_definition(definition.definition_id):
-		host.note_slash_used(source_seat_id)
+		host.wushuai.note_slash(host, source_seat_id, used_card_id())
 		# 酒增伤：本回合已设置的增伤标记在该席位使用杀时消耗（A v1.8 3.2）。
 		if host.consume_jiu_boost(source_seat_id):
 			local["wine_boost_consumed"] = true
@@ -275,6 +275,9 @@ func _step_pay_cost() -> RefCounted:
 	# Duzun makes all immediate cards unrespondable without penetration effects.
 	local["unrespondable"] = (hunya_applies or duzun_applies) and not definition.is_delayed_trick()
 	step_cursor = STEP_EFFECT
+	if host.wushuai.marked(host, source_seat_id, used_card_id()):
+		step_cursor = STEP_FINISH
+		return StepResultScript.make_ok()
 	host.jiantian.offer_mingbai(host, self)
 	if host.action_validator().is_slash_definition(definition.definition_id): host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()
@@ -283,6 +286,16 @@ func _step_pay_cost() -> RefCounted:
 ## step 3：按牌的大类与锦囊时序分派结算（A 2.5 / 2.6 / B 第 6 章 / 14.1）。
 func _step_effect() -> RefCounted:
 	var definition: RefCounted = host.catalog.definition(used_definition_id())
+	if not local.get("wu_checked", false) and definition != null and not host.action_validator().is_slash_definition(definition.definition_id):
+		if int(host.store.player(source_seat_id).hero_runtime.get("nu", 0)) > 0:
+			local["wu_checked"] = true
+			var evaluator: RefCounted = host.action_validator().target_rule_evaluator()
+			var targets: Array = evaluator.resolve_targets(evaluator.parse(definition.target_rule), source_seat_id, target_seat_ids)
+			host.wushuai.on_targets(host, self, targets, false)
+			if not host.top_frame_is(self): return StepResultScript.make_ok()
+	if local.get("wu_invalid", false):
+		step_cursor = STEP_FINISH
+		return StepResultScript.make_ok()
 	if definition == null:
 		return StepResultScript.make_error(&"NO_DEFINITION", "牌定义不存在：%s" % String(used_definition_id()))
 	var card_class: int = definition.card_class

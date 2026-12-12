@@ -6,7 +6,7 @@ signal rematch_requested
 signal lobby_requested
 const Visuals = preload("res://src/presentation/ui/visual_theme.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
-const ROLES := {"lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸", "team_a": "龙队", "team_b": "虎队", "landlord": "地主", "farmer": "农民"}
+const ROLES := {"ambitious": "野心家", "lord": "主公", "loyalist": "忠臣", "rebel": "反贼", "spy": "内奸", "team_a": "龙队", "team_b": "虎队", "landlord": "地主", "farmer": "农民"}
 const CAMPS := {"camp_lord": "主公阵营", "camp_rebel": "反贼阵营", "camp_spy": "内奸阵营", "camp_team_a": "龙队", "camp_team_b": "虎队", "camp_landlord": "地主", "camp_farmer": "农民"}
 var observation: Dictionary = {}
 var won: bool = false
@@ -79,7 +79,7 @@ func _build() -> void:
 		mode_name = "契约场" if Modes.is_contract_mode(mode_id) else "2v2 对抗"
 	elif Modes.is_landlord_mode(mode_id):
 		mode_name = Modes.by_id(mode_id).display_name
-	caption.text = "%s获胜   /   %s   /   第 %d 轮" % [CAMPS.get(camp, camp), mode_name, int(observation.get("round", 0))]
+	caption.text = "%s获胜   /   %s   /   第 %d 轮" % ["野心家" if camp.begins_with("camp_ambitious_") else CAMPS.get(camp, camp), mode_name, int(observation.get("round", 0))]
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.add_theme_font_size_override("font_size", 18)
 	caption.add_theme_color_override("font_color", Visuals.PAPER)

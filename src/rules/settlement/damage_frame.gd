@@ -656,6 +656,7 @@ func _step_after_receive() -> RefCounted:
 	step_cursor = STEP_DYING
 	host.qinbaisheng.note_hit(host, self)
 	host.qihai.note_hit(host, self)
+	host.wushuai.after_damage(host, self)
 	if int(local.get("applied_amount", 0)) > 0: host.longgong.add_shang(host, target_seat_id(), 1)
 	return StepResultScript.make_ok()
 

@@ -101,6 +101,7 @@ func step() -> RefCounted:
 		# F5: a non-terminal death must still hand off after this turn frame is removed.
 		# No ordinary end-phase timing is generated for the dead player.
 		if player != null and not host.finished and host.state.victory == null:
+			host.wushuai.end_turn(host)
 			if not local.get("honglian_extra", false):
 				host.honglian.round_end(host)
 				host.pending_next_turn_from_seat = turn_seat_id()
@@ -272,6 +273,7 @@ func _step_end(player: RefCounted) -> RefCounted:
 	host.state.turn.enter_phase(-1, -1)
 	# 回合结束：把「开始下一回合」登记为待执行动作，由推进循环在本帧被移除之后调用，
 	# 避免新回合帧在旧回合帧仍是栈顶时被压入（那样新帧的父帧会指向一个即将消失的帧）。
+	host.wushuai.end_turn(host)
 	if not local.get("honglian_extra", false):
 		host.honglian.round_end(host)
 		host.pending_next_turn_from_seat = turn_seat_id()

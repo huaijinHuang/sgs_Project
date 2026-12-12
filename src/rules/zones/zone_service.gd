@@ -138,6 +138,8 @@ func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	if effect_host != null and not effect_host.is_finished_session():
 		var allowed: Array = effect_host.fairy.before_move(effect_host, request)
 		allowed = effect_host.jiantian.before_move(effect_host, request, allowed)
+		if source.kind == CardEnums.ZoneKind.TREASURE and request.reason not in [&"death", &"zedao"]:
+			allowed.erase(effect_host.wushuai.COURT)
 		moved = moved.filter(func(instance: RefCounted): return allowed.has(instance.instance_id))
 		if moved.is_empty():
 			result.succeed(revision, int(_store.state.revision))
@@ -207,11 +209,15 @@ func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	# 来源区域仍保留原归属，不能从已经移走的牌或移牌操作者推断回复对象。
 	_notify_equipment_left(effect_host, source, order)
 	_notify_equipment_left(effect_host, target, displaced)
+	if effect_host != null:
+		effect_host.wushuai.after_move(effect_host, source, target, order, request.reason)
 	if effect_host != null: effect_host.fairy.after_move(effect_host, request, order)
 	if effect_host != null: effect_host.wuyong.after_move(effect_host)
 	if effect_host != null and not defer_zhouli:
 		if target.kind == CardEnums.ZoneKind.HAND:
 			effect_host.fengjiuge.note_gain(effect_host, target.owner_seat_id, order.size())
+			if request.reason != &"yaowei_loot" and source.owner_seat_id != target.owner_seat_id:
+				effect_host.wushuai.gain(effect_host, target.owner_seat_id, 10)
 		effect_host.honglian.after_gain(effect_host, target, order)
 	return result
 
@@ -407,6 +413,8 @@ func draw_cards(seat_id: int, count: int, reason: StringName = &"draw", reserved
 	})
 	if effect_host != null:
 		effect_host.fengjiuge.note_gain(effect_host, seat_id, result.drawn_card_ids.size())
+		if not result.drawn_card_ids.is_empty() and reason != &"starting_hand":
+			effect_host.wushuai.gain(effect_host, seat_id, 10)
 		result.revision_after = int(_store.state.revision)
 	return result
 

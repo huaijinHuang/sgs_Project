@@ -98,6 +98,7 @@ const FRAME_KINDS_BY_TOKEN := {
 	"HONGLIAN": 12,
 	"LANDLORD": 12,
 	"FENGJIUGE": 12,
+	"WUSHUAI": 12,
 }
 
 ## 帧持久化 schema 版本（B v1.3.2 16.8：持久化同时保存 frame_type 稳定字符串与
@@ -136,6 +137,7 @@ const FRAME_SCHEMAS := {
 	"HONGLIAN": "HONGLIAN.v1",
 	"LANDLORD": "LANDLORD.v1",
 	"FENGJIUGE": "FENGJIUGE.v1",
+	"WUSHUAI": "WUSHUAI.v1",
 }
 
 
