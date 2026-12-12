@@ -110,6 +110,7 @@ func is_public_identity(identity_id: StringName) -> bool:
 
 ## 身份显示名（A v1.6 2.2「显示名」）；未定义时给出可读的兜底文案。
 func identity_label(identity_id: StringName) -> String:
+	if identity_id == &"ambitious": return "野心家"
 	for definition in identities:
 		if StringName(definition["identity_id"]) == identity_id:
 			return String(definition["label"])
@@ -118,6 +119,7 @@ func identity_label(identity_id: StringName) -> String:
 
 ## 阵营显示名（A v1.6 2.2a「阵营名」）；未定义时给出可读的兜底文案。
 func camp_label(camp_id: StringName) -> String:
+	if String(camp_id).begins_with("camp_ambitious_"): return "野心家"
 	for definition in camps:
 		if StringName(definition["camp_id"]) == camp_id:
 			return String(definition["label"])

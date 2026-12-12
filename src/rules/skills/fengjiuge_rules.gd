@@ -18,9 +18,9 @@ const CHARGE_MAX_LIMIT := 5
 const XUNJI_COSTS := {1: 3, 2: 5}
 const DOUBLE_GAIN := &"mingge_bonus_draw"
 const EXTRA_DISCARD := &"mingge_extra_discard"
-const MARK_LIMITS := {"tianming": 2147483647, "shang_count": 13, "fortune": 9}
-const REMOVABLE_MARKS := ["shang_count", "fortune"]
-const MARK_LABELS := {"shang_count": "殇", "fortune": "气运"}
+const MARK_LIMITS := {"nu": 2147483647, "tianming": 2147483647, "shang_count": 13, "fortune": 9}
+const REMOVABLE_MARKS := ["shang_count", "fortune", "nu"]
+const MARK_LABELS := {"nu": "奴", "shang_count": "殇", "fortune": "气运"}
 
 
 static func setup(host: RefCounted) -> void:
@@ -379,7 +379,8 @@ static func state_problem(host: RefCounted, player: RefCounted) -> String:
 	if not grade is int or grade not in range(1, 4) or host.state.story_runtime.get("fengjiuge_seat") != player.seat_id:
 		return "命歌等级或席位无效"
 	var faction := &"mingyun" if grade == 3 else &"tianting"
-	var expected_camp: StringName = host.mode.camp_of_identity(player.identity_id)
+	if runtime.get("rumeng_skill") == "zedao": faction = &"longren"
+	var expected_camp: StringName = player.camp_id if player.identity_id == &"ambitious" else host.mode.camp_of_identity(player.identity_id)
 	var floor := MINGJIA_MIN_HEALTH if grade < 3 else 0
 	if player.faction_id != faction or player.camp_id != expected_camp:
 		return "凤九歌势力或阵营无效"

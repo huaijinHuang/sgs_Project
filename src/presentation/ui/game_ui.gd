@@ -314,7 +314,7 @@ func _animate_entry(control: Control) -> void:
 	control.create_tween().tween_property(control, "modulate:a", 1.0, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _attach_3d_interaction(host: Control, accent: Color = Color("f2e4c2")) -> Control:
-	return Interactive3DFX.attach(host, func(): return model.effects_enabled, accent)
+	return Interactive3DFX.attach(host, model, accent)
 
 func _hero_surface(color: Color, edge: Color, emphasized: bool = false) -> StyleBoxFlat:
 	var surface := _style(color, edge, 9)
@@ -1095,7 +1095,7 @@ func _build_hero_detail() -> void:
 			_detail_text(body, skill.label + " · " + skill.type, 22, GOLD)
 			_detail_text(body, skill.description, 17, INK)
 	elif detail_tab == "cards":
-		for id in hero.starting_cards:
+		for id in hero.get("exclusive_cards", hero.starting_cards):
 			var card: Dictionary = catalog.exclusive_card(str(id))
 			_detail_text(body, card.label + " · " + card.type, 22, GOLD)
 			_detail_text(body, card.description, 17, INK)
@@ -1208,6 +1208,7 @@ func _render_table() -> void:
 	if obs.get("victory", {}).get("finished", false):
 		var camps := {"camp_lord": "主公阵营获胜", "camp_rebel": "反贼阵营获胜", "camp_spy": "内奸获胜", "camp_team_a": "龙队获胜", "camp_team_b": "虎队获胜"}
 		heading = str(camps.get(obs.victory.get("winning_camp", ""), "本局结束"))
+		if str(obs.victory.get("winning_camp", "")).begins_with("camp_ambitious_"): heading = "野心家获胜"
 	phase_title.text = heading
 	phase_note.text = "第 %d 轮 · 摸牌堆 %d · 弃牌堆 %d" % [int(obs.get("round", 0)), int(obs.get("main_deck_count", 0)), int(obs.get("discard_pile_count", 0))]
 	var public_label := _fixed_label(table_root, "PublicAreaLabel", UI.text("public_area") + " · " + UI.text("recent"), Rect2(_public_anchor() - table_root.position - Vector2(0, 28), Vector2(238, 24)), 12, MUTED)
@@ -1388,6 +1389,10 @@ func _render_seat(parent: Control, player: Dictionary, pos: Vector2, dimensions:
 			state_text = "命歌%d级 · 蓄力%d/%d" % [mingge_level, int(runtime.get("xunji_charge", 0)), int(runtime.get("xunji_charge_max", 3))]
 		else:
 			state_text = "命歌 3级 · 命运"
+	if player.alive and runtime.has("daoxin"):
+		state_text = "道心 %d/99 · %s" % [runtime.daoxin, "龙人" if player.faction_id == "longren" else "天庭"]
+	if player.alive and int(runtime.get("nu", 0)) > 0:
+		state_text = "奴 ×%d  " % runtime.nu + state_text
 	if not flags.is_empty() and player.alive:
 		state_text = ("【" + " · ".join(flags) + "】 ") + state_text
 	if _is_collateral_selection() and selected:
@@ -1497,6 +1502,7 @@ func _refine_skinned_seat(card: Button, player: Dictionary, dimensions: Vector2,
 	elif int(runtime.get("zunya_round", 0)) == int(obs.get("round", 0)) and int(obs.get("round", 0)) > 0: state = "尊雅守护"
 	elif int(obs.get("round", 0)) == 1: state = "清贵光环"
 	else: state = "仙气%d/%d · 仙灵%s" % [int(runtime.get("energy", 0)), int(runtime.get("energy_max", 5)), "Ⅱ" if int(runtime.get("xianling_level", 1)) >= 2 else "Ⅰ"]
+	if player.alive and int(runtime.get("nu", 0)) > 0: state = "奴 ×%d  " % runtime.nu + state
 	if player.get("flags", []).has("FLIPPED") and not state.begins_with("【翻面】") and state != "翻面":
 		state = "【翻面】 " + state
 	card.modulate = Color(0.65, 0.65, 0.65, 1.0) if player.get("flags", []).has("FLIPPED") else Color(1.0, 1.0, 1.0, 1.0)
@@ -1658,6 +1664,16 @@ func _render_skill_strip() -> void:
 		return
 	var xianling_level := 1
 	var own_runtime: Dictionary = own_player.get("hero_runtime", {})
+	if own_runtime.has("daoxin"):
+		_label(strip, "道心 %d/99" % own_runtime.daoxin, 15, GOLD)
+		var wu := preload("res://src/rules/skills/wushuai_rules.gd")
+		for threshold in wu.THRESHOLDS:
+			if threshold > own_runtime.daoxin:
+				_label(strip, "%d 解锁%s" % [threshold, wu.LABELS[wu.THRESHOLDS[threshold]]], 13, JADE)
+				break
+		if own_runtime.get("skills", []).has("longxing"):
+			_label(strip, "♥ 火攻  ♦ 火杀", 13, JADE)
+		if own_runtime.get("jimo_active", false): _label(strip, "赍殁 · 最后一回合", 13, WARN)
 	if own_runtime.has("mingge_level"):
 		var mingge_level := int(own_runtime.mingge_level)
 		_label(strip, "命歌 %d级" % mingge_level, 13, JADE)
@@ -1720,7 +1736,7 @@ func _render_skill_strip() -> void:
 			found = true
 		for id in ["qihai", "huang", "jueji"]:
 			strip.move_child(strip.get_node("Skill_" + id), strip.get_child_count() - 1)
-	if not found and not own_runtime.has("mingge_level"):
+	if not found and not own_runtime.has("mingge_level") and not own_runtime.has("daoxin"):
 		_label(strip, UI.text("no_skill"), 12, MUTED)
 
 func _add_vision_slash_button(strip: VBoxContainer, request: Dictionary, width: float) -> bool:
@@ -1896,13 +1912,19 @@ func _slash_unavailable_reason(card_id: int) -> String:
 	return "次数已用尽" if int(context.slash_used_this_turn) >= int(context.slash_limit) else "无攻击目标"
 
 func _hand_card_state(card_id: int, disabled: bool, selected: bool) -> String:
+	var face: Dictionary = faces.get(card_id, {})
+	if face.get("longting_marked", false): return "龙庭 · 失效"
 	if selected: return "✓ 已选择"
+	if face.get("converted", false) and face.definition_id == "jiu": return "异志 · 不计限"
 	if not disabled: return "可选择"
 	var reason := _slash_unavailable_reason(card_id)
 	return reason if reason != "" else "待时机"
 
 func _hand_card_tooltip(card_id: int, disabled: bool) -> String:
 	var value := _card_text(card_id) + "\n" + _card_help(faces.get(card_id, {}))
+	var face: Dictionary = faces.get(card_id, {})
+	if face.get("longting_marked", false): value += "\n龙庭标记，本回合使用或打出此牌会失效。"
+	if face.get("converted", false) and face.definition_id == "jiu": value += "\n异志获得的梅花牌，视为酒，不计入手牌上限。"
 	if not disabled: return value
 	var reason := _slash_unavailable_reason(card_id)
 	if reason == "无攻击目标":
@@ -2276,7 +2298,9 @@ func _open_match_hero(seat: int) -> void:
 	scroll.add_child(body)
 	_detail_text(body, str(hero.get("label", player.label)), 28, GOLD)
 	_detail_text(body, "%d号位 · 体力 %d/%d · 手牌 %d · %s" % [_seat_number(seat), int(player.health), int(player.max_health), int(player.hand_count), "存活" if player.alive else "阵亡"], 17, INK)
-	if player.get("hero_id") == "fengjiuge":
+	if player.get("hero_id") == "wushuai":
+		_detail_text(body, "势力：%s · 道心 %d/99" % ["龙人" if player.faction_id == "longren" else "天庭", player.hero_runtime.daoxin], 17, MUTED)
+	elif player.get("hero_id") == "fengjiuge":
 		_detail_text(body, "势力：" + ("命运" if player.faction_id == "mingyun" else "天庭"), 17, MUTED)
 	elif hero.has("faction_label"):
 		_detail_text(body, "势力：" + str(hero.faction_label), 17, MUTED)
@@ -2286,6 +2310,12 @@ func _open_match_hero(seat: int) -> void:
 	var current: Array = runtime.get("skills", [])
 	var contract_id: String = runtime.get("contract_skill_id", "")
 	var has_landlord_skills: bool = player.get("identity_id", "") == "landlord"
+	if runtime.has("rumeng_skill"):
+		skills = skills.duplicate()
+		for inherited in Pool.find("wushuai").skills:
+			if current.has(inherited.skill_id): skills.append(inherited)
+	if player.get("identity_id") == "ambitious":
+		_detail_text(body, "野心家 · 场上仅剩自己存活时获胜。", 17, GOLD)
 	if skills.is_empty() and contract_id == "" and not has_landlord_skills: _detail_text(body, "暂无技能。", 17, MUTED)
 	if has_landlord_skills:
 		for title in LANDLORD_SKILLS:
@@ -2517,6 +2547,12 @@ func _option_text(value: Variant) -> String:
 func _request_hint(request: Dictionary) -> String:
 	var fairy_reason := str(request.get("context", {}).get("reason", ""))
 	match fairy_reason:
+		"wu_yizhi": return "异志 · 随机获得一张梅花牌当酒，不计手牌上限。"
+		"wu_yaowei": return "耀威 · 酒已增伤，可获得受伤者的全部手牌和装备。"
+		"wu_anxu": return "暗蓄 · 未响应，可从牌堆获得一张锦囊牌。"
+		"wu_longting": return "龙庭 · 标记%d号位的一张手牌，本回合使用或打出时失效。" % _seat_number(int(request.context.target_seat_id))
+		"wu_palace": return "龙宫 · 移除%d号位的一个奴，令整张牌失效。" % _seat_number(int(request.context.target_seat_id))
+		"wu_jimo": return "赍殁 · 立即获得额外回合与如梦。回合结束必定阵亡。"
 		"hudao": return "护道：可将即将受到的%d点伤害转移给凤九歌。" % int(request.context.get("damage_amount", 0))
 		"xunji":
 			var context: Dictionary = request.context
@@ -2852,6 +2888,8 @@ func _card_allowed(card_id: int) -> bool:
 	if _is_vision_slash_selection():
 		var cards: Array = draft.card_ids
 		if cards.size() == 2 and not cards.has(card_id): return false
+		for face in obs.get("own_hand", []):
+			if face.card_id == card_id and face.get("converted", false): return false
 	var request: Dictionary = obs.get("pending_request", {})
 	if _is_nullify(request) and not _nullify_selecting(request): return false
 	return super._card_allowed(card_id)

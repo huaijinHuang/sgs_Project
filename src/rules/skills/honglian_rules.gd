@@ -45,6 +45,7 @@ static func round_end(host: RefCounted) -> void:
 	var remaining: Array = host.state.story_runtime.get("remaining", [])
 	if remaining.any(func(seat): return host.store.player(int(seat)).alive): return
 	var number := int(host.state.story_runtime.get("round", 0))
+	host.wushuai.round_end(host, number)
 	for seat in host.state.alive_seat_id_list():
 		if not host.fairy.has_skill(host, seat, "mingjie"): continue
 		var runtime: Dictionary = host.store.player(seat).hero_runtime

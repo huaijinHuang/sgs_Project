@@ -72,7 +72,7 @@ static func export(session: RefCounted) -> Dictionary:
 	for card_id in state.card_id_list():
 		var instance: RefCounted = state.card(int(card_id))
 		cards_out[str(int(card_id))] = {
-			"definition_id": String(instance.definition_id),
+			"definition_id": String(instance.printed_definition_id),
 			"suit": int(instance.suit),
 			"rank": int(instance.rank),
 			"current_zone_id": String(instance.current_zone_id),
@@ -80,6 +80,8 @@ static func export(session: RefCounted) -> Dictionary:
 			"transient_pool_id": int(instance.transient_pool_id),
 			"durability": int(instance.durability),
 		}
+		if instance.current_zone_id == ZoneIds.PROCESSING and instance.view_as != &"":
+			cards_out[str(int(card_id))]["view_as"] = String(instance.view_as)
 	var players_out := {}
 	for seat_id in state.seat_id_list():
 		players_out[str(int(seat_id))] = state.player(int(seat_id)).to_dict()
@@ -457,6 +459,18 @@ static func import_snapshot(snapshot: Dictionary, allow_terminal_orphans: bool =
 	var kernel: RefCounted = SessionKernelScript.new(
 		state, store, session.zones, session.catalog, session.rng, session.journal, mode, strategy
 	)
+	for player in state.players.values():
+		if not player.hero_runtime.get("skills", []) is Array or not player.hero_runtime.get("yizhi_ids", []) is Array:
+			return {"ok": false, "session": null, "problems": ["武将牌面状态无效"]}
+		for id in session.zones.cards_in(player.hand_zone_id):
+			kernel.wushuai.update_face(store.card(id), player)
+	for id in session.zones.cards_in(ZoneIds.PROCESSING):
+		var face: String = str(snapshot_cards[str(id)].get("view_as", ""))
+		if face.is_empty(): continue
+		var card: RefCounted = store.card(id)
+		var allowed := {CardEnums.Suit.CLUB: "jiu", CardEnums.Suit.HEART: "huogong", CardEnums.Suit.DIAMOND: "huosha"}
+		if allowed.get(card.suit) != face: return {"ok": false, "session": null, "problems": ["转化牌面无效"]}
+		card.view_as = StringName(face)
 	var frames_in: Array = snapshot.get("frames", [])
 	var restored_by_id := {}
 	for record in frames_in:

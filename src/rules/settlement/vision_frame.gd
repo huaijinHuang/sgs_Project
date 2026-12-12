@@ -120,8 +120,7 @@ func _step_verify() -> RefCounted:
 
 ## step 1：发布「选两张手牌」的请求。
 func _step_ask() -> RefCounted:
-	var player: RefCounted = host.store.player(source_seat_id)
-	var candidates: Array = host.zones.cards_in(player.hand_zone_id)
+	var candidates: Array = host.action_validator().vision_materials(source_seat_id)
 	var request: RefCounted = host.make_choice_for_frame(self)
 	request.kind = F2Enums.ChoiceKind.CHOOSE_CARDS
 	request.seat_id = source_seat_id
@@ -166,7 +165,11 @@ func _step_resolve() -> RefCounted:
 	processing_card_ids = []
 	for value in move.moved_card_ids:
 		processing_card_ids.append(int(value))
-	host.note_slash_used(source_seat_id)
+	host.wushuai.note_slash(host, source_seat_id, -1)
+	for id in card_ids:
+		if host.wushuai.marked(host, source_seat_id, id):
+			step_cursor = STEP_FINISH
+			return StepResultScript.make_ok()
 	host.log_event(EventJournalScript.EVENT_CARD_USED, {
 		"seat_id": source_seat_id,
 		"card_id": -1,
@@ -178,11 +181,15 @@ func _step_resolve() -> RefCounted:
 	})
 	# 视为的杀：没有实体牌（card_id = -1），走标准杀与闪响应（A 3.5.1）。
 	host.consume_pending_request()
-	host.new_slash_frame(source_seat_id, Array(target_seat_ids), -1, {
+	var extra := {
 		"definition_id": "sha",
 		"cause": "vision_slash",
 		"unrespondable": host.qinbaisheng.consume_use(host, source_seat_id),
-	})
+	}
+	# 耀威的酒可用于视为杀，保留其他角色原有的视为技结算。
+	if host.fairy.has_skill(host, source_seat_id, "yaowei") and host.consume_jiu_boost(source_seat_id):
+		extra["wine_boost"] = 1
+	host.new_slash_frame(source_seat_id, Array(target_seat_ids), -1, extra)
 	step_cursor = STEP_FINISH
 	host.boqing.used_slash(host, source_seat_id)
 	return StepResultScript.make_ok()

@@ -13,7 +13,13 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 ## 实体 ID，全局唯一。
 var instance_id: int = -1
 ## 所属牌名定义 ID。
-var definition_id: StringName = &""
+var printed_definition_id: StringName = &""
+var view_as: StringName = &""
+var definition_id: StringName:
+	get: return printed_definition_id if view_as == &"" else view_as
+	set(value):
+		printed_definition_id = value
+		view_as = &""
 ## 花色，CardEnums.Suit 或 SUIT_NONE。
 var suit: int = CardEnums.SUIT_NONE
 ## 点数，1..13 或 RANK_NONE。

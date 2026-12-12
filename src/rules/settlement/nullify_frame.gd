@@ -308,6 +308,10 @@ func _play_nullify(seat_id: int, nullify_card_id: int, current: RefCounted) -> R
 		return StepResultScript.make_ok()
 	# 保存父窗口的询问游标：先越过本层使用者，再继续（B 14.1 NULLIFY_RETURN 续问语义）。
 	current.cursor = int(current.cursor) + 1
+	if host.wushuai.marked(host, seat_id, nullify_card_id):
+		host.send_to_discard([nullify_card_id], &"nullify_card_finished")
+		step_cursor = STEP_SELECT
+		return StepResultScript.make_ok()
 	# 本层是否被抵消**不在这里决定**：由子窗口（反无懈）关闭时判定——
 	#   - 子窗口有效（无人反无懈）→ 本层无懈生效，父作用域被抵消，整个窗口关闭；
 	#   - 子窗口被反无懈抵消 → 本窗口从保存的游标继续询问尚未询问者

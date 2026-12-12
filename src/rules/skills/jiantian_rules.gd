@@ -1,4 +1,5 @@
 extends RefCounted
+const Cards = preload("res://src/data/card_enums.gd")
 ## Tower resources follow the physical card, independently of its holder's skills.
 const Frame = preload("res://src/rules/skills/jiantian_frame.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
@@ -14,6 +15,7 @@ static func tower(host: RefCounted, seat: int) -> RefCounted:
 
 static func discardable(host: RefCounted, id: int) -> bool:
 	var card: RefCounted = host.store.card(id)
+	if id == host.wushuai.COURT and card != null and host.store.zone(card.current_zone_id).kind == Cards.ZoneKind.TREASURE: return false
 	return card != null and (card.definition_id != &"jiantian_ta" or card.durability == 0)
 
 static func discard_candidates(host: RefCounted, ids: Array) -> Array:

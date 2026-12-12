@@ -1,13 +1,17 @@
 {
   "schema": "fairy-outside-cards-1",
-  "texts": {"card.jinghun_xianqi": "净魂仙气", "card.liuli_baiyuji": "琉璃白玉屐", "card.jiantian_ta": "监天塔"},
+  "texts": {"card.jinghun_xianqi": "净魂仙气", "card.liuli_baiyuji": "琉璃白玉屐", "card.jiantian_ta": "监天塔", "card.longting": "龙庭", "card.longgong_palace": "龙宫"},
   "definitions": [
     {"definition_id":"jiantian_ta","text_key":"card.jiantian_ta","card_class":"treasure","trick_timing":null,"equip_slot":null,"default_destination":"treasure","attack_range":null,"damage_attribute":"none","target_rule":{"kind":"self","count_min":1,"count_max":1,"range":"none","requires":[]},"effect_id":"effect_jiantian_ta","tags":["treasure","outside_deck"]},
+    {"definition_id":"longting","text_key":"card.longting","card_class":"treasure","trick_timing":null,"equip_slot":null,"default_destination":"treasure","attack_range":null,"damage_attribute":"none","target_rule":{"kind":"self","count_min":1,"count_max":1,"range":"none","requires":[]},"effect_id":"effect_longting","tags":["treasure","outside_deck"]},
+    {"definition_id":"longgong_palace","text_key":"card.longgong_palace","card_class":"treasure","trick_timing":null,"equip_slot":null,"default_destination":"treasure","attack_range":null,"damage_attribute":"none","target_rule":{"kind":"self","count_min":1,"count_max":1,"range":"none","requires":[]},"effect_id":"effect_longgong_palace","tags":["treasure","outside_deck"]},
     {"definition_id":"jinghun_xianqi","text_key":"card.jinghun_xianqi","card_class":"trick","trick_timing":"instant","equip_slot":null,"default_destination":"discard_pile","attack_range":null,"damage_attribute":"none","target_rule":{"kind":"one","count_min":1,"count_max":1,"range":"none","requires":[]},"effect_id":"","tags":["fairy_turn_boundary","uncounterable","outside_deck"]},
     {"definition_id":"liuli_baiyuji","text_key":"card.liuli_baiyuji","card_class":"treasure","trick_timing":null,"equip_slot":null,"default_destination":"treasure","attack_range":null,"damage_attribute":"none","target_rule":{"kind":"self","count_min":1,"count_max":1,"range":"none","requires":[]},"effect_id":"effect_liuli_baiyuji","tags":["treasure","outside_deck"]}
   ],
   "instances": [
     {"instance_id":10007,"definition_id":"jiantian_ta","suit":null,"rank":null,"source_set":"gusha"},
+    {"instance_id":10011,"definition_id":"longting","suit":null,"rank":null,"source_set":"gusha"},
+    {"instance_id":10012,"definition_id":"longgong_palace","suit":null,"rank":null,"source_set":"gusha"},
     {"instance_id":10001,"definition_id":"jinghun_xianqi","suit":null,"rank":null,"source_set":"fairy"},
     {"instance_id":10002,"definition_id":"jinghun_xianqi","suit":null,"rank":null,"source_set":"fairy"},
     {"instance_id":10003,"definition_id":"jinghun_xianqi","suit":null,"rank":null,"source_set":"fairy"},

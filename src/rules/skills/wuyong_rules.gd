@@ -148,7 +148,7 @@ static func state_problem(host: RefCounted, player: RefCounted) -> String:
 	for key in ["wuxianfeng_remaining", "tiewan_turn", "yinren_slash_turn"]:
 		if not r.get(key) is int: return "武庸技能计时无效"
 	if int(r.wuxianfeng_remaining) not in range(11) or (int(r.wuxianfeng_remaining) > 0 and (not r.qibing_awakened or not r.wuxianfeng_used)): return "无限风状态无效"
-	if r.get("faction_ids") != ["wujia", "nanmeng"] or not r.get("tiewan_borrowers") is Array: return "武庸双势力或铁腕状态无效"
+	if r.get("faction_ids") != (["longren"] if r.get("rumeng_skill") == "zedao" else ["wujia", "nanmeng"]) or not r.get("tiewan_borrowers") is Array: return "武庸双势力或铁腕状态无效"
 	for seat in r.tiewan_borrowers:
 		if not seat is int or host.store.player(seat) == null or seat == player.seat_id: return "铁腕归还对象无效"
 	return ""

@@ -186,7 +186,7 @@ func _vision_slash_actions(seat_id: int) -> Array:
 	var player: RefCounted = _host.store.player(seat_id)
 	if player == null or not player.alive:
 		return actions
-	if _host.zones.cards_in(player.hand_zone_id).size() < 2:
+	if vision_materials(seat_id).size() < 2:
 		return actions
 	var slash_definition: RefCounted = _host.catalog.definition(&"sha")
 	if slash_definition == null:
@@ -356,14 +356,14 @@ func _use_limit_problem(seat_id: int, card_id: int, definition: RefCounted) -> S
 		return ""
 	if is_slash_definition(definition.definition_id):
 		var limit := slash_limit_per_turn(seat_id)
-		if _host.slash_used_this_turn() >= limit:
+		if _host.slash_used_this_turn() >= limit and not _host.wushuai.free_slash(_host, seat_id, card_id):
 			return "本回合已使用 %d 次杀，超出上限 %d（A 2.6 次数限制）" % [
 				_host.slash_used_this_turn(), limit,
 			]
 	if definition.definition_id == WINE_DEFINITION:
 		# A v1.8 3.2 / B 14.2：出牌阶段的酒为增伤模式，每回合每角色最多 1 次。
 		# 注意：只对增伤检查次数；自救走濒死救援通道，完全不检查、不消耗、不重置该额度。
-		if _host.jiu_boost_used(seat_id):
+		if _host.jiu_boost_used(seat_id) and not _host.fairy.has_skill(_host, seat_id, "yaowei"):
 			return "本回合已使用过增伤酒（A v1.8 3.2 / B 14.2：增伤每回合限 1 次）：席位 %d" % seat_id
 	return ""
 
@@ -515,6 +515,11 @@ func _fangtian_extra_targets_legal(parsed: Dictionary, seat_id: int, targets: Ar
 
 ## 校验「视为杀」（丈八蛇矛：两张手牌当一张杀使用；A 3.5.1）。
 ## 目标合法性仍由杀的数据化 target_rule 与距离服务判定，不由视为技放宽。
+func vision_materials(seat_id: int) -> Array:
+	var hand: Array = _host.zones.cards_in(_host.store.player(seat_id).hand_zone_id)
+	return hand.filter(func(id): return _host.store.card(id).view_as == &"")
+
+
 func validate_vision_slash(seat_id: int, targets: Array, materials: Variant = null) -> String:
 	var player: RefCounted = _host.store.player(seat_id)
 	if player == null or not player.alive:
@@ -523,7 +528,7 @@ func validate_vision_slash(seat_id: int, targets: Array, materials: Variant = nu
 		return "只有自己的出牌阶段可以使用视为技（A 2.5 / 4.4）"
 	if _query.weapon_definition_id(seat_id) != &"zhangbashemao":
 		return "未装备丈八蛇矛（A 3.5.1）：席位 %d" % seat_id
-	var hand: Array = _host.zones.cards_in(player.hand_zone_id)
+	var hand := vision_materials(seat_id)
 	if hand.size() < 2:
 		return "丈八蛇矛需要两张手牌（A 3.5.1）：当前手牌 %d 张" % hand.size()
 	if materials != null:

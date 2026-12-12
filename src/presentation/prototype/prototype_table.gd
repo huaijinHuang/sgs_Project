@@ -39,7 +39,7 @@ const MUTED = ThemeTokens.MUTED
 const JADE = ThemeTokens.JADE
 const GOLD = ThemeTokens.GOLD
 const WARN = ThemeTokens.DANGER
-var IDENTITIES = {"lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004"), "team_a": "龙", "team_b": "虎", "landlord": "地主", "farmer": "农民"}
+var IDENTITIES = {"ambitious": "野心家", "lord": Words.text("prototype.001"), "loyalist": Words.text("prototype.002"), "rebel": Words.text("prototype.003"), "spy": Words.text("prototype.004"), "team_a": "龙", "team_b": "虎", "landlord": "地主", "farmer": "农民"}
 
 func _ready() -> void:
 	var font := SystemFont.new()
@@ -275,7 +275,8 @@ func _card_text(card_id: int) -> String:
 func _card_allowed(card_id: int) -> bool:
 	var request: Dictionary = obs.get("pending_request", {})
 	if not request.get("candidates_visible", false) or model.autoplay: return false
-	if draft.get("action_kind", "") == "use_vision_slash": return obs.get("own_hand_card_ids", []).has(card_id)
+	if draft.get("action_kind", "") == "use_vision_slash":
+		return obs.get("own_hand_card_ids", []).has(card_id) and not faces.get(card_id, {}).get("converted", false)
 	if request.get("kind_token") == "CHOOSE_CARDS": return request.get("card_candidates", []).has(card_id)
 	if request.get("kind_token") == "CHOOSE_ACTION":
 		for action in request.get("actions", []):

@@ -161,11 +161,16 @@ func _step_start() -> RefCounted:
 	})
 	step_cursor = STEP_SELECT_RESCUER
 	if host.fairy.has_skill(host, dying_seat_id(), "chunqiu") and int(target.hero_runtime.fortune) > 0: host.honglian.push(host, "chunqiu", dying_seat_id())
+	if host.fairy.has_skill(host, dying_seat_id(), "jimo"):
+		host.wushuai.push(host, "jimo", dying_seat_id(), {"killer": source_seat_id})
 	return StepResultScript.make_ok()
 
 
 ## step 1：确定当前救援者（游标）。
 func _step_select_rescuer() -> RefCounted:
+	if not host.store.player(dying_seat_id()).alive:
+		step_cursor = STEP_DONE
+		return StepResultScript.make_ok()
 	if _dying_health() > 0: return _step_recheck()
 	var order: Array = local.get("rescuer_order", [])
 	var cursor: int = rescuer_cursor()
@@ -282,6 +287,7 @@ func _step_resolve() -> RefCounted:
 	var before := _dying_health()
 	var prevented: bool = host.fairy.prevent(host, dying_seat_id(), current_rescuer_seat_id(), "card", "rescue_tao")
 	prevented = prevented or host.store.player(dying_seat_id()).hero_runtime.get("longren_jimie", false)
+	prevented = prevented or host.wushuai.marked(host, current_rescuer_seat_id(), card_id)
 	var restored: int = 0 if prevented else host.heal(dying_seat_id(), 1)
 	var events: Array = local.get("rescue_events", [])
 	events.append({

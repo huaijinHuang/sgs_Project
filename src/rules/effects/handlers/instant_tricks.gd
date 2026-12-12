@@ -336,6 +336,8 @@ class DuelEffect extends EffectHandlerScript:
 				_opponent_seat_id(), _responder_seat_id, 1, CardEnums.DamageAttribute.NORMAL,
 				&"juedou", card_id()
 			)
+			# 后入栈的暗蓄在伤害前结算。
+			host.wushuai.missed(host, _responder_seat_id, source_seat_id())
 			result = {"ok": true, "loser_seat_id": _responder_seat_id}
 			done = true
 			return StepStatus.DONE
@@ -355,6 +357,11 @@ class DuelEffect extends EffectHandlerScript:
 			"source_seat_id": source_seat_id(),
 			"context": "juedou",
 		})
+		if host.wushuai.marked(host, _responder_seat_id, int(played[0])):
+			host.start_damage(_opponent_seat_id(), _responder_seat_id, 1, CardEnums.DamageAttribute.NORMAL, &"juedou", card_id())
+			result = {"ok": true, "loser_seat_id": _responder_seat_id}
+			done = true
+			return StepStatus.DONE
 		var required := required_responses()
 		if required > 1:
 			context["wushuang_paid"] = int(context.get("wushuang_paid", 0)) + 1
@@ -583,6 +590,7 @@ class BorrowedSwordEffect extends EffectHandlerScript:
 		_frame = null
 		var played: Array = decision.get("card_ids", [])
 		if played.is_empty():
+			host.wushuai.missed(host, target_seat_id(), source_seat_id())
 			return _transfer_weapon()
 		return _use_slash(int(played[0]))
 

@@ -163,6 +163,8 @@ func _step_start() -> RefCounted:
 		"damage_attribute": int(local["damage_attribute"]),
 	})
 	step_cursor = STEP_TARGET_CONFIRMED
+	if not local.get("played_slash", false):
+		host.wushuai.on_targets(host, self, target_seat_ids, true)
 	return StepResultScript.make_ok()
 
 
@@ -171,6 +173,9 @@ func _step_start() -> RefCounted:
 # ============================================================
 
 func _step_target_confirmed() -> RefCounted:
+	if local.get("wu_invalid", false):
+		step_cursor = STEP_DONE
+		return StepResultScript.make_ok()
 	var target := current_target_seat_id()
 	if target < 0:
 		step_cursor = STEP_DONE
@@ -447,6 +452,11 @@ func _resolve_dodge() -> RefCounted:
 	local.erase("decision")
 	var card_ids: Array = decision.get("card_ids", [])
 	if card_ids.is_empty():
+		if not local.erase("anxu_checked"):
+			host.wushuai.missed(host, target_seat_id, source_seat_id)
+			if not host.top_frame_is(self):
+				local["anxu_checked"] = true
+				return StepResultScript.make_ok()
 		return _apply_slash_damage("no_dodge")
 	var dodge_card_id := int(card_ids[0])
 	return _play_dodge(dodge_card_id)
@@ -487,6 +497,8 @@ func _play_dodge(dodge_card_id: int) -> RefCounted:
 		"against_card_id": slash_card_id(),
 		"source_seat_id": source_seat_id,
 	})
+	if host.wushuai.marked(host, target_seat_id, dodge_card_id):
+		return _apply_slash_damage("invalid_dodge")
 	if _needs_second_dodge(): return StepResultScript.make_ok()
 	host.log_event(EventJournalScript.EVENT_SLASH_DODGED, {
 		"seat_id": target_seat_id,
@@ -600,7 +612,11 @@ func _resolve_qinglong() -> RefCounted:
 	if not move.ok:
 		step_cursor = STEP_NEXT_TARGET
 		return StepResultScript.make_ok()
-	host.note_slash_used(source_seat_id)
+	host.wushuai.note_slash(host, source_seat_id, new_slash_id)
+	if host.wushuai.marked(host, source_seat_id, new_slash_id):
+		host.send_to_discard([new_slash_id], &"card_played_finished")
+		step_cursor = STEP_NEXT_TARGET
+		return StepResultScript.make_ok()
 	host.consume_pending_request()
 	# 内层杀作为新的杀结算帧压入栈顶：本帧不是栈顶，直到内层杀完整结算并弹栈后才会被再次推进，
 	# 因此此处直接指向「下一个目标」即可保证「先完整结算内层杀，再回到本帧推进目标」。
