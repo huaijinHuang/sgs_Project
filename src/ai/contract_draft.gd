@@ -1,11 +1,11 @@
 extends RefCounted
 
 const Modes = preload("res://src/data/mode_repository.gd")
-enum Revision { ORIGINAL, ARMOR_AND_REACH, TONGFENG_TRIAL, TONGFENG, FENGJIUGE }
+enum Revision { ORIGINAL, ARMOR_AND_REACH, TONGFENG_TRIAL, TONGFENG, FENGJIUGE, WUSHUAI }
 
 ## Relative draft priorities for a short, public-camp match. Only the offered
 ## skills, the owner's hero and the public mode/seat enter the comparison.
-static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, revision := Revision.FENGJIUGE) -> String:
+static func choose(offer: Array, hero: Dictionary, mode: StringName, seat: int, revision := Revision.WUSHUAI) -> String:
 	var native: Array = hero.get("skills", []).map(func(skill: Dictionary): return skill.skill_id)
 	var chosen := ""
 	var best := -INF
@@ -23,6 +23,14 @@ static func _priority(id: String, native: Array, mode: StringName, seat: int, re
 		match id:
 			"qizong": return 89.0 if Modes.is_team_mode(mode) else 85.0
 			"chunqiu": return 84.0 # A safety net after level three, behind strong skills that work while armored.
+	if revision >= Revision.WUSHUAI and native.has("longming"):
+		match id:
+			"boqing_quanjian": return 92.0 # Each Slash draws a batch (+10 Daoxin) and fuels alternating Longxing Slashes.
+			"longya": return 75.0 if Modes.is_team_mode(mode) else 68.0 # Pierces Baiyin/Tengjia and unlocks range for Yaowei loot.
+			"wushuang": return 78.0 if landlord else 67.0
+			"jianmei": return 63.0
+			"quanjian": return 28.0 # Dropping from 8 HP to 1 HP sacrifices 7 HP without triggering damage or Yizhi.
+			"longzu": return 0.0 # Duplicate heroes do not occur, so no enemy starts as Longren.
 	match id:
 		"chunqiu": return 100.0
 		"fanghua": return 91.0

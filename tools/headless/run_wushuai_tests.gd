@@ -1,5 +1,11 @@
 extends "res://tools/headless/run_jiantian_tests.gd"
 
+const PlayW = preload("res://src/rules/turns/play_frame.gd")
+const PrototypeW = preload("res://src/presentation/prototype/prototype_session.gd")
+const ModesW = preload("res://src/data/mode_repository.gd")
+const ContractW = preload("res://src/data/contract_skill_pool.gd")
+const AiDraftW = preload("res://src/ai/contract_draft.gd")
+
 
 func _run() -> void:
 	ctx.begin_suite("wushuai")
@@ -14,6 +20,13 @@ func _run() -> void:
 	_last_turn()
 	_longzu_interaction()
 	_independent()
+	_bot_public_modes_and_vision()
+	_bot_yaowei_wine_and_no_waste()
+	_bot_longting_marked_avoidance()
+	_bot_palace_and_nu_counterplay()
+	_bot_longxing_alternating_and_zero_dodge()
+	_bot_jimo_and_team_win_discipline()
+	_bot_contract_draft_and_mingge_nu()
 	_wu_matches()
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
@@ -285,17 +298,463 @@ func _independent() -> void:
 	ctx.end_test()
 
 
+func _wu_mode(seat: int, mode: StringName, daoxin: int = 10, extra: Array = []) -> RefCounted:
+	var s := Session.new()
+	var count := 5
+	var options := {"deal_starting_hands": false, "original_heroes": [{"seat_id": seat, "hero_id": "wushuai"}] + extra}
+	match mode:
+		&"classic_identity_5":
+			options["identity_of_seat"] = {1: "lord", 2: "rebel", 3: "rebel", 4: "loyalist", 5: "spy"}
+		&"classic_identity_8":
+			count = 8
+			options["identity_of_seat"] = {1: "lord", 2: "rebel", 3: "rebel", 4: "loyalist", 5: "spy", 6: "rebel", 7: "rebel", 8: "loyalist"}
+		&"team_2v2", &"contract_2v2":
+			count = 4
+		&"landlord_3", &"landlord_contract_3":
+			count = 3
+			options["identity_of_seat"] = {1: "landlord", 2: "farmer", 3: "farmer"}
+	if ModesW.is_contract_mode(mode):
+		var catalog := Catalog.new()
+		catalog.load_default()
+		var pool := ContractW.available(catalog)
+		var choices := {}
+		for sid in range(1, count + 1):
+			var hero := catalog.find("wushuai") if sid == seat else {}
+			choices[sid] = AiDraftW.choose(ContractW.offer(pool, hero, 808, sid), hero, mode, sid)
+		options["contract_skills"] = choices
+	ctx.check(s.create_default_test_f2_session(808, count, mode, options), "bootstrap " + str(mode) + ": " + s.setup_error)
+	s.state.frames.clear()
+	s.state.pending_request = null
+	s.state.story_runtime["round"] = 2
+	if daoxin > 10:
+		s.kernel.wushuai.gain(s.kernel, seat, daoxin - 10)
+	return s
+
+
+func _open_play(s: RefCounted, seat: int, turn_num: int = 4) -> void:
+	s.state.turn.begin_turn(seat, turn_num)
+	s.state.turn.enter_phase(Enums.Phase.PLAY, 3)
+	var play := PlayW.new()
+	play.local = {"seat_id": seat}
+	s.kernel.push_frame(play)
+	s.kernel.advance_until_boundary()
+
+
+func _bot_pick(s: RefCounted, bot: RefCounted) -> Dictionary:
+	var seat: int = s.state.pending_request.seat_id
+	var view := Observe.build(s.kernel, seat, "ai")
+	var chosen: Dictionary = bot.choose(view, view.pending_request)
+	ctx.check(chosen.get("ok", false), "Bot chose valid payload: " + str(chosen.get("error", "")))
+	return chosen.get("payload", {})
+
+
+func _bot_public_modes_and_vision() -> void:
+	ctx.begin_test("2v2 与契约场控制器激活吴帅技能且丈八蛇矛排除转化牌")
+	for mode in [&"team_2v2", &"contract_2v2", &"landlord_contract_3"]:
+		var s := _wu_mode(2, mode, 25)
+		var prototype := PrototypeW.new()
+		for level in ["normal", "hard"]:
+			prototype.level = level
+			var bot: RefCounted = prototype._ai(mode)
+			s.kernel.start_damage(1, 2, 1, Cards.DamageAttribute.NORMAL, &"fixture")
+			if _until(s, "wu_yizhi"):
+				bot.wushuai_strategy_enabled = false
+				ctx.eq(_bot_pick(s, bot).get("option"), "pass", "legacy sorted PublicV12 passed wu_yizhi in %s/%s" % [mode, level])
+				bot.wushuai_strategy_enabled = true
+				var reply := _bot_pick(s, bot)
+				ctx.eq(reply.get("option"), "发动异志", "live Bot activates Yizhi in %s/%s" % [mode, level])
+				_answer(s, reply)
+			_drain(s)
+		# Equip Serpent Spear in public-camp controller while holding converted Yizhi/Longxing cards + 2 plain cards.
+		s.kernel.wushuai.gain(s.kernel, 2, 85 - int(s.store.player(2).hero_runtime.daoxin))
+		var spear: int = Fixture.card_ids_of(&"zhangbashemao")[0]
+		ctx.check(Fixture.place_equipment(s, 2, spear).ok, "equip zhangbashemao")
+		_give(s, 2, &"tao", Cards.Suit.HEART) # converted to huogong
+		var plain_a := _give(s, 2, &"wuxiekeji", Cards.Suit.SPADE)
+		var plain_b := _give(s, 2, &"guohechaiqiao", Cards.Suit.CLUB)
+		_open_play(s, 2)
+		var view := Observe.build(s.kernel, 2, "ai")
+		var only_vision: Dictionary = view.pending_request.duplicate(true)
+		only_vision.actions = only_vision.actions.filter(func(a: Dictionary): return a.get("name", "") == "use_vision_slash")
+		ctx.check(not only_vision.actions.is_empty(), "vision slash offered")
+		if not only_vision.actions.is_empty():
+			var bot: RefCounted = prototype._ai(mode)
+			var decision: Dictionary = bot.choose(view, only_vision)
+			ctx.check(decision.get("ok", false), "vision choice ok")
+			var mats: Array = decision.get("payload", {}).get("card_ids", [])
+			ctx.check(mats.has(plain_a) and mats.has(plain_b), "excludes converted cards from vision cost in " + str(mode))
+			var submitted: RefCounted = s.submit_decision(2, Codec.encode(only_vision, decision.payload))
+			ctx.check(submitted.accepted, "validator accepts vision slash in " + str(mode) + ": " + submitted.message)
+		s.close()
+	ctx.end_test()
+
+
+func _bot_yaowei_wine_and_no_waste() -> void:
+	ctx.begin_test("耀威先酒后杀夺取手牌装备，且不连续空喝多张酒或对白银狮子浪费酒")
+	var s := _wu_mode(2, &"landlord_3", 10)
+	var enemy_weapon: int = Fixture.card_ids_of(&"qinggangjian")[0]
+	ctx.check(Fixture.place_equipment(s, 1, enemy_weapon).ok, "enemy has weapon")
+	var enemy_card := _give(s, 1, &"wuzhongshengyou")
+	_give(s, 2, &"jiu")
+	_give(s, 2, &"jiu")
+	var slash := _give(s, 2, &"sha", Cards.Suit.SPADE)
+	ctx.eq(int(s.store.player(2).hero_runtime.daoxin), 40, "reaches Daoxin 40 with Longting active")
+	_open_play(s, 2)
+	var prototype := PrototypeW.new()
+	prototype.level = "hard"
+	var bot: RefCounted = prototype._ai(&"landlord_3")
+	var first_action := _bot_pick(s, bot)
+	ctx.eq(s.store.card(int(first_action.get("card_id", -1))).definition_id, &"jiu", "drinks first Wine before Slash to trigger Yaowei loot")
+	_answer(s, first_action)
+	s.kernel.advance_until_boundary()
+	ctx.check(s.kernel.jiu_boost_pending(2), "JIU_BOOST_READY active")
+	# Second Wine is still legal under Yaowei, but must NOT be wasted while boost is already active!
+	var view_after_wine := Observe.build(s.kernel, 2, "ai")
+	var second_wines: Array = view_after_wine.pending_request.actions.filter(func(a: Dictionary): return a.get("definition_id", "") == "jiu")
+	ctx.eq(second_wines.size(), 1, "second Wine remains legal under Yaowei")
+	ctx.check(bot._action_score(second_wines[0], view_after_wine, view_after_wine.pending_request) <= -90.0, "redundant second Wine scored -100")
+	var second_action := _bot_pick(s, bot)
+	ctx.eq(int(second_action.get("card_id", -1)), slash, "swings boosted Slash instead of wasting second Wine")
+	_answer(s, second_action)
+	if _until(s, "wu_longting"):
+		_answer(s, _bot_pick(s, bot))
+	if _until(s, "wu_yaowei"):
+		var loot_choice := _bot_pick(s, bot)
+		ctx.eq(loot_choice.get("option"), "获得全部手牌和装备", "confirms Yaowei loot")
+		_answer(s, loot_choice)
+	_drain(s)
+	ctx.eq(s.store.card(enemy_weapon).current_zone_id, Zones.hand(2), "looted enemy weapon")
+	ctx.eq(s.store.card(enemy_card).current_zone_id, Zones.hand(2), "looted enemy hand")
+	ctx.eq(s.zones.cards_in(Zones.hand(2)).filter(func(id: int): return s.store.card(id).definition_id == &"jiu").size(), 1, "second Wine preserved in hand")
+	s.close()
+
+	# Against Silver Lion (clamps damage to 1), Yaowei cannot trigger; Bot saves Wine.
+	var s2 := _wu_mode(2, &"landlord_3", 20)
+	var lion: int = Fixture.card_ids_of(&"baiyinshizi")[0]
+	ctx.check(Fixture.place_equipment(s2, 1, lion).ok, "enemy wears Silver Lion")
+	_give(s2, 1, &"wuzhongshengyou")
+	_give(s2, 2, &"jiu")
+	var plain_slash := _give(s2, 2, &"sha", Cards.Suit.SPADE)
+	_open_play(s2, 2)
+	var pick2 := _bot_pick(s2, bot)
+	ctx.eq(int(pick2.get("card_id", -1)), plain_slash, "skips Wine when Silver Lion caps damage at 1")
+	s2.close()
+	ctx.end_test()
+
+
+func _bot_longting_marked_avoidance() -> void:
+	ctx.begin_test("其他角色面对龙庭标记优先打出未标记闪，仅剩标记闪时保留至下回合")
+	for mode in [&"classic_identity_5", &"team_2v2"]:
+		var s := _wu_mode(1, mode, 20)
+		var crossbow: int = Fixture.card_ids_of(&"zhugeliannu")[0]
+		ctx.check(Fixture.place_equipment(s, 1, crossbow).ok, "equip Crossbow on Wu Shuai")
+		var enemy := -1
+		for seat in s.state.alive_seat_id_list():
+			if seat != 1 and s.store.player(seat).camp_id != s.store.player(1).camp_id and s.kernel.rules_query().distance_between(1, seat) == 1:
+				enemy = seat
+				break
+		ctx.check(enemy > 0, "found adjacent enemy in " + str(mode))
+		s.store.player(enemy).identity_reveal = Enums.IdentityReveal.PUBLIC
+		var marked_shan := _give(s, enemy, &"shan")
+		var clean_shan := _give(s, enemy, &"shan")
+		var slash1 := _give(s, 1, &"sha")
+		var slash2 := _give(s, 1, &"sha")
+		ctx.eq(int(s.store.player(1).hero_runtime.daoxin), 40, "Longting active at Daoxin 40")
+		var before_hp: int = s.store.player(enemy).health
+		s.state.turn.begin_turn(1, 4)
+		s.state.turn.enter_phase(Enums.Phase.PLAY, Enums.Phase.PLAY)
+		s.kernel.new_card_use_frame(1, [enemy], slash1)
+		var prototype := PrototypeW.new()
+		prototype.level = "hard"
+		var wu_bot: RefCounted = prototype._ai(mode)
+		if _until(s, "wu_longting"):
+			var mark_choice := _bot_pick(s, wu_bot)
+			ctx.eq(mark_choice.get("option"), "手牌 1", "Longting marks first retained card")
+			_answer(s, mark_choice)
+		if _until(s, "slash_target_response"):
+			var enemy_bot: RefCounted = prototype._ai(mode)
+			var dodge_choice := _bot_pick(s, enemy_bot)
+			ctx.eq(dodge_choice.get("card_ids"), [clean_shan], "plays unmarked Dodge instead of wasting marked Dodge in " + str(mode))
+			_answer(s, dodge_choice)
+		_drain(s)
+		ctx.eq(s.store.player(enemy).health, before_hp, "unmarked Dodge successfully prevented Slash damage")
+		ctx.check(s.zones.cards_in(Zones.hand(enemy)).has(marked_shan), "marked Dodge still in hand")
+
+		# Second Slash in the same turn: only the marked Dodge remains -> Bot passes to save it for next turn!
+		s.kernel.new_card_use_frame(1, [enemy], slash2)
+		if _until(s, "wu_longting"):
+			_answer(s, _bot_pick(s, wu_bot))
+		if _until(s, "slash_target_response"):
+			var enemy_bot2: RefCounted = prototype._ai(mode)
+			var pass_choice := _bot_pick(s, enemy_bot2)
+			ctx.check(pass_choice.get("pass", false), "passes when only Dodge is Longting-marked in " + str(mode))
+			_answer(s, pass_choice)
+		_drain(s)
+		ctx.eq(s.store.player(enemy).health, before_hp - 1, "takes the unavoidable 1 damage")
+		ctx.check(s.zones.cards_in(Zones.hand(enemy)).has(marked_shan), "retains marked Dodge for next turn instead of burning it")
+		s.close()
+	ctx.end_test()
+
+
+func _bot_palace_and_nu_counterplay() -> void:
+	ctx.begin_test("龙宫放行有益桃园与藤甲免伤杀，敌方优先顺走龙宫或先用低费牌消奴")
+	var s := _wu_mode(2, &"team_2v2", 55)
+	var prototype := PrototypeW.new()
+	prototype.level = "hard"
+	var bot: RefCounted = prototype._ai(&"team_2v2")
+	var enemy := 1 if s.store.player(1).camp_id != s.store.player(2).camp_id else 3
+	s.store.player(2).health = 4
+	s.kernel.fengjiuge.set_mark(s.kernel, enemy, "nu", 2)
+	# 1) Enemy with Nu casts Peach Garden while Wu Shuai is wounded -> do NOT cancel!
+	_use(s, enemy, &"taoyuanjieyi", [1, 2, 3, 4])
+	if _until(s, "wu_palace"):
+		var keep_heal := _bot_pick(s, bot)
+		ctx.eq(keep_heal.get("option"), "pass", "does not waste Nu cancelling beneficial Taoyuanjieyi")
+		_answer(s, keep_heal)
+	_drain(s)
+	ctx.eq(s.store.player(2).health, 5, "Wu Shuai received heal")
+	ctx.eq(int(s.store.player(enemy).hero_runtime.nu), 2, "Nu preserved")
+
+	# 2) Wu Shuai wears Vine Armor; enemy with Nu fires plain Slash -> 0 damage anyway, save Nu!
+	var vine: int = Fixture.card_ids_of(&"tengjia")[0]
+	ctx.check(Fixture.place_equipment(s, 2, vine).ok, "equip Vine Armor")
+	_use(s, enemy, &"sha", [2])
+	if _until(s, "wu_palace"):
+		var keep_vine := _bot_pick(s, bot)
+		ctx.eq(keep_vine.get("option"), "pass", "saves Nu when Vine Armor already blocks plain Slash")
+		_answer(s, keep_vine)
+	_drain(s)
+	ctx.eq([s.store.player(2).health, int(s.store.player(enemy).hero_runtime.nu)], [5, 2], "0 damage taken and Nu saved")
+
+	# 3) Enemy with Nu=1 holding Dismantle + Savage Assault probes with Dismantle first instead of losing whole AoE!
+	s.kernel.fengjiuge.set_mark(s.kernel, enemy, "nu", 1)
+	var dismantle := _give(s, enemy, &"guohechaiqiao")
+	_give(s, enemy, &"nanmanruqin")
+	_give(s, enemy, &"jiu")
+	_give(s, enemy, &"huosha")
+	_open_play(s, enemy)
+	var probe_choice := _bot_pick(s, bot)
+	ctx.eq(int(probe_choice.get("card_id", -1)), dismantle, "uses cheap single-target Dismantle to burn Nu before AoE or Wine")
+	_answer(s, probe_choice)
+	if _until(s, "wu_palace"):
+		var block_dismantle := _bot_pick(s, bot)
+		ctx.eq(block_dismantle.get("option"), "移除一个奴令此牌失效", "Palace blocks hostile Dismantle")
+		_answer(s, block_dismantle)
+	s.kernel.advance_until_boundary()
+	ctx.eq(int(s.store.player(enemy).hero_runtime.nu), 0, "Nu burned off")
+
+	# 4) Unmarked enemy uses Snatch -> steals Rank-8 Longgong Palace and equips it!
+	_answer(s, {"action_kind": "pass"})
+	_drain(s)
+	var snatch := _give(s, enemy, &"shunshouqianyang")
+	_give(s, 2, &"sha", Cards.Suit.SPADE)
+	_give(s, 2, &"sha", Cards.Suit.CLUB)
+	_open_play(s, enemy, 5)
+	_answer(s, {"action_kind": "use_card", "card_id": snatch, "targets": [2]})
+	if _until(s, "effect_snatch_pick"):
+		var pick_palace := _bot_pick(s, bot)
+		ctx.eq(pick_palace.get("option"), "card:10012", "Snatch prioritizes stealing Longgong Palace")
+		_answer(s, pick_palace)
+	s.kernel.advance_until_boundary()
+	ctx.eq(s.store.card(10012).current_zone_id, Zones.hand(enemy), "Longgong Palace stolen into hand")
+	var equip_palace := _bot_pick(s, bot)
+	ctx.eq(int(equip_palace.get("card_id", -1)), 10012, "immediately equips stolen Longgong Palace")
+	_answer(s, equip_palace)
+	_drain(s)
+	ctx.eq(s.store.card(10012).current_zone_id, Zones.treasure(enemy), "Longgong Palace equipped by new owner")
+	s.close()
+	ctx.end_test()
+
+
+func _bot_longxing_alternating_and_zero_dodge() -> void:
+	ctx.begin_test("龙兴红黑交替打满三杀，且敌方识别龙兴无手闪弱点")
+	var s := _wu_mode(2, &"landlord_3", 85)
+	var prototype := PrototypeW.new()
+	prototype.level = "hard"
+	var bot: RefCounted = prototype._ai(&"landlord_3")
+	s.store.player(1).health = 8
+	s.store.player(2).hero_runtime["last_slash_color"] = "red"
+	var black1 := _give(s, 2, &"sha", Cards.Suit.SPADE)
+	var black2 := _give(s, 2, &"sha", Cards.Suit.CLUB)
+	var red1 := _give(s, 2, &"shan", Cards.Suit.DIAMOND) # converted to huosha
+	_open_play(s, 2)
+	var view0 := Observe.build(s.kernel, 2, "ai")
+	var black_act: Dictionary = view0.pending_request.actions.filter(func(a: Dictionary): return int(a.get("card_id", -1)) == black1 and a.get("targets", []) == [1])[0]
+	var red_act: Dictionary = view0.pending_request.actions.filter(func(a: Dictionary): return int(a.get("card_id", -1)) == red1 and a.get("targets", []) == [1])[0]
+	bot.wushuai_strategy_enabled = false
+	ctx.eq(bot._action_score(black_act, view0, view0.pending_request), bot._action_score(red_act, view0, view0.pending_request), "legacy score ignores Longxing Slash color alternation")
+	bot.wushuai_strategy_enabled = true
+	ctx.check(bot._action_score(black_act, view0, view0.pending_request) > bot._action_score(red_act, view0, view0.pending_request) + 10.0, "Longxing tactic strongly prioritizes opposite-color free_slash")
+	var played := []
+	for step_idx in range(3):
+		var act := _bot_pick(s, bot)
+		if act.get("action_kind", "") != "use_card": break
+		played.append(int(act.card_id))
+		_answer(s, act)
+		while not s.state.frames.is_empty():
+			var step_res: RefCounted = s.advance()
+			if step_res.status in [&"FINISHED", &"ERROR"]: break
+			var req: RefCounted = s.state.pending_request
+			if req != null and req.kind == Enums.ChoiceKind.CHOOSE_ACTION and req.seat_id == 2:
+				break
+			_auto_answer(s)
+	ctx.eq(played.size(), 3, "alternating Black -> Red -> Black fires all 3 Slashes without Crossbow")
+	ctx.check(played[0] in [black1, black2] and played[1] == red1 and played[2] in [black1, black2], "exact B-R-B color alternation")
+	ctx.eq(s.kernel.slash_used_this_turn(), 0, "all 3 alternating Slashes were free_slash")
+	_answer(s, {"action_kind": "pass"})
+	_drain(s)
+
+	# Longxing Wu Shuai refuses to waste last-card Fire Attack with 0 remaining hand cards.
+	var lone_heart := _give(s, 2, &"tao", Cards.Suit.HEART) # converted to huogong
+	_give(s, 1, &"sha")
+	_open_play(s, 2, 5)
+	ctx.eq(s.store.card(lone_heart).definition_id, &"huogong", "Heart is Huogong")
+	ctx.eq(_bot_pick(s, bot).get("action_kind"), "pass", "holds lone Huogong when 0 cards remain to discard")
+	_answer(s, {"action_kind": "pass"})
+	_drain(s)
+
+	# Enemy recognizes Longxing holder with 6 cards still has 0 hand Dodges!
+	for _i in range(5): _give(s, 2, &"tao", Cards.Suit.HEART)
+	var enemy_slash := _give(s, 1, &"sha")
+	var enemy_duel := _give(s, 1, &"juedou")
+	_open_play(s, 1, 6)
+	var enemy_view := Observe.build(s.kernel, 1, "ai")
+	var slash_act: Dictionary = enemy_view.pending_request.actions.filter(func(a: Dictionary): return int(a.get("card_id", -1)) == enemy_slash and a.get("targets", []) == [2])[0]
+	var duel_act: Dictionary = enemy_view.pending_request.actions.filter(func(a: Dictionary): return int(a.get("card_id", -1)) == enemy_duel and a.get("targets", []) == [2])[0]
+	ctx.check(bot._action_score(slash_act, enemy_view, enemy_view.pending_request) > bot._action_score(duel_act, enemy_view, enemy_view.pending_request), "prefers Slash over Duel against stocked 0-Dodge Longxing target")
+	s.close()
+	ctx.end_test()
+
+
+func _bot_jimo_and_team_win_discipline() -> void:
+	ctx.begin_test("赍殁识别春秋与龙庭标记酒，临界85道心优先完成团队斩杀")
+	# 1) Contract Chunqiu with 0 Wines in hand -> passes wu_jimo and revives via Chunqiu!
+	var s := _wu_mode(2, &"contract_2v2", 99)
+	var wu: RefCounted = s.store.player(2)
+	if not wu.hero_runtime.skills.has("chunqiu"):
+		wu.hero_runtime.skills.append("chunqiu")
+	wu.hero_runtime["fortune"] = 3
+	wu.hero_runtime["before_dying_hp"] = 4
+	wu.health = 0
+	var prototype := PrototypeW.new()
+	prototype.level = "hard"
+	var bot: RefCounted = prototype._ai(&"contract_2v2")
+	s.kernel.start_dying_if_needed(2, 1)
+	if _until(s, "wu_jimo"):
+		var pass_for_chunqiu := _bot_pick(s, bot)
+		ctx.eq(pass_for_chunqiu.get("option"), "pass", "passes Jimo when Chunqiu can revive")
+		_answer(s, pass_for_chunqiu)
+	if _until(s, "honglian_chunqiu"):
+		_answer(s, _bot_pick(s, bot))
+	_drain(s)
+	ctx.check(wu.alive and wu.health == 4, "survived via Chunqiu instead of dying after Jimo")
+	s.close()
+
+	# 2) Only Wine in hand is Longting-marked -> activates Jimo instead of dying on invalid Wine!
+	var s2 := _wu_mode(2, &"landlord_3", 99)
+	var marked_wine := _give(s2, 2, &"jiu")
+	s2.state.turn.begin_turn(1, 5)
+	s2.kernel.wushuai.mark(s2.kernel, 2, marked_wine)
+	s2.store.player(2).health = 0
+	var bot2: RefCounted = prototype._ai(&"landlord_3")
+	s2.kernel.start_dying_if_needed(2, 1)
+	if _until(s2, "wu_jimo"):
+		var take_jimo := _bot_pick(s2, bot2)
+		ctx.eq(take_jimo.get("option"), "发动赍殁", "activates Jimo when sole Wine is Longting-marked")
+	s2.close()
+
+	# 3) At Daoxin 75 as Farmer with living Farmer ally & lethal Slash on 1-HP empty-hand Landlord:
+	# plays lethal Slash (+5 -> 80 < 85) ahead of Wuzhongshengyou (+10 -> 85 Ambitious) to win immediately!
+	var s3 := _wu_mode(2, &"landlord_3", 55)
+	s3.store.player(1).health = 1
+	_give(s3, 2, &"wuzhongshengyou") # +10 -> 65
+	var finisher := _give(s3, 2, &"sha") # +10 -> 75
+	ctx.eq(int(s3.store.player(2).hero_runtime.daoxin), 75, "enters Play at exact Daoxin 75")
+	_open_play(s3, 2, 6)
+	var finish_pick := _bot_pick(s3, bot2)
+	ctx.eq(int(finish_pick.get("card_id", -1)), finisher, "finishes 1-HP Landlord before drawing into 85 Ambitious")
+	_answer(s3, finish_pick)
+	while not s3.state.frames.is_empty():
+		var step_res: RefCounted = s3.advance()
+		if step_res.status in [&"FINISHED", &"ERROR"]: break
+		if s3.state.pending_request != null: _auto_answer(s3)
+	ctx.check(s3.state.victory != null and s3.state.victory.winning_camp == &"camp_farmer", "Farmer team wins immediately at Daoxin 80")
+	s3.close()
+	ctx.end_test()
+
+
+func _bot_contract_draft_and_mingge_nu() -> void:
+	ctx.begin_test("吴帅契约选技偏好破甲射程并规避自损拳剑与空转龙人寂灭，一级命歌为队友解奴")
+	var catalog := Catalog.new()
+	ctx.check(catalog.load_default(), "load catalog")
+	var wu := catalog.find("wushuai")
+	var offer_reach := [{"skill_id": "quanjian"}, {"skill_id": "longya"}, {"skill_id": "yinren"}]
+	ctx.eq(AiDraftW.choose(offer_reach, wu, &"contract_2v2", 2), "longya", "prefers Longya over 7-HP self-loss Quanjian")
+	ctx.eq(AiDraftW.choose(offer_reach, wu, &"landlord_contract_3", 2, AiDraftW.Revision.FENGJIUGE), "quanjian", "historical draft revision preserved")
+	var offer_dead := [{"skill_id": "longzu"}, {"skill_id": "duzun"}, {"skill_id": "benghuai"}]
+	ctx.eq(AiDraftW.choose(offer_dead, wu, &"contract_2v2", 1), "duzun", "avoids zero-target Longzu on Wu Shuai")
+
+	# Level-1 Feng Jiuge cleanses Nu mark off active teammate when enemy holds Longgong Palace.
+	var probe := _wu_mode(1, &"team_2v2", 10)
+	var feng_seat := 2 if probe.store.player(2).camp_id != probe.store.player(1).camp_id else 3
+	probe.close()
+	var s := _wu_mode(1, &"team_2v2", 55, [{"seat_id": feng_seat, "hero_id": "fengjiuge"}])
+	var ally := -1
+	for seat in range(2, 5):
+		if seat != feng_seat and s.store.player(seat).camp_id == s.store.player(feng_seat).camp_id:
+			ally = seat
+	ctx.check(ally > 0, "Feng Jiuge has 2v2 teammate")
+	s.kernel.fengjiuge.set_mark(s.kernel, ally, "nu", 1)
+	_give(s, ally, &"sha")
+	_give(s, ally, &"sha")
+	_open_play(s, feng_seat, 4)
+	var prototype := PrototypeW.new()
+	prototype.level = "hard"
+	var feng_bot: RefCounted = prototype._ai(&"team_2v2")
+	var open_mingge := _bot_pick(s, feng_bot)
+	ctx.eq(open_mingge.get("action_kind"), "mingge", "opens level-1 Mingge to cleanse ally Nu")
+	_answer(s, open_mingge)
+	if _until(s, "mingge"):
+		var pick_ally := _bot_pick(s, feng_bot)
+		ctx.eq(pick_ally.get("targets"), [ally], "selects Nu-marked teammate")
+		_answer(s, pick_ally)
+		if _until(s, "mingge_count"):
+			var remove_nu := _bot_pick(s, feng_bot)
+			ctx.eq(remove_nu.get("option"), "移除1个奴", "removes 1 Nu mark")
+			_answer(s, remove_nu)
+	s.kernel.advance_until_boundary()
+	ctx.eq(int(s.store.player(ally).hero_runtime.get("nu", 0)), 0, "ally Nu mark cleansed")
+	s.close()
+	ctx.end_test()
+
+
 func _wu_matches() -> void:
-	ctx.begin_test("吴帅全局 AI 与终局存档")
-	for count in [3, 4, 5, 8]:
-		var mode: StringName = {3: &"landlord_3", 4: &"team_2v2", 5: &"classic_identity_5", 8: &"classic_identity_8"}[count]
+	ctx.begin_test("吴帅六场次全局真实控制器与终局存档")
+	var catalog := Catalog.new()
+	catalog.load_default()
+	var pool := ContractW.available(catalog)
+	for mode in [&"landlord_3", &"landlord_contract_3", &"team_2v2", &"contract_2v2", &"classic_identity_5", &"classic_identity_8"]:
+		var config: RefCounted = ModesW.by_id(mode)
+		var count: int = config.max_players
+		var seed_val := 39822 + count + (100 if ModesW.is_contract_mode(mode) else 0)
+		var options := {"original_heroes": [{"seat_id": 2, "hero_id": "wushuai"}]}
+		if ModesW.is_contract_mode(mode):
+			var choices := {}
+			for sid in range(1, count + 1):
+				var hero := catalog.find("wushuai") if sid == 2 else {}
+				choices[sid] = AiDraftW.choose(ContractW.offer(pool, hero, seed_val, sid), hero, mode, sid)
+			options["contract_skills"] = choices
 		var s := Session.new()
-		var built := s.create_default_test_f2_session(39822 + count, count, mode, {"original_heroes": [{"seat_id": 2, "hero_id": "wushuai"}]})
+		var built := s.create_default_test_f2_session(seed_val, count, mode, options)
 		ctx.check(built, "start %s %s" % [mode, s.setup_error])
 		if not built: continue
-		var bot := AI.new()
-		bot.configure("normal")
-		for i in 2500:
+		var prototype := PrototypeW.new()
+		prototype.level = "hard" if ModesW.is_contract_mode(mode) else "normal"
+		prototype.delay_ms = 0
+		var bots := {}
+		for sid in range(1, count + 1):
+			bots[sid] = prototype._ai(mode)
+		for i in 3000:
 			var step: RefCounted = s.advance()
 			if step.status == &"FINISHED": break
 			if step.status == &"ERROR":
@@ -303,11 +762,11 @@ func _wu_matches() -> void:
 				break
 			var request: RefCounted = s.state.pending_request
 			if request == null: continue
-			var view := Observe.build(s.kernel, request.seat_id)
-			var chosen: Dictionary = bot.choose(view, view.pending_request)
+			var view := Observe.build(s.kernel, request.seat_id, "ai")
+			var chosen: Dictionary = bots[request.seat_id].choose(view, view.pending_request)
 			var result: RefCounted = s.submit_decision(request.seat_id, Codec.encode(view.pending_request, chosen.get("payload", {})))
 			if not chosen.ok or not result.accepted:
-				ctx.check(false, "AI invalid %s %s" % [request.context, result.message])
+				ctx.check(false, "AI invalid %s %s %s" % [mode, request.context, result.message])
 				break
 		ctx.check(s.state.victory != null, "finished %s" % mode)
 		_snapshot(s)

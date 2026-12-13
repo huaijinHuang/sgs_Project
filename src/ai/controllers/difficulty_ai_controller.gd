@@ -7,6 +7,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
 const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
 const Fengjiuge = preload("res://src/ai/controllers/fengjiuge_tactics.gd")
+const Wushuai = preload("res://src/ai/controllers/wushuai_tactics.gd")
 const POLICY_ID := "difficulty-visible"
 const POLICY_VERSION := "12"
 const DIFFICULTIES := ["easy", "normal", "hard", "hash"]
@@ -32,6 +33,8 @@ var fengjiuge_strategy_enabled := true
 var fengjiuge_counter_enabled := true
 var fengjiuge_floor_enabled := true
 var fengjiuge_transition_enabled := true
+var wushuai_strategy_enabled := true
+var wushuai_counter_enabled := true
 
 static func _is_black_suit(suit: int) -> bool:
 	return suit == CardEnums.Suit.SPADE or suit == CardEnums.Suit.CLUB
@@ -98,10 +101,15 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 	if fengjiuge_strategy_enabled and reason_token in Fengjiuge.CHOICES:
 		decisions += 1
 		return Fengjiuge.decision(self, observation, request)
+	if wushuai_strategy_enabled and reason_token in Wushuai.CHOICES:
+		decisions += 1
+		return Wushuai.decision(self, observation, request)
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
 		request = Fengjiuge.filter_floor_candidates(self, request, observation)
 	if fengjiuge_strategy_enabled:
 		request = Fengjiuge.guardian_followup_request(self, request, observation)
+	if wushuai_counter_enabled:
+		request = Wushuai.filter_request(self, request, observation)
 
 	var cur_key := _state_key(observation)
 	if last_attempted_state_key != "" and cur_key != last_attempted_state_key:
@@ -144,9 +152,10 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 				if action.has(key):
 					payload[key] = action[key].duplicate() if key == "targets" else action[key]
 			if payload.action_kind == "use_vision_slash":
-				var cost: Array = observation.get("own_hand_card_ids", []).duplicate()
-				for face in observation.get("own_hand", []):
-					if face.get("converted", false): cost.erase(face.card_id)
+				var cost: Array = Wushuai.non_converted_unmarked_hand(observation) if wushuai_counter_enabled else observation.get("own_hand_card_ids", []).duplicate()
+				if not wushuai_counter_enabled:
+					for face in observation.get("own_hand", []):
+						if face.get("converted", false): cost.erase(face.card_id)
 				_sort_cards(cost, observation, false)
 				if cost.size() < 2: return {"ok": false, "error": "VISION_COST_MISSING"}
 				payload["card_ids"] = cost.slice(0, 2)
@@ -275,6 +284,11 @@ func _learn(observation: Dictionary) -> void:
 				target = int(data.get("original_target_seat_id", target))
 			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
 				lord_tendency.erase(target)
+		if wushuai_counter_enabled and etype == "PHASE_ACTION":
+			if data.get("action", "") == "wu_grant" and data.get("skill", "") == "龙兴":
+				lord_tendency.erase(actor)
+			elif data.get("action", "") == "wu_rumeng":
+				lord_tendency.erase(target)
 		if actor > 0 and actor != observer and actor != target:
 			# Direct evidence about the lord's wellbeing is the strongest signal.
 			if target == lord:
@@ -318,6 +332,11 @@ func _learn_legacy(observation: Dictionary, lord: int, observer: int) -> void:
 			if etype == "DAMAGE_APPLIED" and str(data.get("cause", "")) != "chain_conduction":
 				target = int(data.get("original_target_seat_id", target))
 			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
+				lord_tendency.erase(target)
+		if wushuai_counter_enabled and etype == "PHASE_ACTION":
+			if data.get("action", "") == "wu_grant" and data.get("skill", "") == "龙兴":
+				lord_tendency.erase(actor)
+			elif data.get("action", "") == "wu_rumeng":
 				lord_tendency.erase(target)
 		if actor > 0 and actor != target and actor != observer and target == lord:
 			var delta := 2 if etype == "DAMAGE_APPLIED" else -2 if etype in ["HEALTH_RECOVERED", "DYING_RESCUED"] else 0
@@ -553,6 +572,8 @@ func _public_aoe_value(definition: String, observation: Dictionary) -> float:
 		var miss_response := 1.0
 		if not forced:
 			var matching := 44 if definition == "nanmanruqin" else 24
+			if wushuai_counter_enabled and tr.get("skills", []).has("longxing"):
+				matching = 61 if definition == "nanmanruqin" else 0
 			for i in range(clampi(count, 0, 160 - matching + 1)):
 				miss_response *= float(160 - matching - i) / (160 - i)
 		var hp_value := 20.0 * mini(hp, damage)
@@ -601,7 +622,7 @@ func _pressure_priority(target: Dictionary, observation: Dictionary) -> float:
 	var runtime: Dictionary = target.get("hero_runtime", {})
 	var skills: Array = runtime.get("skills", [])
 	var own := _player(int(observation.observer_seat_id), observation)
-	var threat := 0.0
+	var threat := Wushuai.pressure_adjustment(self, target, observation) if wushuai_counter_enabled else 0.0
 	if own.get("identity_id") == "rebel" and target.get("is_lord", false): threat += 20.0
 	if not target.get("flags", []).has("FLIPPED"):
 		if skills.has("quanjian") and not runtime.get("quanjian_used", false): threat += 15.0
@@ -926,7 +947,8 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 					var attack_runtime: Dictionary = attacker.get("hero_runtime", {})
 					if def in ["sha", "huosha", "leisha"] or name == "use_vision_slash":
 						var chance := 1.0
-						if int(attack_runtime.get("hunya_remaining", 0)) == 0 and not attack_runtime.get("skills", []).has("duzun"):
+						if int(attack_runtime.get("hunya_remaining", 0)) == 0 and not attack_runtime.get("skills", []).has("duzun") \
+								and not (wushuai_counter_enabled and skills.has("longxing")):
 							chance = _slash_unanswered(int(tp.get("hand_count", 0)), attack_runtime.get("skills", []).has("wushuang"))
 						score -= (1.0 - chance) * 16.0
 					if skills.has("longjia"):
@@ -939,7 +961,8 @@ func _attack_target_discipline(action: Dictionary, target_seat: int, observation
 			if predicted >= hp and rel > 0.05 and not can_revive:
 				var kill_bonus := 20.0 if difficulty == "hard" else 8.0
 				if int(tp.get("hand_count", 0)) == 0 and difficulty == "hard": kill_bonus += 8.0
-				var ends_match: bool = tp.get("is_lord", false) and _player(int(observation.observer_seat_id), observation).get("camp_id", "") in ["camp_rebel", "camp_farmer"]
+				var ends_match: bool = tp.get("is_lord", false) and _player(int(observation.observer_seat_id), observation).get("camp_id", "") in ["camp_rebel", "camp_farmer"] \
+					and (not wushuai_counter_enabled or not Wushuai.has_ambitious_alive(observation, target_seat))
 				if ends_match: kill_bonus += 40.0
 				score += kill_bonus * (1.0 - Tactics.teammate_rescue_chance(observation, tp, predicted))
 
@@ -981,18 +1004,21 @@ func _duel_hit_chance(own: Dictionary, target: Dictionary, observation: Dictiona
 	var slashes := 0
 	for face in observation.get("own_hand", []):
 		if face.get("definition_id", "") in ["sha", "huosha", "leisha"]: slashes += 1
-	var own_cost := 2 if target.get("hero_runtime", {}).get("skills", []).has("wushuang") else 1
+	var target_skills: Array = target.get("hero_runtime", {}).get("skills", [])
+	var slash_pool := 61 if wushuai_counter_enabled and target_skills.has("longxing") else 44
+	var non_slash_pool := 160 - slash_pool
+	var own_cost := 2 if target_skills.has("wushuang") else 1
 	var threshold := (floori(float(slashes) / own_cost) + 1) * (2 if skills.has("wushuang") else 1)
 	var n := clampi(int(target.get("hand_count", 0)), 0, 160)
-	if threshold > mini(n, 44): return 1.0
+	if threshold > mini(n, slash_pool): return 1.0
 	# Distribution of fewer than threshold Slashes in n unknown base-deck cards.
 	var counts := PackedFloat64Array()
 	counts.resize(threshold)
 	counts[0] = 1.0
 	for i in range(n):
 		for k in range(mini(i + 1, threshold - 1), -1, -1):
-			var stay := counts[k] * maxi(0, 116 - i + k)
-			var gain := counts[k - 1] * (45 - k) if k > 0 else 0.0
+			var stay := counts[k] * maxi(0, non_slash_pool - i + k)
+			var gain := counts[k - 1] * (slash_pool + 1 - k) if k > 0 else 0.0
 			counts[k] = (stay + gain) / (160 - i)
 	var win := 0.0
 	for value in counts: win += value
@@ -1087,9 +1113,15 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 		var floor_score: Variant = Fengjiuge.floor_attack_score(self, action, observation)
 		if floor_score != null: return float(floor_score)
 	var base := _base_action_score(action, observation, request)
-	if not fengjiuge_strategy_enabled: return base
-	base = Fengjiuge.action_score(self, action, observation, base)
-	return Fengjiuge.counter_action_score(self, action, observation, request, base) if fengjiuge_counter_enabled else base
+	if fengjiuge_strategy_enabled:
+		base = Fengjiuge.action_score(self, action, observation, base)
+		if fengjiuge_counter_enabled:
+			base = Fengjiuge.counter_action_score(self, action, observation, request, base)
+	if wushuai_strategy_enabled:
+		base = Wushuai.action_score(self, action, observation, request, base)
+	if wushuai_counter_enabled:
+		base = Wushuai.counter_action_score(self, action, observation, request, base)
+	return base
 
 func _base_action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
 	var aname := str(action.get("name", ""))
@@ -1361,18 +1393,19 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
 	var face := _face(card_id, observation)
 	var definition := str(face.get("definition_id", ""))
 	var own := _player(int(observation.observer_seat_id), observation)
+	var wu_bonus := Wushuai.card_value_adjustment(card_id, face, own, observation) if wushuai_strategy_enabled and difficulty in ["normal", "hard"] else 0.0
 	var pressure := 0
 	for player in observation.get("players", []):
 		if player.get("alive", false) and int(player.seat_id) != int(observation.observer_seat_id) and _relation(int(player.seat_id), observation) >= 0: pressure += 1
 	match definition:
-		"tao": return 50.0 + (float(own.get("max_health", 4)) - float(own.get("health", 4))) * 5.0
+		"tao": return 50.0 + (float(own.get("max_health", 4)) - float(own.get("health", 4))) * 5.0 + wu_bonus
 		"jiu":
 			var hp := float(own.get("health", 4))
 			if hp <= 1:
-				return 65.0
+				return 65.0 + wu_bonus
 			elif hp == 2:
-				return 25.0
-			return 15.0 if _has_slash(observation) else 8.0
+				return 25.0 + wu_bonus
+			return (15.0 if _has_slash(observation) else 8.0) + wu_bonus
 		"shan":
 			var shan_count := 0
 			for c in observation.get("own_hand", []):
@@ -1384,13 +1417,13 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
 					if str(c.get("definition_id", "")) == "shan":
 						if int(c.get("card_id", -1)) == card_id: break
 						idx += 1
-				return maxf(12.0, base_val - idx * 12.0)
-			return base_val
+				return maxf(12.0, base_val - idx * 12.0) + wu_bonus
+			return base_val + wu_bonus
 		"wuxiekeji":
 			if difficulty == "hard":
-				return 25.0 + 5.0 + _nullify_hold_bonus(observation)
-			return 25.0
-		"wuzhongshengyou": return 40.0
+				return 25.0 + 5.0 + _nullify_hold_bonus(observation) + wu_bonus
+			return 25.0 + wu_bonus
+		"wuzhongshengyou": return 40.0 + wu_bonus
 		"sha", "huosha", "leisha":
 			var val := 15.0
 			if difficulty == "hard":
@@ -1399,9 +1432,9 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
 					val += 10.0
 				if definition in ["huosha", "leisha"]:
 					val += 3.0
-			return val
-		"shandian": return 1.0
-	return 10.0
+			return val + wu_bonus
+		"shandian": return 1.0 + wu_bonus
+	return 10.0 + wu_bonus
 
 ## An unused wuxiekeji gains value while a dangerous delayed trick is pending.
 func _nullify_hold_bonus(observation: Dictionary) -> float:
@@ -1431,10 +1464,13 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 		return (va > vb if highest else va < vb) if va != vb else a < b)
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
+	if wushuai_counter_enabled and request.get("card_candidates", []).is_empty(): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.skip_floor_payment(self, reason, observation, request): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.save_defense(self, reason, observation, request): return true
 	if fengjiuge_strategy_enabled and fengjiuge_counter_enabled and Fengjiuge.save_ally_defense(self, reason, observation, request): return true
+	if wushuai_strategy_enabled and Wushuai.save_defense_for_anxu(self, reason, observation, request): return true
+	if wushuai_strategy_enabled and Wushuai.skip_costly_fire_discard(self, reason, observation, request): return true
 	if reason == "jiedaosharen_command":
 		return _known_friend(int(request.get("context", {}).get("forced_slash_target_seat_id", -1)), observation)
 	if reason == "slash_target_response" and difficulty in ["normal", "hard"]:
@@ -1688,6 +1724,9 @@ func _pick_one_option(options: Array, request: Dictionary, observation: Dictiona
 	if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
 		var priority := Fengjiuge.counter_pick(self, options, request, observation)
 		if priority != "": return priority
+	if wushuai_counter_enabled:
+		var palace_pick := Wushuai.counter_pick(self, options, request, observation, stealing)
+		if palace_pick != "": return palace_pick
 	var target := int(request.get("context", {}).get("target_seat_id", -1))
 	var tp := _player(target, observation)
 	var hand_count := int(tp.get("hand_count", 0))
@@ -1730,6 +1769,8 @@ func _equipment_take_value(definition: String, observation: Dictionary, stealing
 		if def in ["baguazhen", "renwangdun", "baiyinshizi", "tengjia"]: has_armor = true
 		if def in ["zhugeliannu", "qinggangjian", "hanbingjian", "qinglongyanyuedao", "zhangbashemao", "guanshifu", "fangtianhuaji", "qilinong"]: has_weapon = true
 	match definition:
+		"longgong_palace":
+			return (14.0 if stealing else 12.5) if wushuai_counter_enabled else 4.0
 		"baguazhen", "renwangdun":
 			return 9.0 if (stealing and not has_armor) else 8.0
 		"tengjia", "baiyinshizi":

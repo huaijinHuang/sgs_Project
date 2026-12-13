@@ -8,6 +8,9 @@
 ## "fengjiuge-counter" holds the hero and draft policies fixed and compares the encounter tactics.
 ## "fengjiuge-floor" compares avoidance of attacks at the Mingjia health floor.
 ## "fengjiuge-transition" compares the choices around mandatory level three.
+## "wushuai" compares Wu Shuai hero + table counterplay tactics on the same lineup and starting roles.
+## "wushuai-hero" / "wushuai-counter" isolate Wu Shuai's own tactics or table counterplay respectively.
+## "wushuai-draft" holds controllers fixed and runs changed Wu Shuai contract draft picks only.
 extends SceneTree
 const Modes = preload("res://src/data/mode_repository.gd")
 const Pool = preload("res://src/presentation/ui/hero_pool.gd")
@@ -40,6 +43,9 @@ func _initialize() -> void:
 	var level := str(args[3]) if args.size() > 3 else "hard"
 	if args.size() == 5 and args[4] in ["fengjiuge", "fengjiuge-draft", "fengjiuge-counter", "fengjiuge-floor", "fengjiuge-transition"]:
 		quit(_fengjiuge_pairs(modes, pairs, first, level, args[4]))
+		return
+	if args.size() == 5 and args[4] in ["wushuai", "wushuai-hero", "wushuai-counter", "wushuai-draft"]:
+		quit(_wushuai_pairs(modes, pairs, first, level, args[4]))
 		return
 	compare_drafts = args.size() > 4 and args[4] in ["draft", "tongfeng", "tongfeng-trial"]
 	if compare_drafts and args[4] != "draft":
@@ -194,6 +200,145 @@ func _fengjiuge_game(mode: StringName, seed_value: int, level: String, feng_seat
 			var player: RefCounted = session.store.player(seat)
 			row.alive.append([seat, player.hero_id, player.identity_id, player.health, session.kernel.hand_count(seat)])
 		row["feng_charge"] = [feng.hero_runtime.get("xunji_charge", 0), feng.hero_runtime.get("xunji_charge_max", 0)]
+	runner.close()
+	return row
+
+func _wushuai_pairs(modes: Array, pairs: int, first: int, level: String, comparison: String) -> int:
+	var catalog := Pool.Catalog.new()
+	if not catalog.load_default() or pairs < 1 or first < 0 or level not in Prototype.NEW_GAME_DIFFICULTIES:
+		return 1
+	var pool := Contracts.available(catalog)
+	var wu := catalog.find("wushuai")
+	var draft_only := comparison == "wushuai-draft"
+	var hero_only := comparison == "wushuai-hero"
+	var counter_only := comparison == "wushuai-counter"
+	for mode in modes:
+		var config: RefCounted = Modes.by_id(mode)
+		if config == null or draft_only and not Modes.is_contract_mode(mode): return 1
+		var totals := {"both": 0, "new_only": 0, "old_only": 0, "neither": 0, "unresolved": 0,
+			"old_invalids": 0, "new_invalids": 0, "old_loots": 0, "new_loots": 0, "old_redundant_wine": 0, "new_redundant_wine": 0}
+		var played := 0
+		for index in range(first, first + pairs):
+			var seed_value := 270000 + index
+			var probe := Session.new()
+			if not probe.create_default_test_f2_session(seed_value, config.max_players, Modes.default_mode_id(config.max_players)):
+				probe.close()
+				return 1
+			var lord_seat := -1
+			for seat in probe.state.seat_id_list():
+				if probe.store.player(seat).is_lord: lord_seat = seat
+			probe.close()
+			var wu_seat: int = (index % config.max_players) + 1
+			var heroes := Pool.shuffled(seed_value, true, false).filter(func(hero: Dictionary): return hero.hero_id != "wushuai")
+			heroes = heroes.slice(0, config.max_players - 1)
+			heroes.insert(wu_seat - 1, wu)
+			# Ensure Feng Jiuge does not land on the actual Lord seat when Wu Shuai takes another seat.
+			if lord_seat > 0 and heroes[lord_seat - 1].hero_id == "fengjiuge":
+				for candidate_idx in range(heroes.size()):
+					if candidate_idx + 1 != lord_seat and candidate_idx + 1 != wu_seat:
+						var tmp: Dictionary = heroes[lord_seat - 1]
+						heroes[lord_seat - 1] = heroes[candidate_idx]
+						heroes[candidate_idx] = tmp
+						break
+			var original := []
+			var choices := {}
+			var base_draft := ""
+			var new_draft := ""
+			for i in range(heroes.size()):
+				original.append({"seat_id": i + 1, "hero_id": heroes[i].hero_id})
+				if Modes.is_contract_mode(mode):
+					var offer := Contracts.offer(pool, heroes[i], seed_value, i + 1)
+					var revision := Draft.Revision.FENGJIUGE if draft_only else Draft.Revision.WUSHUAI
+					choices[i + 1] = Draft.choose(offer, heroes[i], mode, i + 1, revision)
+					if draft_only and i + 1 == wu_seat:
+						base_draft = choices[wu_seat]
+						new_draft = Draft.choose(offer, heroes[i], mode, wu_seat, Draft.Revision.WUSHUAI)
+			if draft_only and new_draft == base_draft: continue
+			played += 1
+			var wins := []
+			var rows := []
+			for enabled in [false, true]:
+				if draft_only: choices[wu_seat] = new_draft if enabled else base_draft
+				var policy := {
+					"strategy": true if (draft_only or counter_only) else enabled,
+					"counter": false if hero_only else (true if draft_only else enabled),
+				}
+				var row := _wushuai_game(mode, seed_value, level, wu_seat, original, choices, policy)
+				row["revised"] = enabled
+				row["contract_pick"] = choices.get(wu_seat, "")
+				print("WU_GAME ", JSON.stringify(row))
+				if not row.ok and row.error != "TICK_LIMIT_EXCEEDED": return 1
+				if row.ok:
+					wins.append(row.wu_win)
+					rows.append(row)
+			if wins.size() != 2: totals.unresolved += 1
+			else:
+				if wins[0] and wins[1]: totals.both += 1
+				elif wins[1]: totals.new_only += 1
+				elif wins[0]: totals.old_only += 1
+				else: totals.neither += 1
+				totals.old_invalids += int(rows[0].marked_invalids)
+				totals.new_invalids += int(rows[1].marked_invalids)
+				totals.old_loots += int(rows[0].yaowei_loots)
+				totals.new_loots += int(rows[1].yaowei_loots)
+				totals.old_redundant_wine += int(rows[0].redundant_wine)
+				totals.new_redundant_wine += int(rows[1].redundant_wine)
+		if draft_only: totals["changed_pairs"] = played
+		print("WU_TOTAL ", mode, " ", level, " ", JSON.stringify(totals))
+	return 0
+
+func _wushuai_game(mode: StringName, seed_value: int, level: String, wu_seat: int, heroes: Array, choices: Dictionary, policy: Dictionary) -> Dictionary:
+	var session := Session.new()
+	if not session.create_default_test_f2_session(seed_value, heroes.size(), mode, {"original_heroes": heroes, "contract_skills": choices}):
+		var error := session.setup_error
+		session.close()
+		return {"ok": false, "error": error}
+	var runner := Runner.new()
+	runner.writer = Compact.new()
+	var prototype := Prototype.new()
+	prototype.level = level
+	prototype.delay_ms = 0
+	for seat in session.state.seat_id_list():
+		var bot: RefCounted = prototype._ai(mode)
+		bot.wushuai_strategy_enabled = policy.strategy
+		bot.wushuai_counter_enabled = policy.counter
+		runner.registry.register(seat, bot)
+	var wu: RefCounted = session.store.player(wu_seat)
+	var starting_role: StringName = wu.identity_id
+	runner.attach(session)
+	var result := Lab.run(runner, 6000)
+	var winner := StringName(result.get("victory", {}).get("winning_camp", ""))
+	var row := {"ok": result.ok and runner.diagnostics.is_empty(), "error": result.get("error", ""),
+		"mode": mode, "seed": seed_value, "level": level, "wu_seat": wu_seat,
+		"starting_role": starting_role, "final_role": wu.identity_id,
+		"wu_win": winner != &"" and winner == wu.camp_id,
+		"winner": winner, "daoxin": int(wu.hero_runtime.get("daoxin", 0)),
+		"turns": int(session.state.turn.turn_number), "diagnostics": runner.diagnostics.size(),
+		"marked_invalids": 0, "yaowei_loots": 0, "palace_blocks": 0, "redundant_wine": 0}
+	var wine_ready := {}
+	for event in session.journal.events:
+		if event.type == "TURN_STARTED":
+			wine_ready.clear()
+		elif event.type == "CARD_USED" and event.get("definition_id", "") == "jiu":
+			var actor := int(event.get("seat_id", -1))
+			if wine_ready.get(actor, false):
+				row.redundant_wine += 1
+			wine_ready[actor] = true
+		elif event.type == "PHASE_ACTION":
+			var act := str(event.get("action", ""))
+			if act == "wine_boost_consumed":
+				wine_ready[int(event.get("seat_id", -1))] = false
+			elif act == "wu_invalid":
+				row.marked_invalids += 1
+			elif act == "wu_palace":
+				row.palace_blocks += 1
+			elif act == "wu_used" and event.get("skill", "") == "耀威":
+				row.yaowei_loots += 1
+	if not result.ok:
+		row["alive"] = []
+		for seat in session.state.alive_seat_id_list():
+			var p: RefCounted = session.store.player(seat)
+			row.alive.append([seat, p.hero_id, p.identity_id, p.health, session.kernel.hand_count(seat), p.hero_runtime.get("nu", 0)])
 	runner.close()
 	return row
 

@@ -13,6 +13,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 	var gain := _fire_gain(seat, observation)
 	var cheapest := [INF, INF, INF, INF]
 	for face in observation.get("own_hand", []):
+		if wushuai_counter_enabled and face.get("longting_marked", false): continue
 		var id := int(face.card_id)
 		var suit := int(face.get("suit", -1))
 		if id != int(action.card_id) and suit in range(4):
@@ -28,11 +29,16 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 		var net := maxf(0.0, gain - float(cost))
 		if refill: net += 0.25 * maxf(0.0, gain - 10.0 - net)
 		score += net * 0.25
+	if wushuai_strategy_enabled:
+		score = Wushuai.action_score(self, action, observation, request, score)
+	if wushuai_counter_enabled:
+		score = Wushuai.counter_action_score(self, action, observation, request, score)
 	return score
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
 	if reason != "huogong_discard" or difficulty not in ["normal", "hard"]:
 		return super._pass_cards(reason, observation, request)
+	if wushuai_counter_enabled and request.get("card_candidates", []).is_empty(): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	var gain := _fire_gain(int(request.get("context", {}).get("target_seat_id", -1)), observation)
 	for id in request.get("card_candidates", []):

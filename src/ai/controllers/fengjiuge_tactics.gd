@@ -74,6 +74,9 @@ static func action_score(bot: RefCounted, action: Dictionary, observation: Dicti
 	if level in [1, 2] and base > 0.0 and definition == "tao" and int(own.health) == 1:
 		if bot.fengjiuge_transition_enabled and _full_for_level_three(own):
 			return base
+		if bot.get("wushuai_counter_enabled") != false and _enemy_holds_palace(bot, own, observation):
+			# At 1-HP Mingjia incoming damage applies 0 HP loss and grants 0 Nu; healing to 2 HP feeds Nu marks to Longgong Palace.
+			return -5.0
 		# At the floor a peach also buys another slot at discard, but the bot can
 		# first use draws, equipment and attacks that can change the turn's outcome.
 		return 24.0 if level == 1 else 18.0
@@ -234,14 +237,19 @@ static func qihai_action_score(bot: RefCounted, skill: String, observation: Dict
 	var total := 0.0
 	var enemy_lord_killed := false
 	var team_survivor := false
+	var wushuai_enabled: bool = bot.get("wushuai_counter_enabled") != false
+	var own_ambitious: bool = wushuai_enabled and own.get("identity_id", "") == "ambitious"
+	var surviving_ambitious := false
 	var public_camps := Modes.has_public_camps(StringName(observation.get("mode_id", "")))
-	var all_enemies_fall := public_camps
+	var all_enemies_fall := public_camps or own_ambitious
 	for player in alive:
 		var target := int(player.seat_id)
 		if target == int(observation.observer_seat_id): continue
 		var rel: float = bot._relation(target, observation)
 		if bot._is_target_card_protected(target, observation):
-			if rel > 0: all_enemies_fall = false
+			if rel > 0:
+				all_enemies_fall = false
+				if wushuai_enabled and player.get("identity_id", "") == "ambitious": surviving_ambitious = true
 			elif bot._known_friend(target, observation): team_survivor = true
 			continue
 		var amount := 1
@@ -265,7 +273,9 @@ static func qihai_action_score(bot: RefCounted, skill: String, observation: Dict
 			if skills.has("chunqiu") and int(runtime.get("fortune", 0)) > 0: lethal = false
 			if skills.has("longjia") or (skills.has("qizong") and int(player.get("hand_count", 0)) > 0): lethal = false
 			if skills.has("jiandun") and int(player.get("hand_count", 0)) >= 2: lethal = false
-			if rel > 0 and (not lethal or int(player.get("hand_count", 0)) > 0): all_enemies_fall = false
+			if rel > 0 and (not lethal or int(player.get("hand_count", 0)) > 0):
+				all_enemies_fall = false
+				if wushuai_enabled and player.get("identity_id", "") == "ambitious": surviving_ambitious = true
 			if bot._known_friend(target, observation) and not lethal: team_survivor = true
 		if skill == "jueji" and player.get("is_lord", false) and lethal:
 			if rel <= 0: return -100.0
@@ -276,8 +286,8 @@ static func qihai_action_score(bot: RefCounted, skill: String, observation: Dict
 		if rel > 0 and not bot._known_friend(target, observation): best = maxf(best, value)
 	if skill == "jueji":
 		if all_enemies_fall: return total + 100.0
-		if own.get("is_lord", false) or own.get("identity_id", "") == "spy": return -100.0
-		if enemy_lord_killed: return total + 100.0
+		if own_ambitious or own.get("is_lord", false) or own.get("identity_id", "") == "spy": return -100.0
+		if enemy_lord_killed and not surviving_ambitious: return total + 100.0
 		if public_camps and not team_survivor: return -100.0
 		return total - 90.0 if int(own.get("health", 5)) <= 2 else -100.0
 	if skill == "huang": return best - cost_value
@@ -429,6 +439,14 @@ static func save_defense(bot: RefCounted, reason: String, observation: Dictionar
 static func best_removal(bot: RefCounted, own: Dictionary, observation: Dictionary, targets: Array, budget: int, spent: int) -> Dictionary:
 	var best := {}
 	var best_value := 0.0
+	var enemy_has_palace := false
+	if bot.get("wushuai_counter_enabled") != false:
+		for p in observation.get("players", []):
+			var pseat := int(p.get("seat_id", -1))
+			if pseat != int(own.seat_id) and p.get("alive", false) and not bot._known_friend(pseat, observation) and bot._relation(pseat, observation) > 0.2:
+				if p.get("treasure", []).any(func(face: Dictionary): return face.get("definition_id", "") == "longgong_palace"):
+					enemy_has_palace = true
+					break
 	for seat in targets:
 		if int(seat) == int(own.seat_id): continue
 		var target: Dictionary = bot._player(int(seat), observation)
@@ -438,6 +456,7 @@ static func best_removal(bot: RefCounted, own: Dictionary, observation: Dictiona
 		var runtime: Dictionary = target.get("hero_runtime", {})
 		var fortune := int(runtime.get("fortune", 0))
 		var shang := int(runtime.get("shang_count", 0))
+		var nu := int(runtime.get("nu", 0))
 		for count in range(1, mini(budget, fortune) + 1):
 			if ally or relation <= 0.2 or not runtime.get("skills", []).has("chunqiu"): break
 			var cost := _health_cost(int(own.health), spent, count)
@@ -457,6 +476,12 @@ static func best_removal(bot: RefCounted, own: Dictionary, observation: Dictiona
 			if value > best_value:
 				best_value = value
 				best = {"seat": seat, "option": "移除%d个殇" % count, "value": value}
+		if enemy_has_palace and ally and int(target.get("hand_count", 0)) >= 2:
+			for count in range(1, mini(budget, nu) + 1):
+				var value := 3.6 * count - _health_cost(int(own.health), spent, count)
+				if value > best_value:
+					best_value = value
+					best = {"seat": seat, "option": "移除%d个奴" % count, "value": value}
 	return best
 
 
@@ -622,7 +647,8 @@ static func _can_keep_level_two(own: Dictionary, singer: Dictionary, damage: int
 
 static func _same_side(own: Dictionary, singer: Dictionary, observation: Dictionary) -> bool:
 	var camp := str(own.get("camp_id", ""))
-	if camp == "" or camp == str(Modes.CAMP_SPY): return false
+	if camp == "" or camp == str(Modes.CAMP_SPY) or camp.begins_with("camp_ambitious_") or singer.get("identity_id", "") == "ambitious":
+		return false
 	var visible := inferred_camp(singer, observation)
 	# The initial mark is same-camp except for the spy, who marks the lord side.
 	if visible == "": return camp != str(Modes.CAMP_LORD)
@@ -735,3 +761,13 @@ static func _protected(player: Dictionary, singer: Dictionary) -> bool:
 
 static func _draw_pool(observation: Dictionary) -> int:
 	return int(observation.get("main_deck_count", 0)) + int(observation.get("discard_pile_count", 0))
+
+
+static func _enemy_holds_palace(bot: RefCounted, own: Dictionary, observation: Dictionary) -> bool:
+	for player in observation.get("players", []):
+		var seat := int(player.get("seat_id", -1))
+		if seat == int(own.get("seat_id", -1)) or not player.get("alive", false): continue
+		if bot._known_friend(seat, observation) or bot._relation(seat, observation) <= 0.2: continue
+		if player.get("treasure", []).any(func(face: Dictionary): return face.get("definition_id", "") == "longgong_palace"):
+			return true
+	return false
