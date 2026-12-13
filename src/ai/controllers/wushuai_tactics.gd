@@ -8,6 +8,7 @@ const AOE := ["nanmanruqin", "wanjianqifa"]
 const STRIP := ["guohechaiqiao", "shunshouqianyang"]
 const DELAY := ["lebusishu", "bingliangcunduan"]
 const CHOICES := ["wu_yizhi", "wu_yaowei", "wu_longting", "wu_palace", "wu_anxu", "wu_jimo"]
+const NO_UNMARKED_RESPONSE := "no_unmarked_response"
 const MARKED_RESPONSE_REASONS := [
 	"slash_target_response", "trick_response", "duel_response",
 	"nullify_window", "rescue_dying", "qinglong_continue_slash",
@@ -114,6 +115,7 @@ static func filter_request(bot: RefCounted, request: Dictionary, observation: Di
 	if clean.size() == request.get("card_candidates", []).size(): return request
 	var copy := request.duplicate()
 	copy["card_candidates"] = clean
+	if clean.is_empty(): copy[NO_UNMARKED_RESPONSE] = true
 	return copy
 
 
@@ -260,15 +262,12 @@ static func action_score(bot: RefCounted, action: Dictionary, observation: Dicti
 	if equip_def == "longgong_palace" and aname == "use_card":
 		return maxf(base, 48.0)
 
-	# Never drink a second Wine while JIU_BOOST_READY is already active: boost does not stack.
-	if definition == "jiu" and aname == "use_card" and own.get("flags", []).has("JIU_BOOST_READY"):
-		return -100.0
-
-	# Yaowei Wine setup: drink Wine before Slash when boosted Slash (>1 damage) loots enemy hand & equipment.
-	if definition == "jiu" and aname == "use_card" and skills.has("yaowei") and not own.get("flags", []).has("JIU_BOOST_READY"):
-		var yaowei_score := _yaowei_wine_setup_score(bot, own, observation, request)
-		if yaowei_score > base:
-			base = yaowei_score
+	if definition == "jiu" and aname == "use_card":
+		if own.get("flags", []).has("JIU_BOOST_READY"):
+			if not own.get("yaowei_wine_stacks", false): return -100.0
+			return _yaowei_wine_setup_score(bot, own, observation, request, _pending_wine_bonus(own))
+		if skills.has("yaowei"):
+			base = maxf(base, _yaowei_wine_setup_score(bot, own, observation, request))
 
 	# Yaowei boosted-Slash target preference: reward targets whose hand & equipment will be looted.
 	if (definition in SLASHES or aname == "use_vision_slash") and skills.has("yaowei") and own.get("flags", []).has("JIU_BOOST_READY") and base > 0.0:
@@ -547,7 +546,11 @@ static func _slash_unanswered(hand_count: int, needs_two: bool) -> float:
 	return zero + one if needs_two else zero
 
 
-static func _yaowei_wine_setup_score(bot: RefCounted, own: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+static func _pending_wine_bonus(own: Dictionary) -> int:
+	return 1 + int(own.get("hero_runtime", {}).get("yaowei_wine_extra", 0))
+
+
+static func _yaowei_wine_setup_score(bot: RefCounted, own: Dictionary, observation: Dictionary, request: Dictionary, pending: int = 0) -> float:
 	var wines := 0
 	for face in observation.get("own_hand", []):
 		if str(face.get("definition_id", "")) == "jiu" and not face.get("longting_marked", false):
@@ -570,12 +573,16 @@ static func _yaowei_wine_setup_score(bot: RefCounted, own: Dictionary, observati
 			if not target.get("alive", false): continue
 			if int(own.get("hero_runtime", {}).get("nu", 0)) > 0 and _has_treasure(target, "longgong_palace"):
 				continue
-			if not _yaowei_can_deal_gt_one(bot, candidate, target, observation):
+			var boosted := int(bot._predict_slash_damage(candidate, target_seat, observation, true, pending + 1))
+			if not _yaowei_can_deal_gt_one(target, observation, boosted):
 				continue
 			var loot_cards := int(target.get("hand_count", 0)) + Array(target.get("equipment", [])).size()
-			var boosted := int(bot._predict_slash_damage(candidate, target_seat, observation, true))
-			var plain := int(bot._predict_slash_damage(candidate, target_seat, observation, false))
-			var lethal_upgrade: bool = plain < int(target.get("health", 4)) and boosted >= int(target.get("health", 4))
+			var current := int(bot._predict_slash_damage(candidate, target_seat, observation, pending > 0, pending))
+			var health := int(target.get("health", 4))
+			var lethal_upgrade: bool = current < health and boosted >= health \
+				and not target.get("hero_runtime", {}).get("skills", []).has("feng_mingjia")
+			# An additional Wine is worth spending only if this Slash can now put the target into dying.
+			if pending > 0 and not lethal_upgrade: continue
 			if loot_cards <= 0 and not lethal_upgrade:
 				continue
 			var hit_prob := 1.0
@@ -594,7 +601,8 @@ static func _yaowei_loot_bonus(bot: RefCounted, own: Dictionary, action: Diction
 	var target: Dictionary = bot._player(target_seat, observation)
 	if int(own.get("hero_runtime", {}).get("nu", 0)) > 0 and _has_treasure(target, "longgong_palace"):
 		return -25.0
-	if not _yaowei_can_deal_gt_one(bot, action, target, observation):
+	var boosted := int(bot._predict_slash_damage(action, target_seat, observation, true, _pending_wine_bonus(own)))
+	if not _yaowei_can_deal_gt_one(target, observation, boosted):
 		return 0.0
 	var loot_cards := int(target.get("hand_count", 0)) + Array(target.get("equipment", [])).size()
 	if loot_cards <= 0: return 0.0
@@ -607,9 +615,7 @@ static func _yaowei_loot_bonus(bot: RefCounted, own: Dictionary, action: Diction
 	return hit_prob * (6.0 * float(loot_cards) + 8.0)
 
 
-static func _yaowei_can_deal_gt_one(bot: RefCounted, candidate: Dictionary, target: Dictionary, observation: Dictionary) -> bool:
-	var target_seat := int(target.get("seat_id", -1))
-	var boosted := int(bot._predict_slash_damage(candidate, target_seat, observation, true))
+static func _yaowei_can_deal_gt_one(target: Dictionary, observation: Dictionary, boosted: int) -> bool:
 	if boosted <= 1: return false
 	# Feng Jiuge Mingjia clamps HP at 1, so applied_amount = min(boosted, health - 1).
 	var trun: Dictionary = target.get("hero_runtime", {})

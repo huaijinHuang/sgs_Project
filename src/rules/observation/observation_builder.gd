@@ -45,6 +45,9 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 			row[key] = public_source.get(key)
 		var runtime: Dictionary = row.hero_runtime
 		if seat != int(seat_id): runtime.erase("yizhi_ids")
+		if seat == int(seat_id) and runtime.get("skills", []).has("yaowei") \
+				and kernel.wushuai.get("legacy_yaowei_wine") == false:
+			row["yaowei_wine_stacks"] = true
 		if not kernel.fengjiuge.can_see_tianming(kernel, seat, int(seat_id)) and runtime.erase(kernel.fengjiuge.MARK):
 			# For a test hero, setting the mark can also initialize an empty bonus list.
 			if not runtime.has("skills") and runtime.get("bonus", []).is_empty(): runtime.erase("bonus")

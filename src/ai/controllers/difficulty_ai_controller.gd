@@ -675,7 +675,7 @@ func _is_target_card_protected(target_seat: int, observation: Dictionary) -> boo
 
 	return false
 
-func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation: Dictionary, with_wine: bool) -> int:
+func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation: Dictionary, with_wine: bool, wine_bonus: int = 1) -> int:
 	var tp := _player(target_seat, observation)
 	if not tp.get("alive", false):
 		return 0
@@ -695,7 +695,7 @@ func _predict_slash_damage(candidate: Dictionary, target_seat: int, observation:
 
 	var amount := 1
 	if with_wine:
-		amount += 1
+		amount += wine_bonus
 	if difficulty == "hard" and own.get("hero_runtime", {}).get("skills", []).has("qizong"):
 		amount += int(own.get("hero_runtime", {}).get("shang_count", 0))
 
@@ -798,8 +798,10 @@ func _predicted_damage(candidate: Dictionary, target_seat: int, observation: Dic
 	var aname := str(candidate.get("name", ""))
 	if def in ["sha", "huosha", "leisha"] or aname == "use_vision_slash":
 		var own := _player(int(observation.observer_seat_id), observation)
-		var boosted: bool = difficulty == "hard" and own.get("flags", []).has("JIU_BOOST_READY")
-		return _predict_slash_damage(candidate, target_seat, observation, boosted)
+		var stacks: bool = wushuai_strategy_enabled and own.get("yaowei_wine_stacks", false) and difficulty in ["normal", "hard"]
+		var boosted: bool = (difficulty == "hard" or stacks) and own.get("flags", []).has("JIU_BOOST_READY")
+		var bonus := 1 + int(own.get("hero_runtime", {}).get("yaowei_wine_extra", 0)) if stacks else 1
+		return _predict_slash_damage(candidate, target_seat, observation, boosted, bonus)
 	if def in ["juedou", "huogong"]:
 		if def == "juedou" and _player(int(observation.observer_seat_id), observation).get("hero_runtime", {}).get("skills", []).has("duzun"): return 1
 		if difficulty == "hard" and _is_target_card_protected(target_seat, observation): return 0
@@ -1464,7 +1466,7 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 		return (va > vb if highest else va < vb) if va != vb else a < b)
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
-	if wushuai_counter_enabled and request.get("card_candidates", []).is_empty(): return true
+	if wushuai_counter_enabled and request.get(Wushuai.NO_UNMARKED_RESPONSE, false): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.skip_floor_payment(self, reason, observation, request): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.save_defense(self, reason, observation, request): return true

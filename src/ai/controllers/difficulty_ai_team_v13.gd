@@ -38,7 +38,7 @@ func _action_score(action: Dictionary, observation: Dictionary, request: Diction
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
 	if reason != "huogong_discard" or difficulty not in ["normal", "hard"]:
 		return super._pass_cards(reason, observation, request)
-	if wushuai_counter_enabled and request.get("card_candidates", []).is_empty(): return true
+	if wushuai_counter_enabled and request.get(Wushuai.NO_UNMARKED_RESPONSE, false): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	var gain := _fire_gain(int(request.get("context", {}).get("target_seat_id", -1)), observation)
 	for id in request.get("card_candidates", []):

@@ -22,6 +22,7 @@ func _run() -> void:
 	_independent()
 	_bot_public_modes_and_vision()
 	_bot_yaowei_wine_and_no_waste()
+	_bot_yaowei_lethal_stack()
 	_bot_longting_marked_avoidance()
 	_bot_palace_and_nu_counterplay()
 	_bot_longxing_alternating_and_zero_dodge()
@@ -408,7 +409,7 @@ func _bot_yaowei_wine_and_no_waste() -> void:
 	_answer(s, first_action)
 	s.kernel.advance_until_boundary()
 	ctx.check(s.kernel.jiu_boost_pending(2), "JIU_BOOST_READY active")
-	# Second Wine is still legal under Yaowei, but must NOT be wasted while boost is already active!
+	# A second Wine is legal, but doesn't reach a new lethal threshold here.
 	var view_after_wine := Observe.build(s.kernel, 2, "ai")
 	var second_wines: Array = view_after_wine.pending_request.actions.filter(func(a: Dictionary): return a.get("definition_id", "") == "jiu")
 	ctx.eq(second_wines.size(), 1, "second Wine remains legal under Yaowei")
@@ -439,6 +440,42 @@ func _bot_yaowei_wine_and_no_waste() -> void:
 	var pick2 := _bot_pick(s2, bot)
 	ctx.eq(int(pick2.get("card_id", -1)), plain_slash, "skips Wine when Silver Lion caps damage at 1")
 	s2.close()
+	ctx.end_test()
+
+
+func _bot_yaowei_lethal_stack() -> void:
+	ctx.begin_test("耀威仅在追加酒能让杀打入濒死时叠酒")
+	for mode in [&"landlord_3", &"classic_identity_5"]:
+		for level in ["normal", "hard"]:
+			var s := _wu_mode(2, mode, 40)
+			s.store.player(1).setup_health(3)
+			var first := _give(s, 2, &"jiu")
+			var second := _give(s, 2, &"jiu")
+			_give(s, 2, &"jiu")
+			var slash := _give(s, 2, &"sha", Cards.Suit.SPADE)
+			_open_play(s, 2)
+			_answer(s, {"kind": "CHOOSE_ACTION", "action_kind": "use_card", "card_id": first, "targets": [2]})
+			s.kernel.advance_until_boundary()
+			var view := Observe.build(s.kernel, 2, "ai")
+			var own: Dictionary = view.players[1]
+			var stacks: bool = s.kernel.wushuai.get("legacy_yaowei_wine") == false
+			ctx.eq(own.get("yaowei_wine_stacks", false), stacks, "owner observes the active Wine rule")
+			var prototype := PrototypeW.new()
+			prototype.level = level
+			var bot: RefCounted = prototype._ai(mode)
+			var next := _bot_pick(s, bot)
+			var label := "%s %s" % [mode, level]
+			ctx.eq(int(next.get("card_id", -1)), second if stacks else slash, "Wine is only useful under stacking in " + label)
+			if stacks and int(next.get("card_id", -1)) == second:
+				_answer(s, next)
+				s.kernel.advance_until_boundary()
+				var attack := _bot_pick(s, bot)
+				ctx.eq(int(attack.get("card_id", -1)), slash, "stops drinking when current boost is lethal in " + label)
+				if int(attack.get("card_id", -1)) == slash:
+					_answer(s, attack)
+					_drain(s)
+					ctx.eq(s.store.player(1).health, 0, "stacked damage reaches dying in " + label)
+			s.close()
 	ctx.end_test()
 
 

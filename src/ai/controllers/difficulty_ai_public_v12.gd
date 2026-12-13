@@ -124,7 +124,7 @@ func _card_value(card_id: int, observation: Dictionary) -> float:
 	return val
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
-	if wushuai_counter_enabled and request.get("card_candidates", []).is_empty(): return true
+	if wushuai_counter_enabled and request.get(Wushuai.NO_UNMARKED_RESPONSE, false): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.skip_floor_payment(self, reason, observation, request): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.save_defense(self, reason, observation, request): return true
