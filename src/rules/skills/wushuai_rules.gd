@@ -6,8 +6,14 @@ const Enums = preload("res://src/data/f2_enums.gd")
 const Zones = preload("res://src/rules/zones/zone_ids.gd")
 const COURT := 10011
 const PALACE := 10012
+const WINE_EXTRA := "yaowei_wine_extra"
 const THRESHOLDS := {25: "yizhi", 40: "yaowei", 55: "zedao", 70: "anxu", 85: "longxing", 99: "jimo"}
 const LABELS := {"yizhi": "异志", "yaowei": "耀威", "zedao": "择道", "anxu": "暗蓄", "longxing": "龙兴", "jimo": "赍殁", "rumeng": "如梦"}
+
+var legacy_yizhi := false
+var legacy_anxu := false
+var legacy_yaowei_wine := false
+var legacy_rumeng_treasures := false
 
 
 static func push(host: RefCounted, operation: String, seat: int, context: Dictionary = {}) -> void:
@@ -42,7 +48,8 @@ static func grant(host: RefCounted, player: RefCounted, skill: String) -> void:
 	host.log_event(&"PHASE_ACTION", {"seat_id": player.seat_id, "action": "wu_grant", "skill": LABELS[skill]})
 	match skill:
 		"yaowei":
-			_move(host, COURT, player.treasure_zone_id, &"yaowei")
+			if r.get("rumeng_skill") != skill or host.wushuai.legacy_rumeng_treasures:
+				_move(host, COURT, player.treasure_zone_id, &"yaowei")
 		"zedao":
 			player.faction_id = &"longren"
 			if r.has("faction_ids"): r.faction_ids = ["longren"]
@@ -118,10 +125,14 @@ static func missed(host: RefCounted, seat: int, source: int) -> void:
 
 
 static func candidates(host: RefCounted, operation: String) -> Array:
-	var deck: Array = host.zones.cards_in(Zones.MAIN_DECK)
+	var ids: Array = host.zones.cards_in(Zones.MAIN_DECK)
 	if operation == "yizhi":
-		return deck.filter(func(id): return host.store.card(id).suit == Cards.Suit.CLUB)
-	return deck.filter(func(id): return host.catalog.card_class_of(host.instance_definition_id(id)) == Cards.CardClass.TRICK)
+		if not host.wushuai.legacy_yizhi:
+			ids.append_array(host.zones.cards_in(Zones.DISCARD_PILE))
+		return ids.filter(func(id): return host.store.card(id).suit == Cards.Suit.CLUB)
+	if not host.wushuai.legacy_anxu:
+		ids.append_array(host.zones.cards_in(Zones.DISCARD_PILE))
+	return ids.filter(func(id): return host.catalog.card_class_of(host.instance_definition_id(id)) == Cards.CardClass.TRICK)
 
 
 # A converted face is scoped to the holder and the current use. The printed card never changes.
@@ -191,6 +202,11 @@ static func marked(host: RefCounted, seat: int, id: int) -> bool:
 
 
 static func end_turn(host: RefCounted) -> void:
+	var seat: int = host.state.turn.turn_seat_id
+	if not host.wushuai.legacy_yaowei_wine and host.fairy.has_skill(host, seat, "yaowei"):
+		var player: RefCounted = host.store.player(seat)
+		player.hero_runtime.erase(WINE_EXTRA)
+		player.set_flag(Enums.StateFlag.JIU_BOOST_READY, false)
 	var story: Dictionary = host.state.story_runtime
 	if not story.has("longting_marks"): return
 	story.longting_marks = story.longting_marks.filter(func(m): return m.turn != host.state.turn.turn_number)
@@ -247,6 +263,9 @@ static func victory(host: RefCounted, raw: Dictionary) -> Dictionary:
 
 static func state_problem(host: RefCounted, player: RefCounted) -> String:
 	var r: Dictionary = player.hero_runtime
+	if r.has(WINE_EXTRA) and (not r[WINE_EXTRA] is int or r[WINE_EXTRA] < 1
+			or not player.has_flag(Enums.StateFlag.JIU_BOOST_READY)):
+		return "耀威酒增伤记录无效"
 	if not r.get("nu", 0) is int or r.get("nu", 0) < 0: return "奴标记无效"
 	if not r.get("skills", []) is Array: return "技能集合无效"
 	if player.hero_id == &"wushuai":

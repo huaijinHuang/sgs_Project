@@ -7,6 +7,7 @@ const Victory = preload("res://src/rules/victory/victory_result.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
 const Content = preload("res://src/data/content_loader.gd")
 const Fengjiuge = preload("res://src/rules/skills/fengjiuge_rules.gd")
+const Wushuai = preload("res://src/rules/skills/wushuai_rules.gd")
 const SCHEMA := "f4b-session-1"
 const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
 const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
@@ -21,6 +22,11 @@ const PRE_DUZUN_AWAKENING_CATALOG_SHAS := ["0452cbbeacfdf03d30a1eabef4abaf835902
 
 const PRE_WUSHUAI_CATALOG_SHAS := ["225425a6727e6a9c0f80be56150276697d510e1639e867d9b8d0978e7f2cd2c4", "053c4fd382cd45c335254a70ef1680d9398db55e8fd76c3432fdc424731325b6"]
 const PRE_WUSHUAI_CARDS_SHAS := ["68534d0ab2c46b6c13516f625790ae6f01dee7349f62be83586387d122e1455b", "dc873d142a872a2d47ca3765b4fcda3570d16abe1782492b3d5cae63378b3b67"]
+const PRE_YIZHI_DISCARD_CATALOG_SHAS := ["aa30caa51d7f4f8e572db6f91ae3ec47e095480d393250504dc4d4f7f23aecd1", "3312b91d24e7034b2592cbbfdf3553363c92c6db456770c34aaf30b80a93ac26"]
+const YIZHI_EXPANDED_TEXT_CATALOG_SHAS := ["cab47c2e797006538e6fc60bee68f19503a2e7ba6d76f6ae531db27d0e47ab55", "cf19dc738dc6cc0dc5986d5da771ce76e83e185f42687a75564cfb84f83503f4"]
+const PRE_ANXU_DISCARD_CATALOG_SHAS := ["128117bc4647770a8c57cec942aff92883c1e91f76f644ee7b4e982abdf6682e", "7ec48407b171fbac5122f0f21883a8842a1956b71b9fb714dd104adfeb1cf661"]
+const PRE_YAOWEI_STACKING_CATALOG_SHAS := ["7795874d68880e38d2183e2e4d1abf75fdb09b52fed87019c3b42c62ee217685", "2ca76970449e93c5cbd9401671c66422b39b84e883f81cb4dc57967e8b4a86af"]
+const PRE_RUMENG_TREASURE_CATALOG_SHAS := ["111e2d9f6e1a37d81cb8af5ff9bcc4218cfe1991ed534ae2ed57e45639557c3d", "0b1274e79c6ac3999d4c31bd241732b267080dc4fd94aab4668604a0db69a35e"]
 const PRE_FENGJIUGE_CATALOG_SHAS := ["5f641fb932cc2bf41d458c2683d54b8f97f1696297ee8f73680f9b8c74593ca1", "515b046efa9511767e920cb7e9674ffdf488983a1a785392b0847d92cc992748"]
 
 const ZERO_LEVEL_MINGGE_CATALOG_SHAS := ["06f18ebe4c30d8f40e94a302ae651901bc7decc0d78f2dc268536c2f255f0eea", "459503171bb7a7cee6abb81cfdfafe5ce4d8d30afb7265453286b062e070a026"]
@@ -58,7 +64,7 @@ static func summaries(session: RefCounted, recorded_fingerprint: Dictionary = {}
 	value.rule.erase("journal_events")
 	return {"state": Canonical.digest(value), "events": Canonical.digest(events), "inputs": Canonical.digest(session.kernel.accepted_inputs())}
 
-static func restore(snapshot: Dictionary) -> Dictionary:
+static func restore(snapshot: Dictionary, for_replay: bool = false) -> Dictionary:
 	if snapshot.get("schema") != SCHEMA: return _fail("Unsupported full snapshot schema")
 	snapshot = _upgrade_shang_marks(snapshot)
 	if not _fingerprint_matches(snapshot): return _fail("Content fingerprint mismatch")
@@ -83,7 +89,15 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	var saved_round: Variant = rule.get("story_runtime", {}).get("round", 0)
 	var catalog_path := "res://data/heroes/original_catalog.json"
 	var migrated_mingge_seat := -1
-	var older_catalog: bool = snapshot.content_fingerprint.get(catalog_path) != FileAccess.get_sha256(catalog_path)
+	var catalog_sha: String = snapshot.content_fingerprint.get(catalog_path, "")
+	var expanded_yizhi := catalog_sha == FileAccess.get_sha256(catalog_path) or catalog_sha in YIZHI_EXPANDED_TEXT_CATALOG_SHAS
+	var before_anxu_discard := catalog_sha in PRE_ANXU_DISCARD_CATALOG_SHAS
+	var before_yaowei_stacking := before_anxu_discard or catalog_sha in PRE_YAOWEI_STACKING_CATALOG_SHAS
+	var before_rumeng_treasure_fix := before_yaowei_stacking or catalog_sha in PRE_RUMENG_TREASURE_CATALOG_SHAS
+	var older_catalog := not before_rumeng_treasure_fix and catalog_sha not in PRE_YIZHI_DISCARD_CATALOG_SHAS and not expanded_yizhi
+	var migrated_rumeng_seat := -1
+	if before_rumeng_treasure_fix and not for_replay:
+		migrated_rumeng_seat = _migrate_rumeng_treasure(rule)
 	var migrated_identity := _upgrade_mingge_identity(rule) if older_catalog else {}
 	if older_catalog:
 		_migrate_xunji_capacity(rule)
@@ -108,6 +122,11 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 	var outcome := RuleSnapshot.import_snapshot(rule, not snapshot.victory.is_empty())
 	if not outcome.ok: return _fail("Rule snapshot rejected: " + str(outcome.problems))
 	var session: RefCounted = outcome.session
+	# 旧回放沿用录制时的吴帅规则。
+	session.kernel.wushuai.legacy_yizhi = for_replay and not expanded_yizhi
+	session.kernel.wushuai.legacy_anxu = for_replay and before_anxu_discard
+	session.kernel.wushuai.legacy_yaowei_wine = for_replay and before_yaowei_stacking
+	session.kernel.wushuai.legacy_rumeng_treasures = for_replay and before_rumeng_treasure_fix
 	# Card identity is immutable content; a matching file fingerprint does not justify altered entities.
 	var immutable := _immutable_cards(session.state.is_test_session, session.state.cards.has(10001), Modes.is_contract_mode(session.state.mode_id))
 	for key in original_rule.cards:
@@ -162,6 +181,9 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 		return _fail(str(problems))
 	var pending: RefCounted = session.state.pending_request
 	var top: RefCounted = session.kernel.stack.top()
+	if pending != null and pending.seat_id == migrated_rumeng_seat and pending.context.get("reason") == "wu_longting":
+		session.kernel.consume_pending_request()
+		pending = null
 	# 旧存档可能使用旧技能候选或出杀上限。
 	if pending != null and pending.kind_token() == "CHOOSE_ACTION" and top != null and top.frame_type() == "PLAY" and top.step_cursor == 2:
 		var refresh_landlord_actions: bool = session.kernel.landlord.owns_skills(session.kernel, pending.seat_id) \
@@ -191,6 +213,24 @@ static func restore(snapshot: Dictionary) -> Dictionary:
 			pending.context["required_responses"] = required
 			top.local.context["required_responses"] = required
 	return {"ok": true, "session": session}
+
+static func _migrate_rumeng_treasure(rule: Dictionary) -> int:
+	var court: Dictionary = rule.cards.get(str(Wushuai.COURT), {})
+	var source_id: Variant = court.get("current_zone_id")
+	var retired_id := "zone:out_of_game:fairy_removed"
+	if not source_id is String or source_id == retired_id or not rule.zones.has(source_id) or not rule.zones.has(retired_id):
+		return -1
+	var source: Dictionary = rule.zones[source_id]
+	var retired: Dictionary = rule.zones[retired_id]
+	if source.card_ids.count(Wushuai.COURT) != 1 or retired.card_ids.has(Wushuai.COURT):
+		return -1
+	for player in rule.players.values():
+		if player.get("treasure_zone_id") == source_id and player.get("hero_runtime", {}).get("rumeng_skill") == "yaowei":
+			source.card_ids.erase(Wushuai.COURT)
+			retired.card_ids.append(Wushuai.COURT)
+			court.current_zone_id = retired_id
+			return int(player.get("seat_id", -1))
+	return -1
 
 static func _migrate_xunji_capacity(rule: Dictionary) -> void:
 	for player in rule.players.values():
@@ -373,7 +413,7 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in PRE_WUSHUAI_CATALOG_SHAS + OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in YIZHI_EXPANDED_TEXT_CATALOG_SHAS + PRE_YIZHI_DISCARD_CATALOG_SHAS + PRE_RUMENG_TREASURE_CATALOG_SHAS + PRE_YAOWEI_STACKING_CATALOG_SHAS + PRE_ANXU_DISCARD_CATALOG_SHAS + PRE_WUSHUAI_CATALOG_SHAS + OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

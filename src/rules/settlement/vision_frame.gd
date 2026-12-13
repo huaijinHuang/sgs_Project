@@ -187,8 +187,10 @@ func _step_resolve() -> RefCounted:
 		"unrespondable": host.qinbaisheng.consume_use(host, source_seat_id),
 	}
 	# 耀威的酒可用于视为杀，保留其他角色原有的视为技结算。
-	if host.fairy.has_skill(host, source_seat_id, "yaowei") and host.consume_jiu_boost(source_seat_id):
-		extra["wine_boost"] = 1
+	if host.fairy.has_skill(host, source_seat_id, "yaowei"):
+		var wine_boost: int = host.consume_jiu_boost(source_seat_id)
+		if wine_boost > 0:
+			extra["wine_boost"] = wine_boost
 	host.new_slash_frame(source_seat_id, Array(target_seat_ids), -1, extra)
 	step_cursor = STEP_FINISH
 	host.boqing.used_slash(host, source_seat_id)

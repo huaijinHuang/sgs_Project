@@ -17,7 +17,7 @@ static func replay(record: Dictionary) -> Dictionary:
 	checked.erase("digest")
 	if checked.get("schema") != "f5-record-1" or digest != Canonical.digest(checked): return _fail("RECORD_VERSION_OR_DIGEST", -1)
 	if not checked.get("inputs") is Array or not checked.get("operations") is Array or not checked.get("initial") is Dictionary or not checked.get("final") is Dictionary: return _fail("RECORD_SHAPE", -1)
-	var restored := Full.restore(checked.initial)
+	var restored := Full.restore(checked.initial, true)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + str(restored.error), -1)
 	var session: RefCounted = restored.session
 	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint

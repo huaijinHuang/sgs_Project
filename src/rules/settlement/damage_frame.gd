@@ -43,6 +43,7 @@ extends RefCounted
 const F2Enums = preload("res://src/data/f2_enums.gd")
 const CardEnums = preload("res://src/data/card_enums.gd")
 const EventJournalScript = preload("res://src/rules/records/event_journal.gd")
+const PickOneSupport = preload("res://src/rules/effects/pick_one_support.gd")
 const StepResultScript = preload("res://src/rules/settlement/step_result.gd")
 
 const STEP_BEFORE_CAUSE := 0
@@ -594,31 +595,19 @@ func _step_weapon_choice() -> RefCounted:
 	# 选择帧仍在结算中：原地等待（本帧不是栈顶，正常不会被推进；此处为防御性判断）。
 	if _weapon_choice_frame != null and not _weapon_choice_frame.done:
 		return StepResultScript.make_ok()
+	if _weapon_choice_frame == null and local.has("hanbingjian_first_pick"):
+		if _ask_hanbingjian_pick(int(local["hanbingjian_first_pick"])):
+			return StepResultScript.make_ok()
+		return _finish_hanbingjian()
 	var decision: Dictionary = {}
 	if _weapon_choice_frame != null:
+		if _weapon_choice_frame.local.get("context", {}).get("reason", "") == PickOneSupport.HANBINGJIAN_PICK:
+			return _step_hanbingjian_pick()
 		decision = _weapon_choice_frame.decision()
 	var option := str(decision.get("option", "accept_damage"))
 	if option == "hanbingjian_discard_two":
-		var picked := _hanbingjian_discard_candidates().slice(0, 2)
-		if picked.is_empty():
-			step_cursor = STEP_APPLY
+		if _ask_hanbingjian_pick():
 			return StepResultScript.make_ok()
-		host.send_to_discard(picked, &"hanbingjian_discard", {
-			"seat_id": source_seat_id, "target_seat_id": target_seat_id(),
-		})
-		local["prevented"] = true
-		local["prevent_reason"] = "hanbingjian_damage_prevented"
-		host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
-			"source_seat_id": source_seat_id,
-			"target_seat_id": target_seat_id(),
-			"weapon": "hanbingjian",
-			"action": "damage_prevented_discard_two",
-			"discarded_card_ids": picked,
-			"timing": "BEFORE_CAUSE_DAMAGE",
-		})
-		# F4-A（B v1.3.2 15.3 / T47）：初始伤害被完全防止则不启动传导、也不重置横置角色。
-		step_cursor = STEP_DONE
-		return StepResultScript.make_ok()
 	elif option == "qilingong_discard_mount":
 		# 麒麟弓：可弃置目标装备区的一匹坐骑（A 3.5.1）。
 		var mounts := _target_mount_cards()
@@ -635,6 +624,58 @@ func _step_weapon_choice() -> RefCounted:
 				"timing": "BEFORE_CAUSE_DAMAGE",
 			})
 	step_cursor = STEP_APPLY
+	return StepResultScript.make_ok()
+
+
+func _ask_hanbingjian_pick(excluded_card_id: int = -1) -> bool:
+	var choice := PickOneSupport.push_choice(
+		host, source_seat_id, target_seat_id(), int(local.get("card_id", -1)),
+		PickOneSupport.HANBINGJIAN_PICK, excluded_card_id
+	)
+	if choice == null:
+		return false
+	choice.local["context"]["pick_number"] = 1 if excluded_card_id < 0 else 2
+	_weapon_choice_frame = choice
+	local["weapon_choice_frame_id"] = int(choice.frame_id)
+	return true
+
+
+func _step_hanbingjian_pick() -> RefCounted:
+	var picked := PickOneSupport.resolve_choice(host, target_seat_id(), _weapon_choice_frame, true)
+	var first_pick := not local.has("hanbingjian_first_pick")
+	_weapon_choice_frame = null
+	local["weapon_choice_frame_id"] = -1
+	if picked.is_empty():
+		if not first_pick:
+			return _finish_hanbingjian()
+		step_cursor = STEP_APPLY
+		return StepResultScript.make_ok()
+	var discard: RefCounted = host.send_to_discard(picked, &"hanbingjian_discard", {
+		"seat_id": source_seat_id, "target_seat_id": target_seat_id(),
+	})
+	var discarded: Array = local.get("hanbingjian_discarded_card_ids", [])
+	discarded.append_array(discard.moved_card_ids)
+	local["hanbingjian_discarded_card_ids"] = discarded
+	if first_pick:
+		# 弃牌引发的结算先完成，再以最新牌区状态询问第二张。
+		local["hanbingjian_first_pick"] = int(picked[0])
+		return StepResultScript.make_ok()
+	return _finish_hanbingjian()
+
+
+func _finish_hanbingjian() -> RefCounted:
+	local["prevented"] = true
+	local["prevent_reason"] = "hanbingjian_damage_prevented"
+	host.log_event(EventJournalScript.EVENT_DAMAGE_TIMING, {
+		"source_seat_id": source_seat_id,
+		"target_seat_id": target_seat_id(),
+		"weapon": "hanbingjian",
+		"action": "damage_prevented_discard_two",
+		"discarded_card_ids": local.get("hanbingjian_discarded_card_ids", []),
+		"timing": "BEFORE_CAUSE_DAMAGE",
+	})
+	# 初始伤害被完全防止则不启动传导，也不重置横置角色。
+	step_cursor = STEP_DONE
 	return StepResultScript.make_ok()
 
 

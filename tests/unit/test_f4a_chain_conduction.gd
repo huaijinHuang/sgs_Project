@@ -404,7 +404,7 @@ func _test_t47_initial_full_prevention_no_start(ctx: RefCounted) -> void:
 			"寒冰剑询问应使用武器替代效果通道")
 		ctx.check(F4A.choose_option(session, 1, "hanbingjian_discard_two").accepted,
 			"选择「弃置目标两张牌」应被接受")
-	F4A.settle(session)
+	_choose_hanbingjian_hand_cards(session, ctx)
 	ctx.eq(_prevented_count(session, 2), 1, "应记录一次「伤害被完全防止」")
 	ctx.eq(_prevented_count(session, 2, "damage_prevented_discard_two"), 1,
 		"防止原因应为寒冰剑替代效果（damage_prevented_discard_two）")
@@ -448,6 +448,16 @@ func _test_t47_initial_full_prevention_no_start(ctx: RefCounted) -> void:
 
 
 ## T47-A'：普通伤害根本不启动传导（保留原覆盖方向，明确不作为属性防止证据）。
+func _choose_hanbingjian_hand_cards(session: RefCounted, ctx: RefCounted) -> void:
+	for _index in range(2):
+		var request: RefCounted = F4A.advance_until_reason(session, "hanbingjian_pick")
+		ctx.check(request != null, "发动者应逐次收到寒冰剑选牌请求")
+		if request == null:
+			return
+		ctx.check(F4A.choose_option(session, 1, "random_hand").accepted, "选择一张暗手牌")
+	F4A.settle(session)
+
+
 func _test_t47_normal_damage_never_conducts(ctx: RefCounted) -> void:
 	ctx.begin_test("T47-A'：普通伤害（藤甲免疫普通杀）不启动传导——非属性防止证据")
 	var session: RefCounted = Stage.new_session(7885)
@@ -1884,7 +1894,7 @@ func _test_t58_q05_initial_qualification_validation(ctx: RefCounted) -> void:
 				ctx.check(F4A.choose_option(
 					prevention_restored, 1, "hanbingjian_discard_two").accepted,
 					"恢复后选择寒冰剑替代效果应被接受")
-			F4A.settle(prevention_restored)
+			_choose_hanbingjian_hand_cards(prevention_restored, ctx)
 			ctx.eq(_chain_starts(prevention_restored).size(), 0,
 				"完全防止恢复后仍不得启动传导（B 15.3）")
 			ctx.eq(_health(prevention_restored, 2), 4, "完全防止恢复后不得扣减体力")

@@ -597,7 +597,8 @@ func _test_hanbingjian_discard_count(ctx: RefCounted) -> void:
 			"equipment": [Fixture.C_EQ_QINGGANG], "expected": [Fixture.C_EQ_QINGGANG, Fixture.C_TAO_HEART]},
 		{"label": "三张牌", "hand": [Fixture.C_TAO_HEART],
 			"equipment": [Fixture.C_EQ_QINGGANG, Fixture.C_EQ_CHITU],
-			"expected": [Fixture.C_EQ_QINGGANG, Fixture.C_TAO_HEART]},
+			"picks": ["card:%d" % Fixture.C_EQ_CHITU, "random_hand"],
+			"expected": [Fixture.C_TAO_HEART, Fixture.C_EQ_CHITU]},
 		{"label": "放弃发动", "hand": [Fixture.C_TAO_HEART], "equipment": [],
 			"expected": [], "option": "accept_damage"},
 	]
@@ -617,8 +618,11 @@ func _test_hanbingjian_discard_count(ctx: RefCounted) -> void:
 		ctx.check(Fixture.advance_to_play(session), "推进到出牌阶段")
 		ctx.check(Fixture.use_card(session, 1, Fixture.C_SHA_BLACK, [2]).accepted, "对席位 2 使用杀")
 		var option := str(scenario.get("option", "hanbingjian_discard_two"))
+		var option_plan := [{"seat": 1, "option": option}]
+		for pick in scenario.get("picks", []):
+			option_plan.append({"seat": 1, "option": pick})
 		var result: Dictionary = Fixture.auto(session, {
-			"option_plan": [{"seat": 1, "option": option}],
+			"option_plan": option_plan,
 			"stop_at_turn": 2,
 		})
 		ctx.eq(result["stop_reason"], "stop_at_turn", "寒冰剑选项应正常结算")
@@ -626,6 +630,11 @@ func _test_hanbingjian_discard_count(ctx: RefCounted) -> void:
 		var expected_ask := [1] if can_activate else []
 		ctx.eq_int_array(Fixture.ask_seats(result["asks"], "weapon_damage_alternative"), expected_ask,
 			"目标有可弃置的牌时才询问是否发动")
+		var expected_pickers: Array = []
+		for _card_id in scenario["expected"]:
+			expected_pickers.append(1)
+		ctx.eq_int_array(Fixture.ask_seats(result["asks"], "hanbingjian_pick"), expected_pickers,
+			"发动者逐张选择弃置的牌")
 		var damage := 0 if can_activate and option == "hanbingjian_discard_two" else 1
 		ctx.eq(int(session.store.player(2).health), 4 - damage, "未发动时正常扣血")
 		ctx.eq(Fixture.event_count(session, EventJournalScript.EVENT_DAMAGE_APPLIED), damage,

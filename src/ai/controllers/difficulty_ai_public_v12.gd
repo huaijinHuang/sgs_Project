@@ -2,12 +2,14 @@ extends "res://src/ai/controllers/legacy/difficulty_ai_v10.gd"
 
 const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
 const Fengjiuge = preload("res://src/ai/controllers/fengjiuge_tactics.gd")
+const Wuyong = preload("res://src/ai/controllers/wuyong_tactics.gd")
 const Wushuai = preload("res://src/ai/controllers/wushuai_tactics.gd")
 const REVISED_POLICY_VERSION := "12-v10"
 var fengjiuge_strategy_enabled := true
 var fengjiuge_counter_enabled := true
 var fengjiuge_floor_enabled := true
 var fengjiuge_transition_enabled := true
+var wuyong_strategy_enabled := true
 var wushuai_strategy_enabled := true
 var wushuai_counter_enabled := true
 
@@ -28,6 +30,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 			request = Fengjiuge.guardian_followup_request(self, request, observation)
 		if wushuai_counter_enabled:
 			request = Wushuai.filter_request(self, request, observation)
+		if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+			request = Wuyong.prepare_request(self, observation, request)
 	var result := super.choose(observation, request)
 	if result.get("ok", false) and result.get("payload", {}).get("action_kind", "") == "use_vision_slash":
 		var cost: Array = Wushuai.non_converted_unmarked_hand(observation) if wushuai_counter_enabled else observation.get("own_hand_card_ids", []).duplicate()
@@ -65,6 +69,9 @@ func _known_friend(seat: int, observation: Dictionary) -> bool:
 	return super._known_friend(seat, observation)
 
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+		var priority: Variant = Wuyong.action_score(self, action, observation, request)
+		if priority != null: return float(priority)
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
 		var floor_score: Variant = Fengjiuge.floor_attack_score(self, action, observation)
 		if floor_score != null: return float(floor_score)
@@ -140,6 +147,9 @@ func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -
 	return super._pass_cards(reason, observation, request)
 
 func _option(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+		var choice := Wuyong.option(self, observation, request)
+		if choice != "" and options.has(choice): return choice
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
 		var alternative := Fengjiuge.floor_weapon_option(self, options, request, observation)
 		if alternative != "": return alternative

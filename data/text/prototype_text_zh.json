@@ -150,6 +150,7 @@
     "prototype.request.effect_dismantle_pick": "过河拆桥：选择目标的一张牌弃置。选择手牌时随机弃置一张。",
     "prototype.request.effect_snatch_pick": "顺手牵羊：选择目标的一张牌获得。选择手牌时随机获得一张。",
     "prototype.request.hanbingjian": "寒冰剑：可弃置目标最多两张牌，代替本次【杀】的伤害。",
+    "prototype.request.hanbingjian_pick": "寒冰剑：选择一张牌弃置。选择手牌时随机弃置一张。",
     "prototype.request.qilingong": "麒麟弓：可在造成伤害前弃置目标的一匹坐骑。",
     "prototype.request.judgment_suit": "宝物判定：选择本次判定结果的花色。",
     "prototype.request.judgment_suit_rank": "宝物判定：选择本次判定结果的花色和点数。",

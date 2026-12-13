@@ -32,6 +32,11 @@ const ChainOverlay = preload("res://src/presentation/ui/chain_overlay.gd")
 const CardBack = preload("res://src/presentation/ui/card_back.gd")
 const BattleEffects = preload("res://src/presentation/ui/battle_effects.gd")
 const HeroDynamicEffect = preload("res://src/presentation/ui/hero_dynamic_effect.gd")
+const PUBLIC_DISCARD_CAPTIONS := {
+	"trick_dismantle": "过河拆桥弃置",
+	"hanbingjian_discard": "寒冰剑弃置",
+	"jiandun": "剑遁弃置",
+}
 var hero_dynamic_effect: Control
 var _dynamic_floor: int = 0
 const CardOrnament = preload("res://src/presentation/ui/card_ornament.gd")
@@ -2549,7 +2554,7 @@ func _request_hint(request: Dictionary) -> String:
 	match fairy_reason:
 		"wu_yizhi": return "异志 · 随机获得一张梅花牌当酒，不计手牌上限。"
 		"wu_yaowei": return "耀威 · 酒已增伤，可获得受伤者的全部手牌和装备。"
-		"wu_anxu": return "暗蓄 · 未响应，可从牌堆获得一张锦囊牌。"
+		"wu_anxu": return "暗蓄 · 未响应，可从主牌堆与弃牌堆的全部锦囊牌中随机获得一张。"
 		"wu_longting": return "龙庭 · 标记%d号位的一张手牌，本回合使用或打出时失效。" % _seat_number(int(request.context.target_seat_id))
 		"wu_palace": return "龙宫 · 移除%d号位的一个奴，令整张牌失效。" % _seat_number(int(request.context.target_seat_id))
 		"wu_jimo": return "赍殁 · 立即获得额外回合与如梦。回合结束必定阵亡。"
@@ -3342,7 +3347,7 @@ func _render_judgment(_force: bool = false) -> void:
 	_layout_nullify_fold(window)
 
 func _is_target_pick(request: Dictionary) -> bool:
-	return request.get("kind_token", "") == "CHOOSE_OPTION" and request.get("context", {}).get("reason", "") in ["effect_dismantle_pick", "effect_snatch_pick"]
+	return request.get("kind_token", "") == "CHOOSE_OPTION" and request.get("context", {}).get("reason", "") in ["effect_dismantle_pick", "effect_snatch_pick", "hanbingjian_pick"]
 
 func _render_target_pick(force: bool = false) -> void:
 	if target_pick_root == null: return
@@ -3387,10 +3392,14 @@ func _render_target_pick(force: bool = false) -> void:
 	target_pick_panel.position = (size - target_pick_panel.size) * 0.5
 	target_pick_panel.add_theme_stylebox_override("panel", _hero_surface(VisualTheme.SURFACE, GOLD, true))
 	target_pick_root.add_child(target_pick_panel)
-	var trick := "过河拆桥" if request.context.reason == "effect_dismantle_pick" else "顺手牵羊"
-	var verb := "弃置" if request.context.reason == "effect_dismantle_pick" else "获得"
-	_fixed_label(target_pick_panel, "Title", "%s · %s" % [trick, _harvest_player_name(target)], Rect2(24, 16, width - 48, 32), 24, GOLD)
-	_fixed_label(target_pick_panel, "Hint", "选择一张牌，点击后立即%s。手牌仅显示牌背。" % verb, Rect2(24, 55, width - 48, 24), 14, JADE)
+	var reason: String = request.context.reason
+	var effect: String = {"effect_dismantle_pick": "过河拆桥", "effect_snatch_pick": "顺手牵羊", "hanbingjian_pick": "寒冰剑"}[reason]
+	var verb := "获得" if reason == "effect_snatch_pick" else "弃置"
+	var hint := "选择一张牌，点击后立即%s。手牌仅显示牌背。" % verb
+	if reason == "hanbingjian_pick":
+		hint = "点击弃置第 %d 张牌。手牌仅显示牌背。" % int(request.context.get("pick_number", 1))
+	_fixed_label(target_pick_panel, "Title", "%s · %s" % [effect, _harvest_player_name(target)], Rect2(24, 16, width - 48, 32), 24, GOLD)
+	_fixed_label(target_pick_panel, "Hint", hint, Rect2(24, 55, width - 48, 24), 14, JADE)
 	var scroll := ScrollContainer.new()
 	scroll.name = "CardScroll"
 	scroll.position = Vector2(24, 92)
@@ -3418,7 +3427,7 @@ func _render_target_pick(force: bool = false) -> void:
 			var id := int(face.card_id)
 			var option := "card:%d" % id
 			var selectable: bool = options.has(option)
-			var unavailable := "不可弃置" if request.context.reason == "effect_dismantle_pick" else "不可选择"
+			var unavailable := "不可选择" if reason == "effect_snatch_pick" else "不可弃置"
 			var text := _card_text(id).replace(" · ", "\n").replace(" ", "\n")
 			if not selectable: text += "\n" + unavailable
 			var button := _button(grid, text, func(): _target_pick_clicked(option, request_id), Vector2(104, 64))
@@ -3626,12 +3635,13 @@ func _sync_plays() -> void:
 			continue
 		if str(event.type) == "ZONE_MOVE":
 			var p: Dictionary = event.payload
-			# 拆桥完成弃置后牌面已公开；只展示事件中的被弃牌，不读取目标其余手牌。
-			if (p.get("reason", "") in ["trick_dismantle", "jiandun"]) and p.get("target_zone_id", "") == "zone:discard_pile":
+			var reason := str(p.get("reason", ""))
+			# 只展示已进入弃牌堆且通过事件公开的牌面。
+			if PUBLIC_DISCARD_CAPTIONS.has(reason) and p.get("target_zone_id", "") == "zone:discard_pile":
 				for public_face in p.get("public_card_faces", []):
 					var discarded_face: Dictionary = public_face
 					if discarded_face.is_empty(): continue
-					play_queue.append({"face": discarded_face.duplicate(true), "seat": int(p.get("source_owner", p.get("seat_id", p.get("target_seat_id", 1)))), "targets": [], "discarded": true, "reason": str(p.get("reason", "")), "seq": seq})
+					play_queue.append({"face": discarded_face.duplicate(true), "seat": int(p.get("source_owner", p.get("seat_id", p.get("target_seat_id", 1)))), "targets": [], "discarded": true, "reason": reason, "seq": seq})
 			for value in p.get("card_ids", []):
 				var id := int(value)
 				if p.get("target_zone_id", "") == "zone:processing":
@@ -3687,8 +3697,8 @@ func _played_targets(event: Dictionary) -> Array:
 
 func _played_caption(play: Dictionary) -> String:
 	var user := "%d号" % _seat_number(int(play.seat))
-	if str(play.get("reason", "")) == "jiandun": return "%s\n剑遁弃置" % user
-	if play.get("discarded", false): return "%s\n过河拆桥弃置" % user
+	if play.get("discarded", false):
+		return "%s\n%s" % [user, PUBLIC_DISCARD_CAPTIONS[str(play.reason)]]
 	if play.has("quanjian_index"):
 		return "%s 拳剑 %d/5\n对 %d号" % [user, int(play.quanjian_index), _seat_number(int(play.targets[0]))]
 	if play.get("reveal", false): return "%s 火攻展示" % user

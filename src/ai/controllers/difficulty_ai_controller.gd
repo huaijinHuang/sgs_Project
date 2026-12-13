@@ -7,6 +7,7 @@ const CardEnums = preload("res://src/data/card_enums.gd")
 const Modes = preload("res://src/data/mode_repository.gd")
 const Tactics = preload("res://src/ai/controllers/policy_tactics.gd")
 const Fengjiuge = preload("res://src/ai/controllers/fengjiuge_tactics.gd")
+const Wuyong = preload("res://src/ai/controllers/wuyong_tactics.gd")
 const Wushuai = preload("res://src/ai/controllers/wushuai_tactics.gd")
 const POLICY_ID := "difficulty-visible"
 const POLICY_VERSION := "12"
@@ -33,6 +34,7 @@ var fengjiuge_strategy_enabled := true
 var fengjiuge_counter_enabled := true
 var fengjiuge_floor_enabled := true
 var fengjiuge_transition_enabled := true
+var wuyong_strategy_enabled := true
 var wushuai_strategy_enabled := true
 var wushuai_counter_enabled := true
 
@@ -110,6 +112,8 @@ func choose(observation: Dictionary, request: Dictionary) -> Dictionary:
 		request = Fengjiuge.guardian_followup_request(self, request, observation)
 	if wushuai_counter_enabled:
 		request = Wushuai.filter_request(self, request, observation)
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+		request = Wuyong.prepare_request(self, observation, request)
 
 	var cur_key := _state_key(observation)
 	if last_attempted_state_key != "" and cur_key != last_attempted_state_key:
@@ -1111,6 +1115,9 @@ func _mingge_target(seat: int, observation: Dictionary) -> bool:
 
 
 func _action_score(action: Dictionary, observation: Dictionary, request: Dictionary) -> float:
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+		var priority: Variant = Wuyong.action_score(self, action, observation, request)
+		if priority != null: return float(priority)
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
 		var floor_score: Variant = Fengjiuge.floor_attack_score(self, action, observation)
 		if floor_score != null: return float(floor_score)
@@ -1467,6 +1474,8 @@ func _sort_cards(cards: Array, observation: Dictionary, highest: bool) -> void:
 
 func _pass_cards(reason: String, observation: Dictionary, request: Dictionary) -> bool:
 	if wushuai_counter_enabled and request.get(Wushuai.NO_UNMARKED_RESPONSE, false): return true
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"] and reason == "rescue_dying" \
+			and Wuyong.uncertain_rescue(self, observation, request.context): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.guardian_can_be_hit_by_followup(self, reason, request, observation): return true
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled and Fengjiuge.skip_floor_payment(self, reason, observation, request): return true
 	if fengjiuge_strategy_enabled and Fengjiuge.save_defense(self, reason, observation, request): return true
@@ -1591,6 +1600,9 @@ func _target_cheap_vs_aoe(target: int, trick_def: String, observation: Dictionar
 	return int(tp.get("hand_count", 0)) >= 2
 
 func _option(options: Array, request: Dictionary, observation: Dictionary) -> Variant:
+	if wuyong_strategy_enabled and difficulty in ["normal", "hard"]:
+		var choice := Wuyong.option(self, observation, request)
+		if choice != "" and options.has(choice): return choice
 	if fengjiuge_strategy_enabled and fengjiuge_floor_enabled:
 		var alternative := Fengjiuge.floor_weapon_option(self, options, request, observation)
 		if alternative != "": return alternative
@@ -1668,7 +1680,7 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 	if reason == "cixiongshuangguijian_confirm":
 		for token in ["activate_cixiong_shuang_gu_jian", "yes", "activate", "invoke", "confirm"]:
 			if options.has(token): return token
-	if reason in ["effect_dismantle_pick", "effect_snatch_pick"]:
+	if reason in ["effect_dismantle_pick", "effect_snatch_pick", "hanbingjian_pick"]:
 		return _pick_one_option(options, request, observation, reason == "effect_snatch_pick")
 	if reason == "zhuqueyushan_convert":
 		var target := int(request.get("context", {}).get("target_seat_id", -1))

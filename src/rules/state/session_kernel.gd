@@ -600,10 +600,12 @@ func note_jiu_boost(seat_id: int) -> void:
 		if not fairy.has_skill(self, seat_id, "yaowei"):
 			state.jiu_boost_used[_jiu_counter_key(seat_id)] = true
 			player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, true)
+		elif not wushuai.legacy_yaowei_wine and player.has_flag(F2Enums.StateFlag.JIU_BOOST_READY):
+			player.hero_runtime[wushuai.WINE_EXTRA] = int(player.hero_runtime.get(wushuai.WINE_EXTRA, 0)) + 1
 		player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, true)
 
 
-## 是否仍有待消耗的增伤标记（下一张杀伤害 +1）。
+## 是否仍有待消耗的酒增伤。
 func jiu_boost_pending(seat_id: int) -> bool:
 	var player: RefCounted = store.player(seat_id)
 	if player == null:
@@ -611,13 +613,15 @@ func jiu_boost_pending(seat_id: int) -> bool:
 	return player.has_flag(F2Enums.StateFlag.JIU_BOOST_READY)
 
 
-## 消耗增伤标记（该席位使用一张杀时调用）。
-func consume_jiu_boost(seat_id: int) -> bool:
+## 使用杀时取出全部待用的酒增伤。
+func consume_jiu_boost(seat_id: int) -> int:
 	if not jiu_boost_pending(seat_id):
-		return false
+		return 0
 	var player: RefCounted = store.player(seat_id)
+	var amount := 1 + int(player.hero_runtime.get(wushuai.WINE_EXTRA, 0))
+	player.hero_runtime.erase(wushuai.WINE_EXTRA)
 	player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, false)
-	return true
+	return amount
 
 
 ## 额外回合独立重置：清除本回合的增伤计数与标记（A v1.8 / B 14.2）。
@@ -629,6 +633,7 @@ func reset_jiu_boost_for_turn() -> void:
 			continue
 		player.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, false)
 		player.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, false)
+		player.hero_runtime.erase(wushuai.WINE_EXTRA)
 
 
 func _jiu_counter_key(seat_id: int) -> String:

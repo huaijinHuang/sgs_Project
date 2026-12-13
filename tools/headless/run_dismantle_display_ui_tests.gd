@@ -16,6 +16,7 @@ func _run() -> void:
 	for dimensions in [Vector2i(1440, 900), Vector2i(1100, 800)]:
 		root.size = dimensions
 		await process_frame
+		await _ice_sword(5)
 		if args.has("smoke"):
 			await _dismantle(5, "hand")
 			await _dismantle(8, "equipment")
@@ -26,11 +27,84 @@ func _run() -> void:
 			await _snatch_stays_private(seats)
 		await _countered()
 	var file := FileAccess.open(output + "/results.md", FileAccess.WRITE)
-	file.store_string(ctx.to_markdown("过河拆桥被弃牌中央展示", "实际鼠标选牌；四区域、五人八人、秘密手牌、无懈抵消、存读档与重复刷新", "run_dismantle_display_ui_tests.gd"))
+	file.store_string(ctx.to_markdown("过河拆桥与寒冰剑弃牌中央展示", "实际鼠标选牌；四区域、五人八人、秘密手牌、无懈抵消、存读档与重复刷新", "run_dismantle_display_ui_tests.gd"))
 	for line in ctx.summary_lines(): print(line)
 	for line in ctx.failure_lines(): print(line)
 	screen.model.close()
 	quit(0 if ctx.all_passed() else 1)
+
+func _ice_sword(seats: int) -> void:
+	ctx.begin_test("寒冰剑逐张点选、中央展示及第二张读档 %dx%d" % [root.size.x, root.size.y])
+	var session := _start(seats, Fixture.C_SHA_BLACK)
+	ctx.check(Fixture.place_equipment(session, 1, Fixture.C_EQ_HANBING).ok, "使用者装备寒冰剑")
+	ctx.check(Fixture.place_equipment(session, 2, Fixture.C_EQ_QINGGANG).ok, "目标装备青釭剑")
+	ctx.check(Fixture.place_equipment(session, 2, Fixture.C_EQ_CHITU).ok, "目标装备赤兔")
+	ctx.check(Fixture.advance_to_play(session), "进入出牌阶段")
+	screen._refresh(true)
+	await _click(_hand(Fixture.C_SHA_BLACK))
+	await _click(_hero(2))
+	await _click(_button_text(screen.action_root, UI.text("play")))
+	if _wait_for(session, "slash_target_response"):
+		ctx.check(Fixture.cards_request(session, 2, []).accepted, "目标不闪")
+	if not _wait_for(session, "weapon_damage_alternative"):
+		ctx.check(false, "寒冰剑应询问是否发动")
+		ctx.end_test()
+		return
+	await _click(_button_text(screen.side_root, screen._option_text("hanbingjian_discard_two")))
+	await _click(_button_text(screen.action_root, "确认选择"))
+	if not _wait_for(session, "hanbingjian_pick"):
+		ctx.check(false, "发动后应打开第一张选牌弹窗")
+		ctx.end_test()
+		return
+	ctx.check(screen.target_pick_panel.get_node("Hint").text.contains("第 1 张"), "第一张提示")
+	var first_request := str(screen.obs.pending_request.request_id)
+	var hidden: Array = session.zones.cards_in(session.store.player(2).hand_zone_id)
+	for id in hidden:
+		ctx.check(not screen.faces.has(id), "选牌时对方手牌牌面保密")
+	await _click(_find_button("PublicCard%d" % Fixture.C_EQ_CHITU))
+	if not _wait_for(session, "hanbingjian_pick"):
+		ctx.check(false, "点击第一张后应打开第二张选牌弹窗")
+		ctx.end_test()
+		return
+	ctx.eq(Fixture.zone_of(session, Fixture.C_EQ_CHITU), &"zone:discard_pile", "先弃置点选的赤兔")
+	ctx.check(_find_button("PublicCard%d" % Fixture.C_EQ_CHITU) == null, "第二张弹窗移除已弃牌")
+	_sync_display()
+	_check_ice_sword_display(session, [Fixture.C_EQ_CHITU])
+	ctx.check(screen.model.save().get("ok", false), "保存第二张待选状态")
+	screen._load_game()
+	screen.set_process(false)
+	session = screen.model.runner.session
+	ctx.check(screen.target_pick_panel.get_node("Hint").text.contains("第 2 张"), "读档恢复第二张提示")
+	var seq: int = session.state.input_seq
+	screen._target_pick_clicked("random_hand", first_request)
+	ctx.eq(session.state.input_seq, seq, "第一张的旧请求不能回答第二张")
+	await _click(_find_button("HandBack1"))
+	_drive_to_play(session)
+	ctx.eq(session.kernel.hand_count(2), hidden.size() - 1, "点击牌背后弃置一张手牌")
+	ctx.eq(Fixture.zone_of(session, Fixture.C_EQ_QINGGANG), session.store.player(2).equipment_zone_id, "未选择青釭剑，仍留在装备区")
+	ctx.eq(int(session.store.player(2).health), 4, "发动后防止本次杀的伤害")
+	var expected: Array = [Fixture.C_EQ_CHITU]
+	for id in hidden:
+		if Fixture.zone_of(session, id) == &"zone:discard_pile":
+			expected.append(id)
+		else:
+			ctx.check(not screen.faces.has(id), "留在手里的牌面保持保密")
+	ctx.eq(expected.size(), 2, "记录两张实际弃置的牌")
+	_sync_display()
+	_check_ice_sword_display(session, expected)
+	_sync_display()
+	_check_ice_sword_display(session, expected)
+	ctx.end_test()
+
+func _check_ice_sword_display(session: RefCounted, expected: Array) -> void:
+	var shown: Array = screen.recent_cards.filter(func(entry: Dictionary): return entry.get("discarded", false))
+	ctx.eq_int_array(shown.map(func(entry: Dictionary): return int(entry.face.card_id)), expected,
+		"中央按弃置顺序展示实际牌面，每张只展示一次")
+	for entry in shown:
+		ctx.eq(entry.face, Observe.card_face(session.kernel, int(entry.face.card_id)), "展示实际牌名、花色与点数")
+		ctx.eq(entry.node.get_node("UsageLabel").text, "%d号\n寒冰剑弃置" % screen._seat_number(2), "标明原持有者和寒冰剑弃置")
+		ctx.check(Rect2(Vector2.ZERO, screen.size).encloses(entry.node.get_global_rect()), "弃牌显示在窗口内")
+		ctx.eq(entry.node.mouse_filter, Control.MOUSE_FILTER_IGNORE, "展示不拦截操作")
 
 func _start(seats: int, trick: int) -> RefCounted:
 	if screen.model.runner != null: screen.model.close()

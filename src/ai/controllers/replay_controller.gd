@@ -29,7 +29,7 @@ static func replay(record: Dictionary) -> Dictionary:
 		elif operation.get("op") == "input":
 			if not operation.get("index") is int: return _fail("OPERATION_SHAPE", -1)
 		else: return _fail("UNKNOWN_OPERATION", -1)
-	var restored := Full.restore(checked.initial)
+	var restored := Full.restore(checked.initial, true)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + restored.error, -1)
 	var session: RefCounted = restored.session
 	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint

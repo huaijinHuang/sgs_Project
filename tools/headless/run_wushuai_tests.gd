@@ -10,14 +10,18 @@ const AiDraftW = preload("res://src/ai/contract_draft.gd")
 func _run() -> void:
 	ctx.begin_suite("wushuai")
 	_progress()
+	_yizhi_piles()
 	_court()
 	_palace()
+	_anxu_piles()
 	_duel()
 	_rescue()
 	_legacy()
 	_wine()
+	_wine_stacking()
 	_colors()
 	_last_turn()
+	_rumeng_yaowei()
 	_longzu_interaction()
 	_independent()
 	_bot_public_modes_and_vision()
@@ -75,6 +79,50 @@ func _progress() -> void:
 	ctx.end_test()
 
 
+func _yizhi_piles() -> void:
+	ctx.begin_test("异志从主牌堆和弃牌堆随机取梅花")
+	var s := _wu(25)
+	var k: RefCounted = s.kernel
+	var deck_clubs: Array = k.wushuai.candidates(k, "yizhi")
+	var discarded: int = deck_clubs.pop_back()
+	ctx.check(k.send_to_discard([discarded], &"test_fixture").ok, "put a club in discard")
+	ctx.eq(k.wushuai.candidates(k, "yizhi"), deck_clubs + [discarded], "clubs from both piles qualify together")
+	ctx.check(k.fairy.move_to_hand(k, 4, deck_clubs, &"test_fixture"), "remove all draw-pile clubs")
+	var old := Full.export_session(s)
+	old.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_YIZHI_DISCARD_CATALOG_SHAS[0]
+	var replay := Full.restore(old, true)
+	ctx.check(replay.ok, "restore the pre-change replay")
+	if replay.ok:
+		var replay_kernel: RefCounted = replay.session.kernel
+		ctx.eq(replay_kernel.wushuai.candidates(replay_kernel, "yizhi"), [], "old replay retains its original pool")
+		replay.session.close()
+	var expanded := Full.export_session(s)
+	for catalog_sha in [expanded.content_fingerprint["res://data/heroes/original_catalog.json"], Full.YIZHI_EXPANDED_TEXT_CATALOG_SHAS[0]]:
+		expanded.content_fingerprint["res://data/heroes/original_catalog.json"] = catalog_sha
+		var expanded_replay := Full.restore(expanded, true)
+		ctx.check(expanded_replay.ok, "restore a replay recorded with the expanded pool")
+		if expanded_replay.ok:
+			var replay_kernel: RefCounted = expanded_replay.session.kernel
+			ctx.eq(replay_kernel.wushuai.candidates(replay_kernel, "yizhi"), [discarded], "expanded replay includes the discarded club")
+			expanded_replay.session.close()
+	var restored := Full.restore(old)
+	ctx.check(restored.ok, "load the pre-change save")
+	if restored.ok:
+		s.close()
+		s = restored.session
+		k = s.kernel
+	k.start_damage(1, 2, 1, Cards.DamageAttribute.NORMAL, &"test")
+	_accept(s, "yizhi")
+	_drain(s)
+	var p: RefCounted = s.store.player(2)
+	ctx.eq([p.health, p.hero_runtime.daoxin], [7, 40], "damage and card gain count once")
+	ctx.eq(p.hero_runtime.get("yizhi_ids", []), [discarded], "discarded club becomes an exempt wine")
+	ctx.eq(s.zones.cards_in(p.hand_zone_id), [discarded], "obtain the discarded club when the draw pile has none")
+	ctx.eq(s.store.card(discarded).definition_id, &"jiu", "card is treated as wine")
+	s.close()
+	ctx.end_test()
+
+
 func _court() -> void:
 	ctx.begin_test("龙庭锁定与标记闪失效")
 	var s := _wu(40)
@@ -117,6 +165,24 @@ func _palace() -> void:
 	ctx.eq(s.kernel.hand_count(2), 1, "one trick")
 	ctx.eq(s.catalog.card_class_of(s.store.card(s.zones.cards_in(Zones.hand(2))[0]).printed_definition_id), Cards.CardClass.TRICK, "trick")
 	ctx.eq(s.store.player(2).health, 7, "still damaged")
+	s.close()
+	ctx.end_test()
+
+
+func _anxu_piles() -> void:
+	ctx.begin_test("暗蓄从主牌堆和弃牌堆取锦囊")
+	var s := _wu(70)
+	var k: RefCounted = s.kernel
+	var deck_tricks: Array = k.wushuai.candidates(k, "anxu")
+	var discarded: int = deck_tricks.pop_back()
+	ctx.check(k.send_to_discard([discarded], &"test_fixture").ok, "put a trick in discard")
+	ctx.eq(k.wushuai.candidates(k, "anxu"), deck_tricks + [discarded], "tricks from both piles qualify")
+	ctx.check(k.fairy.move_to_hand(k, 4, deck_tricks, &"test_fixture"), "remove all draw-pile tricks")
+	_use(s, 3, &"sha", [2])
+	_accept(s, "anxu")
+	_drain(s)
+	ctx.eq(s.zones.cards_in(Zones.hand(2)), [discarded], "obtain the discarded trick when the draw pile has none")
+	ctx.eq(s.store.player(2).hero_runtime.daoxin, 85, "gain Dao Heart once for the trick and once for damage")
 	s.close()
 	ctx.end_test()
 
@@ -217,6 +283,40 @@ func _wine() -> void:
 	ctx.end_test()
 
 
+func _wine_stacking() -> void:
+	ctx.begin_test("耀威连续五张酒累计到下一张杀")
+	var s := _wu(40)
+	var k: RefCounted = s.kernel
+	var wines: Array = k.fairy.cards_of(k, Zones.MAIN_DECK, &"jiu")
+	ctx.eq(wines.size(), 5, "five wines")
+	ctx.check(k.fairy.move_to_hand(k, 2, wines, &"test_fixture"), "give the wines as one batch")
+	var slash := _give(s, 2, &"sha")
+	var next_slash := _give(s, 2, &"sha", Cards.Suit.SPADE)
+	var crossbow := _give(s, 2, &"zhugeliannu")
+	s.store.player(3).setup_health(10)
+	k.new_card_use_frame(2, [2], crossbow)
+	_drain(s)
+	for wine in wines:
+		k.new_card_use_frame(2, [2], wine)
+		_drain(s)
+	var restored := Full.restore(Full.export_session(s))
+	ctx.check(restored.ok, "restore while the five wines are pending")
+	if restored.ok:
+		s.close()
+		s = restored.session
+		k = s.kernel
+	var target: RefCounted = s.store.player(3)
+	k.new_card_use_frame(2, [3], slash)
+	_drain(s)
+	ctx.eq(target.health, 4, "five wines and base damage")
+	ctx.check(not k.jiu_boost_pending(2), "all wine is consumed by one Slash")
+	k.new_card_use_frame(2, [3], next_slash)
+	_drain(s)
+	ctx.eq(target.health, 3, "another Slash in the same turn has base damage only")
+	s.close()
+	ctx.end_test()
+
+
 func _colors() -> void:
 	ctx.begin_test("龙兴红牌转化、使用限制和跨回合颜色")
 	var s := _wu(85)
@@ -268,6 +368,36 @@ func _last_turn() -> void:
 		ctx.eq(s.store.card(10012).current_zone_id, heir.treasure_zone_id, "palace passed")
 		ctx.check(heir.hero_runtime.get("rumeng_skill", "longming") != "longming", "no longming")
 	_snapshot(s)
+	s.close()
+	ctx.end_test()
+
+
+func _rumeng_yaowei() -> void:
+	ctx.begin_test("如梦传承耀威时宝物只获得龙宫")
+	var s := _wu(99)
+	var k: RefCounted = s.kernel
+	var donor: RefCounted = s.store.player(2)
+	k.wushuai.grant(k, donor, "rumeng")
+	donor.hero_runtime["jimo_used"] = true
+	var pool: Array = donor.hero_runtime.skills.filter(func(skill): return skill != "longming")
+	var heir_seat := -1
+	for seed in range(32):
+		s.rng.initialize(seed)
+		var seat: int = k.pick_random_card([1, 3, 4, 5])
+		if pool[s.rng.next_int_in_range(0, pool.size() - 1)] == "yaowei":
+			heir_seat = seat
+			s.rng.initialize(seed)
+			break
+	ctx.check(heir_seat > 0, "fixture picks Yaowei")
+	if heir_seat > 0:
+		k.start_death(2, -1, &"test_rumeng")
+		_drain(s)
+		var heir: RefCounted = s.store.player(heir_seat)
+		ctx.eq(heir.identity_id, &"ambitious", "heir becomes ambitious")
+		ctx.eq(heir.hero_runtime.get("rumeng_skill"), "yaowei", "Yaowei is still inherited")
+		ctx.eq(s.zones.cards_in(heir.treasure_zone_id), [k.wushuai.PALACE], "the only inherited treasure is Dragon Palace")
+		ctx.eq(s.store.card(k.wushuai.COURT).current_zone_id, Zones.out_of_game(k.fairy.REMOVED), "Dragon Court stays retired")
+		_snapshot(s)
 	s.close()
 	ctx.end_test()
 

@@ -500,7 +500,7 @@ func _action_text(action: Dictionary) -> String:
 func _option_text(value: Variant) -> String:
 	var reason: String = obs.get("pending_request", {}).get("context", {}).get("reason", "")
 	var key := str(value)
-	if reason in ["effect_dismantle_pick", "effect_snatch_pick"] and key.begins_with("card:"):
+	if reason in ["effect_dismantle_pick", "effect_snatch_pick", "hanbingjian_pick"] and key.begins_with("card:"):
 		return _card_text(int(key.substr(5)))
 	if reason == "honglian_zhouli_name":
 		return _card_name({"definition_id": key})

@@ -21,7 +21,7 @@ static func replay(record: Dictionary) -> Dictionary:
 	for key in ["initial", "final", "final_rng", "controllers"]:
 		if not checked.get(key) is Dictionary: return _fail("RECORD_SHAPE", -1)
 	if not checked.get("inputs") is Array or not checked.get("operations") is Array: return _fail("RECORD_SHAPE", -1)
-	var restored := Full.restore(checked.initial)
+	var restored := Full.restore(checked.initial, true)
 	if not restored.ok: return _fail("INITIAL_SNAPSHOT:" + str(restored.error), -1)
 	var session: RefCounted = restored.session
 	var recorded_fingerprint: Dictionary = checked.initial.content_fingerprint

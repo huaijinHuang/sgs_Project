@@ -260,8 +260,10 @@ func _step_pay_cost() -> RefCounted:
 	if host.action_validator().is_slash_definition(definition.definition_id):
 		host.wushuai.note_slash(host, source_seat_id, used_card_id())
 		# 酒增伤：本回合已设置的增伤标记在该席位使用杀时消耗（A v1.8 3.2）。
-		if host.consume_jiu_boost(source_seat_id):
-			local["wine_boost_consumed"] = true
+		var wine_boost: int = host.consume_jiu_boost(source_seat_id)
+		if wine_boost > 0:
+			# 保留旧存档和回放中单张酒的布尔记录。
+			local["wine_boost_consumed"] = true if wine_boost == 1 else wine_boost
 			host.log_event(EventJournalScript.EVENT_PHASE_ACTION, {
 				"seat_id": source_seat_id,
 				"action": "wine_boost_consumed",
@@ -325,9 +327,9 @@ func _step_effect() -> RefCounted:
 		if local.has("damage_attribute_override"):
 			# 朱雀羽扇：本张杀按火焰属性结算（A 3.5.1）。
 			slash_extra["damage_attribute_override"] = int(local["damage_attribute_override"])
-		if bool(local.get("wine_boost_consumed", false)):
-			# 酒增伤：本回合设置的增伤标记在本张杀上生效（A v1.8 3.2：下一张杀伤害 +1）。
-			slash_extra["wine_boost"] = 1
+		var wine_boost := int(local.get("wine_boost_consumed", 0))
+		if wine_boost > 0:
+			slash_extra["wine_boost"] = wine_boost
 		var slash_frame: RefCounted = host.new_slash_frame(
 			source_seat_id, Array(target_seat_ids), used_card_id(), slash_extra
 		)

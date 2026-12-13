@@ -83,6 +83,9 @@ static func build(kernel: RefCounted, seat: int, kind: String = "auto") -> Dicti
 		var frame: RefCounted = kernel.stack.find(kernel.state.pending_request.frame_id)
 		if frame != null:
 			var original: Dictionary = frame.local.get("original_request", {}).get("context", {})
+			if reason == "wuyong_tiewan_response" and original.get("reason") in ["rescue_dying", "nullify_window"]:
+				request.context["original_reason"] = original.reason
+				if original.reason == "rescue_dying": request.context["dying_seat_id"] = int(original.dying_seat_id)
 			if original.get("reason") == "jiedaosharen_command" and original.has("forced_slash_target_seat_id"):
 				request.context["forced_slash_target_seat_id"] = int(original.forced_slash_target_seat_id)
 	elif reason == "hudao":
@@ -137,6 +140,8 @@ static func project_request(request: RefCounted, seat: int) -> Dictionary:
 			if request.context.has(key): result.context[key] = request.context[key]
 	if context.get("reason", "") in ["guanshifu_discard_two", "weapon_damage_alternative"] and request.context.has("card_id"):
 		context["card_id"] = int(request.context.card_id)
+	if context.get("reason", "") == "hanbingjian_pick":
+		context["pick_number"] = int(request.context.get("pick_number", 1))
 	for key in ["required_responses", "completed_responses", "damage_amount", "armor_ignored"]:
 		if request.context.has(key): result.context[key] = request.context[key]
 	if context.get("reason", "") == "slash_target_response" and request.context.has("source_seat_id"):

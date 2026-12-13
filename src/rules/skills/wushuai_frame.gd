@@ -25,7 +25,8 @@ func state_problem() -> String:
 		if not local.saved_turn.get(key) is int: return "赍殁回合记录无效"
 	if not local.get("wine") is Dictionary or not local.get("wine_flags") is Array: return "赍殁酒记录缺失"
 	for row in local.wine_flags:
-		if not row is Array or row.size() != 3 or not row[0] is int or host.store.player(row[0]) == null or not row[1] is bool or not row[2] is bool: return "赍殁酒记录无效"
+		if not row is Array or row.size() not in [3, 4] or not row[0] is int or host.store.player(row[0]) == null or not row[1] is bool or not row[2] is bool: return "赍殁酒记录无效"
+		if row.size() == 4 and (not row[2] or not row[3] is int or row[3] < 1): return "赍殁酒增伤记录无效"
 	if local.has("mingge") and (not local.mingge is Array or local.mingge.size() != 2): return "赍殁命歌记录无效"
 	return ""
 
@@ -43,6 +44,8 @@ func step() -> RefCounted:
 	var options := []
 	var ids := []
 	if op == "longting":
+		if not rules.legacy_rumeng_treasures and not rules.equipped(host, source_seat_id, rules.COURT):
+			return _finish()
 		ids = host.zones.cards_in(host.store.player(target).hand_zone_id)
 		for index in ids.size(): options.append("手牌 %d" % (index + 1))
 	else:
@@ -74,8 +77,9 @@ func step() -> RefCounted:
 				host.state.revision += 1
 				host.log_event(&"PHASE_ACTION", {"seat_id": source_seat_id, "action": "wu_palace", "target_seat_id": target})
 		"yizhi", "anxu":
-			var id: int = host.pick_random_card(ids) if op == "yizhi" else ids[0]
-			var move: RefCounted = host.zones.move_cards(host.make_move_request(host.zone_main_deck(), player.hand_zone_id, [id], StringName(op), {"seat_id": source_seat_id}))
+			var id: int = ids[0] if op == "anxu" and rules.legacy_anxu else host.pick_random_card(ids)
+			var source: StringName = host.store.card(id).current_zone_id
+			var move: RefCounted = host.zones.move_cards(host.make_move_request(source, player.hand_zone_id, [id], StringName(op), {"seat_id": source_seat_id}))
 			if not move.ok: return StepResultScript.make_error(move.error_code, move.message)
 		"yaowei":
 			rules.loot(host, source_seat_id, target)
@@ -94,7 +98,10 @@ func _extra_turn(player: RefCounted) -> RefCounted:
 	local["wine"] = host.state.jiu_boost_used.duplicate()
 	local["wine_flags"] = []
 	for other in host.state.players.values():
-		local.wine_flags.append([other.seat_id, other.has_flag(F2Enums.StateFlag.JIU_BOOST_USED), other.has_flag(F2Enums.StateFlag.JIU_BOOST_READY)])
+		var flags := [other.seat_id, other.has_flag(F2Enums.StateFlag.JIU_BOOST_USED), other.has_flag(F2Enums.StateFlag.JIU_BOOST_READY)]
+		if other.hero_runtime.has(host.wushuai.WINE_EXTRA):
+			flags.append(other.hero_runtime[host.wushuai.WINE_EXTRA])
+		local.wine_flags.append(flags)
 	host.reset_jiu_boost_for_turn()
 	var story: Dictionary = host.state.story_runtime
 	if story.has("mingge_gain_turn"):
@@ -117,6 +124,9 @@ func _return_from_turn() -> RefCounted:
 		if other.alive:
 			other.set_flag(F2Enums.StateFlag.JIU_BOOST_USED, flags[1])
 			other.set_flag(F2Enums.StateFlag.JIU_BOOST_READY, flags[2])
+			other.hero_runtime.erase(host.wushuai.WINE_EXTRA)
+			if flags.size() == 4:
+				other.hero_runtime[host.wushuai.WINE_EXTRA] = flags[3]
 	if local.has("mingge"):
 		story.mingge_gain_turn = local.mingge[0]
 		story.mingge_hand_gained = local.mingge[1]
