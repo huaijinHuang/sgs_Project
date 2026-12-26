@@ -1,0 +1,25 @@
+{
+  "release_id": "yunyuansha-mobile-v1.9-test-20261226",
+  "release_date": "2026-12-26",
+  "release_tier": "test_release",
+  "parent_baseline_id": "yunyuansha-mobile-v1.8-20261214",
+  "parent_apk_sha256": "2686c713410361713610212f28f2277aae3adab9e489612ef6413ce4c2b7dca7",
+  "desktop_commit": "9cc9bc8fb4b65db5407beb8e92cfa80354d126f8",
+  "source_origin": "Android 1.8 mobile baseline synchronized with the desktop level-three Mingge rules, Bot tactics, and catalog fingerprint compatibility.",
+  "source_archive": "source-mobile-v1.9-test.zip",
+  "source_sha256": "2e14b605c60c46c752af86d1b5ab10eafb8f3d699fe28583d12bfadc30ef41e2",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile.test",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "cb04d08b62f774c7e90cb04b7ddc4a50dc2bc0fa5b27cb781d129571d47762f4",
+  "version_code": 16,
+  "version_name": "1.9",
+  "apk": "yunyuansha-android-v1.9-test.apk",
+  "apk_sha256": "04e54f79977d5c169e042fda1d915a8f9f33b31185d7fb1104eb61138c8f13b8",
+  "apk_bytes": 73435550
+}
