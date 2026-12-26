@@ -13,6 +13,7 @@ func _run() -> void:
 	_yizhi_piles()
 	_court()
 	_palace()
+	_palace_lock()
 	_anxu_piles()
 	_duel()
 	_rescue()
@@ -165,6 +166,62 @@ func _palace() -> void:
 	ctx.eq(s.kernel.hand_count(2), 1, "one trick")
 	ctx.eq(s.catalog.card_class_of(s.store.card(s.zones.cards_in(Zones.hand(2))[0]).printed_definition_id), Cards.CardClass.TRICK, "trick")
 	ctx.eq(s.store.player(2).health, 7, "still damaged")
+	s.close()
+	ctx.end_test()
+
+
+func _palace_lock() -> void:
+	ctx.begin_test("龙宫不可移动、顺拆候选与旧存档兼容")
+	var s := _wu(55)
+	var palace: int = s.kernel.wushuai.PALACE
+	var treasure := Zones.treasure(2)
+	var palace_option := "card:%d" % palace
+	for destination in [Zones.DISCARD_PILE, Zones.hand(1), Zones.treasure(1)]:
+		var move: RefCounted = s.zones.move_cards(s.kernel.make_move_request(treasure, destination, [palace], &"test_move"))
+		ctx.eq(move.moved_card_ids, [], "ordinary movement cannot remove Dragon Palace")
+	ctx.eq(s.store.card(palace).current_zone_id, treasure, "Dragon Palace stays in the treasure zone")
+	var snatch := _give(s, 1, &"shunshouqianyang")
+	var dismantle := _give(s, 1, &"guohechaiqiao")
+	var targets_palace := func(action: Dictionary) -> bool:
+		return action.get("card_id") in [snatch, dismantle] and action.get("targets") == [2]
+	_open_play(s, 1)
+	ctx.check(not s.state.pending_request.actions.any(targets_palace), "Dragon Palace alone does not make its holder a Snatch or Dismantle target")
+	_drain(s)
+
+	s.kernel.wushuai.legacy_movable_palace = true
+	_open_play(s, 1, 5)
+	ctx.check(s.state.pending_request.actions.any(targets_palace), "the previous rule targeted a character with only Dragon Palace")
+	var old := Full.export_session(s)
+	old.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_FIXED_PALACE_CATALOG_SHAS[0]
+	var loaded := Full.restore(old)
+	ctx.check(loaded.ok, "restore the previous rule's play prompt")
+	if loaded.ok:
+		ctx.check(not loaded.session.state.pending_request.actions.any(targets_palace), "loading refreshes Snatch and Dismantle targets")
+		loaded.session.close()
+	_drain(s)
+
+	var other_card := _give(s, 2, &"sha")
+	_use(s, 1, &"shunshouqianyang", [2])
+	if _until(s, "effect_snatch_pick"):
+		ctx.check(s.state.pending_request.options.has(palace_option), "the previous rule offered Dragon Palace")
+		old = Full.export_session(s)
+		old.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_FIXED_PALACE_CATALOG_SHAS[0]
+		var replay := Full.restore(old, true)
+		ctx.check(replay.ok, "restore the previous rule's replay")
+		if replay.ok:
+			_answer(replay.session, {"option": palace_option})
+			_drain(replay.session)
+			ctx.eq(replay.session.store.card(palace).current_zone_id, Zones.hand(1), "old replay can still take Dragon Palace")
+			replay.session.close()
+		loaded = Full.restore(old)
+		ctx.check(loaded.ok, "load a save paused at the previous rule's card choice")
+		if loaded.ok:
+			ctx.eq(loaded.session.state.pending_request.options, ["random_hand"], "loading removes Dragon Palace from the choice")
+			_answer(loaded.session, {"option": "random_hand"})
+			_drain(loaded.session)
+			ctx.eq(loaded.session.store.card(other_card).current_zone_id, Zones.hand(1), "Snatch still takes the other card")
+			ctx.eq(loaded.session.store.card(palace).current_zone_id, treasure, "loading applies the new Dragon Palace rule")
+			loaded.session.close()
 	s.close()
 	ctx.end_test()
 
@@ -396,6 +453,8 @@ func _rumeng_yaowei() -> void:
 		ctx.eq(heir.identity_id, &"ambitious", "heir becomes ambitious")
 		ctx.eq(heir.hero_runtime.get("rumeng_skill"), "yaowei", "Yaowei is still inherited")
 		ctx.eq(s.zones.cards_in(heir.treasure_zone_id), [k.wushuai.PALACE], "the only inherited treasure is Dragon Palace")
+		k.send_to_discard([k.wushuai.PALACE], &"test_discard")
+		ctx.eq(s.zones.cards_in(heir.treasure_zone_id), [k.wushuai.PALACE], "inherited Dragon Palace remains fixed")
 		ctx.eq(s.store.card(k.wushuai.COURT).current_zone_id, Zones.out_of_game(k.fairy.REMOVED), "Dragon Court stays retired")
 		_snapshot(s)
 	s.close()
@@ -664,7 +723,7 @@ func _bot_longting_marked_avoidance() -> void:
 
 
 func _bot_palace_and_nu_counterplay() -> void:
-	ctx.begin_test("龙宫放行有益桃园与藤甲免伤杀，敌方优先顺走龙宫或先用低费牌消奴")
+	ctx.begin_test("龙宫放行有益桃园与藤甲免伤杀，敌方先用低费牌消奴")
 	var s := _wu_mode(2, &"team_2v2", 55)
 	var prototype := PrototypeW.new()
 	prototype.level = "hard"
@@ -710,25 +769,6 @@ func _bot_palace_and_nu_counterplay() -> void:
 	s.kernel.advance_until_boundary()
 	ctx.eq(int(s.store.player(enemy).hero_runtime.nu), 0, "Nu burned off")
 
-	# 4) Unmarked enemy uses Snatch -> steals Rank-8 Longgong Palace and equips it!
-	_answer(s, {"action_kind": "pass"})
-	_drain(s)
-	var snatch := _give(s, enemy, &"shunshouqianyang")
-	_give(s, 2, &"sha", Cards.Suit.SPADE)
-	_give(s, 2, &"sha", Cards.Suit.CLUB)
-	_open_play(s, enemy, 5)
-	_answer(s, {"action_kind": "use_card", "card_id": snatch, "targets": [2]})
-	if _until(s, "effect_snatch_pick"):
-		var pick_palace := _bot_pick(s, bot)
-		ctx.eq(pick_palace.get("option"), "card:10012", "Snatch prioritizes stealing Longgong Palace")
-		_answer(s, pick_palace)
-	s.kernel.advance_until_boundary()
-	ctx.eq(s.store.card(10012).current_zone_id, Zones.hand(enemy), "Longgong Palace stolen into hand")
-	var equip_palace := _bot_pick(s, bot)
-	ctx.eq(int(equip_palace.get("card_id", -1)), 10012, "immediately equips stolen Longgong Palace")
-	_answer(s, equip_palace)
-	_drain(s)
-	ctx.eq(s.store.card(10012).current_zone_id, Zones.treasure(enemy), "Longgong Palace equipped by new owner")
 	s.close()
 	ctx.end_test()
 

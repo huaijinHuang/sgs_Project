@@ -39,3 +39,6 @@ Desktop.ini
 /.local/
 /scratch_out.txt
 /archive/阶段实施与测试证据/__write_probe.md
+
+# Local WorkBuddy workspace memory
+/.workbuddy-ai/

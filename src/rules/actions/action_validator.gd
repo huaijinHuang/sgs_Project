@@ -595,6 +595,7 @@ func response_card_candidates(seat_id: int, definition_id: StringName) -> Array:
 ##   任何角色均可对濒死角色使用桃（回复 1 点体力）；
 ##   **只有轮到濒死者本人时**，其合法候选才额外包含酒（自救，回复 1 点体力，不限次数）。
 ##   「他救没有酒候选」；酒不可救他人（A 2.13 第 10 问）。
+##   龙人寂灭（longren_jimie）期间只剔除「桃」的候选，酒的自救候选保留。
 ## P-010：rescue 标签允许在救援通道将 self 目标切换为当前濒死者；
 ## 其余 target_rule 条件仍由通用求值器检查，不修改牌定义或出牌阶段规则。
 func rescue_card_candidates(seat_id: int, dying_seat_id: int) -> Array:
@@ -604,7 +605,8 @@ func rescue_card_candidates(seat_id: int, dying_seat_id: int) -> Array:
 	var dying_player: RefCounted = _host.store.player(dying_seat_id)
 	if dying_player == null or not dying_player.alive or int(dying_player.health) > 0:
 		return []
-	if dying_player.hero_runtime.get("longren_jimie", false): return []
+	# 龙人寂灭：只防止「桃」的效果，濒死者本人仍可用酒自救（他救没有酒候选，因此他救必然为空）。
+	var jimie: bool = bool(dying_player.hero_runtime.get("longren_jimie", false))
 	var result: Array = []
 	var is_self: bool = seat_id == dying_seat_id
 	for card_id in _host.zones.cards_in(player.hand_zone_id):
@@ -613,6 +615,8 @@ func rescue_card_candidates(seat_id: int, dying_seat_id: int) -> Array:
 			continue
 		var definition: RefCounted = _host.catalog.definition(instance.definition_id)
 		if not is_effect_implemented(instance.definition_id, definition):
+			continue
+		if jimie and not is_wine_definition(instance.definition_id):
 			continue
 		if not _has_rescue_tag(definition, is_self):
 			continue

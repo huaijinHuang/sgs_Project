@@ -354,6 +354,8 @@ func _character_card_count(seat_id: int) -> int:
 		return 0
 	var total := 0
 	for zone_id in player.character_zone_ids():
-		total += _host.zones.cards_in(zone_id).size()
-	if _host.wushuai.equipped(_host, seat_id, _host.wushuai.COURT): total -= 1
+		var cards: Array = _host.zones.cards_in(zone_id)
+		if zone_id == player.treasure_zone_id:
+			cards = cards.filter(func(id: int): return not _host.wushuai.is_fixed_treasure(id))
+		total += cards.size()
 	return total

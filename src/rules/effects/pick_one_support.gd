@@ -41,7 +41,7 @@ static func _visible_candidates(p_host: RefCounted, player: RefCounted) -> Array
 	var result: Array = []
 	for zone_id in [player.equipment_zone_id, player.treasure_zone_id, player.judgment_zone_id]:
 		for card_id in p_host.zones.cards_in(zone_id):
-			if card_id == p_host.wushuai.COURT and zone_id == player.treasure_zone_id: continue
+			if zone_id == player.treasure_zone_id and p_host.wushuai.is_fixed_treasure(card_id): continue
 			result.append(int(card_id))
 	result.sort()
 	return result

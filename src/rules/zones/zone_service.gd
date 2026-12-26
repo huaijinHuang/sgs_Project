@@ -138,8 +138,11 @@ func move_cards(request: RefCounted, defer_zhouli: bool = false) -> RefCounted:
 	if effect_host != null and not effect_host.is_finished_session():
 		var allowed: Array = effect_host.fairy.before_move(effect_host, request)
 		allowed = effect_host.jiantian.before_move(effect_host, request, allowed)
-		if source.kind == CardEnums.ZoneKind.TREASURE and request.reason not in [&"death", &"zedao"]:
-			allowed.erase(effect_host.wushuai.COURT)
+		if source.kind == CardEnums.ZoneKind.TREASURE and request.reason != &"death":
+			if request.reason != &"zedao":
+				allowed.erase(effect_host.wushuai.COURT)
+			if request.reason != &"rumeng" and effect_host.wushuai.is_fixed_treasure(effect_host.wushuai.PALACE):
+				allowed.erase(effect_host.wushuai.PALACE)
 		moved = moved.filter(func(instance: RefCounted): return allowed.has(instance.instance_id))
 		if moved.is_empty():
 			result.succeed(revision, int(_store.state.revision))

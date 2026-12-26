@@ -1,0 +1,24 @@
+{
+  "release_id": "yunyuansha-mobile-v1.8-20261214",
+  "release_date": "2026-12-14",
+  "release_tier": "official_release",
+  "parent_baseline_id": "yunyuansha-mobile-v1.7-20261129",
+  "parent_apk_sha256": "6a8c8069141db411984e751c6343ececa46297f975f44d9aae8ba47f0ac08c44",
+  "source_origin": "Android 1.7 mobile UI/layout baseline merged with latest PC progress (Fengjiuge, Wushuai, Bot tactics v13/v14, Ice Sword picker, Longgong/Wushuai rule fixes)",
+  "source_archive": "source-mobile-v1.8.zip",
+  "source_sha256": "506dcece19d9fb76d8a9dcc171dd2a72eb3e739a32f37786921fc8b2c5731e67",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "package_name": "org.sgsproject.yunting.mobile",
+  "architectures": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "minimum_sdk": 24,
+  "target_sdk": 36,
+  "signing_certificate_sha256": "47014f950c9fc067f3c1f1c9152fbe9620d30ed610acef73f6c3261c6aea715b",
+  "version_code": 15,
+  "version_name": "1.8",
+  "apk": "yunyuansha-android-v1.8.apk",
+  "apk_sha256": "2686c713410361713610212f28f2277aae3adab9e489612ef6413ce4c2b7dca7",
+  "apk_bytes": 73435550
+}

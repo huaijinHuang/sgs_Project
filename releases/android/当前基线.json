@@ -1,17 +1,17 @@
 {
-  "baseline_id": "yunyuansha-mobile-v1.7-20261129",
-  "received_date": "2026-11-29",
+  "baseline_id": "yunyuansha-mobile-v1.8-20261214",
+  "received_date": "2026-12-14",
   "release_tier": "official_release",
-  "apk_path": "releases/android/发布/v1.7_20261129/yunyuansha-android-v1.7.apk",
-  "sha256": "6a8c8069141db411984e751c6343ececa46297f975f44d9aae8ba47f0ac08c44",
+  "apk_path": "releases/android/发布/v1.8_20261214/yunyuansha-android-v1.8.apk",
+  "sha256": "2686c713410361713610212f28f2277aae3adab9e489612ef6413ce4c2b7dca7",
   "package_name": "org.sgsproject.yunting.mobile",
-  "version_code": 14,
-  "version_name": "1.7",
+  "version_code": 15,
+  "version_name": "1.8",
   "handoff_path": "releases/android/移动版更新交接.md",
   "source_status": "reproducible_mobile_source_archive",
-  "source_archive": "releases/android/发布/v1.7_20261129/source-mobile-v1.7.zip",
-  "source_sha256": "44c850d41a0fb75d4fb6cecca24993f77b34d88394393dc194fcf24d05ed89c8",
+  "source_archive": "releases/android/发布/v1.8_20261214/source-mobile-v1.8.zip",
+  "source_sha256": "506dcece19d9fb76d8a9dcc171dd2a72eb3e739a32f37786921fc8b2c5731e67",
   "current_checkout_is_v4_source": false,
-  "parent_baseline_id": "sgs-mobile-v1.6-20261128",
-  "parent_apk_sha256": "8186e8a513e6e24347c7a9d409ec86482d36072526dda56fc7ee787de57c3343"
+  "parent_baseline_id": "yunyuansha-mobile-v1.7-20261129",
+  "parent_apk_sha256": "6a8c8069141db411984e751c6343ececa46297f975f44d9aae8ba47f0ac08c44"
 }

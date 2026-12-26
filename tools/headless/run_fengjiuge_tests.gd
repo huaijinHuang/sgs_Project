@@ -24,8 +24,9 @@ func _run() -> void:
 	_previous_mingge_level()
 	_bot_mark_removal()
 	_bot_transitions()
+	_bot_level_three_aura()
 	_bot_ready_for_level_three()
-	_bot_switch_before_lord_falls()
+	_bot_declines_future_self()
 	_bot_switch_uses_own_tianming()
 	_bot_hudao_near_level_three()
 	_bot_hudao_avoids_lethal_chain()
@@ -163,23 +164,30 @@ func _bot_transitions() -> void:
 	host.fengjiuge.push(host, "weilaishen", 1)
 	if _until(session, "weilaishen"):
 		var decline := _bot_reply(session, controller)
-		ctx.check(decline.get("pass", false), "keeps nine red cards when the switch is unsafe")
+		ctx.check(decline.get("pass", false), "keeps nine red cards when level three is unsafe")
 		_answer(session, decline)
 		_drain(session)
 	ctx.check(reds.all(func(id: int): return session.zones.cards_in(feng.hand_zone_id).has(id)), "declining spends no red cards")
 	host.start_death(ally_seat, -1, &"fixture")
 	_drain(session)
 	var old_camp: StringName = feng.camp_id
+	var old_identity: StringName = feng.identity_id
 	feng.hero_runtime["xunji_charge_max"] = 5
 	host.fengjiuge.add_charge(host, 1, 5)
 	host.fengjiuge.push(host, "weilaishen", 1)
 	if _until(session, "weilaishen"):
-		var winning := _bot_reply(session, controller)
-		ctx.eq(winning.get("card_ids", []).size(), 9, "pays exactly nine red cards for a terminal switch")
-		_answer(session, winning)
+		var keep_reds := _bot_reply(session, controller)
+		ctx.check(keep_reds.get("pass", false), "keeps nine red cards because level three no longer wins by switching sides")
+		_answer(session, keep_reds)
 		_drain(session)
-	ctx.check(feng.camp_id != old_camp and session.state.victory != null and session.state.victory.winning_camp == feng.camp_id,
-		"Future Self ends the match for Fengjiuge's new team")
+	ctx.check(reds.all(func(id: int): return session.zones.cards_in(feng.hand_zone_id).has(id)), "declining spends no red cards")
+	_push_prepare(session, 1, 10)
+	if _until(session, "xunji"):
+		_answer(session, _bot_reply(session, controller))
+		_drain(session)
+	ctx.eq([host.fengjiuge.level(host, 1), feng.camp_id, feng.identity_id, feng.faction_id], [3, old_camp, old_identity, &"mingyun"],
+		"Xunji reaches level three without switching camp")
+	ctx.check(session.state.victory == null, "level three does not end the match")
 	session.close()
 
 	session = _match(1, mode)
@@ -198,6 +206,43 @@ func _bot_transitions() -> void:
 			_drain(session)
 		ctx.eq([host.fengjiuge.charges(host, 1), host.fengjiuge.charge_max(host, 1)], [0, mini(maximum + 1, 5)], "actual Bot settlement")
 	ctx.eq(host.fengjiuge.level(host, 1), 3, "Bot cannot decline upgrade at 5/5")
+	session.close()
+	ctx.end_test()
+
+
+func _bot_level_three_aura() -> void:
+	ctx.begin_test("Bot strategy follows level-three aura: opposing camp gains, same camp suffers")
+	var mode := &"team_2v2"
+	var session := _match(1, mode)
+	var host: RefCounted = session.kernel
+	var feng: RefCounted = session.store.player(1)
+	var ally := -1
+	var enemy := -1
+	for player in session.state.players.values():
+		if int(player.seat_id) == 1: continue
+		if player.camp_id == feng.camp_id: ally = int(player.seat_id)
+		else: enemy = int(player.seat_id)
+	ctx.check(ally > 0 and enemy > 0, "both camps exist")
+	host.fengjiuge.advance(host, 1, 3)
+	var prototype := PrototypeF.new()
+	prototype.level = "hard"
+	var tactics := preload("res://src/ai/controllers/fengjiuge_tactics.gd")
+	for observer in [enemy, ally]:
+		var view := Observe.build(host, observer, "ai")
+		var bot: RefCounted = prototype._ai(mode)
+		var own: Dictionary = bot._player(observer, view)
+		own.health = 2
+		ctx.eq(tactics.action_score(bot, {"definition_id": "wuzhongshengyou"}, view, 10.0),
+			30.0 if observer == enemy else 10.0, "Wuzhongshengyou bonus applies only to the beneficiary camp")
+		ctx.eq(tactics.action_score(bot, {"definition_id": "tao"}, view, 10.0),
+			16.0 if observer == enemy else 10.0, "Peach bonus applies only to the beneficiary camp")
+		var feng_row: Dictionary = view.players.filter(func(row: Dictionary): return int(row.seat_id) == 1)[0]
+		ctx.eq(tactics.damage_adjustment(bot, feng_row, view, int(feng_row.health)),
+			-16.0 if observer == enemy else 16.0, "lethal adjustment protects opposing camp and removes own-camp debuff")
+	var feng_view := Observe.build(host, 1, "ai")
+	var feng_bot: RefCounted = prototype._ai(mode)
+	ctx.eq(tactics.action_score(feng_bot, {"definition_id": "wuzhongshengyou"}, feng_view, 10.0), 30.0, "the singer keeps her own level-three bonus")
+	ctx.eq(tactics.action_score(feng_bot, {"definition_id": "guohechaiqiao"}, feng_view, 10.0), 10.0, "dismantle no longer exploits a level-three enemy penalty")
 	session.close()
 	ctx.end_test()
 
@@ -254,7 +299,7 @@ func _bot_ready_for_level_three() -> void:
 
 
 func _bot_hudao_near_level_three() -> void:
-	ctx.begin_test("Bot weighs the last charge when its own farmer camp can finish")
+	ctx.begin_test("Bot refuses optional Hudao transfer at 4/5 charges to keep level two")
 	for mode in [&"landlord_3", &"landlord_contract_3"]:
 		var session := _match(2, mode)
 		var host: RefCounted = session.kernel
@@ -283,11 +328,29 @@ func _bot_hudao_near_level_three() -> void:
 			_drain(session)
 		ctx.eq(host.fengjiuge.charges(host, 2), 5, "greater damage is still worth the fifth charge")
 		session.close()
+		session = _match(2, mode)
+		host = session.kernel
+		bot = PrototypeF.new()._ai(mode)
+		host.fengjiuge.advance(host, 2, 2)
+		session.store.player(2).hero_runtime["xunji_charge_max"] = 5
+		host.fengjiuge.add_charge(host, 2, 4)
+		host.fengjiuge.set_mark(host, 3, "tianming", 1)
+		session.store.player(1).health = 4
+		ctx.check(Fixture.give(session, 1, session.zones.cards_in(Zones.MAIN_DECK).slice(0, 8)), "landlord becomes the stronger side")
+		session.store.player(3).health = 3
+		host.start_damage(1, 3, 1, Cards.DamageAttribute.NORMAL, &"fixture", -1)
+		if _until(session, "hudao"):
+			var keep_strong := _bot_reply(session, bot)
+			ctx.eq(keep_strong.get("option"), "pass", "still keeps level two when the opposing camp is stronger")
+			_answer(session, keep_strong)
+			_drain(session)
+		ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2)], [2, 4], "level two is preserved against a stronger opponent")
+		session.close()
 	ctx.end_test()
 
 
-func _bot_switch_before_lord_falls() -> void:
-	ctx.begin_test("Bot can still pay for Future Self before a vulnerable lord dies")
+func _bot_declines_future_self() -> void:
+	ctx.begin_test("Bot declines Future Self even before a vulnerable lord dies")
 	var mode := &"classic_identity_5"
 	var session := _match(5, mode)
 	var host: RefCounted = session.kernel
@@ -306,11 +369,12 @@ func _bot_switch_before_lord_falls() -> void:
 	ctx.check(Fixture.give(session, 5, reds), "nine red cards available")
 	host.fengjiuge.push(host, "weilaishen", 5)
 	if _until(session, "weilaishen"):
-		var switch_now := _bot_reply(session, bot)
-		ctx.eq(switch_now.get("card_ids", []).size(), 9, "takes the good switch before the match can end")
-		_answer(session, switch_now)
+		var keep_reds := _bot_reply(session, bot)
+		ctx.check(keep_reds.get("pass", false), "declines Future Self because level three no longer switches sides")
+		_answer(session, keep_reds)
 		_drain(session)
-	ctx.eq([feng.identity_id, host.fengjiuge.level(host, 5)], [&"rebel", 3], "becomes a rebel immediately")
+	ctx.eq([feng.identity_id, feng.camp_id, host.fengjiuge.level(host, 5)], [&"spy", &"camp_spy", 2], "keeps level two and the original camp")
+	ctx.check(reds.all(func(id: int): return session.zones.cards_in(feng.hand_zone_id).has(id)), "keeps all nine red cards")
 	session.close()
 	ctx.end_test()
 
@@ -379,7 +443,7 @@ func _bot_contract_draft() -> void:
 
 
 func _bot_counter_control() -> void:
-	ctx.begin_test("enemy bots skip a false wine kill and strip a hand at the Future Self threshold")
+	ctx.begin_test("enemy bots skip a false wine kill, strip at the Future Self threshold and avoid finishing level three")
 	var mode := &"team_2v2"
 	var session := _match(1, mode)
 	var host: RefCounted = session.kernel
@@ -435,20 +499,21 @@ func _bot_counter_control() -> void:
 	var former_ally := -1
 	for player in session.state.players.values():
 		if player.seat_id != 1 and player.camp_id == feng.camp_id: former_ally = int(player.seat_id)
-	ctx.check(former_ally > 0, "former ally exists")
+	ctx.check(former_ally > 0, "same-camp teammate exists")
 	host.fengjiuge.advance(host, 1, 3)
+	ctx.check(host.fengjiuge.penalized_at_level_three(host, former_ally), "level three penalizes the same-camp teammate")
 	feng.health = 1
-	Fixture.give_definition(session, former_ally, &"huosha")
-	_open_bot_play(session, former_ally)
-	var after_switch := Observe.build(host, former_ally, "ai")
+	Fixture.give_definition(session, source, &"huosha")
+	_open_bot_play(session, source)
+	var after_switch := Observe.build(host, source, "ai")
 	var attacks: Array = after_switch.pending_request.actions.filter(func(action: Dictionary):
 		return action.get("definition_id", "") == "huosha" and action.get("targets", []) == [1])
-	ctx.eq(attacks.size(), 1, "a former ally can attack Fengjiuge after the switch")
+	ctx.eq(attacks.size(), 1, "an opposing-camp character can target Fengjiuge at level three")
 	if attacks.size() == 1:
 		var bot: RefCounted = prototype._ai(mode)
 		var finish: float = bot._action_score(attacks[0], after_switch, after_switch.pending_request)
 		bot.fengjiuge_counter_enabled = false
-		ctx.check(finish > bot._action_score(attacks[0], after_switch, after_switch.pending_request), "finishing level three removes the aura")
+		ctx.check(finish < bot._action_score(attacks[0], after_switch, after_switch.pending_request), "opposing-camp bots avoid finishing level three because her aura benefits them")
 	session.close()
 	ctx.end_test()
 
@@ -545,7 +610,7 @@ func _bot_hudao_identity_evidence() -> void:
 		ctx.eq(int(bot.lord_tendency.get(3, 0)), 2, "aggression against the lord is credited to the attacker")
 		bot.lord_tendency[5] = -6
 		bot._learn(after_switch)
-		ctx.check(not bot.lord_tendency.has(5), "old alignment evidence expires at the conversion")
+		ctx.eq(int(bot.lord_tendency.get(5, 0)), -6, "level three keeps old alignment evidence because camp does not change")
 	session.close()
 	ctx.end_test()
 
@@ -731,8 +796,8 @@ func _bot_tianming_identification() -> void:
 		host.fengjiuge.advance(host, 2, 3)
 		view = Observe.build(host, 3, "ai")
 		var after: RefCounted = prototype._ai(mode)
-		ctx.check(not after._known_friend(2, view), "old Tianming does not prevent hostility after the transfer")
-		ctx.eq(after._relation(2, view), 1.0, "hidden rebel-to-loyalist switch is inferred from the own mark")
+		ctx.check(after._known_friend(2, view), "old Tianming still identifies the singer after level three")
+		ctx.eq(after._relation(2, view), -1.0, "level three keeps the hidden singer's camp inferred from the own mark")
 		session.close()
 	ctx.end_test()
 
@@ -974,7 +1039,7 @@ func _protection_and_levels() -> void:
 		_snapshot(session)
 		_answer(session, {"option": "发动寻己"})
 		_drain(session)
-	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), feng.faction_id, feng.identity_id, feng.camp_id], [3, 0, &"mingyun", &"loyalist", &"camp_lord"], "spending 5 charges reaches level three and switches faction, identity and camp")
+	ctx.eq([host.fengjiuge.level(host, 2), host.fengjiuge.charges(host, 2), feng.faction_id, feng.identity_id, feng.camp_id], [3, 0, &"mingyun", &"rebel", &"camp_rebel"], "spending 5 charges reaches level three and changes only the faction")
 	ctx.check(not feng.hero_runtime.skills.has("hudao"), "Hudao lost")
 	ctx.eq(host.fengjiuge.health_floor(host, 2), 0, "Mingjia lost")
 	ctx.eq(host.wuyong.factions(host, 2), ["mingyun"], "previous faction excluded")
@@ -1197,7 +1262,7 @@ func _future_and_auras() -> void:
 		_answer(session, {"card_ids": red})
 		_drain(session)
 	ctx.eq(host.fengjiuge.level(host, 2), 3, "nine cards jump directly to level three")
-	ctx.eq(feng.identity_id, &"loyalist", "Future Self also changes the identity card")
+	ctx.eq([feng.identity_id, feng.camp_id, feng.faction_id], [&"rebel", &"camp_rebel", &"mingyun"], "Future Self changes only the faction")
 	ctx.eq(host.hand_count(2), 0, "cost paid in full")
 
 	session.state.turn.begin_turn(1, 2)
@@ -1235,6 +1300,10 @@ func _future_and_auras() -> void:
 	_hit(session, 3, 1)
 	_drain(session)
 	ctx.eq(session.store.player(3).health, 1, "ordinary damage does not trigger extra HP loss")
+	session.state.turn.begin_turn(2, 5)
+	session.state.turn.enter_phase(Enums.Phase.PLAY, 3)
+	session.zones.draw_cards(2, 1, &"fixture")
+	ctx.eq(host.hand_count(2), 3, "the singer gains the level-three bonus on her own turn")
 	_snapshot(session)
 	session.close()
 	ctx.end_test()
@@ -1242,15 +1311,13 @@ func _future_and_auras() -> void:
 
 func _mode_switches() -> void:
 	for mode in [&"classic_identity_5", &"classic_identity_8"]:
-		ctx.begin_test("classic identity card and camp both change in " + String(mode))
-		for pair in [[2, &"rebel", &"loyalist", &"camp_lord", 1],
-				[4, &"loyalist", &"rebel", &"camp_rebel", 2],
-				[5, &"spy", &"rebel", &"camp_rebel", 2]]:
-			var seat: int = pair[0]
+		ctx.begin_test("level three changes only the faction in " + String(mode))
+		for seat in [2, 4, 5]:
 			var session := _match(seat, mode)
 			var player: RefCounted = session.store.player(seat)
-			ctx.eq(player.identity_id, pair[1], "starting role")
-			if player.identity_id == ModesF.IDENTITY_SPY:
+			var identity: StringName = player.identity_id
+			var camp: StringName = player.camp_id
+			if identity == ModesF.IDENTITY_SPY:
 				var marked: Array = session.state.players.values().filter(
 					func(member: RefCounted): return int(member.hero_runtime.get("tianming", 0)) > 0)
 				ctx.eq(marked.size(), 1, "spy Fengjiuge gives one starting Tianming mark")
@@ -1260,74 +1327,56 @@ func _mode_switches() -> void:
 					ctx.eq(session.kernel.fengjiuge.protect_owner(session.kernel, marked[0].seat_id, 1), seat,
 						"the starting mark enables Hudao for spy Fengjiuge")
 			session.kernel.fengjiuge.advance(session.kernel, seat, 3)
-			_expect_switched_role(session, seat, pair[2], pair[3], pair[4])
-			var other_view := Observe.build(session.kernel, pair[4])
+			_expect_role(session, seat, identity, camp, seat)
+			var observer := 1 if seat != 1 else 2
+			var other_view := Observe.build(session.kernel, observer)
 			var public_row: Dictionary = other_view.players.filter(func(row: Dictionary): return row.seat_id == seat)[0]
 			ctx.eq(public_row.identity_id, "", "hidden identities stay hidden from other seats")
+			ctx.check(session.state.victory == null, "level three does not end the match")
 			_snapshot(session)
 			session.close()
 		ctx.end_test()
 
 	for mode in [&"team_2v2", &"contract_2v2"]:
-		ctx.begin_test("both team directions and victory in " + String(mode))
-		for pair in [[1, &"team_a", &"team_b", &"camp_team_b", 3, 2],
-				[3, &"team_b", &"team_a", &"camp_team_a", 1, 4]]:
-			var seat: int = pair[0]
+		ctx.begin_test("level three keeps both teams in " + String(mode))
+		for seat in [1, 3]:
 			var session := _match(seat, mode)
-			ctx.eq(session.store.player(seat).identity_id, pair[1], "starting team")
+			var player: RefCounted = session.store.player(seat)
+			var identity: StringName = player.identity_id
+			var camp: StringName = player.camp_id
 			session.kernel.fengjiuge.advance(session.kernel, seat, 3)
-			_expect_switched_role(session, seat, pair[2], pair[3], pair[4])
-			session.kernel.start_death(int(pair[5]), -1, &"fixture")
-			_drain(session)
-			_expect_winner(session, seat, pair[2], pair[3])
+			_expect_role(session, seat, identity, camp, seat)
+			ctx.check(session.state.victory == null, "level three does not end the match")
 			_snapshot(session)
 			session.close()
 		ctx.end_test()
 
 	for mode in [&"landlord_3", &"landlord_contract_3"]:
-		ctx.begin_test("both landlord directions and group victory in " + String(mode))
-		var session := _match(2, mode)
-		session.kernel.fengjiuge.advance(session.kernel, 2, 3)
-		_expect_switched_role(session, 2, &"landlord", &"camp_landlord", 1)
-		ctx.check(session.kernel.landlord.owns_skills(session.kernel, 2), "a new landlord gains landlord skills")
-		session.kernel.start_death(1, -1, &"fixture")
-		_drain(session)
-		ctx.check(session.state.victory == null, "death of one landlord does not end the match")
-		ctx.check(not session.kernel.is_lord_dead(), "the other landlord keeps the match running")
-		ctx.eq(session.kernel.numbered_seat_ids().size(), 3, "original seating remains valid")
-		session.kernel.start_death(2, -1, &"fixture")
-		_drain(session)
-		_expect_winner(session, 3, &"farmer", &"camp_farmer")
-		session.close()
-
-		session = _match(1, mode)
-		session.kernel.fengjiuge.advance(session.kernel, 1, 3)
-		_expect_switched_role(session, 1, &"farmer", &"camp_farmer", 2)
-		ctx.check(not session.kernel.landlord.owns_skills(session.kernel, 1), "former landlord loses landlord skills")
-		_expect_winner(session, 1, &"farmer", &"camp_farmer")
-		_snapshot(session)
-		session.close()
+		ctx.begin_test("level three keeps both landlord roles in " + String(mode))
+		for seat in [1, 2]:
+			var session := _match(seat, mode)
+			var player: RefCounted = session.store.player(seat)
+			var identity: StringName = player.identity_id
+			var camp: StringName = player.camp_id
+			var owns_before: bool = session.kernel.landlord.owns_skills(session.kernel, seat)
+			session.kernel.fengjiuge.advance(session.kernel, seat, 3)
+			_expect_role(session, seat, identity, camp, seat)
+			ctx.eq(session.kernel.landlord.owns_skills(session.kernel, seat), owns_before, "landlord skills are unchanged")
+			ctx.check(session.state.victory == null, "level three does not end the match")
+			_snapshot(session)
+			session.close()
 		ctx.end_test()
 
 
-func _expect_switched_role(session: RefCounted, seat: int, identity: StringName, camp: StringName, teammate: int) -> void:
+func _expect_role(session: RefCounted, seat: int, identity: StringName, camp: StringName, teammate: int, shared_camp: bool = true) -> void:
 	var player: RefCounted = session.store.player(seat)
 	ctx.eq([player.identity_id, player.camp_id, player.faction_id], [identity, camp, &"mingyun"], "identity, camp and faction agree")
+	ctx.check(not player.hero_runtime.skills.has("hudao"), "Hudao lost")
+	ctx.eq(session.kernel.fengjiuge.health_floor(session.kernel, seat), 0, "Mingjia lost")
 	var projected := Observe.build(session.kernel, seat)
 	var row: Dictionary = projected.players.filter(func(entry: Dictionary): return entry.seat_id == seat)[0]
-	ctx.eq([row.identity_id, row.camp_id], [String(identity), String(camp)], "player sees the new identity and camp")
-	ctx.check(session.kernel.rules_query().same_camp(seat, teammate), "skills use the new camp")
-
-
-func _expect_winner(session: RefCounted, seat: int, identity: StringName, camp: StringName) -> void:
-	var result: RefCounted = session.state.victory
-	ctx.check(result != null, "mode evaluates victory")
-	if result == null:
-		return
-	ctx.eq(result.winning_camp, camp, "correct side wins")
-	ctx.check(result.surviving_members.has(seat), "winner includes the switched seat")
-	var row: Dictionary = result.revealed_identities.filter(func(entry: Dictionary): return entry.seat_id == seat)[0]
-	ctx.eq([StringName(row.identity_id), StringName(row.camp_id)], [identity, camp], "results show the current identity")
+	ctx.eq([row.identity_id, row.camp_id], [String(identity), String(camp)], "player sees the current identity and camp")
+	ctx.eq(session.kernel.rules_query().same_camp(seat, teammate), shared_camp, "skills use the current camp")
 
 
 func _previous_mingge_identity() -> void:
@@ -1340,15 +1389,11 @@ func _previous_mingge_identity() -> void:
 		var snapshot := Full.export_session(session)
 		snapshot.content_fingerprint["res://data/heroes/original_catalog.json"] = Full.PRE_MINGGE_IDENTITY_CATALOG_SHAS[0]
 		snapshot.rule.players[str(seat)].identity_id = scenario[2]
-		for row in snapshot.victory.get("revealed_identities", []):
-			if row.seat_id == seat:
-				row.identity_id = scenario[2]
+		snapshot.rule.players[str(seat)].camp_id = scenario[4]
 		var restored := Full.restore(snapshot)
 		ctx.check(restored.ok, "restore old identity " + str(restored.get("error", "")))
 		if restored.ok:
-			_expect_switched_role(restored.session, seat, scenario[3], scenario[4], scenario[5])
-			if restored.session.state.victory != null:
-				_expect_winner(restored.session, seat, scenario[3], scenario[4])
+			_expect_role(restored.session, seat, scenario[3], scenario[4], scenario[5])
 			restored.session.close()
 		session.close()
 	ctx.end_test()

@@ -63,14 +63,16 @@ static func action_score(bot: RefCounted, action: Dictionary, observation: Dicti
 			var adjustment := damage_adjustment(bot, target, observation, 1)
 			base += maxf(-8.0, adjustment * 0.2)
 		return base
-	if level == 3:
+	if _level_three_aura(own, observation) > 0:
 		if definition == "wuzhongshengyou": return base + 20.0
-		if definition in ["guohechaiqiao", "shunshouqianyang"] and base > 0.0:
+		if definition == "shunshouqianyang" and base > 0.0:
 			for seat in action.get("targets", []):
 				var target: Dictionary = bot._player(int(seat), observation)
 				if bot._relation(int(seat), observation) > 0.2 and not bot._is_target_card_protected(int(seat), observation) \
 						and int(target.hand_count) + target.equipment.size() + target.treasure.size() > 1:
 					return base + 12.0
+		if definition == "tao" and base > 0.0 and int(own.health) < int(own.max_health):
+			return base + 6.0
 	if level in [1, 2] and base > 0.0 and definition == "tao" and int(own.health) == 1:
 		if bot.fengjiuge_transition_enabled and _full_for_level_three(own):
 			return base
@@ -95,12 +97,32 @@ static func action_score(bot: RefCounted, action: Dictionary, observation: Dicti
 	return base
 
 
+## 1 表示当前 Bot 从三级命歌获益，-1 表示承受同阵营减益，0 表示不受影响或阵营不明。
+static func _level_three_aura(own: Dictionary, observation: Dictionary) -> int:
+	if own.get("hero_id", "") == "fengjiuge":
+		return 1 if int(own.get("hero_runtime", {}).get("mingge_level", 0)) == 3 else 0
+	var own_camp := str(own.get("camp_id", ""))
+	if own_camp == "": return 0
+	for player in observation.players:
+		if not player.get("alive", false) or player.get("hero_id", "") != "fengjiuge": continue
+		if int(player.get("hero_runtime", {}).get("mingge_level", 0)) != 3: continue
+		var singer_camp := inferred_camp(player, observation)
+		if singer_camp == "": return 0
+		return 1 if own_camp != singer_camp else -1
+	return 0
+
+
 static func damage_adjustment(bot: RefCounted, target: Dictionary, observation: Dictionary, damage: int) -> float:
 	var runtime: Dictionary = target.get("hero_runtime", {})
-	if bot.fengjiuge_counter_enabled and int(runtime.get("mingge_level", 0)) == 3 and damage >= int(target.get("health", 4)) \
-			and damage > 0 and bot._relation(int(target.seat_id), observation) > 0.2:
-		# Removing the singer ends both sides of the aura. A live Chunqiu can buy another life.
-		if not runtime.get("skills", []).has("chunqiu") or int(runtime.get("fortune", 0)) <= 0: return 16.0
+	if bot.fengjiuge_counter_enabled and int(runtime.get("mingge_level", 0)) == 3 and damage > 0 \
+			and damage >= int(target.get("health", 4)):
+		var relation: float = bot._relation(int(target.seat_id), observation)
+		if relation > 0.2:
+			# 三级命歌为不同阵营提供增益；提前击杀凤九歌会解除这份增益。
+			if not runtime.get("skills", []).has("chunqiu") or int(runtime.get("fortune", 0)) <= 0: return -16.0
+		elif relation < -0.2:
+			# 同阵营其他角色承受三级减益；击杀凤九歌可以解除减益。
+			if not runtime.get("skills", []).has("chunqiu") or int(runtime.get("fortune", 0)) <= 0: return 16.0
 	var armored := _armored(target)
 	if damage == 0 or not armored and int(runtime.get("tianming", 0)) <= 0:
 		return 0.0
@@ -498,20 +520,11 @@ static func _full_for_level_three(player: Dictionary) -> bool:
 
 
 static func _should_pay_for_future_self(bot: RefCounted, own: Dictionary, observation: Dictionary, cards: Array) -> bool:
-	var value := _switch_value(bot, own, observation, cards)
-	if bot.fengjiuge_transition_enabled and value < INF and _full_for_level_three(own) \
-			and not own.get("flags", []).has("FLIPPED") and not _lord_at_risk_before_switch(own, observation):
-		# Xunji will reach the same level before the next Draw phase.
+	if bot.fengjiuge_transition_enabled:
+		# 三级命歌不再转换身份与阵营，也不会因换边直接结束对局；
+		# 它会削弱凤九歌的原阵营并强化不同阵营，因此不主动弃九张红牌发动未来身。
 		return false
-	return value > 0.0
-
-
-static func _lord_at_risk_before_switch(own: Dictionary, observation: Dictionary) -> bool:
-	if StringName(own.camp_id) not in [Modes.CAMP_LORD, Modes.CAMP_SPY]: return false
-	# The lord's death can end an identity match before the free upgrade.
-	return observation.players.any(func(player: Dictionary):
-		return player.alive and player.is_lord and not _armored(player) \
-			and int(player.health) <= 1 and int(player.hand_count) <= 1)
+	return _switch_value(bot, own, observation, cards) > 0.0
 
 
 static func _switch_value(bot: RefCounted, own: Dictionary, observation: Dictionary, cards: Array = []) -> float:
@@ -554,8 +567,6 @@ static func _switch_value(bot: RefCounted, own: Dictionary, observation: Diction
 				var probability := clampf(0.5 + 0.4 * relation, 0.1, 0.9)
 				destination_strength += power * probability
 				current_strength += power * (1.0 - probability)
-	if destination_count == others and (public_camps or lord.get("camp_id", "") == destination):
-		return INF
 	if public_camps and destination_count == 0: return -INF
 	var hp := int(own.health)
 	var hand := int(own.hand_count) - cards.size()
@@ -605,7 +616,7 @@ static func _transfer(bot: RefCounted, own: Dictionary, singer: Dictionary, cont
 	if bot.fengjiuge_transition_enabled:
 		if _transfer_exposes_chained_ally(bot, own, singer, context, observation):
 			return false
-		if is_ally and own_after >= 2 and _can_keep_level_two(own, singer, damage, observation):
+		if is_ally and own_after >= 2 and _can_keep_level_two(singer):
 			return false
 	if not is_ally and inferred_camp(singer, observation) != "":
 		return own_after <= 1 or damage >= 2 or not can_draw and paid == 0
@@ -629,20 +640,12 @@ static func _transfer_exposes_chained_ally(bot: RefCounted, own: Dictionary, sin
 	return false
 
 
-static func _can_keep_level_two(own: Dictionary, singer: Dictionary, damage: int, observation: Dictionary) -> bool:
+static func _can_keep_level_two(singer: Dictionary) -> bool:
 	var runtime: Dictionary = singer.get("hero_runtime", {})
-	if int(runtime.get("mingge_level", 0)) != 2 or int(runtime.get("xunji_charge_max", 0)) != 5 \
-			or int(runtime.get("xunji_charge", 0)) != 4 or not Modes.has_public_camps(StringName(observation.mode_id)):
-		return false
-	var friendly_strength := -2.5 * float(damage)
-	var enemy_strength := 0.0
-	for player in observation.players:
-		if not player.alive or player.seat_id == singer.seat_id: continue
-		if player.camp_id == own.camp_id:
-			friendly_strength += _strength(player)
-		else:
-			enemy_strength += _strength(player)
-	return friendly_strength >= enemy_strength
+	# 二级命歌让整队受益；三级会失去命甲与护道，并强化不同阵营、削弱同阵营。
+	# 蓄力 4/5 时拒绝可选的护道转伤，避免把凤九歌推上三级。
+	return int(runtime.get("mingge_level", 0)) == 2 and int(runtime.get("xunji_charge_max", 0)) == 5 \
+		and int(runtime.get("xunji_charge", 0)) == 4
 
 
 static func _same_side(own: Dictionary, singer: Dictionary, observation: Dictionary) -> bool:
@@ -662,16 +665,11 @@ static func protects_marked_seat(holder: Dictionary, singer: Dictionary) -> bool
 static func inferred_camp(player: Dictionary, observation: Dictionary) -> String:
 	var camp := str(player.get("camp_id", ""))
 	if camp != "" or player.get("hero_id", "") != "fengjiuge": return camp
-	var level := int(player.get("hero_runtime", {}).get("mingge_level", 0))
 	for marked in observation.get("players", []):
 		if int(marked.get("hero_runtime", {}).get("tianming", 0)) <= 0: continue
 		var marked_camp := str(marked.get("camp_id", ""))
-		if level == 3:
-			if marked_camp == str(Modes.CAMP_REBEL): return str(Modes.CAMP_LORD)
-			if marked_camp == str(Modes.CAMP_LORD): return str(Modes.CAMP_REBEL)
-		elif protects_marked_seat(marked, player):
-			if marked_camp == str(Modes.CAMP_REBEL): return str(Modes.CAMP_REBEL)
-			if marked_camp == str(Modes.CAMP_LORD): return _lord_side_singer_camp(player, observation)
+		if marked_camp == str(Modes.CAMP_REBEL): return str(Modes.CAMP_REBEL)
+		if marked_camp == str(Modes.CAMP_LORD): return _lord_side_singer_camp(player, observation)
 	return ""
 
 

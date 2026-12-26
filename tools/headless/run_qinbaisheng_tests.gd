@@ -495,7 +495,7 @@ func _tongfeng_mingge() -> void:
 		session.state.story_runtime.round = 4
 		var host: RefCounted = session.kernel
 		host.fengjiuge.advance(host, 3, 3)
-		ctx.check(host.fengjiuge.affects_enemy(host, 4, 3), "Mingge applies to Honglian after Fengjiuge changes teams")
+		ctx.check(host.fengjiuge.penalized_at_level_three(host, 4), "Mingge applies to same-camp Honglian at level three")
 		var killer: RefCounted = session.store.player(4)
 		killer.health = initial_health
 		session.store.player(1).health = 1
@@ -520,7 +520,7 @@ func _quanjian_mingge() -> void:
 	session.state.story_runtime["fengjiuge_seat"] = 3
 	var host: RefCounted = session.kernel
 	host.fengjiuge.advance(host, 3, 3)
-	ctx.check(host.fengjiuge.affects_enemy(host, 2, 3), "Mingge applies to Qinbaisheng")
+	ctx.check(host.fengjiuge.penalized_at_level_three(host, 2), "Mingge applies to Qinbaisheng")
 	session.store.player(3).max_health = 20
 	session.store.player(3).health = 20
 	_start_combo(session)

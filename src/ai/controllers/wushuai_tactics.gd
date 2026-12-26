@@ -125,8 +125,8 @@ static func _can_survive_dying(own: Dictionary, observation: Dictionary) -> bool
 	# Chunqiu heals directly to pre-dying HP and is not blocked by Longren Jimie.
 	if skills.has("chunqiu") and int(runtime.get("fortune", 0)) > 0:
 		return true
-	if runtime.get("longren_jimie", false):
-		return false
+	# Longren Jimie only prevents Peaches; Wine self-rescue still works.
+	var jimie: bool = bool(runtime.get("longren_jimie", false))
 	var needed := 1 - int(own.get("health", 0))
 	if needed <= 0: return true
 	var rescue := 0
@@ -135,7 +135,8 @@ static func _can_survive_dying(own: Dictionary, observation: Dictionary) -> bool
 		if int(face.get("suit", -1)) in range(4):
 			suited_cards += 1
 		if face.get("longting_marked", false): continue
-		if str(face.get("definition_id", "")) in ["tao", "jiu"]:
+		var definition := str(face.get("definition_id", ""))
+		if definition == "jiu" or (definition == "tao" and not jimie):
 			rescue += 1
 	if rescue >= needed: return true
 	if needed == 1 and skills.has("sanqi") and int(runtime.get("sanqi_disabled_round", -1)) != int(observation.get("round", 0)) and suited_cards > 0:
@@ -405,10 +406,6 @@ static func counter_action_score(bot: RefCounted, action: Dictionary, observatio
 		var tskills: Array = trun.get("skills", [])
 		var daoxin := int(trun.get("daoxin", 0))
 		var unblocked_by_palace := own_nu == 0 or not _has_treasure(target, "longgong_palace")
-
-		# Unmarked seat stripping enemy Longgong Palace frees the whole team from Nu cancellations!
-		if definition in STRIP and own_nu == 0 and _has_treasure(target, "longgong_palace"):
-			base += 18.0 if definition == "shunshouqianyang" else 14.0
 
 		# High-Daoxin / Longxing control: Indulgence shuts down alternating-Slash & Fire Attack burst;
 		# Supply Shortage also denies the +10 Daoxin from Draw phase.

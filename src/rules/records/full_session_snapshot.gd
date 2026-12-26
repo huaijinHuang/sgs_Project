@@ -8,6 +8,7 @@ const Modes = preload("res://src/data/mode_repository.gd")
 const Content = preload("res://src/data/content_loader.gd")
 const Fengjiuge = preload("res://src/rules/skills/fengjiuge_rules.gd")
 const Wushuai = preload("res://src/rules/skills/wushuai_rules.gd")
+const Cards = preload("res://src/data/card_enums.gd")
 const SCHEMA := "f4b-session-1"
 const LEGACY_CONTENT_FILES := ["res://data/cards/card_definitions.json", "res://data/cards/basic_deck_160.json", "res://data/text/card_text_zh.json", "res://tests/fixtures/treasure_test_cards.json"]
 const CONTENT_FILES := LEGACY_CONTENT_FILES + ["res://data/cards/fairy_outside_cards.json", "res://data/heroes/original_catalog.json"]
@@ -24,6 +25,7 @@ const PRE_WUSHUAI_CATALOG_SHAS := ["225425a6727e6a9c0f80be56150276697d510e1639e8
 const PRE_WUSHUAI_CARDS_SHAS := ["68534d0ab2c46b6c13516f625790ae6f01dee7349f62be83586387d122e1455b", "dc873d142a872a2d47ca3765b4fcda3570d16abe1782492b3d5cae63378b3b67"]
 const PRE_YIZHI_DISCARD_CATALOG_SHAS := ["aa30caa51d7f4f8e572db6f91ae3ec47e095480d393250504dc4d4f7f23aecd1", "3312b91d24e7034b2592cbbfdf3553363c92c6db456770c34aaf30b80a93ac26"]
 const YIZHI_EXPANDED_TEXT_CATALOG_SHAS := ["cab47c2e797006538e6fc60bee68f19503a2e7ba6d76f6ae531db27d0e47ab55", "cf19dc738dc6cc0dc5986d5da771ce76e83e185f42687a75564cfb84f83503f4"]
+const PRE_FIXED_PALACE_CATALOG_SHAS := ["c527ad79166f97d15a15de13bfa90b79abadc1ebf36b7cb2ac1d2416053d91d3", "67151e1f342abdfaf146d151c295292def82c13b576d139ed2c122bdc65e7b2d"]
 const PRE_ANXU_DISCARD_CATALOG_SHAS := ["128117bc4647770a8c57cec942aff92883c1e91f76f644ee7b4e982abdf6682e", "7ec48407b171fbac5122f0f21883a8842a1956b71b9fb714dd104adfeb1cf661"]
 const PRE_YAOWEI_STACKING_CATALOG_SHAS := ["7795874d68880e38d2183e2e4d1abf75fdb09b52fed87019c3b42c62ee217685", "2ca76970449e93c5cbd9401671c66422b39b84e883f81cb4dc57967e8b4a86af"]
 const PRE_RUMENG_TREASURE_CATALOG_SHAS := ["111e2d9f6e1a37d81cb8af5ff9bcc4218cfe1991ed534ae2ed57e45639557c3d", "0b1274e79c6ac3999d4c31bd241732b267080dc4fd94aab4668604a0db69a35e"]
@@ -42,6 +44,8 @@ const PRE_XUNJI_CHARGE_CATALOG_SHAS := ["f588e0b4cb5f3471d3c3ad91e4090d327672130
 const PRE_PRIVATE_TIANMING_CATALOG_SHAS := ["350f6f640cab95bbf602d1fd92bc8f94dc1557cccdc45cd29f91a1b166347399", "98f3d709007d186680e0466e209992e2cf02e460794d88d6a3d591351ce24271"]
 
 const PRE_XUNJI_PREPARE_CATALOG_SHAS := ["6b26a9e21290dd9c907ba2f641de38988780ac86e972c1dfa942ef3faf4bcee7", "b5c5e203f657b8799d0e09ca5e403680412584fc12515ecd836a218b9b57d68c"]
+
+const PRE_MINGGE_SWAP_CATALOG_SHAS := ["7f2ee1f0b82c8f18b325c7d253875756013adbbe29fadaf089f500e23953f994", "5cb7ed1cff3ada8cdb7c7f4f661aca66edae3fb84ab59fe6ba761752c1238acc"]
 
 static func content_fingerprint() -> Dictionary:
 	var result := {}
@@ -90,7 +94,8 @@ static func restore(snapshot: Dictionary, for_replay: bool = false) -> Dictionar
 	var catalog_path := "res://data/heroes/original_catalog.json"
 	var migrated_mingge_seat := -1
 	var catalog_sha: String = snapshot.content_fingerprint.get(catalog_path, "")
-	var expanded_yizhi := catalog_sha == FileAccess.get_sha256(catalog_path) or catalog_sha in YIZHI_EXPANDED_TEXT_CATALOG_SHAS
+	var before_fixed_palace := catalog_sha != FileAccess.get_sha256(catalog_path)
+	var expanded_yizhi := not before_fixed_palace or catalog_sha in YIZHI_EXPANDED_TEXT_CATALOG_SHAS + PRE_FIXED_PALACE_CATALOG_SHAS
 	var before_anxu_discard := catalog_sha in PRE_ANXU_DISCARD_CATALOG_SHAS
 	var before_yaowei_stacking := before_anxu_discard or catalog_sha in PRE_YAOWEI_STACKING_CATALOG_SHAS
 	var before_rumeng_treasure_fix := before_yaowei_stacking or catalog_sha in PRE_RUMENG_TREASURE_CATALOG_SHAS
@@ -127,6 +132,7 @@ static func restore(snapshot: Dictionary, for_replay: bool = false) -> Dictionar
 	session.kernel.wushuai.legacy_anxu = for_replay and before_anxu_discard
 	session.kernel.wushuai.legacy_yaowei_wine = for_replay and before_yaowei_stacking
 	session.kernel.wushuai.legacy_rumeng_treasures = for_replay and before_rumeng_treasure_fix
+	session.kernel.wushuai.legacy_movable_palace = for_replay and before_fixed_palace
 	# Card identity is immutable content; a matching file fingerprint does not justify altered entities.
 	var immutable := _immutable_cards(session.state.is_test_session, session.state.cards.has(10001), Modes.is_contract_mode(session.state.mode_id))
 	for key in original_rule.cards:
@@ -184,6 +190,18 @@ static func restore(snapshot: Dictionary, for_replay: bool = false) -> Dictionar
 	if pending != null and pending.seat_id == migrated_rumeng_seat and pending.context.get("reason") == "wu_longting":
 		session.kernel.consume_pending_request()
 		pending = null
+	var palace: RefCounted = session.store.card(Wushuai.PALACE)
+	var refresh_palace_choices: bool = before_fixed_palace and not for_replay and palace != null \
+		and session.store.zone(palace.current_zone_id).kind == Cards.ZoneKind.TREASURE
+	if refresh_palace_choices and pending != null and top != null and top.kind_token() == "EFFECT_CHOICE" \
+			and pending.context.get("visible_candidates", []).has(Wushuai.PALACE):
+		session.kernel.consume_pending_request()
+		top.local.options.erase("card:%d" % Wushuai.PALACE)
+		top.local.context.visible_candidates.erase(Wushuai.PALACE)
+		if not top.local.options.is_empty():
+			top.step_cursor = top.STEP_ASK
+			session.advance(1)
+		pending = session.state.pending_request
 	# 旧存档可能使用旧技能候选或出杀上限。
 	if pending != null and pending.kind_token() == "CHOOSE_ACTION" and top != null and top.frame_type() == "PLAY" and top.step_cursor == 2:
 		var refresh_landlord_actions: bool = session.kernel.landlord.owns_skills(session.kernel, pending.seat_id) \
@@ -192,7 +210,7 @@ static func restore(snapshot: Dictionary, for_replay: bool = false) -> Dictionar
 				and not session.kernel.fengjiuge.play_actions(session.kernel, pending.seat_id).is_empty()
 		var refresh_changed_landlord: bool = Modes.is_landlord_mode(session.state.mode_id) \
 				and pending.seat_id == migrated_identity.get("seat_id", -1)
-		if refresh_duzun_actions or refresh_landlord_actions or refresh_mingge_actions or refresh_changed_landlord:
+		if refresh_duzun_actions or refresh_landlord_actions or refresh_mingge_actions or refresh_changed_landlord or refresh_palace_choices:
 			session.kernel.consume_pending_request()
 			session.advance(1)
 			pending = session.state.pending_request
@@ -413,7 +431,7 @@ static func _fingerprint_matches(snapshot: Dictionary) -> bool:
 	if Canonical.digest(actual) == Canonical.digest(current): return true
 	# These previous catalogs use the same hero IDs and compatible runtime data.
 	var catalog_path := "res://data/heroes/original_catalog.json"
-	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in YIZHI_EXPANDED_TEXT_CATALOG_SHAS + PRE_YIZHI_DISCARD_CATALOG_SHAS + PRE_RUMENG_TREASURE_CATALOG_SHAS + PRE_YAOWEI_STACKING_CATALOG_SHAS + PRE_ANXU_DISCARD_CATALOG_SHAS + PRE_WUSHUAI_CATALOG_SHAS + OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
+	if actual is Dictionary and actual.size() == current.size() and actual.get(catalog_path, "") in PRE_MINGGE_SWAP_CATALOG_SHAS + PRE_FIXED_PALACE_CATALOG_SHAS + YIZHI_EXPANDED_TEXT_CATALOG_SHAS + PRE_YIZHI_DISCARD_CATALOG_SHAS + PRE_RUMENG_TREASURE_CATALOG_SHAS + PRE_YAOWEI_STACKING_CATALOG_SHAS + PRE_ANXU_DISCARD_CATALOG_SHAS + PRE_WUSHUAI_CATALOG_SHAS + OPTIONAL_HU_CATALOG_SHAS + PRE_WUSHUANG_DUEL_CATALOG_SHAS + PRE_JUEJI_VICTORY_CATALOG_SHAS + PRE_DUZUN_AWAKENING_CATALOG_SHAS + PRE_FENGJIUGE_CATALOG_SHAS + ZERO_LEVEL_MINGGE_CATALOG_SHAS + PRE_HUDAO_DRAW_ONLY_CATALOG_SHAS + PRE_MINGGE_IDENTITY_CATALOG_SHAS + PRE_MINGJIA_MIN_HEALTH_CATALOG_SHAS + PRE_XUNJI_CHARGE_CATALOG_SHAS + PRE_PRIVATE_TIANMING_CATALOG_SHAS + PRE_XUNJI_PREPARE_CATALOG_SHAS + [MOBILE_V5_CATALOG_SHA]:
 		for path in current:
 			if path != catalog_path and actual.get(path) != current[path]: return false
 		return true

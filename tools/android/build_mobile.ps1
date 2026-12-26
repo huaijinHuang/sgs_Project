@@ -1,6 +1,6 @@
 ﻿param(
-    [string]$ReleaseManifest = 'releases/android/发布/v1.7_20261129/版本信息.json',
-    [string]$OutputPath = 'builds/android/yunyuansha-android-v1.7.apk'
+    [string]$ReleaseManifest = 'releases/android/发布/v1.8_20261214/版本信息.json',
+    [string]$OutputPath = 'builds/android/yunyuansha-android-v1.8.apk'
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path

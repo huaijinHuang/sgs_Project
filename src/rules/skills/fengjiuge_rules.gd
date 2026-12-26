@@ -166,11 +166,6 @@ static func advance(host: RefCounted, seat: int, next_level: int) -> void:
 		player.hero_runtime.skills.erase(ARMOR)
 		player.hero_runtime.skills.erase("hudao")
 		player.faction_id = &"mingyun"
-		var camp: StringName = host.mode.opposing_camp(player.camp_id)
-		var identity: StringName = host.mode.member_identity_for_camp(camp)
-		player.camp_id = camp
-		if identity != &"":
-			player.identity_id = identity
 	host.state.revision += 1
 	host.log_event(&"PHASE_ACTION", {"seat_id": seat, "action": "mingge_level", "level": next_level})
 	if next_level == 3:
@@ -187,20 +182,38 @@ static func affects_ally(host: RefCounted, seat: int, required_level: int) -> bo
 		and host.rules_query().same_camp(singer, seat)
 
 
-static func affects_enemy(host: RefCounted, seat: int, minimum_level: int) -> bool:
+static func benefits_at_level_three(host: RefCounted, seat: int) -> bool:
 	var singer := owner(host)
-	return singer > 0 and level(host, singer) >= minimum_level \
-		and not host.rules_query().same_camp(singer, seat)
+	return singer > 0 and level(host, singer) == 3 \
+		and (seat == singer or not host.rules_query().same_camp(singer, seat))
+
+
+static func penalized_at_level_three(host: RefCounted, seat: int) -> bool:
+	var singer := owner(host)
+	return singer > 0 and level(host, singer) == 3 and seat != singer \
+		and host.rules_query().same_camp(singer, seat)
 
 
 static func hand_limit(host: RefCounted, seat: int, normal_limit: int) -> int:
-	if affects_enemy(host, seat, 2):
-		var runtime: Dictionary = host.state.story_runtime
-		return int(runtime.get("mingge_hand_gained", 0)) if own_turn(host, seat) \
-			and int(runtime.get("mingge_gain_turn", -1)) == host.state.turn.turn_number else 0
-	if affects_ally(host, seat, 2):
+	var singer := owner(host)
+	if singer <= 0:
+		return normal_limit
+	var grade := level(host, singer)
+	if grade >= 3:
+		if penalized_at_level_three(host, seat):
+			return _turn_gain_limit(host, seat)
+		return normal_limit
+	if not host.rules_query().same_camp(singer, seat):
+		return _turn_gain_limit(host, seat) if grade == 2 else normal_limit
+	if grade == 2:
 		return normal_limit + int(host.store.player(seat).max_health)
 	return normal_limit
+
+
+static func _turn_gain_limit(host: RefCounted, seat: int) -> int:
+	var runtime: Dictionary = host.state.story_runtime
+	return int(runtime.get("mingge_hand_gained", 0)) if own_turn(host, seat) \
+		and int(runtime.get("mingge_gain_turn", -1)) == host.state.turn.turn_number else 0
 
 
 static func bonus_draw_available(host: RefCounted, seat: int, reason: StringName) -> bool:
@@ -234,7 +247,7 @@ static func before_card_loss(host: RefCounted, source: RefCounted, target: RefCo
 
 static func _discard_extra(host: RefCounted, seat: int, exclusions: Array) -> void:
 	var player: RefCounted = host.store.player(seat)
-	if player == null or not player.alive or not affects_enemy(host, seat, 3):
+	if player == null or not player.alive or not penalized_at_level_three(host, seat):
 		return
 	var candidates: Array = []
 	for zone in [player.hand_zone_id, player.equipment_zone_id, player.treasure_zone_id]:
@@ -246,7 +259,7 @@ static func _discard_extra(host: RefCounted, seat: int, exclusions: Array) -> vo
 
 
 static func ally_turn_bonus(host: RefCounted, seat: int) -> bool:
-	return own_turn(host, seat) and affects_ally(host, seat, 3)
+	return own_turn(host, seat) and benefits_at_level_three(host, seat)
 
 
 static func set_mark(host: RefCounted, seat: int, marker: String, value: int) -> void:

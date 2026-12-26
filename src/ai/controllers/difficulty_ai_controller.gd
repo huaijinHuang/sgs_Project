@@ -286,8 +286,6 @@ func _learn(observation: Dictionary) -> void:
 		if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
 			if etype == "DAMAGE_APPLIED" and intentional:
 				target = int(data.get("original_target_seat_id", target))
-			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
-				lord_tendency.erase(target)
 		if wushuai_counter_enabled and etype == "PHASE_ACTION":
 			if data.get("action", "") == "wu_grant" and data.get("skill", "") == "龙兴":
 				lord_tendency.erase(actor)
@@ -335,8 +333,6 @@ func _learn_legacy(observation: Dictionary, lord: int, observer: int) -> void:
 		if fengjiuge_strategy_enabled and fengjiuge_counter_enabled:
 			if etype == "DAMAGE_APPLIED" and str(data.get("cause", "")) != "chain_conduction":
 				target = int(data.get("original_target_seat_id", target))
-			elif etype == "PHASE_ACTION" and data.get("action", "") == "mingge_level" and int(data.get("level", 0)) == 3:
-				lord_tendency.erase(target)
 		if wushuai_counter_enabled and etype == "PHASE_ACTION":
 			if data.get("action", "") == "wu_grant" and data.get("skill", "") == "龙兴":
 				lord_tendency.erase(actor)
@@ -1617,11 +1613,13 @@ func _option(options: Array, request: Dictionary, observation: Dictionary) -> Va
 		if reason in ["wu_yaowei", "wu_longting"] and _known_friend(int(context.target_seat_id), observation): return "pass"
 		if reason == "wu_jimo":
 			var own := _player(int(observation.observer_seat_id), observation)
-			if not own.get("hero_runtime", {}).get("longren_jimie", false):
-				var rescue := 0
-				for face in observation.get("own_hand", []):
-					if face.definition_id in ["tao", "jiu"]: rescue += 1
-				if rescue > -int(own.health): return "pass"
+			var jimie: bool = bool(own.get("hero_runtime", {}).get("longren_jimie", false))
+			var rescue := 0
+			for face in observation.get("own_hand", []):
+				var definition := str(face.get("definition_id", ""))
+				# 龙人寂灭只防止桃，酒的自救仍然有效。
+				if definition == "jiu" or (definition == "tao" and not jimie): rescue += 1
+			if rescue > -int(own.health): return "pass"
 		return request.options[0]
 	if reason == "hudao": return "转移给凤九歌"
 	if reason == "xunji": return "发动寻己" if options.has("发动寻己") else options[0]

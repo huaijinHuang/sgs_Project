@@ -139,6 +139,7 @@ func _step_start() -> RefCounted:
 		# 已不满足濒死条件（例如回复发生在进入本帧之前）：直接结束。
 		target.dying = false
 		target.set_flag(F2Enums.StateFlag.DYING, false)
+		_clear_jimie()
 		step_cursor = STEP_DONE
 		return StepResultScript.make_ok()
 	target.dying = true
@@ -286,7 +287,10 @@ func _step_resolve() -> RefCounted:
 	})
 	var before := _dying_health()
 	var prevented: bool = host.fairy.prevent(host, dying_seat_id(), current_rescuer_seat_id(), "card", "rescue_tao")
-	prevented = prevented or host.store.player(dying_seat_id()).hero_runtime.get("longren_jimie", false)
+	# 龙人寂灭只防止「桃」的回复；酒的自救仍然生效。
+	var jimie_blocks_tao: bool = bool(host.store.player(dying_seat_id()).hero_runtime.get("longren_jimie", false)) \
+		and instance != null and instance.definition_id == &"tao"
+	prevented = prevented or jimie_blocks_tao
 	prevented = prevented or host.wushuai.marked(host, current_rescuer_seat_id(), card_id)
 	var restored: int = 0 if prevented else host.heal(dying_seat_id(), 1)
 	var events: Array = local.get("rescue_events", [])
@@ -324,6 +328,8 @@ func _step_recheck() -> RefCounted:
 			return StepResultScript.make_error(&"NO_TARGET", "濒死角色席位不存在")
 		target.dying = false
 		target.set_flag(F2Enums.StateFlag.DYING, false)
+		# 龙人寂灭引发的这次濒死已结束，防止桃的标记随之解除（酒自救成功时不会永续免疫桃）。
+		_clear_jimie()
 		host.log_event(EventJournalScript.EVENT_DYING_RESCUED, {
 			"seat_id": dying_seat_id(),
 			"health": target.health,
@@ -346,6 +352,7 @@ func _step_death() -> RefCounted:
 		if recovered != null:
 			recovered.dying = false
 			recovered.set_flag(F2Enums.StateFlag.DYING, false)
+		_clear_jimie()
 		result_code = &"rescued"
 		step_cursor = STEP_DONE
 		done = true
@@ -366,6 +373,7 @@ func _step_death() -> RefCounted:
 		"rescue_events": Array(local.get("rescue_events", [])),
 	})
 	result_code = &"died"
+	_clear_jimie()
 	host.start_death(dying_seat_id(), source_seat_id, &"dying")
 	if host.stack.top() != null and host.stack.top().kind_token() == "DEATH":
 		host.log_event(EventJournalScript.EVENT_FRAME_PUSHED, {
@@ -384,6 +392,14 @@ func _dying_health() -> int:
 	if target == null:
 		return 0
 	return target.health
+
+
+## 清除「龙人寂灭」的防止桃标记（龙人寂灭只防止其引发的这次濒死中的桃，酒自救不受限制）。
+func _clear_jimie() -> void:
+	var target: RefCounted = host.store.player(dying_seat_id())
+	if target == null:
+		return
+	target.hero_runtime.erase("longren_jimie")
 
 
 ## 救援询问被规则越过（例如本帧等待救援答复时又插入了新的伤害结算）：

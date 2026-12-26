@@ -54,7 +54,8 @@ func step() -> RefCounted:
 
 
 func _farmer_death_reward(player: RefCounted) -> RefCounted:
-	var can_heal: bool = player.health < player.max_health and not player.hero_runtime.get("longren_jimie", false)
+	# 龙人寂灭只防止「桃」的效果，不属于桃的直接回复（农民阵亡奖励）不受影响。
+	var can_heal: bool = player.health < player.max_health
 	var answer := _answer()
 	if can_heal and not answer.has("option"):
 		var request := _request(FARMER_REWARD)

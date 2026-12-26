@@ -35,6 +35,7 @@ func _run() -> void:
 	_sangong_other_responses()
 	_exhaustion_and_disabled_rescue()
 	_longzu()
+	_longzu_wine_rescue()
 	_thirteen()
 	_marker_saves()
 	_turn_end()
@@ -305,24 +306,59 @@ func _sangong() -> void:
 		ctx.end_test()
 
 func _longzu() -> void:
-	ctx.begin_test("longren jimie is direct dying, no damage/loss, peach/wine immune")
+	ctx.begin_test("longren jimie is direct dying, no damage/loss, peach prevented")
 	var session := _session()
 	session.store.player(2).faction_id = &"longren"
 	session.store.player(3).faction_id = &"longren"
-	_give(session, 2, &"tao")
-	_give(session, 2, &"jiu")
+	var tao := _give(session, 2, &"tao")
+	var jiu := _give(session, 2, &"jiu")
 	session.kernel.longgong.push(session.kernel, "longzu", 1)
 	_until(session, "longgong_longzu")
 	_answer(session, {"option": "发动龙人寂灭"})
 	_until(session, "rescue_dying")
 	ctx.eq(session.store.player(2).health, 0, "direct dying")
 	ctx.eq(session.store.player(3).health, 0, "all victims marked before first rescue")
-	ctx.eq(session.kernel.action_validator().rescue_card_candidates(2, 2), [], "peach and wine immune")
+	ctx.eq(session.kernel.action_validator().rescue_card_candidates(2, 2), [jiu], "peach prevented, wine kept")
+	ctx.check(not session.kernel.action_validator().rescue_card_candidates(2, 2).has(tao), "peach excluded from rescue candidates")
 	_snapshot(session)
 	_drain(session)
 	ctx.check(not session.store.player(2).alive and not session.store.player(3).alive, "both victims die")
 	ctx.eq(session.kernel.longgong.play_actions(session.kernel, 1), [], "limited skill used")
 	ctx.eq(session.journal.events.filter(func(e: Dictionary): return e.get("type", "") in ["HEALTH_LOST", "DAMAGE_APPLIED"]).size(), 0, "no loss/damage events")
+	session.close()
+	ctx.end_test()
+
+func _longzu_wine_rescue() -> void:
+	ctx.begin_test("longren jimie allows wine self rescue and ends peach block")
+	var session := _session()
+	session.store.player(2).faction_id = &"longren"
+	var jiu := _give(session, 2, &"jiu")
+	var tao := _give(session, 2, &"tao")
+	session.kernel.longgong.push(session.kernel, "longzu", 1)
+	_until(session, "longgong_longzu")
+	_answer(session, {"option": "发动龙人寂灭"})
+	var rescued := false
+	for _i in range(400):
+		if session.state.frames.is_empty(): break
+		if session.state.pending_request != null:
+			var request: RefCounted = session.state.pending_request
+			var context: Dictionary = request.context
+			if context.get("reason", "") == "rescue_dying" and int(context.get("rescuer_seat_id", -1)) == 2 \
+					and request.card_candidates.has(jiu):
+				ctx.check(not request.card_candidates.has(tao), "peach removed for jimie victim")
+				_answer(session, {"card_ids": [jiu]})
+				rescued = true
+			else:
+				_auto_answer(session)
+			continue
+		var result: RefCounted = session.kernel.step_once()
+		if result.status == &"ERROR": ctx.check(false, "drain: " + result.message); break
+	ctx.check(rescued, "wine offered to the dying victim")
+	ctx.eq(session.store.player(2).health, 1, "wine restores 1 hp")
+	ctx.check(session.store.player(2).alive, "victim survives through wine")
+	ctx.check(not session.store.player(2).hero_runtime.get("longren_jimie", false), "jimie mark lifted after dying")
+	session.store.player(2).health = 0
+	ctx.check(session.kernel.action_validator().rescue_card_candidates(2, 2).has(tao), "peach works again afterwards")
 	session.close()
 	ctx.end_test()
 

@@ -2577,7 +2577,7 @@ func apply_health_loss(seat_id: int, amount: int, from_damage: bool = false, rem
 	if player == null or not player.alive:
 		return false
 	var floor: int = fengjiuge.health_floor(self, seat_id)
-	if amount > 0 and not from_damage and fengjiuge.affects_enemy(self, seat_id, 3):
+	if amount > 0 and not from_damage and fengjiuge.penalized_at_level_three(self, seat_id):
 		_commit_health_loss(player, 1, floor)
 	# Effects that specify remaining HP use the HP after Mingge's pre-loss effect.
 	if remaining_health > 0:

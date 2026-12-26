@@ -211,7 +211,7 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 		"xunji_expand": return "%s发动【寻己】，消耗全部%d个蓄力点，蓄力上限提升至%d。" % [who, int(p.get("cost", 0)), int(p.get("charge_max", 4))]
 		"xunji_upgrade": return "%s发动【寻己】，消耗%d个蓄力点（剩余%d/%d）。" % [who, int(p.get("cost", 0)), int(p.get("charges", 0)), int(p.get("charge_max", 3))]
 		"mingge_level":
-			if int(p.get("level", 0)) == 3: return "%s的【命歌】升至三级，转为命运势力并转换阵营。" % who
+			if int(p.get("level", 0)) == 3: return "%s的【命歌】升至三级，转为命运势力。" % who
 			return "%s的【命歌】升至%d级。" % [who, int(p.get("level", 0))]
 		"longgong_shang_added": return "%s触发【气宗·龙御上宾】，增加1点殇标记，当前共%d点。" % [who, int(p.get("count", 0))]
 		"longjia_resolved": return "%s发动【龙甲】，%s。" % [who, "黑色判定，防止本次伤害" if p.get("prevented", false) else "判定未满足黑色，未防止伤害"]
@@ -231,7 +231,7 @@ func _effect(p: Dictionary, who: String, target: String) -> String:
 			var count := int(p.get("suit_count", 0))
 			return "%s发动【三气归来】，判定得到%d种花色；%s。" % [who, count, {0: "无判定结果", 1: "本轮技能失效", 2: "结算回复1点体力、摸2张牌", 3: "可获得三名其他角色指定花色的全部手牌"}.get(count, "结算技能效果")]
 		"zunya_activated": return "%s发动【尊雅】，本轮免疫其他角色的牌效及技能效果。" % who
-		"longzu_activated": return "%s发动【龙祖·龙人寂灭】，令%s体力变为%d并进入濒死，无法回复体力。" % [who, target, int(p.get("health_after", 0))]
+		"longzu_activated": return "%s发动【龙祖·龙人寂灭】，令%s体力变为%d并进入濒死，桃对其无效。" % [who, target, int(p.get("health_after", 0))]
 		"fanghua_resolved": return "%s发动【芳华】，顶牌共%d种花色，完成取牌%s；当前仙气%d，仙灵等级%d。" % [who, int(p.get("suit_count", 0)), "，回复%d点仙气" % int(p.get("energy_restored", 0)) if p.has("energy_restored") else "", int(p.get("energy", 0)), int(p.get("level", 1))]
 		"fairy_effect_prevented": return "%s的【%s】生效，免疫%s的%s效果。" % [who, "尊雅" if p.get("protection_skill", "") == "zunya" else "清贵光环", actor(int(p.get("source_seat_id", -1))), "技能" if p.get("effect_kind", "") == "skill" else "牌"]
 		"mingbai_pierced_fairy": return "%s的【%s】被【命败】强制穿透，未能防止本次伤害。" % [who, "尊雅" if p.get("protection_skill", "") == "zunya" else "清贵光环"]

@@ -14,6 +14,11 @@ var legacy_yizhi := false
 var legacy_anxu := false
 var legacy_yaowei_wine := false
 var legacy_rumeng_treasures := false
+var legacy_movable_palace := false
+
+
+func is_fixed_treasure(card_id: int) -> bool:
+	return card_id == COURT or (card_id == PALACE and not legacy_movable_palace)
 
 
 static func push(host: RefCounted, operation: String, seat: int, context: Dictionary = {}) -> void:
